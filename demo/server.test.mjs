@@ -1,8 +1,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { readFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { createDemoServer } from './server.mjs';
+import { forecast } from './engine.mjs';
+import { toAgent2 } from './agent2.mjs';
+import { primaryCases } from './cases.mjs';
 
 async function start(t, predict = () => ({ok:true})) {
   const run = t.mock.fn(predict);
@@ -58,6 +62,41 @@ test('静态页面和存档路由可读，报告禁止脚本，未知路径不�
   assert.equal(run.mock.callCount(),0);
 });
 
+test('切换示例经本地预判返回历史证据，不调用完整模型',async t=>{
+  const {origin,headers,run}=await start(t);
+  const sample=await fetch(origin+'/api/transition-example');
+  assert.equal(sample.status,200);
+  const response=await fetch(origin+'/api/forecast',{method:'POST',headers,body:await sample.text()});
+  const result=await response.json();
+  assert.equal(response.status,200);
+  assert.equal(result.engine_version,7);
+  const f=result.foreground_forecast;
+  assert.equal(f.transition_evidence.support,3);
+  assert.equal(f.transition_evidence.comparison_support,0);
+  assert.notEqual(f.destinations[0].app_id,f.transition_evidence.prior_app_id);
+  assert.equal(run.mock.callCount(),0);
+});
+
+test('只有 include=agent2 才在原响应上附加最终快照的投影，不增加推理次数', async t => {
+  const archive = JSON.parse(await readFile(new URL('./results/report-v7.json', import.meta.url), 'utf8'));
+  const {frames, memory, output, latency_ms, model, tokens, error, engine_version} =
+    archive.cases.find(row => row.id === 'group-share');
+  const full = {output, latency_ms, model, tokens, error, engine_version};
+  const quick = forecast(frames);
+  const {origin, headers, run} = await start(t, () => structuredClone(full));
+  const body = JSON.stringify({frames, memory});
+  for (const [route, original, packet] of [['forecast', quick, quick], ['predict', full, output]]) {
+    for (const query of ['', '?include=other', '?include=agent2']) {
+      const before = run.mock.callCount();
+      const res = await fetch(origin + '/api/' + route + query, {method:'POST', headers, body});
+      assert.equal(res.status, 200);
+      const expected = query === '?include=agent2' ? {...original, agent2:toAgent2(packet)} : original;
+      assert.deepStrictEqual(await res.json(), JSON.parse(JSON.stringify(expected)));
+      assert.equal(run.mock.callCount() - before, route === 'predict' ? 1 : 0);
+    }
+  }
+});
+
 test('预测要求本机 Host、同源及 JSON 类型，只向引擎传入轨迹、记忆和上界',async t => {
   const result={output:{summary:'本地回放'},engine_version:5};
   const {origin,headers,post,run} = await start(t,()=>result);
@@ -110,6 +149,14 @@ test('上传不占推理名额，并发请求不会释放正在进行的推理',
     assert.ok(entered,'推理不应被未完成的上传阻塞');
     slow.req.end('[]}');
     assert.equal(await slow.status,429);
+    assert.equal((await post('{"frames":[]}')).status,429);
+    const response=await fetch(origin+'/api/forecast',{method:'POST',headers,
+      body:JSON.stringify({frames:primaryCases[0].frames})});
+    assert.equal(response.status,200);
+    const packet=await response.json();
+    assert.equal(packet.foreground_forecast.current_app_id,'app_map');
+    assert.equal(packet.task_context.from_app_id,'app_chat');
+    assert.equal(packet.observed.seq,42);
     assert.equal((await post('{"frames":[]}')).status,429);
     assert.equal(run.mock.callCount(),1);
   } finally {

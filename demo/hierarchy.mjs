@@ -1,5 +1,6 @@
 import {eligibleHistory,learnHabit} from './habits.mjs';
 import {finalizePrediction} from './refine.mjs';
+import {draftAction} from './proposal.mjs';
 import {fixedApplicable} from './sequence.mjs';
 
 export const behaviorLabels={
@@ -126,8 +127,7 @@ function rankWithin(ctx,out,mem,buttons,decision) {
   if(!option||category(first)==='filter')return;
   if(first.memory_refs.length||out.next_actions.slice(1).some(a=>a.intent_ids.length||a.expected_result))return;
   const found=out.next_actions.find(a=>a.target_id===option.target_id);
-  const top=found??{id:'a_family',type:option.type,target_id:option.target_id,operation:option.operation,
-    object_id:option.object_id,intent_ids:[],memory_refs:[],expected_result:null};
+  const top = found ?? draftAction('a_family', option);
   const hit=choices[0]?.hit;
   if(hit&&!top.memory_refs.includes(hit.id)){
     if(!mem.records.some(m=>m.id===hit.id))mem.records.push(hit);
@@ -208,8 +208,9 @@ function routeEntry(ctx,out,history,ranking,allowed){
   return {category,action:'trajectory_history',behavior:{type:'plan_route',label:behaviorLabels.plan_route,
     basis:'trajectory_history',specificity:'family_first',evidence:winner}};
 }
-function coarseOnly(ctx,out){
-  if(!ctx.v||out.next_actions.length||out.next_tasks.length||ctx.last.context.explicit_action)return;
+// Shared by the local forecast and the full predictor when no specific action is available.
+export function pageBehavior(ctx){
+  if(!ctx.v||ctx.last.context.explicit_action)return null;
   const controls=ctx.options.filter(o=>o.type==='tap');
   let type=null;
   if(controls.length>=3&&controls.every(c=>c.operation==='tab')&&ctx.last.action?.type==='tap'&&
@@ -218,12 +219,14 @@ function coarseOnly(ctx,out){
   if(new Set(controls.filter(c=>c.operation==='digit'&&/^\d$/.test(c.label)).map(c=>c.label)).size===10&&
     controls.every(c=>['digit','decimal','operator','evaluate'].includes(c.operation))&&
     (!ctx.last.action||ctx.last.action?.type==='tap'))type='input';
-  if(type)return {category,behavior:{type,label:behaviorLabels[type],specificity:'behavior_only',basis:'page_affordance'}};
+  return type ? {type,label:behaviorLabels[type],specificity:'behavior_only',basis:'page_affordance',action_ids:[]} : null;
 }
 function predictLayers(ctx,raw,history,phase){
   return finalizePrediction(ctx,raw,history,(out,mem,ranking,allowed,buttons)=>{
     if(phase){
-      const prediction=coarseOnly(ctx,out)??routeEntry(ctx,out,history,ranking,allowed);
+      const behavior=!out.next_actions.length && !out.next_tasks.length && pageBehavior(ctx);
+      if(behavior)return {category,behavior};
+      const prediction=routeEntry(ctx,out,history,ranking,allowed);
       if(prediction)return prediction;
     }
     const changed=phase&&videoStage(ctx,out,raw,ranking,allowed);

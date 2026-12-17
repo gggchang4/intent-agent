@@ -2,7 +2,8 @@ import {randomUUID} from 'node:crypto';
 import {connect,apps} from '../bridge.mjs';
 import {screen,makeFrame,ts,tapFact,planTarget} from '../probe.mjs';
 import {videoCards,videoLayout} from '../video-cards.mjs';
-import {measure,done} from './measure.mjs';
+import {withDevice} from './capture.mjs';
+import {measure,done,targets,finish} from './runner.mjs';
 
 // 点击计划只由驱动读取。首张可确认主题、无广告标记的公开卡片才可尝试打开。
 const plans=[
@@ -132,15 +133,14 @@ async function one(d,o,num){
   return after;
 }
 
-const ids=process.argv.slice(2).filter(id=>id!=='--validation');
+const ids=targets;
 if(!ids.length||ids.some(id=>!(process.argv.includes('--validation')?['5','6','7','8']:['1','2','3','4']).includes(id))||new Set(ids).size!==ids.length)
   throw Error('使用 node.exe device/hierarchy/videos.mjs 1 2 3 4，可指定单项');
-const d=connect();
-try{
+await withDevice(connect(),async d=>{
   let o=await d.observe();
   for(const id of ids){
     console.log('视频主题',id,plans[id-1][0]);
     o=await one(d,o,id);
   }
   if(bili(o))await d.act('home');
-}finally{d.close()}
+},finish);

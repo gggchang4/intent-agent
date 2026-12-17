@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
-import {prepare} from './engine.mjs';
+import {assemble, forecast, prepare} from './engine.mjs';
 import {eligibleHistory} from './habits.mjs';
-import {canUseBehavior,canUsePrediction} from '../replay/chain.mjs';
+import {canUseBehavior,canUsePrediction,isCurrent} from '../replay/chain.mjs';
 import {behaviorLabels,category,hierarchicalPrediction,learnTrajectory,phasePrediction} from './hierarchy.mjs';
 
 const root=new URL('../device/hierarchy/',import.meta.url);
@@ -14,6 +14,23 @@ const initial=read('memory'), history=read('validation/memory');
 const routes=history.filter(r=>r.prior?.behavior.selected==='plan_route');
 const video=history.filter(r=>r.prior?.behavior.selected==='search');
 const infer=({frames,raw},h=history,fn=phasePrediction)=>fn(prepare(frames,h),raw);
+
+test('快速预判与无首选动作的完整预测共用页面、截点和行为判断', () => {
+  const seen = new Set();
+  for (const {id,frames} of records) {
+    for (const {available_at:asOf} of frames) {
+      const ctx = prepare(frames, [], {asOf});
+      const full = assemble(ctx, {task:null, intent:null, actions:[]});
+      const quick = forecast(frames, {asOf});
+      assert.equal(isCurrent(quick, ctx.last), true, id);
+      assert.equal(quick.observed.view, full.observed.view, id);
+      assert.deepEqual(quick.next_behavior, full.next_behavior, id);
+      assert.deepEqual(quick.next_actions, [], id);
+      seen.add(quick.next_behavior?.type);
+    }
+  }
+  for (const type of ['input','tab',undefined]) assert.ok(seen.has(type));
+});
 
 test('类别层和按钮层使用同一时效及视图校验，类别空答不会生成可执行的控件',()=>{
   const gate={enabled:true,nowMs:12,deadlineMs:15};

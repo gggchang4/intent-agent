@@ -1,10 +1,18 @@
 # Agent 1 · 模型回放 Demo
 
+[V7 技术说明](doc/Agent%201%20V7%20技术说明.md) · [离线图文版与输入输出示例](doc/Agent%201%20V7%20技术说明.html)
+
+Agent 2 可在 `/api/predict` 或 `/api/forecast` 后加 `?include=agent2`，同时获取原结果与[精简包](doc/agent2-semantic.example.json)。用 [readAgent2](demo/agent2.mjs) 校验最新帧和本地时限，仅将返回的语义正文交给模型。[接口与体积对照](doc/Agent%201%20V7%20技术说明.md#agent-2-精简语义接口)
+
 [打开新版工作台](http://127.0.0.1:8766/) · [第二版验证](doc/Agent%201%20第二版验证.md) · [首轮真机实测](device/report.html) · [模拟回放报告](doc/Agent%201%20Demo%20测试报告.md) · [架构方案](doc/Agent%201%20架构方案.md)
 
 鸿蒙测试机通过 USB 和 HDC 采集控件树。程序合并观测修订、提取候选、按需调用 `deepseek-flash`，再结合当前页面和历史证据输出 Agent 2 可读的语义快照。首选任务和条件分支分别存放在 `next_tasks` 与 `conditional_tasks`。尚未接入手机常驻服务或 OS 调优。
 
 ## 体验
+
+[V7 下一应用与控件语义](evaluation/下一应用与控件语义.md) 将会话首次切换、直接返回、转向第三款应用分开评估。工作台「编辑输入 → 切换示例」可以在本地查看相同应用路径下，控件线索如何改变首选。
+
+[V6 跨应用预测](evaluation/跨应用预测.md) 对比下一应用、切换时间与任务恢复，附真机异步采集结果。在工作台选择「合成测试」并打开「编辑输入」，粘贴[模拟用户轨迹](doc/agent1-forecast.example.json)即可本地试跑，查看回到群聊的证据与近期三款应用之外的候选。
 
 [下一步预测优化](evaluation/next.html) 分解当前识别提升但下一步首选持平的原因，对比近期习惯和应用转移的作用。[方法与复现](evaluation/下一步预测.md)
 
@@ -39,6 +47,15 @@ node.exe --env-file=".env" demo/server.mjs
 ```
 
 用浏览器访问 http://127.0.0.1:8766/ 。服务仅监听本机地址。终端中按 Ctrl+C 停止。若旧版 8765 工作台已配置模型并仍在运行，新进程可设置 `$env:AGENT1_REUSE_V1='1'` 后运行 `node.exe demo/server.mjs` 复用其模型。
+
+## 推理链路
+
+[引擎](demo/engine.mjs) 提供两个入口。两者都通过[观测整理](demo/observation.mjs)合并截点前可见的修订，绑定前台控件、事件和可恢复任务，再计算[前台应用预测](demo/foreground.mjs)。
+
+- `forecast` 只做本地预判，返回任务上下文、应用去向和可判断的行为类别，保留空的具体动作列表。
+- `predict` 优先解析明确请求和本地规则，其余交给[模型](demo/model.mjs)。[候选组装](demo/proposal.mjs)把提案绑定到真实控件和证据，[分层排序](demo/hierarchy.mjs)结合个人记忆调整动作，[快照校验](replay/chain.mjs)检查版本和引用后输出给 Agent 2。
+
+[样例评分](demo/score.mjs)用同一套观测逻辑还原候选。`gold` 只参与评分。跨应用评测通过[逐步回放](evaluation/forecast-replay.mjs)先给上一步计分，再把当前事件加入历史。
 
 ## 测试与复跑
 
@@ -75,6 +92,6 @@ node.exe device/feedback/check-patch.mjs
 node.exe device/feedback/render.mjs
 ```
 
-[推理流程](demo/engine.mjs) · [模型与提示词](demo/model.mjs) · [评分](demo/score.mjs) · [主测试 1](demo/cases.mjs) · [主测试 2](demo/cases-extra.mjs) · [留出集](demo/holdout.mjs)
+[主测试 1](demo/cases.mjs) · [主测试 2](demo/cases-extra.mjs) · [留出集](demo/holdout.mjs)
 
-样例由 `frames`、`memory` 和 `gold` 组成。前两项参与推理，`gold` 仅用于本地评分。新增任务类别时同步维护任务词表、页面可选路径和标注。工作台会向 DeepSeek 提交筛选后的语义数据，仅使用脱敏模拟内容。
+新增任务类别时同步维护[任务词表](demo/vocabulary.mjs)、模型提示词、页面可选路径和样例标注。工作台会向 DeepSeek 提交筛选后的语义数据，仅使用脱敏模拟内容。

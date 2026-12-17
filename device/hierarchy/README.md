@@ -2,6 +2,29 @@
 
 [真机报告](report.html)　[路线入口示例](agent2-route.json)　[仅类别示例](agent2-category.json)　[推理实现](../../demo/hierarchy.mjs)
 
+## 异步影子采集
+
+[V7 配对实验](../../evaluation/下一应用与控件语义.md) 用 `node.exe evaluation/paired-device.mjs` 离线复算已归档的 14 段真机记录。需要重新采集时，`node.exe device/hierarchy/paired.mjs` 会从桌面启动时钟，点击功能页，切换至计算器或桌面，最后恢复起始时钟页并返回桌面。脚本只使用本地预测，两种排序在发出切换指令前完成。原始回执保存在独立的 `shadow-runs/paired-*` 目录。
+
+`--shadow` 按预定间隔操作测试手机。每次冻结当前语义轨迹，使用 `demo/engine.mjs` 的 `predict` 和 `validation/memory.json` 中的 36 条模拟历史发起推理。点击仍由原脚本决定，不等待预测。省略 `--shadow` 保留原归档流程。
+
+以下命令会实际操作已连接的测试机。先配置 HDC 和模型环境，复用旧工作台时按项目说明设置 `AGENT1_REUSE_V1`。可从桌面单独运行其中一条，模型调用失败时脚本也会继续执行计划内操作。
+
+```powershell
+node.exe device/hierarchy/tools.mjs clock --shadow --validation --delay-ms=1200
+node.exe device/hierarchy/maps.mjs 7 --shadow --validation
+node.exe device/hierarchy/videos.mjs 8 --shadow --validation
+```
+
+- `--delay-ms` 默认 1000，范围 0 至 10000，从发起推理计至计划点击。影子模式必须明确指定项目。主测地图编号 1 至 5、视频 1 至 4，复测加 `--validation`，地图 6 至 9、视频 5 至 8。工具可选 `clock` 或 `calc`。
+- 每次运行写入独立的 `shadow-runs/run-*/results.json`。结束时最多再等 3 秒结算预测。已核验机会中，`ready` 表示版本匹配且先于点击返回，`late` 包含同时返回，`stale` 为观测不匹配，`error` 和 `unfinished` 分别表示失败和未完成。未核验的操作单列。及时命中以全部已核验机会为分母，空答也占分母。
+- `arrivalMs` 和 `targetMs` 使用采集机单调时钟，均相对本次请求派发，`lead_ms` 为两者之差（点击减返回）。控件树采集另计 `audit.tree_ms`。这些数据衡量脚本节奏下的预测提前量，尚未测量自然交互、手机原生采集或 Agent 2 策略准备耗时。
+- `timely_behavior` 只看完整预测。`timely_combined_behavior` 优先取版本有效且及时的本地行为，缺失时取及时的完整预测。两者共用同一次点击。用 `node.exe device/hierarchy/shadow.mjs --replay <results.json>` 可在同一前缀上重新计时本地路径。
+
+[跨应用评测](../../evaluation/跨应用预测.md) 收录两种点击间隔的实测结果。`node.exe device/hierarchy/foreground-check.mjs` 会在桌面、时钟和计算器间切换，验证前台路径，最后返回桌面。
+
+离线核对可运行 `node.exe --test device/shadow.test.mjs`，只使用模拟设备和已归档的预测。
+
 ## 在线链路
 
 1. Runtime 将真实交互与当前可见控件绑定。每帧含应用、窗口、页面版本、实体及可执行动作。

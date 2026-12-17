@@ -1,0 +1,77 @@
+{
+  "meta": {
+    "version": 1,
+    "schema_version": 1,
+    "session": "s7",
+    "through_seq": 42,
+    "revision": 1,
+    "as_of": "2026-12-16T18:05:08.420+08:00",
+    "view": "w2:v8",
+    "prediction_status": "ranked"
+  },
+  "semantic": {
+    "scene": {
+      "foreground_app_id": "app_map",
+      "page": "门店详情",
+      "phase": "reviewing_details",
+      "interaction": "tap",
+      "ongoing": []
+    },
+    "current_task": {
+      "type": "place_lookup",
+      "stage": "details",
+      "goal": "查看地点详情"
+    },
+    "intent": {
+      "type": "share_location",
+      "goal": "把位置分享回原群聊"
+    },
+    "suspended_tasks": [
+      {
+        "type": "group_chat",
+        "app_id": "app_chat"
+      }
+    ],
+    "next_behavior": "share",
+    "next_actions": [
+      {
+        "type": "tap",
+        "operation": "open_share_panel",
+        "expected_foreground_app_id": "app_map"
+      },
+      {
+        "type": "tap",
+        "operation": "view_routes",
+        "expected_foreground_app_id": null
+      },
+      {
+        "type": "tap",
+        "operation": "call_store",
+        "expected_foreground_app_id": null
+      }
+    ],
+    "next_tasks": [
+      {
+        "type": "group_chat",
+        "app_id": "app_chat",
+        "transition": "resume",
+        "via_action_rank": 1,
+        "resume_rank": 1
+      }
+    ],
+    "conditional_tasks": [],
+    "app_forecast": {
+      "given_next_in_session": true,
+      "candidate_count": 1,
+      "destinations": [
+        {
+          "app_id": "app_chat",
+          "rank_weight": 1
+        }
+      ],
+      "outside": null,
+      "age_ms": 3420,
+      "timing": null
+    }
+  }
+}

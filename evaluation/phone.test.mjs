@@ -2,13 +2,28 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {phoneHistory,phoneScores} from './phone.mjs';
 import {records} from '../device/hierarchy/audit.mjs';
-import {prepare,predict,learnVerifiedMemory} from '../demo/engine.mjs';
+import {prepare,predict,forecast,learnVerifiedMemory} from '../demo/engine.mjs';
+import {category} from '../demo/hierarchy.mjs';
 import {focus,contextualPrediction} from '../demo/contextual.mjs';
 import {phasePrediction} from '../demo/hierarchy.mjs';
 import {eligibleHistory} from '../demo/habits.mjs';
 import {canUseBehavior,canUsePrediction} from '../replay/chain.mjs';
 const {full,initial}=phoneHistory();
 const cases=records('validation/records/').filter(r=>r.audit.verified);
+test('本地行为预判单独核对已验证点击，未覆盖的页面不猜按钮',()=>{
+  const counts={};
+  for(const r of cases){
+    const p=forecast(r.frames),last=r.frames.at(-1);
+    const gate={enabled:true,nowMs:0,deadlineMs:1};
+    assert.equal(canUsePrediction(p,last,gate),false);
+    if(!canUseBehavior(p,last,gate))continue;
+    const actual=prepare(r.frames).options.find(c=>c.type===r.actual.type&&c.target_id===r.actual.target_id);
+    assert.equal(category(actual),r.gold_behavior);
+    assert.equal(p.next_behavior.type,r.gold_behavior);
+    counts[r.gold_behavior]=(counts[r.gold_behavior]??0)+1;
+  }
+  assert.deepEqual(counts,{tab:3,input:4});
+});
 const change=cases.find(r=>contextualPrediction(prepare(r.frames,full),r.raw).basis.memory_gate);
 test('实体只写入粗分类，结构化类型优先，未核验反馈不能学习',()=>{
   const entity={type:'地点',category:'医疗',name:'大学附属机构'};
@@ -28,7 +43,7 @@ test('旧版记忆可复用，公开评测不替换 GUI 模型候选，传给模
       assert.deepEqual(payload,prepare(r.frames).payload);
       return {output:r.raw,model:'archived'};
     });
-    assert.equal(response.engine_version,5);
+    assert.equal(response.engine_version,7);
     assert.deepEqual(response.output,contextualPrediction(ctx,r.raw));
     if(response.output.basis.memory_gate){
       const guard={enabled:true,nowMs:12,deadlineMs:15};

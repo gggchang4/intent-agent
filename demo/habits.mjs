@@ -1,40 +1,10 @@
 import { createHash } from 'node:crypto';
+import { availablePrefix, eventTime as time } from './observation.mjs';
+export { availablePrefix };
 
 const maxAge = 30 * 24 * 60 * 60 * 1000;
 const hash = (...parts) => createHash('sha256').update(JSON.stringify(parts)).digest('base64url').slice(0,24);
 const text = value => typeof value === 'string' && value.trim().length > 0;
-const time = value => text(value) ? Date.parse(value) : NaN;
-
-// 同一版本重传不应推迟观测时刻。
-function preferred(frame, prior) {
-  if (!prior) return true;
-  if (frame.seq !== prior.seq) return frame.seq > prior.seq;
-  if (frame.revision !== prior.revision) return frame.revision > prior.revision;
-  return time(frame.available_at) < time(prior.available_at);
-}
-
-// asOf 只限制可选的触发帧。快照的实际截点仍是触发帧自己的 available_at。
-export function availablePrefix(frames, asOf) {
-  if (!Array.isArray(frames) || !frames.length) return null;
-  const limit = asOf === undefined ? Infinity : time(asOf);
-  let trigger;
-  for (const frame of frames) {
-    if (!Number.isInteger(frame?.seq) || !Number.isInteger(frame.revision) ||
-        frame.revision < 0 || frame.session !== frames[0].session ||
-        !(time(frame.event_at) <= time(frame.available_at))) return null;
-    if (!(time(frame.available_at) <= limit)) continue;
-    if (preferred(frame,trigger)) trigger = frame;
-  }
-  if (!trigger) return null;
-  // 先排除晚到的历史修订，再选版本，保留当时已经可用的旧版。
-  const cutoff = time(trigger.available_at);
-  const latest = new Map();
-  for (const frame of frames) {
-    if (time(frame.available_at) > cutoff) continue;
-    if (preferred(frame,latest.get(frame.seq))) latest.set(frame.seq,frame);
-  }
-  return [...latest.values()].sort((a,b)=>a.seq-b.seq);
-}
 
 // 当前动作优先。仅保留场景特征，不将查询词、地点或会话内容写入记忆。
 function scope(frames, asOfLimit) {

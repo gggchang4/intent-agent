@@ -88,10 +88,12 @@
   </main>
   <dialog id="editor" aria-labelledby="editorTitle">
     <div class="editor-head"><h2 id="editorTitle">编辑输入轨迹</h2><button id="close" class="square" aria-label="关闭编辑器"><svg><use href="#i-close"/></svg></button></div>
-    <p>编辑轨迹后，当前版本会把语义信息与匹配的记忆发送给 DeepSeek。请只使用模拟数据。</p>
-    <textarea id="raw" spellcheck="false" aria-label="输入轨迹 JSON 数组"></textarea>
+    <p>支持轨迹数组或含 frames、memory、foregroundHistory 的对象。本地预判不调用云端大模型。完整预测可能将语义轨迹与匹配的记忆发送给 DeepSeek，请使用模拟数据。</p>
+    <textarea id="raw" spellcheck="false" aria-label="输入轨迹 JSON"></textarea>
+    <div id="preview" aria-live="polite" hidden></div>
     <p id="editError" role="alert" hidden></p>
-    <div class="editor-controls"><button id="restore">还原案例输入</button><button id="run"><svg><use href="#i-run"/></svg><span id="runText">运行预测</span></button></div>
+    <div class="editor-controls"><button id="restore">还原输入</button><button id="example">切换示例</button>
+      <button id="quick">本地预判</button><button id="run"><svg><use href="#i-run"/></svg><span id="runText">运行预测</span></button></div>
   </dialog>
 </body>
 </html>

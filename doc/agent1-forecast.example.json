@@ -1,0 +1,375 @@
+{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "s7",
+      "seq": 40,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T18:05:04.000+08:00",
+      "available_at": "2026-12-16T18:05:04.000+08:00",
+      "action": {
+        "app_id": "app_chat",
+        "window": "w1",
+        "view": "v39",
+        "type": "copy",
+        "target_id": "old40",
+        "label": "复制店名",
+        "region": "麻烦把 A 餐厅东门店的位置发回群里",
+        "match": "event_source",
+        "name_ref": "name_1",
+        "conversation_ref": "c7"
+      },
+      "current_view": {
+        "app_id": "app_chat",
+        "app": "微信",
+        "app_build": "demo-1",
+        "window": "w1",
+        "id": "v40",
+        "page": "项目讨论群",
+        "entities": {},
+        "targets": {}
+      },
+      "context": {
+        "foreground_app_id": "app_chat",
+        "location_type": "办公区",
+        "ongoing": [],
+        "user_ref": "example-user"
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ]
+    },
+    {
+      "schema_version": 1,
+      "session": "s7",
+      "seq": 41,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T18:05:05.000+08:00",
+      "available_at": "2026-12-16T18:05:05.000+08:00",
+      "action": {
+        "app_id": "app_map",
+        "window": "w2",
+        "view": "v40",
+        "type": "submit",
+        "target_id": "old41",
+        "label": "搜索",
+        "region": "A 餐厅",
+        "match": "event_source",
+        "name_ref": "name_1"
+      },
+      "current_view": {
+        "app_id": "app_map",
+        "app": "高德地图",
+        "app_build": "demo-1",
+        "window": "w2",
+        "id": "v41",
+        "page": "搜索结果",
+        "entities": {},
+        "targets": {}
+      },
+      "context": {
+        "foreground_app_id": "app_map",
+        "location_type": "办公区",
+        "ongoing": [],
+        "user_ref": "example-user"
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ]
+    },
+    {
+      "schema_version": 1,
+      "session": "s7",
+      "seq": 42,
+      "revision": 1,
+      "kind": "user_action",
+      "event_at": "2026-12-16T18:05:08.120+08:00",
+      "available_at": "2026-12-16T18:05:08.420+08:00",
+      "action": {
+        "app_id": "app_map",
+        "window": "w2",
+        "view": "v7",
+        "type": "tap",
+        "target_id": "d2",
+        "label": "详情",
+        "region": "A 餐厅·东门店",
+        "match": "event_source"
+      },
+      "current_view": {
+        "app_id": "app_map",
+        "app": "高德地图",
+        "app_build": "demo-1",
+        "window": "w2",
+        "id": "v8",
+        "page": "门店详情",
+        "entities": {
+          "e1": {
+            "type": "餐厅门店",
+            "name": "A 餐厅",
+            "branch": "东门店",
+            "name_ref": "name_1"
+          }
+        },
+        "targets": {
+          "s1": {
+            "label": "分享",
+            "actions": [
+              "tap"
+            ],
+            "entity_ref": "e1",
+            "operation": "open_share_panel"
+          },
+          "r1": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "entity_ref": "e1",
+            "operation": "view_routes"
+          },
+          "p1": {
+            "label": "电话",
+            "actions": [
+              "tap"
+            ],
+            "entity_ref": "e1",
+            "operation": "call_store"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "app_map",
+        "location_type": "办公区",
+        "ongoing": [],
+        "user_ref": "example-user"
+      }
+    }
+  ],
+  "memory": [],
+  "foregroundHistory": [
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1796896800000,
+      "s": "journey-0"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_chat",
+      "t": 1796896813000,
+      "s": "journey-0"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_map",
+      "t": 1796896825000,
+      "s": "journey-0"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_browser",
+      "t": 1796896834000,
+      "s": "journey-0"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_notes",
+      "t": 1796896861000,
+      "s": "journey-0"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1796896875000,
+      "s": "journey-0"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1796983200000,
+      "s": "journey-1"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_chat",
+      "t": 1796983213000,
+      "s": "journey-1"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_map",
+      "t": 1796983225000,
+      "s": "journey-1"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_chat",
+      "t": 1796983239000,
+      "s": "journey-1"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_notes",
+      "t": 1796983266000,
+      "s": "journey-1"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1796983280000,
+      "s": "journey-1"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1797069600000,
+      "s": "journey-2"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_chat",
+      "t": 1797069613000,
+      "s": "journey-2"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_map",
+      "t": 1797069625000,
+      "s": "journey-2"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_chat",
+      "t": 1797069644000,
+      "s": "journey-2"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_notes",
+      "t": 1797069671000,
+      "s": "journey-2"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1797069685000,
+      "s": "journey-2"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1797156000000,
+      "s": "journey-3"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_chat",
+      "t": 1797156013000,
+      "s": "journey-3"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_map",
+      "t": 1797156025000,
+      "s": "journey-3"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_browser",
+      "t": 1797156049000,
+      "s": "journey-3"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_notes",
+      "t": 1797156076000,
+      "s": "journey-3"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1797156090000,
+      "s": "journey-3"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1797242400000,
+      "s": "journey-4"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_chat",
+      "t": 1797242413000,
+      "s": "journey-4"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_map",
+      "t": 1797242425000,
+      "s": "journey-4"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_chat",
+      "t": 1797242454000,
+      "s": "journey-4"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_notes",
+      "t": 1797242481000,
+      "s": "journey-4"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1797242495000,
+      "s": "journey-4"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1797328800000,
+      "s": "journey-5"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_chat",
+      "t": 1797328813000,
+      "s": "journey-5"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_map",
+      "t": 1797328825000,
+      "s": "journey-5"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_chat",
+      "t": 1797328859000,
+      "s": "journey-5"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_notes",
+      "t": 1797328886000,
+      "s": "journey-5"
+    },
+    {
+      "user_ref": "example-user",
+      "app": "app_music",
+      "t": 1797328900000,
+      "s": "journey-5"
+    }
+  ]
+}

@@ -1,0 +1,347 @@
+{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "trial-6",
+      "seq": 1,
+      "revision": 0,
+      "kind": "state_change",
+      "action": null,
+      "current_view": null,
+      "event_at": "2026-12-17T04:11:53.707Z",
+      "available_at": "2026-12-17T04:11:53.707Z",
+      "context": {
+        "user_ref": "paired-device",
+        "foreground_app_id": "com.ohos.sceneboard"
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ]
+    },
+    {
+      "schema_version": 1,
+      "session": "trial-6",
+      "seq": 2,
+      "revision": 0,
+      "kind": "state_change",
+      "action": null,
+      "current_view": {
+        "app_id": "com.huawei.hmos.clock",
+        "app": "时钟",
+        "id": "before",
+        "window": "clock_main",
+        "app_build": "harmony-usb",
+        "page": "闹钟",
+        "entities": {
+          "e0": {
+            "name": "闹钟",
+            "type": "时钟功能"
+          },
+          "e1": {
+            "name": "世界时钟",
+            "type": "时钟功能"
+          },
+          "e2": {
+            "name": "秒表",
+            "type": "时钟功能"
+          },
+          "e3": {
+            "name": "计时器",
+            "type": "时钟功能"
+          }
+        },
+        "targets": {
+          "t0": {
+            "operation": "tab",
+            "actions": [
+              "tap"
+            ],
+            "label": "闹钟",
+            "entity_ref": "e0"
+          },
+          "t1": {
+            "operation": "tab",
+            "actions": [
+              "tap"
+            ],
+            "label": "世界时钟",
+            "entity_ref": "e1"
+          },
+          "t2": {
+            "operation": "tab",
+            "actions": [
+              "tap"
+            ],
+            "label": "秒表",
+            "entity_ref": "e2"
+          },
+          "t3": {
+            "operation": "tab",
+            "actions": [
+              "tap"
+            ],
+            "label": "计时器",
+            "entity_ref": "e3"
+          }
+        }
+      },
+      "event_at": "2026-12-17T04:11:53.733Z",
+      "available_at": "2026-12-17T04:11:56.215Z",
+      "context": {
+        "user_ref": "paired-device",
+        "foreground_app_id": "com.huawei.hmos.clock"
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ]
+    },
+    {
+      "schema_version": 1,
+      "session": "trial-6",
+      "seq": 3,
+      "revision": 0,
+      "kind": "user_action",
+      "action": {
+        "type": "tap",
+        "app_id": "com.huawei.hmos.clock",
+        "window": "clock_main",
+        "view": "before",
+        "target_id": "t1",
+        "label": "世界时钟",
+        "region": "世界时钟",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.huawei.hmos.clock",
+        "app": "时钟",
+        "id": "active",
+        "window": "clock_main",
+        "app_build": "harmony-usb",
+        "page": "世界时钟",
+        "entities": {
+          "e0": {
+            "name": "闹钟",
+            "type": "时钟功能"
+          },
+          "e1": {
+            "name": "世界时钟",
+            "type": "时钟功能"
+          },
+          "e2": {
+            "name": "秒表",
+            "type": "时钟功能"
+          },
+          "e3": {
+            "name": "计时器",
+            "type": "时钟功能"
+          }
+        },
+        "targets": {
+          "t0": {
+            "operation": "tab",
+            "actions": [
+              "tap"
+            ],
+            "label": "闹钟",
+            "entity_ref": "e0"
+          },
+          "t1": {
+            "operation": "tab",
+            "actions": [
+              "tap"
+            ],
+            "label": "世界时钟",
+            "entity_ref": "e1"
+          },
+          "t2": {
+            "operation": "tab",
+            "actions": [
+              "tap"
+            ],
+            "label": "秒表",
+            "entity_ref": "e2"
+          },
+          "t3": {
+            "operation": "tab",
+            "actions": [
+              "tap"
+            ],
+            "label": "计时器",
+            "entity_ref": "e3"
+          }
+        }
+      },
+      "event_at": "2026-12-17T04:11:56.248Z",
+      "available_at": "2026-12-17T04:11:58.564Z",
+      "context": {
+        "user_ref": "paired-device",
+        "foreground_app_id": "com.huawei.hmos.clock"
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ]
+    }
+  ],
+  "memory": [],
+  "foregroundHistory": [
+    {
+      "user_ref": "paired-device",
+      "s": "trial-0",
+      "t": 1797480659544,
+      "app": "com.ohos.sceneboard"
+    },
+    {
+      "user_ref": "paired-device",
+      "s": "trial-0",
+      "t": 1797480659573,
+      "app": "com.huawei.hmos.clock"
+    },
+    {
+      "app": "com.ohos.sceneboard",
+      "t": 1797480665349,
+      "s": "trial-0",
+      "user_ref": "paired-device",
+      "available_at": "2026-12-17T04:11:07.797Z",
+      "transition": {
+        "path": "DzKrWBZy3Qddr9ooKGNHzCfB",
+        "key": "Pkgrnfh5_v4xo-pyh_VErBhx",
+        "kind": "control",
+        "receipt": "G0gkKwURGGDpEZrDlTB9-ddO",
+        "observed_at": "2026-12-17T04:11:05.039Z"
+      }
+    },
+    {
+      "user_ref": "paired-device",
+      "s": "trial-1",
+      "t": 1797480667799,
+      "app": "com.ohos.sceneboard"
+    },
+    {
+      "user_ref": "paired-device",
+      "s": "trial-1",
+      "t": 1797480667823,
+      "app": "com.huawei.hmos.clock"
+    },
+    {
+      "app": "com.huawei.hmos.calculator",
+      "t": 1797480672960,
+      "s": "trial-1",
+      "user_ref": "paired-device",
+      "available_at": "2026-12-17T04:11:15.436Z",
+      "transition": {
+        "path": "DzKrWBZy3Qddr9ooKGNHzCfB",
+        "key": "3BXAYc_fYp3MCHJafZJk2eyQ",
+        "kind": "control",
+        "receipt": "CIZtyxhQOOVQpCrOfqcU4Hun",
+        "observed_at": "2026-12-17T04:11:12.654Z"
+      }
+    },
+    {
+      "user_ref": "paired-device",
+      "s": "trial-2",
+      "t": 1797480677898,
+      "app": "com.ohos.sceneboard"
+    },
+    {
+      "user_ref": "paired-device",
+      "s": "trial-2",
+      "t": 1797480677931,
+      "app": "com.huawei.hmos.clock"
+    },
+    {
+      "app": "com.ohos.sceneboard",
+      "t": 1797480683235,
+      "s": "trial-2",
+      "user_ref": "paired-device",
+      "available_at": "2026-12-17T04:11:25.629Z",
+      "transition": {
+        "path": "DzKrWBZy3Qddr9ooKGNHzCfB",
+        "key": "Pkgrnfh5_v4xo-pyh_VErBhx",
+        "kind": "control",
+        "receipt": "GQWgGTDfoeP1a8RSSvFGNpWl",
+        "observed_at": "2026-12-17T04:11:22.925Z"
+      }
+    },
+    {
+      "user_ref": "paired-device",
+      "s": "trial-3",
+      "t": 1797480685631,
+      "app": "com.ohos.sceneboard"
+    },
+    {
+      "user_ref": "paired-device",
+      "s": "trial-3",
+      "t": 1797480685655,
+      "app": "com.huawei.hmos.clock"
+    },
+    {
+      "app": "com.huawei.hmos.calculator",
+      "t": 1797480690873,
+      "s": "trial-3",
+      "user_ref": "paired-device",
+      "available_at": "2026-12-17T04:11:33.284Z",
+      "transition": {
+        "path": "DzKrWBZy3Qddr9ooKGNHzCfB",
+        "key": "3BXAYc_fYp3MCHJafZJk2eyQ",
+        "kind": "control",
+        "receipt": "A4EwiZTfIzYP4hjkEbCa4oPh",
+        "observed_at": "2026-12-17T04:11:30.562Z"
+      }
+    },
+    {
+      "user_ref": "paired-device",
+      "s": "trial-4",
+      "t": 1797480695781,
+      "app": "com.ohos.sceneboard"
+    },
+    {
+      "user_ref": "paired-device",
+      "s": "trial-4",
+      "t": 1797480695804,
+      "app": "com.huawei.hmos.clock"
+    },
+    {
+      "app": "com.ohos.sceneboard",
+      "t": 1797480701097,
+      "s": "trial-4",
+      "user_ref": "paired-device",
+      "available_at": "2026-12-17T04:11:43.668Z",
+      "transition": {
+        "path": "DzKrWBZy3Qddr9ooKGNHzCfB",
+        "key": "Pkgrnfh5_v4xo-pyh_VErBhx",
+        "kind": "control",
+        "receipt": "Q3iFypv3Pw1XfjZLOyUgXsin",
+        "observed_at": "2026-12-17T04:11:40.791Z"
+      }
+    },
+    {
+      "user_ref": "paired-device",
+      "s": "trial-5",
+      "t": 1797480703669,
+      "app": "com.ohos.sceneboard"
+    },
+    {
+      "user_ref": "paired-device",
+      "s": "trial-5",
+      "t": 1797480703696,
+      "app": "com.huawei.hmos.clock"
+    },
+    {
+      "app": "com.huawei.hmos.calculator",
+      "t": 1797480708885,
+      "s": "trial-5",
+      "user_ref": "paired-device",
+      "available_at": "2026-12-17T04:11:51.279Z",
+      "transition": {
+        "path": "DzKrWBZy3Qddr9ooKGNHzCfB",
+        "key": "3BXAYc_fYp3MCHJafZJk2eyQ",
+        "kind": "control",
+        "receipt": "YNeqvyRzkufoawYFUasa67Pm",
+        "observed_at": "2026-12-17T04:11:48.577Z"
+      }
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 import { performance } from 'node:perf_hooks';
 import { writeFile, mkdir } from 'node:fs/promises';
-import { predict } from './engine.mjs';
+import { predict,engineVersion } from './engine.mjs';
 import { labels, model } from './model.mjs';
 import { primaryCases } from './cases.mjs';
 import { extraCases } from './cases-extra.mjs';
@@ -45,8 +45,8 @@ async function run() {
 if (process.env.AGENT1_REUSE_V1==='1') await run();
 else await Promise.all([run(),run()]);
 const report={model,started_at:startedAt,generated_at:new Date().toISOString(),
-  prompt_version:'2',engine_version:5,cases:results,labels,metrics:summarize(results)};
+  prompt_version:'2',engine_version:engineVersion,cases:results,labels,metrics:summarize(results)};
 console.log(report.metrics);
-const file=(holdout?'holdout':noMemory?'no-memory':'report')+'-v5.json';
+const file=(holdout?'holdout':noMemory?'no-memory':'report')+'-v'+engineVersion+'.json';
 await writeFile(new URL(file,target), JSON.stringify(report,null,2)+'\n');
 if (report.metrics.failed) process.exitCode=1;

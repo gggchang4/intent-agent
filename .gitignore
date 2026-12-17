@@ -5,3 +5,4 @@ node_modules/
 evaluation/cache/
 __pycache__/
 *.pyc
+device/hierarchy/shadow-runs/

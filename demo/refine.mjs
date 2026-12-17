@@ -1,4 +1,5 @@
-import { isCurrent, snapshot } from '../replay/chain.mjs';
+import { isCurrent } from '../replay/chain.mjs';
+import { draftAction, packPrediction } from './proposal.mjs';
 import { rankHabit, recentChoices } from './habits.mjs';
 
 const inView = (ctx,action) => ctx.options.find(c=>c.target_id===action?.target_id &&
@@ -111,8 +112,7 @@ function reserveFilters(ctx,out,mem,choices) {
     const slot=items.findLastIndex((a,j)=>j>0 && !opts.some(o=>o.target_id===a.target_id));
     if(items.length===3 && slot<1)break;
     if(items.length===3)items.splice(slot,1);
-    items.push({id:'a_filter_'+i,type:c.type,target_id:c.target_id,operation:c.operation,
-      object_id:c.object_id,intent_ids:[],memory_refs:[hit.id],expected_result:null});
+    items.push(draftAction('a_filter_'+i, c, [hit.id]));
     mem.records.push(hit);
   }
   if(items.some((a,i)=>a!==out.next_actions[i])){
@@ -134,8 +134,7 @@ function keepAlternative(ctx,out,habit,mem){
   mem.records.push(a.hit);
   mem.version='adaptive_v1';
   out.next_actions=out.next_actions.slice(0,2);
-  out.next_actions.push({id:'a_backup',type:opt.type,target_id:opt.target_id,operation:opt.operation,
-    object_id:opt.object_id,intent_ids:[],memory_refs:[a.hit.id],expected_result:null});
+  out.next_actions.push(draftAction('a_backup', opt, [a.hit.id]));
 }
 
 function sortedChoice(ctx,ordered) {
@@ -158,10 +157,7 @@ function sortedChoice(ctx,ordered) {
 function promote(out,c,kind) {
   const idx=out.next_actions.findIndex(a=>a.target_id===c.target_id&&a.type===c.type);
   if (idx===0)return;
-  const [first]=idx>0?out.next_actions.splice(idx,1):[{
-    id:'a_local',type:c.type,target_id:c.target_id,operation:c.operation,object_id:c.object_id,
-    intent_ids:[],memory_refs:[],expected_result:null
-  }];
+  const first = idx > 0 ? out.next_actions.splice(idx,1)[0] : draftAction('a_local', c);
   const former=out.next_actions[0];
   if(former && former.object_id===first.object_id) {
     first.intent_ids=former.intent_ids;
@@ -230,30 +226,24 @@ export const refine=(ctx,base,history=[])=>applyRanking(ctx,base,history,{});
 export const refineAdaptive=(ctx,base,history=[])=>applyRanking(ctx,base,history,{adaptive:true});
 export const refineOnline=(ctx,base,history=[])=>applyRanking(ctx,base,history,{adaptive:true,reserve:true});
 export const finalizePrediction=(ctx,base,history=[],ranker=null)=>applyRanking(ctx,base,history,{adaptive:true,reserve:true,align:true,ranker});
-function applyRanking(ctx,base,history,{adaptive,reserve,align,ranker}) {
-  if(!isCurrent(base,ctx.last))throw Error('模型返回过期的页面版本');
-  const {last,objects,events}=ctx;
-  const out=structuredClone(base);
-  if(!ctx.v && !last.context.explicit_action && out.next_actions.length &&
-     out.next_actions.every(a=>['back','switch_app'].includes(a.type))){
-    out.next_actions=[];
-    out.next_tasks=[];
-    out.summary='当前页面尚未就绪，等待控件树更新。';
-  }
-  const intents=out.user_intents, intent=intents[0];
+function rankActions(ctx, out, history, adaptive) {
+  const {last} = ctx;
+  const intent = out.user_intents[0];
   const ordered=out.next_actions.map(a=>inView(ctx,a));
   if(!ordered.every(Boolean))throw Error('当前页面无对应候选');
   const allowed=canReorder(ctx,out);
   // Button evidence is valid for this input and history only. Reuse it across the three ranking passes.
   const choices=adaptive && allowed ? (history.length ? recentChoices(ctx,history) : {leader:null,candidates:[]}) : null;
   const habit=allowed && habitChoice(ctx,out,history,choices);
-  const repeat=!habit && !out.next_tasks.length && !last.context.explicit_action &&
+  const canAdjust = !habit && !out.next_tasks.length && !last.context.explicit_action;
+  const repeat = canAdjust &&
     (!intent||intent.intent_type==='other') && afterReturn(ctx,ordered);
-  const sorted=!habit && !out.next_tasks.length && !last.context.explicit_action &&
+  const sorted = canAdjust &&
     out.current_task?.task_type==='video_watch' && intent?.intent_type==='watch_video' && sortedChoice(ctx,ordered);
   const mem=structuredClone(ctx.memory);
-  const rules=new Set(mem.records.filter(m=>m.source==='ui_transition').map(m=>m.id));
-  for(const a of out.next_actions)a.memory_refs=a.memory_refs.filter(id=>!rules.has(id));
+  // snapshot reattaches UI rules after ranking. Only carry personal references between passes.
+  const rules = new Set(mem.records.filter(m => m.source === 'ui_transition').map(m => m.id));
+  for (const a of out.next_actions) a.memory_refs = a.memory_refs.filter(id => !rules.has(id));
   let ranking='model';
   if(habit && (!habit.hit||!mem.records.some(m=>m.id===habit.hit.id))) {
     promote(out,habit.option,habit.hit?'habit':'query');
@@ -271,20 +261,26 @@ function applyRanking(ctx,base,history,{adaptive,reserve,align,ranker}) {
     promote(out,sorted,'sort');
     ranking='sorted_position';
   }
-  if(['verified_habit','recent_habit','query_preference','sorted_position'].includes(ranking) && out.current_task?.task_type==='video_watch'){
-    const a=out.next_actions[0],selected=focus(ctx,inView(ctx,a));
-    if(selected && intent && intent.object_id!==a.object_id){
-      out.current_task.object={...selected,id:a.object_id};
-      out.current_task.goal='筛选或查看视频搜索结果';
-      intent.object_id=a.object_id;
-      intent.goal='查找要观看的视频';
-      out.next_actions.forEach(x=>x.intent_ids=x===a?[intent.id]:[]);
-    }
-  }
-  const alternatives=reserve && ranking==='model' && reserveFilters(ctx,out,mem,choices);
-  const decision=ranker?.(out,mem,ranking,allowed,choices);
-  if(decision?.action)ranking=decision.action;
-  if(align)alignGoal(ctx,out,ranking);
+  return {ranking, mem, allowed, choices};
+}
+
+function alignVideo(ctx, out, ranking) {
+  const intent = out.user_intents[0];
+  if (out.current_task?.task_type !== 'video_watch' || !intent ||
+      !['verified_habit','recent_habit','query_preference','sorted_position'].includes(ranking)) return;
+  const top = out.next_actions[0], selected = focus(ctx, inView(ctx,top));
+  if (!selected || intent.object_id === top.object_id) return;
+  out.current_task.object = {...selected, id:top.object_id};
+  out.current_task.goal = '筛选或查看视频搜索结果';
+  intent.object_id = top.object_id;
+  intent.goal = '查找要观看的视频';
+  for (const action of out.next_actions) action.intent_ids = action === top ? [intent.id] : [];
+}
+
+// Only the leading action can start a task. Preserve the remaining routes as conditional branches.
+function linkRoutes(ctx, out, ranking) {
+  const {last} = ctx;
+  const intent = out.user_intents[0];
   const top=out.next_actions[0];
   const conditional=[];
   let transition=out.next_tasks.length?'model':null;
@@ -313,16 +309,31 @@ function applyRanking(ctx,base,history,{adaptive,reserve,align,ranker}) {
     linked.intent_id=intent.id;
     out.summary='正在查看地点信息，首选操作指向路线规划，出行方式尚未确定。';
   }
-  const version={session:last.session,seq:last.seq,revision:last.revision};
-  const state={...version,current:out.current_task,suspended:out.suspended_tasks,objects,events};
-  const draft={...version,summary:out.summary,scene:out.scene,intents,actions:out.next_actions,
-    tasks:[...out.next_tasks,...conditional]};
-  const result=snapshot(last,state,mem,draft);
-  result.conditional_tasks=result.next_tasks.splice(out.next_tasks.length).map((t,i)=>({...t,rank:i+1}));
-  result.user_intents.forEach((row,i)=>row.intent_type=intents[i].intent_type);
+  return {conditional, transition};
+}
+
+function applyRanking(ctx, base, history, {adaptive, reserve, align, ranker}) {
+  if (!isCurrent(base, ctx.last)) throw Error('模型返回过期的页面版本');
+  const {last} = ctx;
+  const out=structuredClone(base);
+  if(!ctx.v && !last.context.explicit_action && out.next_actions.length &&
+     out.next_actions.every(a=>['back','switch_app'].includes(a.type))){
+    out.next_actions=[];
+    out.next_tasks=[];
+    out.summary='当前页面尚未就绪，等待控件树更新。';
+  }
+  const {ranking, mem, allowed, choices} = rankActions(ctx, out, history, adaptive);
+  alignVideo(ctx, out, ranking);
+  const alternatives = reserve && ranking === 'model' && reserveFilters(ctx, out, mem, choices);
+  const decision = ranker?.(out, mem, ranking, allowed, choices);
+  const action = decision?.action || ranking;
+  if (align) alignGoal(ctx, out, action);
+  const {conditional, transition} = linkRoutes(ctx, out, action);
+  const result = packPrediction(ctx, mem, out, conditional);
+  result.conditional_tasks = result.next_tasks.splice(out.next_tasks.length).map((t,i) => ({...t,rank:i+1}));
   const key=phase(ctx);
   if(key)result.scene.phase={type:key,label:phases[key]};
-  result.basis={action:result.next_actions.length?ranking:'abstained',transition};
+  result.basis={action:result.next_actions.length?action:'abstained',transition};
   if(alternatives)result.basis.alternatives=alternatives;
   if(decision){
     result.next_behavior=decision.behavior;

@@ -5,6 +5,7 @@ function activeView(input) {
   return v?.app_id && v.app_id === input.context.foreground_app_id ? v : null;
 }
 const viewId = v => v ? v.window + ':' + v.id : null;
+export const observedViewId = input => viewId(activeView(input));
 const ranked = items => items.map((item, index) => ({ ...item, rank: index + 1 }));
 
 export function isNewer(input, previous) {
@@ -18,7 +19,7 @@ export function isCurrent(snapshot, input) {
   if (!snapshot?.observed || !input?.context) return false;
   return input.schema_version === 1 && snapshot.schema_version === 1 &&
     snapshot.session === input.session && snapshot.through_seq === input.seq &&
-    snapshot.revision === input.revision && snapshot.observed.view === viewId(activeView(input)) &&
+    snapshot.revision === input.revision && snapshot.observed.view === observedViewId(input) &&
     snapshot.observed.foreground_app_id === input.context.foreground_app_id;
 }
 
@@ -169,9 +170,26 @@ export function snapshot(input, state, memory, draft) {
 }
 
 // 时限以本地单调时钟计。通过此检查只允许评估预测，策略仍由下游单独校验。
-function withinWindow(packet, input, gate) {
+export function withinWindow(packet, input, gate) {
   return gate?.enabled === true && Number.isFinite(gate.nowMs) && Number.isFinite(gate.deadlineMs) &&
     gate.nowMs < gate.deadlineMs && isCurrent(packet, input);
+}
+
+// Independent of a predicted tap. A conditional destination is only a candidate.
+export function canUseForeground(packet,input,gate){
+  return withinWindow(packet,input,gate) && hasForeground(packet);
+}
+
+export function hasForeground(packet) {
+  const f=packet?.foreground_forecast;
+  if(f?.given_next_in_session!==true ||
+    f.current_app_id!==packet.observed?.foreground_app_id || !Array.isArray(f.destinations) ||
+    !f.destinations.length || f.destinations.length>3)return false;
+  const valid=x=>typeof x?.app_id==='string' && !!x.app_id.trim() && x.app_id!==f.current_app_id &&
+    Number.isFinite(x.rank_weight) && x.rank_weight>=0 && x.rank_weight<=1;
+  return f.destinations.every(valid) &&
+    new Set(f.destinations.map(x=>x.app_id)).size===f.destinations.length &&
+    (!f.outside || (valid(f.outside)&&Array.isArray(f.recent_app_ids)&&!f.recent_app_ids.includes(f.outside.app_id)));
 }
 
 export function canUsePrediction(packet, input, gate) {
@@ -182,8 +200,12 @@ export function canUsePrediction(packet, input, gate) {
 
 // 行为层可独立消费。具体动作仍由 canUsePrediction 检查，空答时不可使用。
 export function canUseBehavior(packet,input,gate) {
+  return withinWindow(packet,input,gate) && hasBehavior(packet);
+}
+
+export function hasBehavior(packet) {
   const b=packet?.next_behavior;
-  if(!withinWindow(packet,input,gate) || !b?.type || b.type==='other' ||
+  if(!b?.type || b.type==='other' ||
      !Array.isArray(b.action_ids) || !Array.isArray(packet.next_actions))return false;
   if(b.specificity==='behavior_only')return packet.prediction_status==='abstained' &&
     !b.action_ids.length && !packet.next_actions.length;

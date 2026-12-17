@@ -185,6 +185,21 @@ function predictions(item, targets) {
   });
 }
 
+function appName(frames,id) {
+  const known={'com.ohos.sceneboard':'桌面','com.huawei.hmos.clock':'时钟','com.huawei.hmos.calculator':'计算器'};
+  return frames.findLast(f=>f.current_view?.app_id===id)?.current_view?.app ||
+    (Object.hasOwn(known,id)?known[id]:id);
+}
+
+function transitionReason(f,frames){
+  const e=f?.transition_evidence;
+  if(!e)return '';
+  const kind=e.source==='request'?'请求':'控件';
+  const app=appName(frames,f.destinations[0].app_id);
+  return '仅按应用路径首选'+appName(frames,e.prior_app_id)+'。同一'+kind+'下 '+e.support+'/'+e.matched+
+    ' 次去往'+app+'，其他'+kind+'下为 '+e.comparison_support+'/'+e.comparison+' 次。';
+}
+
 function evidence(out) {
   const box = el('evidence');
   box.replaceChildren();
@@ -195,6 +210,18 @@ function evidence(out) {
     box.append(li);
   }
   row('当前场景', out?.scene?.micro_scene);
+  const states={same_reference:'回到同一对象，任务待确认',different_reference:'返回应用后对象已变',
+    unconfirmed:'返回应用，缺少对象证据',closed:'已观察到完成或取消'};
+  row('返回线索',states[out?.task_context?.return_state]);
+  const forecast=out?.foreground_forecast;
+  if(forecast?.destinations?.length){
+    const name=id=>appName(current().frames,id);
+    row('若继续切换',forecast.destinations.map(x=>name(x.app_id)).join(' · ')+
+      (forecast.candidate_scope==='prefix_only'?'（仅本段已见应用）':'（仅历史已见应用）'));
+    row('转移依据',transitionReason(forecast,current().frames));
+    if(forecast.outside)row('近期三款之外',name(forecast.outside.app_id));
+    if(forecast.timing)row('预计距切换',fmt(forecast.timing.median_remaining_ms)+'（有后续切换时的中位数）');
+  }
   const behavior=out?.next_behavior;
   if(behavior){
     row('下一行为',behavior.label+(behavior.specificity==='behavior_only'?'（仅类别）':''));
@@ -204,6 +231,7 @@ function evidence(out) {
     sorted_position:'按刚才的排序优先考虑首张匹配卡片',verified_habit:'按已核验的历史偏好调整',
     recent_habit:'近期连续选择相同操作，已调整首选',query_preference:'刚提交的搜索词包含时间或热度线索',
     family_rank:'按行为类别和近期选择重排',post_filter:'刚执行相同排序，优先考虑结果卡片',
+    linked_request:'原请求、检索对象和当前控件一致',
     trajectory_history:'相似轨迹中常用的入口',local_search:'本地识别搜索提交',abstained:'证据不足，未预测点击'};
   row('动作依据',method[out?.basis?.action]);
   if(out?.basis?.alternatives==='competing_habits')row('备选依据','两种近期偏好接近，保留模型首选并补充筛选项');
@@ -270,7 +298,7 @@ function setView(target) {
   const item = current();
   const input = mode === 'inputJson';
   el('jsonHint').textContent = input ? 'Runtime 轨迹与记忆' : 'Agent 1 语义快照';
-  el('json').textContent = JSON.stringify(input ? {frames:item.frames, memory:item.memory || []} :
+  el('json').textContent = JSON.stringify(input ? {frames:item.frames, memory:item.memory || [],foregroundHistory:item.foregroundHistory} :
     item.output || {error:item.error || '无结果'}, null, 2);
   el('json').scrollTop = 0;
   el('copyLabel').textContent = '复制 JSON';
@@ -306,24 +334,51 @@ async function load() {
   }
 }
 
-async function predict() {
+function clearPreview(){
+  el('preview').hidden=true;
+  el('editError').hidden=true;
+}
+
+function preview(packet,frames){
+  const f=packet.foreground_forecast;
+  const choices=f?.destinations.map(x=>appName(frames,x.app_id));
+  const lead=choices?.length?'若继续切换，候选依次为'+choices.join('、'):'尚无其他已见应用';
+  const box=el('preview');
+  box.replaceChildren(make('strong','',lead));
+  const why=transitionReason(f,frames);
+  if(why)box.append(make('small','',why));
+  if(packet.next_behavior)box.append(make('small','','下一行为 · '+packet.next_behavior.label));
+  box.hidden=false;
+}
+
+async function predict(modeName) {
   if (pending) return;
-  el('editError').hidden = true;
+  clearPreview();
+  const local=modeName!=='full';
+  const controls=['run','restore','close','raw','example','quick'];
   try {
-    const frames = JSON.parse(el('raw').value);
-    if (!Array.isArray(frames) || !frames.length || !frames.every(f => f && typeof f === 'object' && !Array.isArray(f))) {
-      throw Error('请输入至少包含一个观测对象的 JSON 数组。');
+    pending=true;
+    for(const id of controls)el(id).disabled=true;
+    if(modeName==='example'){
+      const sample=await fetch('/api/transition-example');
+      if(!sample.ok)throw Error('切换示例暂不可用');
+      el('raw').value=JSON.stringify(await sample.json(),null,2);
     }
-    const memory = original().memory || [];
-    pending = true;
-    for (const id of ['run','restore','close','raw']) el(id).disabled = true;
-    el('runText').textContent = '正在推理…';
-    const response = await fetch('/api/predict', {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({frames,memory})
+    const data = JSON.parse(el('raw').value);
+    const frames = Array.isArray(data)?data:data?.frames;
+    if (!Array.isArray(frames) || !frames.length || !frames.every(f => f && typeof f === 'object' && !Array.isArray(f))) {
+      throw Error('请提供非空轨迹数组，或含 frames 的 JSON 对象。');
+    }
+    const memory = data.memory ?? original().memory ?? [];
+    const foregroundHistory=data.foregroundHistory;
+    if(!local)el('runText').textContent = '正在推理…';
+    const response = await fetch(local?'/api/forecast':'/api/predict', {
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({frames,memory:local?undefined:memory,foregroundHistory})
     });
     const result = await response.json();
+    if(local&&response.ok)return preview(result,frames);
     if (!response.ok || result.error || !result.output) throw Error(result.error || '模型没有返回有效结果。');
-    custom = { frames, memory, output:result.output, latency_ms:result.latency_ms };
+    custom = { frames, memory, foregroundHistory,output:result.output, latency_ms:result.latency_ms };
     mode = 'results';
     renderCase();
     el('editor').close();
@@ -332,7 +387,7 @@ async function predict() {
     el('editError').hidden = false;
   } finally {
     pending = false;
-    for (const id of ['run','restore','close','raw']) el(id).disabled = false;
+    for (const id of controls) el(id).disabled = false;
     el('runText').textContent = '运行预测';
   }
 }
@@ -355,14 +410,18 @@ document.addEventListener('keydown', e => {
 });
 for (const button of document.querySelectorAll('.view')) button.onclick = () => setView(button.dataset.target);
 el('edit').onclick = () => {
-  el('raw').value = JSON.stringify(current().frames,null,2);
-  el('editError').hidden = true;
+  const {frames,memory,foregroundHistory}=current();
+  el('raw').value = JSON.stringify(custom?{frames,memory,foregroundHistory}:frames,null,2);
+  clearPreview();
   el('editor').showModal();
 };
 el('close').onclick = () => el('editor').close();
 el('editor').oncancel = e => { if (pending) e.preventDefault(); };
-el('restore').onclick = () => { el('raw').value = JSON.stringify(original().frames,null,2); el('editError').hidden = true; };
-el('run').onclick = predict;
+el('raw').oninput=clearPreview;
+el('restore').onclick = () => { el('raw').value = JSON.stringify(original().frames,null,2); clearPreview(); };
+el('example').onclick = () => predict('example');
+el('quick').onclick = () => predict('local');
+el('run').onclick = () => predict('full');
 el('reset').onclick = () => { custom = null; renderCase(); };
 el('copy').onclick = async () => {
   try {

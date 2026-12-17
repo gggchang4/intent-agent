@@ -3,7 +3,8 @@ import {connect,apps} from '../bridge.mjs';
 import {screen,makeFrame,planTarget,tapFact,ts,visible} from '../probe.mjs';
 import {plan as initial} from '../memory/plan.mjs';
 import {plan as feedback} from '../feedback/plan.mjs';
-import {measure,done} from './measure.mjs';
+import {withDevice} from './capture.mjs';
+import {measure,done,targets,finish} from './runner.mjs';
 
 // 两条“建议 → 详情 → 路线”，三条“建议 → 路线 → 筛选”。仅驱动程序读取操作计划。
 const stops=[
@@ -129,15 +130,14 @@ async function one(d,o,n){
 }
 
 const validation=process.argv.includes('--validation');
-const ids=process.argv.length>2?process.argv.slice(2).filter(x=>x!=='--validation'):['1','2','3','4','5'];
+const ids=process.argv.length>2?targets:['1','2','3','4','5'];
 if(ids.some(id=>!/^\d+$/.test(id)||!stops[Number(id)-1]||String(Number(id))!==id||validation!==(Number(id)>5)))throw Error('主测 1 至 5，复测 6 至 9');
 const remaining=ids.filter(id=>!done('hm-'+id+'-2'));
 if(remaining.length){
-  const d=connect();
-  try{
+  await withDevice(connect(),async d=>{
     let o=await d.observe();
     for(const id of new Set(remaining))o=await one(d,o,Number(id));
     if(panel(o)){await d.act('back');o=await d.observe(350)}
     if(map(o))await d.act('home');
-  }finally{d.close()}
+  },finish);
 }

@@ -1,7 +1,8 @@
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
-import { predict } from './engine.mjs';
+import { predict,forecast,engineVersion } from './engine.mjs';
+import { toAgent2 } from './agent2.mjs';
 
 const host = '127.0.0.1';
 const maxBytes = 64_000;
@@ -20,8 +21,9 @@ const files = new Map([
   ['/joint', report('../evaluation/joint.html')],
   ['/joint.html', report('../evaluation/joint.html')],
   ['/next.html', report('../evaluation/next.html')],
-  ['/api/report', {file:'results/report-v5.json', fallback:'results/report-v4.json'}],
-  ['/api/holdout', {file:'results/holdout-v5.json', fallback:'results/holdout-v4.json'}],
+  ['/api/report', {file:'results/report-v'+engineVersion+'.json', fallback:'results/report-v6.json'}],
+  ['/api/holdout', {file:'results/holdout-v'+engineVersion+'.json', fallback:'results/holdout-v6.json'}],
+  ['/api/transition-example', {file:'../doc/agent1-transition.example.json'}],
   ['/api/first', {file:'results/first-run.json'}]
 ]);
 
@@ -80,14 +82,15 @@ export function createDemoServer(runPrediction = predict) {
         return send(404, {error:'未找到本地报告或文件'});
       }
     }
-    if (req.method !== 'POST' || path !== '/api/predict')
+    const local=path==='/api/forecast';
+    if (req.method !== 'POST' || (!local && path !== '/api/predict'))
       return send(404, {error:'未找到接口'});
     const mime = req.headers['content-type']?.split(';', 1)[0].trim().toLowerCase();
     if (req.headers.origin !== origin || mime !== 'application/json')
       return send(403, {error:'请通过本地工作台提交'});
 
     const rejectBusy = () => send(429, {error:'已有推理请求，请稍后再试'});
-    if (busy) return rejectBusy();
+    if (!local && busy) return rejectBusy();
     try {
       const text = await readBody(req);
       if (text === null) {
@@ -95,12 +98,19 @@ export function createDemoServer(runPrediction = predict) {
         return send(413, {error:'轨迹过长，请选择较短的交互片段'});
       }
       const body = JSON.parse(text);
+      const options={asOf:body.asOf};
+      if(body.foregroundHistory!==undefined)options.foregroundHistory=body.foregroundHistory;
+      const includeAgent2 = new URLSearchParams(req.url.slice(path.length)).has('include', 'agent2');
+      const respond = result => send(200, includeAgent2
+        ? {...result, agent2:toAgent2(local ? result : result.output)}
+        : result);
+      if (local) return respond(forecast(body.frames, options));
       // 上传期间不占推理名额，读完后重新检查，只有占用者能释放。
       if (busy) return rejectBusy();
       busy = true;
       try {
-        const result = await runPrediction(body.frames, body.memory ?? [], undefined, {asOf:body.asOf});
-        return send(200, result);
+        const result = await runPrediction(body.frames, body.memory ?? [], undefined, options);
+        return respond(result);
       } finally {
         busy = false;
       }

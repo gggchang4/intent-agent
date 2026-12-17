@@ -35,6 +35,33 @@ test('注入完全不同的评分信息不能改变模型输入',async()=>{
   assert.deepEqual(captured[0],captured[1]);
 });
 
+test('旧工作台只收到可见帧和筛选后的记忆，已排序的结果禁止再次转发', async t => {
+  const env = process.env;
+  t.after(() => { process.env = env; });
+  process.env = {...env, DEEPSEEK_API_KEY:'', AGENT1_REUSE_V1:'1'};
+  const {frames, memory} = structuredClone(byId('group-share'));
+  for (const f of frames) Object.assign(f.context, {user_ref:'private', personalization:false});
+  const asOf = frames.at(-2).available_at;
+  const ctx = prepare(frames, memory, {asOf});
+  const proposal = {task:null, intent:null, actions:[]};
+  const raw = assembleBase(ctx, proposal);
+  const relay = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, 'http://127.0.0.1:8765/api/predict');
+    const sent = JSON.parse(options.body);
+    assert.deepEqual(sent.memory, memory.filter(m => m.source === 'ui_transition'));
+    assert.deepEqual(sent.frames.map(f => f.seq), ctx.prefix.map(f => f.seq));
+    assert.ok(sent.frames.length < frames.length);
+    for (const {context} of sent.frames) assert.ok(!('user_ref' in context || 'personalization' in context));
+    return Response.json({output:raw, model:'offline'});
+  });
+  const result = await predict(frames, memory, undefined, {asOf});
+  assert.deepEqual(result.output, assemble(ctx, proposal));
+  raw.basis = {};
+  await assert.rejects(predict(frames, memory, undefined, {asOf}), /上游已是新版/);
+  assert.equal(relay.mock.callCount(), 2);
+  assert.equal(frames[0].context.user_ref, 'private');
+});
+
 test('同一轨迹只有匹配的个人历史不同，日历入口不引用群聊习惯',()=>{
   const a=context('group-share').payload, b=context('group-route').payload;
   assert.deepEqual(a.trajectory,b.trajectory);
@@ -104,7 +131,9 @@ test('同名按钮必须选对目标，超时和误操作独立计分',()=>{
   const target=c.gold.action.target_id;
   const candidate=context(c.id).options.find(x=>x.key===target);
   const choices=context(c.id).options.filter(x=>x.label===candidate.label && x.key!==target);
-  c.output={observed:{view:'w1:v2',foreground_app_id:'app_ship'},current_task:null,user_intents:[],
+  const {schema_version,session,through_seq,revision,prediction_status}=c.output;
+  c.output={schema_version,session,through_seq,revision,prediction_status,
+    observed:{view:'w1:v2',foreground_app_id:'app_ship'},current_task:null,user_intents:[],
     next_actions:[choices[0],candidate],next_tasks:[]};
   c.latency_ms=1;
   assert.equal(score(c).action,false);
