@@ -1,0 +1,756 @@
+{
+  "id": "hv-2-sort",
+  "scene": "视频结果排序",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "b8c43d82-3ee1-4289-b4d7-83089693c0cb",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:44:00.365Z",
+      "available_at": "2026-12-16T10:44:03.769Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "草原纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "84902a0534",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "草原纪录片"
+          },
+          "e2": {
+            "type": "视频关键词",
+            "name": "草原纪录片小女孩"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k31": {
+            "label": "草原纪录片小女孩",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e2"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "b8c43d82-3ee1-4289-b4d7-83089693c0cb",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:44:03.895Z",
+      "available_at": "2026-12-16T10:44:07.146Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "region": "草原纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "84902a0534",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "47e4162e5d",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "草原纪录片"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "【官方正版授权】纪录片《东非大草原》"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "【央视/纪录片】野蛮国度【全两季】"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "【自然传奇】五狮联盟的完整一生！从顽皮幼狮到草原霸"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "走进内蒙古呼伦贝尔深处，体验牧民和猎民一天的生活"
+          },
+          "e6": {
+            "type": "视频",
+            "name": "【中文字幕】《蒙古牧马人》纪录片"
+          },
+          "e7": {
+            "type": "视频",
+            "name": "天苍苍野茫茫，中国人传唱1500年的草原现在是什么"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k187": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k189": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k191": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k193": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "【官方正版授权】纪录片《东非大草原》",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k83": {
+            "label": "【央视/纪录片】野蛮国度【全两季】",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k108": {
+            "label": "【自然传奇】五狮联盟的完整一生！从顽皮幼狮到草原霸",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k133": {
+            "label": "走进内蒙古呼伦贝尔深处，体验牧民和猎民一天的生活",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          },
+          "k158": {
+            "label": "【中文字幕】《蒙古牧马人》纪录片",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e6"
+          },
+          "k182": {
+            "label": "天苍苍野茫茫，中国人传唱1500年的草原现在是什么",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e7"
+          }
+        },
+        "visible_order": [
+          "k58",
+          "k83",
+          "k108",
+          "k133",
+          "k158",
+          "k182"
+        ]
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "observed_at": "2026-12-16T10:44:07.146Z",
+  "actual": {
+    "type": "tap",
+    "target_id": "k189",
+    "label": "新发布",
+    "region": "草原纪录片",
+    "app_id": "yylx.danmaku.bili",
+    "window": "bili_main",
+    "view": "47e4162e5d",
+    "match": "hdc_tree"
+  },
+  "input_hash": "80145665b2fa249e2a1fa6f012213a8f1d9790986e07442b1a74b5d7b11a1def",
+  "predicted_at": "2026-12-16T10:44:07.939Z",
+  "model": "deepseek-flash",
+  "model_ms": 786,
+  "raw": {
+    "schema_version": 1,
+    "session": "b8c43d82-3ee1-4289-b4d7-83089693c0cb",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:07.146Z",
+    "prediction_status": "ranked",
+    "summary": "搜索草原纪录片后停留在结果页，预测将打开一部相关纪录片。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:47e4162e5d",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 草原纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 草原纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开一部草原纪录片观看",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开一部草原纪录片观看",
+      "object": {
+        "type": "视频",
+        "name": "【官方正版授权】纪录片《东非大草原》",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“草原纪录片”并进入视频搜索结果，下一步最可能点击相关视频开始观看。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "【官方正版授权】纪录片《东非大草原》",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "【央视/纪录片】野蛮国度【全两季】",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k108",
+        "label": "【自然传奇】五狮联盟的完整一生！从顽皮幼狮到草原霸",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "b8c43d82-3ee1-4289-b4d7-83089693c0cb",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:07.146Z",
+    "prediction_status": "ranked",
+    "summary": "在“草原纪录片”的搜索结果中挑选视频，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:47e4162e5d",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 草原纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 草原纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“草原纪录片”的搜索结果中挑选视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“草原纪录片”的搜索结果中挑选视频",
+      "object": {
+        "name": "草原纪录片",
+        "type": "搜索词",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k189",
+        "operation": "filter",
+        "label": "新发布",
+        "support": 9,
+        "total": 21,
+        "id": "habit_EA28Srb-wNfoxn8zvyYq524F",
+        "source": "personal_L3",
+        "recent_share": 0.6506
+      },
+      {
+        "key": "k191",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 21,
+        "id": "habit_K7rkFc4mqEUjmDSCShAD_ufN",
+        "source": "personal_L3",
+        "recent_share": 0.2024
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "观看与“草原纪录片”相关的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k189",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "搜索结果按“新发布”重新排序",
+        "memory_refs": [
+          "habit_EA28Srb-wNfoxn8zvyYq524F"
+        ],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "【官方正版授权】纪录片《东非大草原》",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k191",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_K7rkFc4mqEUjmDSCShAD_ufN"
+        ],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "recent_habit",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "b8c43d82-3ee1-4289-b4d7-83089693c0cb",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:07.146Z",
+    "prediction_status": "ranked",
+    "summary": "在“草原纪录片”的搜索结果中挑选视频，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:47e4162e5d",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 草原纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 草原纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“草原纪录片”的搜索结果中挑选视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“草原纪录片”的搜索结果中挑选视频",
+      "object": {
+        "name": "草原纪录片",
+        "type": "搜索词",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k189",
+        "operation": "filter",
+        "label": "新发布",
+        "support": 9,
+        "total": 21,
+        "id": "habit_EA28Srb-wNfoxn8zvyYq524F",
+        "source": "personal_L3",
+        "recent_share": 0.6506
+      },
+      {
+        "key": "k191",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 21,
+        "id": "habit_K7rkFc4mqEUjmDSCShAD_ufN",
+        "source": "personal_L3",
+        "recent_share": 0.2024
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "观看与“草原纪录片”相关的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k189",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "搜索结果按“新发布”重新排序",
+        "memory_refs": [
+          "habit_EA28Srb-wNfoxn8zvyYq524F"
+        ],
+        "rank": 1,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "【官方正版授权】纪录片《东非大草原》",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k191",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_K7rkFc4mqEUjmDSCShAD_ufN"
+        ],
+        "rank": 3,
+        "behavior_type": "filter"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "recent_habit",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "filter",
+      "basis": "recent_habit",
+      "specificity": "ranked",
+      "label": "筛选或排序",
+      "action_ids": [
+        "a_local",
+        "a_backup"
+      ]
+    }
+  },
+  "audit": {
+    "tap_at": "2026-12-16T10:44:08.062Z",
+    "verified_at": "2026-12-16T10:44:11.080Z",
+    "verified": true,
+    "receipt_id": "70a9d03eab83480ca32b76e38c269900",
+    "execution_status": "succeeded",
+    "proof": "同一搜索词下，排序前后前三张卡片发生变化",
+    "tree_ms": 1762
+  },
+  "scores": {
+    "before": {
+      "rank": 1,
+      "behavior": true
+    },
+    "after": {
+      "rank": 1,
+      "behavior": true
+    }
+  },
+  "gold_behavior": "filter"
+}

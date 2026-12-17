@@ -1,0 +1,5155 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 1 · 真机预测验证</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6f8;color:#183245;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1020px,94%);margin:40px auto}p{margin:10px 0;color:#526779}h1,h2{margin:0}h1{font-size:30px}h2{font-size:19px}
+small,.head{color:#617687;font-size:13px;font-weight:400}article,.metrics{border:1px solid #dde6ea;background:white;border-radius:14px;padding:22px;margin:18px 0}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;color:#526779}
+strong{display:block;font-size:29px;color:#113a51}header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+.line{display:grid;grid-template-columns:12% 37% 51%;padding:7px;border-bottom:1px solid #e7edef;overflow-wrap:anywhere}
+.head{background:#f4f8fa}.good{color:#067360}.miss{color:#a14713}.summary{color:#183245}
+summary{cursor:pointer;padding:4px 0;color:#1364a3}pre{background:#142d40;color:#e6f1fa;white-space:pre-wrap;overflow-wrap:anywhere;max-height:480px;overflow:auto;padding:16px;border-radius:8px;font:13px/1.55 monospace}
+a{color:#09629a;text-underline-offset:3px}code{font-size:.95em}h1{margin-bottom:16px}h2 small{white-space:nowrap}
+.metrics{margin:9px 0 15px;text-align:center;padding:17px 12px}.metrics div:last-child strong{color:#067360}
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:15px}.panels section{background:white;padding:18px 22px;border-radius:14px;border:1px solid #dde6ea}
+.panels p{margin:6px 0 0}.panels b{color:#183245}.insight{border-left:4px solid #147780;padding:6px 15px;color:#183245;margin:17px 0}
+.method{margin-bottom:20px}article{scroll-margin:15px}article:target{border-color:#147780}
+@media(max-width:740px){main{margin:16px auto}.metrics{grid-template-columns:repeat(2,1fr)}.metrics div:last-child{grid-column:1/-1;display:flex;justify-content:center;gap:12px;align-items:center;border-top:1px solid #e7edef;padding-top:10px}
+.panels{grid-template-columns:1fr;gap:10px}.panels section,article,.metrics{padding:13px}body{font-size:14px}.line{grid-template-columns:16% 35% 49%;padding:6px 0}.line span{padding-right:3px}h1{font-size:25px}h2{font-size:17px}strong{font-size:24px}}
+</style>
+<main><small>2026.12.16　·　PLR-AL30　·　HarmonyOS 6.1　·　USB / HDC　·　deepseek-flash</small>
+<h1>Agent 1 真机预测验证</h1>
+<header><h2>主组 · 高德地图、哔哩哔哩</h2><small>9 次已确认点击</small></header>
+<section class="metrics">
+<div>当前任务<strong>100%</strong><small>9 / 9</small></div><div>首选意图<strong>67%</strong><small>6 / 9</small></div><div>点击 Top 1<strong>56%</strong><small>5 / 9</small></div><div>点击 Top 3<strong>67%</strong><small>6 / 9</small></div><div>及时 Top 1<strong>56%</strong><small>5 / 9</small></div>
+</section>
+<div class="panels">
+<section>
+<h2>全部点击 <small>· 12 次</small></h2>
+<p>Top 1 <b>7 / 12</b>　Top 3 <b>8 / 12</b>　及时 Top 1 <b>6 / 12</b></p>
+<p>3 次返回晚于发起点击，其中 1 次 Top 1 命中。</p>
+<p>耗时中位数　采集 <b>2345 ms</b> · 推理 <b>1117 ms</b></p>
+</section>
+<section>
+<h2>词表外 · 时钟 <small>· 3 次</small></h2>
+<p>任务与意图均回退到 <code>other</code> <b>3 / 3</b></p>
+<p>点击 Top 1 <b>2 / 3</b>　及时 Top 1 <b>1 / 3</b></p>
+<p>时钟标签超出当前词表，单独考察回退和点击预测。</p>
+</section>
+</div>
+<p class="insight"><b>任务切换</b>　<a href="#sample-02">#02</a> 的“路线”排在第 1 位，<a href="#sample-10">#10</a> 的“路线”排在第 2 位。实际均进入路线规划，模型均未预告任务切换（<code>next_tasks</code> 为空）。</p>
+<p><b>时延</b>　“及时”从发起推理算到脚本发起点击，未包括采集。按每条记录的采集与推理用时相加，只有 1 / 12 次能在 2 秒内完成两步。此估算包含 USB 工具开销，未测端侧常驻服务。</p>
+<p>半自动脚本提供任务和意图标签，未采集真人意图，结果无法代表无提示的自然行为。</p>
+<details class="method"><summary>输入与评分口径</summary>
+<p>页面名称和候选控件由人工适配的白名单规则从控件树构建。模型只接收本次点击前的会话轨迹，未提供脚本预设目标、个人历史或长期记忆。</p>
+<p>四段脚本分别覆盖景点详情查路线、视频搜索与排序、时钟标签切换、从搜索建议直接查路线。同一段中的点击有关联。脚本从发起推理起预设等待 0.8 至 2.2 秒，独立发起点击，随后回读页面。</p>
+<p>任务阶段未单独计分。主组的搜索建议、视频列表和交通方案均被标为 results，景点详情被标为 details。时钟页均为 other。</p>
+<p>任务与首选意图按类别匹配。点击须匹配应用、页面、对象与控件。提前量为发起点击时间减去推理返回时间，不包含手机响应耗时。</p>
+<p>只统计页面变化已确认的样本，接口错误按未命中计。推理耗时按 12 次有效返回计算。</p></details>
+<header><h2>逐次验证</h2><small>已确认 12 / 12 次 · 接口错误 0 次</small></header>
+<article id="sample-01">
+    <header><h2><small>#01</small> 高德 · 搜索后选择景点</h2>
+    <b class="good">Top 1 及时命中</b></header>
+    <p>搜索建议 · 12 个候选控件 · 采集 2369 ms · 推理 1564 ms · 等待 2009 ms · 提前 445 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>查找地点</span><span class="good">查找地点</span></div>
+    <div class="line"><b>意图</b>
+    <span>查询路线</span><span class="miss">其他</span></div>
+    <div class="line"><b>操作</b><span>点击 故宫博物院 <small>k79</small><br><small>故宫博物院</small></span>
+    <span><span class="good">1. 点击 故宫博物院 <small>k79</small></span><br><span class="">2. 点击 搜索 <small>k60</small></span><br><span class="">3. 点击 路线 <small>k105</small></span></span></div>
+    <p class="summary">用户正在高德搜索故宫博物院，建议列表已显示该地点，预计点击主地点查看详情。</p>
+    <p><b>HDC 已核验</b>　景点详情出现分享、门票和路线
+    
+    </p>
+    <details><summary>输入 · 1 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-map",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:06:16.529Z",
+      "available_at": "2026-12-16T09:06:16.530Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "search",
+        "type": "edit",
+        "target_id": "input",
+        "label": "查找地点",
+        "region": "故宫博物院",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "24bc6fc37e",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "故宫博物院"
+          },
+          "e2": {
+            "type": "地点",
+            "name": "故宫博物院-午门"
+          },
+          "e3": {
+            "type": "地点",
+            "name": "故宫博物院-神武门"
+          },
+          "e4": {
+            "type": "地点",
+            "name": "故宫博物院附近酒店"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k79": {
+            "label": "故宫博物院",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k98": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k105": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          },
+          "k173": {
+            "label": "故宫博物院-午门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e2"
+          },
+          "k187": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e2"
+          },
+          "k194": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e2"
+          },
+          "k206": {
+            "label": "故宫博物院-神武门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e3"
+          },
+          "k220": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e3"
+          },
+          "k227": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e3"
+          },
+          "k239": {
+            "label": "故宫博物院附近酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-map",
+  "through_seq": 1,
+  "revision": 0,
+  "as_of": "2026-12-16T09:06:16.530Z",
+  "prediction_status": "ranked",
+  "summary": "用户正在高德搜索故宫博物院，建议列表已显示该地点，预计点击主地点查看详情。",
+  "observed": {
+    "foreground_app_id": "com.amap.hmapp",
+    "location_type": null,
+    "ongoing": null,
+    "view": "map_main:24bc6fc37e",
+    "page": "搜索建议",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "com.amap.hmapp",
+        "kind": "edit",
+        "fact": "查找地点 · 故宫博物院 · 当前页面为搜索建议"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "查找故宫博物院的位置信息",
+    "interaction": "edit",
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t1",
+    "task_type": "place_lookup",
+    "app_id": "com.amap.hmapp",
+    "app": "高德地图",
+    "goal": "查找故宫博物院的位置信息",
+    "object": {
+      "type": "地点",
+      "name": "故宫博物院",
+      "id": "obj_1"
+    },
+    "stage": "results",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      1
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "用户刚输入“故宫博物院”，搜索建议中已出现对应地点，下一步最可能打开该地点查看详情。",
+      "object_id": "obj_1",
+      "evidence": [
+        1
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": null,
+      "rank": 1,
+      "intent_type": "other"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "type": "tap",
+      "target_id": "k79",
+      "label": "故宫博物院",
+      "operation": "open_place",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [
+        "i1"
+      ],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 1
+    },
+    {
+      "id": "a2",
+      "type": "tap",
+      "target_id": "k60",
+      "label": "搜索",
+      "operation": "search",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 2
+    },
+    {
+      "id": "a3",
+      "type": "tap",
+      "target_id": "k105",
+      "label": "路线",
+      "operation": "view_routes",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 3
+    }
+  ],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "01-map-select",
+  "receipt_id": "b0ffd16283f946f6853a9fd979028942",
+  "target_id": "k79",
+  "postcondition": "景点详情出现分享、门票和路线",
+  "frame_sha256": "1d28eb9b78cdb4fd35d6196c5cfceb20625f3b49028ede3062ca22708a1380d6",
+  "hdc_action_ms": 409,
+  "observed_after_ms": 3864
+}</pre></details>
+  </article><article id="sample-02">
+    <header><h2><small>#02</small> 高德 · 从景点详情查看路线</h2>
+    <b class="good">Top 1 及时命中</b></header>
+    <p>景点详情 · 12 个候选控件 · 采集 2781 ms · 推理 1073 ms · 等待 1811 ms · 提前 737 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>查找地点</span><span class="good">查找地点</span></div>
+    <div class="line"><b>意图</b>
+    <span>查询路线</span><span class="miss">其他</span></div>
+    <div class="line"><b>操作</b><span>点击 路线 <small>k707</small><br><small>故宫博物院</small></span>
+    <span><span class="good">1. 点击 路线 <small>k707</small></span><br><span class="">2. 点击 分享 <small>k686</small></span><br><span class="">3. 点击 导航 <small>k701</small></span></span></div>
+    <p class="summary">用户已进入故宫博物院详情页，下一步可能查看路线或分享，但证据不足。</p>
+    <p><b>HDC 已核验</b>　出现驾车方案和公共交通选项
+    
+    </p>
+    <details><summary>输入 · 2 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-map",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:06:16.529Z",
+      "available_at": "2026-12-16T09:06:16.530Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "search",
+        "type": "edit",
+        "target_id": "input",
+        "label": "查找地点",
+        "region": "故宫博物院",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "24bc6fc37e",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "故宫博物院"
+          },
+          "e2": {
+            "type": "地点",
+            "name": "故宫博物院-午门"
+          },
+          "e3": {
+            "type": "地点",
+            "name": "故宫博物院-神武门"
+          },
+          "e4": {
+            "type": "地点",
+            "name": "故宫博物院附近酒店"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k79": {
+            "label": "故宫博物院",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k98": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k105": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          },
+          "k173": {
+            "label": "故宫博物院-午门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e2"
+          },
+          "k187": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e2"
+          },
+          "k194": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e2"
+          },
+          "k206": {
+            "label": "故宫博物院-神武门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e3"
+          },
+          "k220": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e3"
+          },
+          "k227": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e3"
+          },
+          "k239": {
+            "label": "故宫博物院附近酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-map",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:06:18.541Z",
+      "available_at": "2026-12-16T09:06:51.857Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k79",
+        "label": "故宫博物院",
+        "region": "故宫博物院",
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "24bc6fc37e",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "7742983c04",
+        "page": "景点详情",
+        "entities": {
+          "e1": {
+            "type": "景点",
+            "name": "故宫博物院"
+          }
+        },
+        "targets": {
+          "k133": {
+            "label": "酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "hotel_search",
+            "entity_ref": "e1"
+          },
+          "k144": {
+            "label": "美食",
+            "actions": [
+              "tap"
+            ],
+            "operation": "food_search",
+            "entity_ref": "e1"
+          },
+          "k155": {
+            "label": "地铁站",
+            "actions": [
+              "tap"
+            ],
+            "operation": "metro_search",
+            "entity_ref": "e1"
+          },
+          "k166": {
+            "label": "景点",
+            "actions": [
+              "tap"
+            ],
+            "operation": "attraction_search",
+            "entity_ref": "e1"
+          },
+          "k177": {
+            "label": "停车场",
+            "actions": [
+              "tap"
+            ],
+            "operation": "parking_search",
+            "entity_ref": "e1"
+          },
+          "k414": {
+            "label": "电话",
+            "actions": [
+              "tap"
+            ],
+            "operation": "call_store",
+            "entity_ref": "e1"
+          },
+          "k482": {
+            "label": "门票",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tickets",
+            "entity_ref": "e1"
+          },
+          "k669": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k686": {
+            "label": "分享",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_share_panel",
+            "entity_ref": "e1"
+          },
+          "k694": {
+            "label": "酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "hotel_search",
+            "entity_ref": "e1"
+          },
+          "k701": {
+            "label": "导航",
+            "actions": [
+              "tap"
+            ],
+            "operation": "start_navigation",
+            "entity_ref": "e1"
+          },
+          "k707": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-map",
+  "through_seq": 2,
+  "revision": 0,
+  "as_of": "2026-12-16T09:06:51.857Z",
+  "prediction_status": "ranked",
+  "summary": "用户已进入故宫博物院详情页，下一步可能查看路线或分享，但证据不足。",
+  "observed": {
+    "foreground_app_id": "com.amap.hmapp",
+    "location_type": null,
+    "ongoing": null,
+    "view": "map_main:7742983c04",
+    "page": "景点详情",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "com.amap.hmapp",
+        "kind": "edit",
+        "fact": "查找地点 · 故宫博物院 · 当前页面为搜索建议"
+      },
+      {
+        "seq": 2,
+        "app_id": "com.amap.hmapp",
+        "kind": "tap",
+        "fact": "故宫博物院 · 故宫博物院 · 当前页面为景点详情"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "查看故宫博物院景点详情",
+    "interaction": "tap",
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t1",
+    "task_type": "place_lookup",
+    "app_id": "com.amap.hmapp",
+    "app": "高德地图",
+    "goal": "查看故宫博物院景点详情",
+    "object": {
+      "type": "景点",
+      "name": "故宫博物院",
+      "id": "obj_1"
+    },
+    "stage": "details",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      1,
+      2
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "用户搜索并点开故宫博物院，当前停留在景点详情页，尚无进一步操作信号。",
+      "object_id": "obj_1",
+      "evidence": [
+        1,
+        2
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": null,
+      "rank": 1,
+      "intent_type": "other"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "type": "tap",
+      "target_id": "k707",
+      "label": "路线",
+      "operation": "view_routes",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [
+        "i1"
+      ],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 1
+    },
+    {
+      "id": "a2",
+      "type": "tap",
+      "target_id": "k686",
+      "label": "分享",
+      "operation": "open_share_panel",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 2
+    },
+    {
+      "id": "a3",
+      "type": "tap",
+      "target_id": "k701",
+      "label": "导航",
+      "operation": "start_navigation",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 3
+    }
+  ],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "02-map-route",
+  "receipt_id": "7e362f132fa449a3862a75056082e16f",
+  "target_id": "k707",
+  "postcondition": "出现驾车方案和公共交通选项",
+  "frame_sha256": "b700c5c19d46c4a4933b96cdf7add7ee95d58a0f120f8ffe15c0f18d9bf14e9e",
+  "hdc_action_ms": 365,
+  "observed_after_ms": 3028
+}</pre></details>
+  </article><article id="sample-03">
+    <header><h2><small>#03</small> 高德 · 比较公共交通方案</h2>
+    <b class="miss">Top 3 未命中</b></header>
+    <p>路线规划 · 驾车方案 · 12 个候选控件 · 采集 2511 ms · 推理 1334 ms · 等待 1610 ms · 提前 276 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>规划路线</span><span class="good">规划路线</span></div>
+    <div class="line"><b>意图</b>
+    <span>查询路线</span><span class="good">查询路线</span></div>
+    <div class="line"><b>操作</b><span>点击 公共交通 <small>k140</small><br><small>故宫博物院</small></span>
+    <span><span class="">1. 点击 开始导航 <small>k375</small></span><br><span class="">2. 点击 时间短 <small>k280</small></span><br><span class="">3. 点击 详情 <small>k341</small></span></span></div>
+    <p class="summary">用户正在查看故宫博物院的驾车路线，可能继续查看路线详情或开始导航。</p>
+    <p><b>HDC 已核验</b>　出现公交换乘方案，驾车导航入口消失
+    
+    </p>
+    <details><summary>输入 · 3 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-map",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:06:16.529Z",
+      "available_at": "2026-12-16T09:06:16.530Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "search",
+        "type": "edit",
+        "target_id": "input",
+        "label": "查找地点",
+        "region": "故宫博物院",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "24bc6fc37e",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "故宫博物院"
+          },
+          "e2": {
+            "type": "地点",
+            "name": "故宫博物院-午门"
+          },
+          "e3": {
+            "type": "地点",
+            "name": "故宫博物院-神武门"
+          },
+          "e4": {
+            "type": "地点",
+            "name": "故宫博物院附近酒店"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k79": {
+            "label": "故宫博物院",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k98": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k105": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          },
+          "k173": {
+            "label": "故宫博物院-午门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e2"
+          },
+          "k187": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e2"
+          },
+          "k194": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e2"
+          },
+          "k206": {
+            "label": "故宫博物院-神武门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e3"
+          },
+          "k220": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e3"
+          },
+          "k227": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e3"
+          },
+          "k239": {
+            "label": "故宫博物院附近酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-map",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:06:18.541Z",
+      "available_at": "2026-12-16T09:06:51.857Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k79",
+        "label": "故宫博物院",
+        "region": "故宫博物院",
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "24bc6fc37e",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "7742983c04",
+        "page": "景点详情",
+        "entities": {
+          "e1": {
+            "type": "景点",
+            "name": "故宫博物院"
+          }
+        },
+        "targets": {
+          "k133": {
+            "label": "酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "hotel_search",
+            "entity_ref": "e1"
+          },
+          "k144": {
+            "label": "美食",
+            "actions": [
+              "tap"
+            ],
+            "operation": "food_search",
+            "entity_ref": "e1"
+          },
+          "k155": {
+            "label": "地铁站",
+            "actions": [
+              "tap"
+            ],
+            "operation": "metro_search",
+            "entity_ref": "e1"
+          },
+          "k166": {
+            "label": "景点",
+            "actions": [
+              "tap"
+            ],
+            "operation": "attraction_search",
+            "entity_ref": "e1"
+          },
+          "k177": {
+            "label": "停车场",
+            "actions": [
+              "tap"
+            ],
+            "operation": "parking_search",
+            "entity_ref": "e1"
+          },
+          "k414": {
+            "label": "电话",
+            "actions": [
+              "tap"
+            ],
+            "operation": "call_store",
+            "entity_ref": "e1"
+          },
+          "k482": {
+            "label": "门票",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tickets",
+            "entity_ref": "e1"
+          },
+          "k669": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k686": {
+            "label": "分享",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_share_panel",
+            "entity_ref": "e1"
+          },
+          "k694": {
+            "label": "酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "hotel_search",
+            "entity_ref": "e1"
+          },
+          "k701": {
+            "label": "导航",
+            "actions": [
+              "tap"
+            ],
+            "operation": "start_navigation",
+            "entity_ref": "e1"
+          },
+          "k707": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-map",
+      "seq": 3,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:06:53.670Z",
+      "available_at": "2026-12-16T09:07:29.959Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k707",
+        "label": "路线",
+        "region": "故宫博物院",
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "7742983c04",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "fc92a66871",
+        "page": "路线规划 · 驾车方案",
+        "entities": {
+          "e1": {
+            "type": "路线目的地",
+            "name": "故宫博物院"
+          }
+        },
+        "targets": {
+          "k117": {
+            "label": "驾车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k126": {
+            "label": "打车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k133": {
+            "label": "顺风车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k140": {
+            "label": "公共交通",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k222": {
+            "label": "更多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k280": {
+            "label": "时间短",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k336": {
+            "label": "景点信息",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k341": {
+            "label": "详情",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k357": {
+            "label": "随时问我",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k364": {
+            "label": "未来用时",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k371": {
+            "label": "更多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k375": {
+            "label": "开始导航",
+            "actions": [
+              "tap"
+            ],
+            "operation": "start_navigation",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-map",
+  "through_seq": 3,
+  "revision": 0,
+  "as_of": "2026-12-16T09:07:29.959Z",
+  "prediction_status": "ranked",
+  "summary": "用户正在查看故宫博物院的驾车路线，可能继续查看路线详情或开始导航。",
+  "observed": {
+    "foreground_app_id": "com.amap.hmapp",
+    "location_type": null,
+    "ongoing": null,
+    "view": "map_main:fc92a66871",
+    "page": "路线规划 · 驾车方案",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "com.amap.hmapp",
+        "kind": "edit",
+        "fact": "查找地点 · 故宫博物院 · 当前页面为搜索建议"
+      },
+      {
+        "seq": 2,
+        "app_id": "com.amap.hmapp",
+        "kind": "tap",
+        "fact": "故宫博物院 · 故宫博物院 · 当前页面为景点详情"
+      },
+      {
+        "seq": 3,
+        "app_id": "com.amap.hmapp",
+        "kind": "tap",
+        "fact": "路线 · 故宫博物院 · 当前页面为路线规划 · 驾车方案"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "查看前往故宫博物院的驾车路线方案",
+    "interaction": "tap",
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t3",
+    "task_type": "route_planning",
+    "app_id": "com.amap.hmapp",
+    "app": "高德地图",
+    "goal": "查看前往故宫博物院的驾车路线方案",
+    "object": {
+      "type": "路线目的地",
+      "name": "故宫博物院",
+      "id": "obj_1"
+    },
+    "stage": "results",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      3
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "用户已搜索并打开故宫博物院详情，随后进入路线规划的驾车方案页，当前目的地为故宫博物院，下一步更可能查看或调整驾车路线。",
+      "object_id": "obj_1",
+      "evidence": [
+        1,
+        2,
+        3
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": "route_options_shown",
+      "rank": 1,
+      "intent_type": "check_route"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "type": "tap",
+      "target_id": "k375",
+      "label": "开始导航",
+      "operation": "start_navigation",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [
+        "i1"
+      ],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 1
+    },
+    {
+      "id": "a2",
+      "type": "tap",
+      "target_id": "k280",
+      "label": "时间短",
+      "operation": "route_option",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 2
+    },
+    {
+      "id": "a3",
+      "type": "tap",
+      "target_id": "k341",
+      "label": "详情",
+      "operation": "route_option",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 3
+    }
+  ],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "03-map-transit",
+  "receipt_id": "598020aab9f74bd6b6e0ffc20fb08bc1",
+  "target_id": "k140",
+  "postcondition": "出现公交换乘方案，驾车导航入口消失",
+  "frame_sha256": "df316e43bb028101e6676a2f2d8bd73270d7cc97f5bef21a0e250f388ccbd10d",
+  "hdc_action_ms": 427,
+  "observed_after_ms": 3175
+}</pre></details>
+  </article><article id="sample-04">
+    <header><h2><small>#04</small> 哔哩哔哩 · 输入后提交搜索</h2>
+    <b class="good">Top 1 及时命中</b></header>
+    <p>搜索建议 · 11 个候选控件 · 采集 2352 ms · 推理 1444 ms · 等待 1451 ms · 提前 7 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>观看视频</span><span class="good">观看视频</span></div>
+    <div class="line"><b>意图</b>
+    <span>观看视频</span><span class="good">观看视频</span></div>
+    <div class="line"><b>操作</b><span>点击 搜索 <small>k18</small><br><small>故宫纪录片</small></span>
+    <span><span class="good">1. 点击 搜索 <small>k18</small></span><br><span class="">2. 点击 故宫纪录片 <small>k26</small></span><br><span class="">3. 点击 故宫纪录片完整版 <small>k31</small></span></span></div>
+    <p class="summary">用户在视频应用搜索“故宫纪录片”，下一步可能点击搜索或同名建议，随后观看相关视频。</p>
+    <p><b>HDC 已核验</b>　出现故宫相关视频、综合分类和排序控件
+    
+    </p>
+    <details><summary>输入 · 1 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-bili",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:08:45.635Z",
+      "available_at": "2026-12-16T09:08:45.635Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "故宫纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "c60301349f",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "故宫纪录片"
+          },
+          "e2": {
+            "type": "视频关键词",
+            "name": "故宫纪录片完整版"
+          },
+          "e3": {
+            "type": "视频关键词",
+            "name": "故宫纪录片儿童"
+          },
+          "e4": {
+            "type": "视频关键词",
+            "name": "故宫纪录片主题曲"
+          },
+          "e5": {
+            "type": "视频关键词",
+            "name": "故宫纪录片100"
+          },
+          "e6": {
+            "type": "视频关键词",
+            "name": "故宫纪录片12集"
+          },
+          "e7": {
+            "type": "视频关键词",
+            "name": "故宫纪录片2005"
+          },
+          "e8": {
+            "type": "视频关键词",
+            "name": "故宫纪录片日本"
+          },
+          "e9": {
+            "type": "视频关键词",
+            "name": "故宫纪录片nhk"
+          },
+          "e10": {
+            "type": "视频关键词",
+            "name": "故宫纪录片第二集"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "故宫纪录片",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e1"
+          },
+          "k31": {
+            "label": "故宫纪录片完整版",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e2"
+          },
+          "k36": {
+            "label": "故宫纪录片儿童",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e3"
+          },
+          "k41": {
+            "label": "故宫纪录片主题曲",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e4"
+          },
+          "k46": {
+            "label": "故宫纪录片100",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e5"
+          },
+          "k51": {
+            "label": "故宫纪录片12集",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e6"
+          },
+          "k56": {
+            "label": "故宫纪录片2005",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e7"
+          },
+          "k61": {
+            "label": "故宫纪录片日本",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e8"
+          },
+          "k66": {
+            "label": "故宫纪录片nhk",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e9"
+          },
+          "k71": {
+            "label": "故宫纪录片第二集",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e10"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-bili",
+  "through_seq": 1,
+  "revision": 0,
+  "as_of": "2026-12-16T09:08:45.635Z",
+  "prediction_status": "ranked",
+  "summary": "用户在视频应用搜索“故宫纪录片”，下一步可能点击搜索或同名建议，随后观看相关视频。",
+  "observed": {
+    "foreground_app_id": "yylx.danmaku.bili",
+    "location_type": null,
+    "ongoing": null,
+    "view": "bili_main:c60301349f",
+    "page": "搜索建议",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "yylx.danmaku.bili",
+        "kind": "edit",
+        "fact": "搜索 · 故宫纪录片 · 当前页面为搜索建议"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "搜索并观看故宫纪录片",
+    "interaction": "edit",
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t1",
+    "task_type": "video_watch",
+    "app_id": "yylx.danmaku.bili",
+    "app": "哔哩哔哩",
+    "goal": "搜索并观看故宫纪录片",
+    "object": {
+      "type": "视频关键词",
+      "name": "故宫纪录片",
+      "id": "obj_1"
+    },
+    "stage": "results",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      1
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "用户已输入“故宫纪录片”，当前为搜索建议页，最可能点击搜索或同名建议以查看视频结果。",
+      "object_id": "obj_1",
+      "evidence": [
+        1
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": "playback_started",
+      "rank": 1,
+      "intent_type": "watch_video"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "type": "tap",
+      "target_id": "k18",
+      "label": "搜索",
+      "operation": "search",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [
+        "i1"
+      ],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 1
+    },
+    {
+      "id": "a2",
+      "type": "tap",
+      "target_id": "k26",
+      "label": "故宫纪录片",
+      "operation": "suggestion",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 2
+    },
+    {
+      "id": "a3",
+      "type": "tap",
+      "target_id": "k31",
+      "label": "故宫纪录片完整版",
+      "operation": "suggestion",
+      "object_id": "obj_2",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 3
+    }
+  ],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "04-bili-search",
+  "receipt_id": "be8f94d8acc14dca953b228b036e56f8",
+  "target_id": "k18",
+  "postcondition": "出现故宫相关视频、综合分类和排序控件",
+  "frame_sha256": "2a95e43e41772025b369df1ba956e643664700f0c6e5bd8a2e754da54ab9fe08",
+  "hdc_action_ms": 452,
+  "observed_after_ms": 3352
+}</pre></details>
+  </article><article id="sample-05">
+    <header><h2><small>#05</small> 哔哩哔哩 · 按播放量排序</h2>
+    <b class="miss">Top 3 未命中</b></header>
+    <p>视频搜索结果 · 18 个候选控件 · 采集 2277 ms · 推理 940 ms · 等待 2209 ms · 提前 1268 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>观看视频</span><span class="good">观看视频</span></div>
+    <div class="line"><b>意图</b>
+    <span>观看视频</span><span class="good">观看视频</span></div>
+    <div class="line"><b>操作</b><span>点击 播放多 <small>k192</small><br><small>故宫纪录片</small></span>
+    <span><span class="">1. 点击 央视大型纪录片《故宫》The Palace Mus <small>k58</small></span><br><span class="">2. 点击 故宫100 百集解说版｜第1–100集 每集原创解 <small>k83</small></span><br><span class="">3. 点击 故宫为何600年屹立不倒？其内部到底隐藏了什么秘密 <small>k144</small></span></span></div>
+    <p class="summary">用户搜索故宫纪录片后到达结果页，预测将点开央视纪录片《故宫》开始观看。</p>
+    <p><b>HDC 已核验</b>　同一查询下首条视频标题改变
+    
+    <br>复核　候选中混入同一视频的播放量、作者等重复信息行，评分保留当时的输入。</p>
+    <details><summary>输入 · 2 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-bili",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:08:45.635Z",
+      "available_at": "2026-12-16T09:08:45.635Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "故宫纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "c60301349f",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "故宫纪录片"
+          },
+          "e2": {
+            "type": "视频关键词",
+            "name": "故宫纪录片完整版"
+          },
+          "e3": {
+            "type": "视频关键词",
+            "name": "故宫纪录片儿童"
+          },
+          "e4": {
+            "type": "视频关键词",
+            "name": "故宫纪录片主题曲"
+          },
+          "e5": {
+            "type": "视频关键词",
+            "name": "故宫纪录片100"
+          },
+          "e6": {
+            "type": "视频关键词",
+            "name": "故宫纪录片12集"
+          },
+          "e7": {
+            "type": "视频关键词",
+            "name": "故宫纪录片2005"
+          },
+          "e8": {
+            "type": "视频关键词",
+            "name": "故宫纪录片日本"
+          },
+          "e9": {
+            "type": "视频关键词",
+            "name": "故宫纪录片nhk"
+          },
+          "e10": {
+            "type": "视频关键词",
+            "name": "故宫纪录片第二集"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "故宫纪录片",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e1"
+          },
+          "k31": {
+            "label": "故宫纪录片完整版",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e2"
+          },
+          "k36": {
+            "label": "故宫纪录片儿童",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e3"
+          },
+          "k41": {
+            "label": "故宫纪录片主题曲",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e4"
+          },
+          "k46": {
+            "label": "故宫纪录片100",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e5"
+          },
+          "k51": {
+            "label": "故宫纪录片12集",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e6"
+          },
+          "k56": {
+            "label": "故宫纪录片2005",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e7"
+          },
+          "k61": {
+            "label": "故宫纪录片日本",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e8"
+          },
+          "k66": {
+            "label": "故宫纪录片nhk",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e9"
+          },
+          "k71": {
+            "label": "故宫纪录片第二集",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e10"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-bili",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:08:47.089Z",
+      "available_at": "2026-12-16T09:09:34.056Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "region": "故宫纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "c60301349f",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "a516127293",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "故宫纪录片"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "央视大型纪录片《故宫》The Palace Mus"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "其他公开视频 2"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "故宫100 百集解说版｜第1–100集 每集原创解"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "其他公开视频 4"
+          },
+          "e6": {
+            "type": "视频",
+            "name": "故宫为何600年屹立不倒？其内部到底隐藏了什么秘密"
+          },
+          "e7": {
+            "type": "视频",
+            "name": "全两季76集【看动画，游故宫】带孩子了解中国的顶端"
+          },
+          "e8": {
+            "type": "视频",
+            "name": "其他公开视频 7"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k188": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k190": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k192": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k194": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "央视大型纪录片《故宫》The Palace Mus",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k67": {
+            "label": "其他公开视频 2",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k83": {
+            "label": "故宫100 百集解说版｜第1–100集 每集原创解",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k114": {
+            "label": "其他公开视频 4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          },
+          "k144": {
+            "label": "故宫为何600年屹立不倒？其内部到底隐藏了什么秘密",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e6"
+          },
+          "k169": {
+            "label": "全两季76集【看动画，游故宫】带孩子了解中国的顶端",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e7"
+          },
+          "k173": {
+            "label": "其他公开视频 7",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e8"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-bili",
+  "through_seq": 2,
+  "revision": 0,
+  "as_of": "2026-12-16T09:09:34.056Z",
+  "prediction_status": "ranked",
+  "summary": "用户搜索故宫纪录片后到达结果页，预测将点开央视纪录片《故宫》开始观看。",
+  "observed": {
+    "foreground_app_id": "yylx.danmaku.bili",
+    "location_type": null,
+    "ongoing": null,
+    "view": "bili_main:a516127293",
+    "page": "视频搜索结果",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "yylx.danmaku.bili",
+        "kind": "edit",
+        "fact": "搜索 · 故宫纪录片 · 当前页面为搜索建议"
+      },
+      {
+        "seq": 2,
+        "app_id": "yylx.danmaku.bili",
+        "kind": "tap",
+        "fact": "搜索 · 故宫纪录片 · 当前页面为视频搜索结果"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "在搜索结果中打开一部故宫纪录片观看",
+    "interaction": "tap",
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t1",
+    "task_type": "video_watch",
+    "app_id": "yylx.danmaku.bili",
+    "app": "哔哩哔哩",
+    "goal": "在搜索结果中打开一部故宫纪录片观看",
+    "object": {
+      "type": "视频",
+      "name": "央视大型纪录片《故宫》The Palace Mus",
+      "id": "obj_2"
+    },
+    "stage": "results",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      1,
+      2
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "用户已搜索“故宫纪录片”并进入视频搜索结果，下一步最可能点开相关纪录片视频。",
+      "object_id": "obj_2",
+      "evidence": [
+        1,
+        2
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": "playback_started",
+      "rank": 1,
+      "intent_type": "watch_video"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "type": "tap",
+      "target_id": "k58",
+      "label": "央视大型纪录片《故宫》The Palace Mus",
+      "operation": "open_video",
+      "object_id": "obj_2",
+      "expected_foreground_app_id": null,
+      "intent_ids": [
+        "i1"
+      ],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 1
+    },
+    {
+      "id": "a2",
+      "type": "tap",
+      "target_id": "k83",
+      "label": "故宫100 百集解说版｜第1–100集 每集原创解",
+      "operation": "open_video",
+      "object_id": "obj_4",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 2
+    },
+    {
+      "id": "a3",
+      "type": "tap",
+      "target_id": "k144",
+      "label": "故宫为何600年屹立不倒？其内部到底隐藏了什么秘密",
+      "operation": "open_video",
+      "object_id": "obj_6",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 3
+    }
+  ],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "05-bili-sort",
+  "receipt_id": "66ad6e51a83f4cebae4014ee179c4220",
+  "target_id": "k192",
+  "postcondition": "同一查询下首条视频标题改变",
+  "frame_sha256": "82523886caa511bb8d951c9a8884598cee896ce916f5967169401fb9895f782b",
+  "hdc_action_ms": 462,
+  "observed_after_ms": 3071
+}</pre></details>
+  </article><article id="sample-06">
+    <header><h2><small>#06</small> 哔哩哔哩 · 打开排序后的首条视频</h2>
+    <b class="good">Top 1 及时命中</b></header>
+    <p>视频搜索结果 · 22 个候选控件 · 采集 1542 ms · 推理 1204 ms · 等待 1705 ms · 提前 502 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>观看视频</span><span class="good">观看视频</span></div>
+    <div class="line"><b>意图</b>
+    <span>观看视频</span><span class="good">观看视频</span></div>
+    <div class="line"><b>操作</b><span>点击 多年后溥仪买票回故宫，面对导游和专家讲解，溥仪生气 <small>k58</small><br><small>多年后溥仪买票回故宫，面对导游和专家讲解，溥仪生气</small></span>
+    <span><span class="good">1. 点击 多年后溥仪买票回故宫，面对导游和专家讲解，溥仪生气 <small>k58</small></span><br><span class="">2. 点击 溥仪在故宫当管理员，工作人员手指此物：这是文物，溥 <small>k83</small></span><br><span class="">3. 点击 故宫，何以屹立600年不倒 <small>k182</small></span></span></div>
+    <p class="summary">用户搜索故宫纪录片并按播放量排序，尚未打开视频，预计将点击相关视频开始观看。</p>
+    <p><b>HDC 已核验</b>　视频标题匹配，出现简介和评论
+    
+    <br>复核　候选中混入同一视频的播放量、作者等重复信息行，评分保留当时的输入。已通过 HDC 核实实际点击的视频标题与首选预测一致。</p>
+    <details><summary>输入 · 3 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-bili",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:08:45.635Z",
+      "available_at": "2026-12-16T09:08:45.635Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "故宫纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "c60301349f",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "故宫纪录片"
+          },
+          "e2": {
+            "type": "视频关键词",
+            "name": "故宫纪录片完整版"
+          },
+          "e3": {
+            "type": "视频关键词",
+            "name": "故宫纪录片儿童"
+          },
+          "e4": {
+            "type": "视频关键词",
+            "name": "故宫纪录片主题曲"
+          },
+          "e5": {
+            "type": "视频关键词",
+            "name": "故宫纪录片100"
+          },
+          "e6": {
+            "type": "视频关键词",
+            "name": "故宫纪录片12集"
+          },
+          "e7": {
+            "type": "视频关键词",
+            "name": "故宫纪录片2005"
+          },
+          "e8": {
+            "type": "视频关键词",
+            "name": "故宫纪录片日本"
+          },
+          "e9": {
+            "type": "视频关键词",
+            "name": "故宫纪录片nhk"
+          },
+          "e10": {
+            "type": "视频关键词",
+            "name": "故宫纪录片第二集"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "故宫纪录片",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e1"
+          },
+          "k31": {
+            "label": "故宫纪录片完整版",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e2"
+          },
+          "k36": {
+            "label": "故宫纪录片儿童",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e3"
+          },
+          "k41": {
+            "label": "故宫纪录片主题曲",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e4"
+          },
+          "k46": {
+            "label": "故宫纪录片100",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e5"
+          },
+          "k51": {
+            "label": "故宫纪录片12集",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e6"
+          },
+          "k56": {
+            "label": "故宫纪录片2005",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e7"
+          },
+          "k61": {
+            "label": "故宫纪录片日本",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e8"
+          },
+          "k66": {
+            "label": "故宫纪录片nhk",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e9"
+          },
+          "k71": {
+            "label": "故宫纪录片第二集",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e10"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-bili",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:08:47.089Z",
+      "available_at": "2026-12-16T09:09:34.056Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "region": "故宫纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "c60301349f",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "a516127293",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "故宫纪录片"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "央视大型纪录片《故宫》The Palace Mus"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "其他公开视频 2"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "故宫100 百集解说版｜第1–100集 每集原创解"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "其他公开视频 4"
+          },
+          "e6": {
+            "type": "视频",
+            "name": "故宫为何600年屹立不倒？其内部到底隐藏了什么秘密"
+          },
+          "e7": {
+            "type": "视频",
+            "name": "全两季76集【看动画，游故宫】带孩子了解中国的顶端"
+          },
+          "e8": {
+            "type": "视频",
+            "name": "其他公开视频 7"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k188": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k190": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k192": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k194": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "央视大型纪录片《故宫》The Palace Mus",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k67": {
+            "label": "其他公开视频 2",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k83": {
+            "label": "故宫100 百集解说版｜第1–100集 每集原创解",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k114": {
+            "label": "其他公开视频 4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          },
+          "k144": {
+            "label": "故宫为何600年屹立不倒？其内部到底隐藏了什么秘密",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e6"
+          },
+          "k169": {
+            "label": "全两季76集【看动画，游故宫】带孩子了解中国的顶端",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e7"
+          },
+          "k173": {
+            "label": "其他公开视频 7",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e8"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-bili",
+      "seq": 3,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:09:36.267Z",
+      "available_at": "2026-12-16T09:09:40.892Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k192",
+        "label": "播放多",
+        "region": "故宫纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "a516127293",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "c65129988d",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "故宫纪录片"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "多年后溥仪买票回故宫，面对导游和专家讲解，溥仪生气"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "其他公开视频 2"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "溥仪在故宫当管理员，工作人员手指此物：这是文物，溥"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "其他公开视频 4"
+          },
+          "e6": {
+            "type": "视频",
+            "name": "其他公开视频 5"
+          },
+          "e7": {
+            "type": "视频",
+            "name": "其他公开视频 6"
+          },
+          "e8": {
+            "type": "视频",
+            "name": "是谁要拆掉故宫"
+          },
+          "e9": {
+            "type": "视频",
+            "name": "其他公开视频 8"
+          },
+          "e10": {
+            "type": "视频",
+            "name": "【CCTV纪录片】后宫-系列（国语配音/中英字幕）"
+          },
+          "e11": {
+            "type": "视频",
+            "name": "其他公开视频 10"
+          },
+          "e12": {
+            "type": "视频",
+            "name": "故宫，何以屹立600年不倒"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k187": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k189": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k191": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k193": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "多年后溥仪买票回故宫，面对导游和专家讲解，溥仪生气",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k67": {
+            "label": "其他公开视频 2",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k83": {
+            "label": "溥仪在故宫当管理员，工作人员手指此物：这是文物，溥",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k92": {
+            "label": "其他公开视频 4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          },
+          "k108": {
+            "label": "其他公开视频 5",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e6"
+          },
+          "k117": {
+            "label": "其他公开视频 6",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e7"
+          },
+          "k133": {
+            "label": "是谁要拆掉故宫",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e8"
+          },
+          "k142": {
+            "label": "其他公开视频 8",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e9"
+          },
+          "k158": {
+            "label": "【CCTV纪录片】后宫-系列（国语配音/中英字幕）",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e10"
+          },
+          "k167": {
+            "label": "其他公开视频 10",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e11"
+          },
+          "k182": {
+            "label": "故宫，何以屹立600年不倒",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e12"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-bili",
+  "through_seq": 3,
+  "revision": 0,
+  "as_of": "2026-12-16T09:09:40.892Z",
+  "prediction_status": "ranked",
+  "summary": "用户搜索故宫纪录片并按播放量排序，尚未打开视频，预计将点击相关视频开始观看。",
+  "observed": {
+    "foreground_app_id": "yylx.danmaku.bili",
+    "location_type": null,
+    "ongoing": null,
+    "view": "bili_main:c65129988d",
+    "page": "视频搜索结果",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "yylx.danmaku.bili",
+        "kind": "edit",
+        "fact": "搜索 · 故宫纪录片 · 当前页面为搜索建议"
+      },
+      {
+        "seq": 2,
+        "app_id": "yylx.danmaku.bili",
+        "kind": "tap",
+        "fact": "搜索 · 故宫纪录片 · 当前页面为视频搜索结果"
+      },
+      {
+        "seq": 3,
+        "app_id": "yylx.danmaku.bili",
+        "kind": "tap",
+        "fact": "播放多 · 故宫纪录片 · 当前页面为视频搜索结果"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "在“故宫纪录片”搜索结果中挑选并打开相关视频观看",
+    "interaction": "tap",
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t1",
+    "task_type": "video_watch",
+    "app_id": "yylx.danmaku.bili",
+    "app": "哔哩哔哩",
+    "goal": "在“故宫纪录片”搜索结果中挑选并打开相关视频观看",
+    "object": {
+      "type": "搜索词",
+      "name": "故宫纪录片",
+      "id": "obj_1"
+    },
+    "stage": "results",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      1,
+      2,
+      3
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "用户已搜索“故宫纪录片”并点击“播放多”排序，当前仍在结果页，下一步最可能打开排序靠前的相关视频",
+      "object_id": "obj_1",
+      "evidence": [
+        1,
+        2,
+        3
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": "playback_started",
+      "rank": 1,
+      "intent_type": "watch_video"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "type": "tap",
+      "target_id": "k58",
+      "label": "多年后溥仪买票回故宫，面对导游和专家讲解，溥仪生气",
+      "operation": "open_video",
+      "object_id": "obj_2",
+      "expected_foreground_app_id": null,
+      "intent_ids": [
+        "i1"
+      ],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 1
+    },
+    {
+      "id": "a2",
+      "type": "tap",
+      "target_id": "k83",
+      "label": "溥仪在故宫当管理员，工作人员手指此物：这是文物，溥",
+      "operation": "open_video",
+      "object_id": "obj_4",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 2
+    },
+    {
+      "id": "a3",
+      "type": "tap",
+      "target_id": "k182",
+      "label": "故宫，何以屹立600年不倒",
+      "operation": "open_video",
+      "object_id": "obj_12",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 3
+    }
+  ],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "06-bili-play",
+  "receipt_id": "ce77be26282546258c59671fa00e4587",
+  "target_id": "k58",
+  "postcondition": "视频标题匹配，出现简介和评论",
+  "frame_sha256": "49288cf3c22f95db0748547fefb5b47b812bc2d6cf72e2aac764493767035324",
+  "hdc_action_ms": 456,
+  "observed_after_ms": 2927
+}</pre></details>
+  </article><article id="sample-07">
+    <header><h2><small>#07 · 词表外</small> 时钟 · 查看世界时钟</h2>
+    <b class="miss">未给出操作</b></header>
+    <p>闹钟 · 4 个候选控件 · 采集 1917 ms · 推理 983 ms · 等待 961 ms · 晚于发起点击 22 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>浏览时钟</span><span class="">其他（回退）</span></div>
+    <div class="line"><b>意图</b>
+    <span>探索时钟功能</span><span class="">其他（回退）</span></div>
+    <div class="line"><b>操作</b><span>点击 世界时钟 <small>k106</small><br><small>世界时钟</small></span>
+    <span>无候选</span></div>
+    <p class="summary">用户处于时钟应用的闹钟页面，尚无明确操作，可能继续查看闹钟或切换其他时钟功能。</p>
+    <p><b>HDC 已核验</b>　闹钟页切换到世界时钟
+    
+    </p>
+    <details><summary>输入 · 1 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-clock",
+      "seq": 1,
+      "revision": 0,
+      "kind": "state_change",
+      "event_at": "2026-12-16T09:13:26.728Z",
+      "available_at": "2026-12-16T09:13:26.729Z",
+      "action": null,
+      "current_view": {
+        "app_id": "com.huawei.hmos.clock",
+        "app": "时钟",
+        "app_build": "harmony-usb",
+        "window": "clock_main",
+        "id": "c1928c81ab",
+        "page": "闹钟",
+        "entities": {
+          "e1": {
+            "type": "时钟功能",
+            "name": "闹钟"
+          },
+          "e2": {
+            "type": "时钟功能",
+            "name": "世界时钟"
+          },
+          "e3": {
+            "type": "时钟功能",
+            "name": "秒表"
+          },
+          "e4": {
+            "type": "时钟功能",
+            "name": "计时器"
+          }
+        },
+        "targets": {
+          "k103": {
+            "label": "闹钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e1"
+          },
+          "k106": {
+            "label": "世界时钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e2"
+          },
+          "k109": {
+            "label": "秒表",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e3"
+          },
+          "k112": {
+            "label": "计时器",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.huawei.hmos.clock",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-clock",
+  "through_seq": 1,
+  "revision": 0,
+  "as_of": "2026-12-16T09:13:26.729Z",
+  "prediction_status": "abstained",
+  "summary": "用户处于时钟应用的闹钟页面，尚无明确操作，可能继续查看闹钟或切换其他时钟功能。",
+  "observed": {
+    "foreground_app_id": "com.huawei.hmos.clock",
+    "location_type": null,
+    "ongoing": null,
+    "view": "clock_main:c1928c81ab",
+    "page": "闹钟",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "com.huawei.hmos.clock",
+        "kind": "state_change",
+        "fact": "当前页面为闹钟"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "查看或操作时钟应用中的闹钟功能",
+    "interaction": null,
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t1",
+    "task_type": "other",
+    "app_id": "com.huawei.hmos.clock",
+    "app": "时钟",
+    "goal": "查看或操作时钟应用中的闹钟功能",
+    "object": {
+      "type": "时钟功能",
+      "name": "闹钟",
+      "id": "obj_1"
+    },
+    "stage": "other",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      1
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "当前停留在闹钟页面，但无进一步操作信号，无法确定具体目标",
+      "object_id": "obj_1",
+      "evidence": [
+        1
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": null,
+      "rank": 1,
+      "intent_type": "other"
+    }
+  ],
+  "next_actions": [],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "07-world",
+  "receipt_id": "a9e99f1488e24895b53c36ac4027dca7",
+  "target_id": "k106",
+  "postcondition": "闹钟页切换到世界时钟",
+  "frame_sha256": "2ed39c0bc9269cb9e374b3515a79b6bd17987a64798aa9e434abc27c175221ba",
+  "hdc_action_ms": 379,
+  "observed_after_ms": 2286
+}</pre></details>
+  </article><article id="sample-08">
+    <header><h2><small>#08 · 词表外</small> 时钟 · 查看秒表</h2>
+    <b class="good">Top 1 及时命中</b></header>
+    <p>世界时钟 · 4 个候选控件 · 采集 1241 ms · 推理 607 ms · 等待 1209 ms · 提前 601 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>浏览时钟</span><span class="">其他（回退）</span></div>
+    <div class="line"><b>意图</b>
+    <span>探索时钟功能</span><span class="">其他（回退）</span></div>
+    <div class="line"><b>操作</b><span>点击 秒表 <small>k115</small><br><small>秒表</small></span>
+    <span><span class="good">1. 点击 秒表 <small>k115</small></span><br><span class="">2. 点击 计时器 <small>k118</small></span><br><span class="">3. 点击 闹钟 <small>k109</small></span></span></div>
+    <p class="summary">用户刚进入世界时钟页面，可能查看世界时钟或继续切换其他时钟功能。</p>
+    <p><b>HDC 已核验</b>　世界时钟切换到秒表
+    
+    </p>
+    <details><summary>输入 · 2 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-clock",
+      "seq": 1,
+      "revision": 0,
+      "kind": "state_change",
+      "event_at": "2026-12-16T09:13:26.728Z",
+      "available_at": "2026-12-16T09:13:26.729Z",
+      "action": null,
+      "current_view": {
+        "app_id": "com.huawei.hmos.clock",
+        "app": "时钟",
+        "app_build": "harmony-usb",
+        "window": "clock_main",
+        "id": "c1928c81ab",
+        "page": "闹钟",
+        "entities": {
+          "e1": {
+            "type": "时钟功能",
+            "name": "闹钟"
+          },
+          "e2": {
+            "type": "时钟功能",
+            "name": "世界时钟"
+          },
+          "e3": {
+            "type": "时钟功能",
+            "name": "秒表"
+          },
+          "e4": {
+            "type": "时钟功能",
+            "name": "计时器"
+          }
+        },
+        "targets": {
+          "k103": {
+            "label": "闹钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e1"
+          },
+          "k106": {
+            "label": "世界时钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e2"
+          },
+          "k109": {
+            "label": "秒表",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e3"
+          },
+          "k112": {
+            "label": "计时器",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.huawei.hmos.clock",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-clock",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:13:27.692Z",
+      "available_at": "2026-12-16T09:13:31.227Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k106",
+        "label": "世界时钟",
+        "region": "世界时钟",
+        "app_id": "com.huawei.hmos.clock",
+        "window": "clock_main",
+        "view": "c1928c81ab",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.huawei.hmos.clock",
+        "app": "时钟",
+        "app_build": "harmony-usb",
+        "window": "clock_main",
+        "id": "cc9e071b34",
+        "page": "世界时钟",
+        "entities": {
+          "e1": {
+            "type": "时钟功能",
+            "name": "闹钟"
+          },
+          "e2": {
+            "type": "时钟功能",
+            "name": "世界时钟"
+          },
+          "e3": {
+            "type": "时钟功能",
+            "name": "秒表"
+          },
+          "e4": {
+            "type": "时钟功能",
+            "name": "计时器"
+          }
+        },
+        "targets": {
+          "k109": {
+            "label": "闹钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e1"
+          },
+          "k112": {
+            "label": "世界时钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e2"
+          },
+          "k115": {
+            "label": "秒表",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e3"
+          },
+          "k118": {
+            "label": "计时器",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.huawei.hmos.clock",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-clock",
+  "through_seq": 2,
+  "revision": 0,
+  "as_of": "2026-12-16T09:13:31.227Z",
+  "prediction_status": "ranked",
+  "summary": "用户刚进入世界时钟页面，可能查看世界时钟或继续切换其他时钟功能。",
+  "observed": {
+    "foreground_app_id": "com.huawei.hmos.clock",
+    "location_type": null,
+    "ongoing": null,
+    "view": "clock_main:cc9e071b34",
+    "page": "世界时钟",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "com.huawei.hmos.clock",
+        "kind": "state_change",
+        "fact": "当前页面为闹钟"
+      },
+      {
+        "seq": 2,
+        "app_id": "com.huawei.hmos.clock",
+        "kind": "tap",
+        "fact": "世界时钟 · 世界时钟 · 当前页面为世界时钟"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "查看世界时钟",
+    "interaction": "tap",
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t1",
+    "task_type": "other",
+    "app_id": "com.huawei.hmos.clock",
+    "app": "时钟",
+    "goal": "查看世界时钟",
+    "object": {
+      "type": "时钟功能",
+      "name": "世界时钟",
+      "id": "obj_2"
+    },
+    "stage": "other",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      1,
+      2
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "用户从闹钟页切换到世界时钟，当前停留在世界时钟功能页，尚无进一步操作信号。",
+      "object_id": "obj_2",
+      "evidence": [
+        1,
+        2
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": null,
+      "rank": 1,
+      "intent_type": "other"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "type": "tap",
+      "target_id": "k115",
+      "label": "秒表",
+      "operation": "tab",
+      "object_id": "obj_3",
+      "expected_foreground_app_id": null,
+      "intent_ids": [
+        "i1"
+      ],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 1
+    },
+    {
+      "id": "a2",
+      "type": "tap",
+      "target_id": "k118",
+      "label": "计时器",
+      "operation": "tab",
+      "object_id": "obj_4",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 2
+    },
+    {
+      "id": "a3",
+      "type": "tap",
+      "target_id": "k109",
+      "label": "闹钟",
+      "operation": "tab",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 3
+    }
+  ],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "08-stopwatch",
+  "receipt_id": "281c0ff7297049888a849c0a069cafd3",
+  "target_id": "k115",
+  "postcondition": "世界时钟切换到秒表",
+  "frame_sha256": "b9c604b361360ba20a325f558250ad5a84ba512bb28bf8d354228402cca1a4b8",
+  "hdc_action_ms": 397,
+  "observed_after_ms": 2280
+}</pre></details>
+  </article><article id="sample-09">
+    <header><h2><small>#09 · 词表外</small> 时钟 · 查看计时器</h2>
+    <b class="miss">Top 1 命中，返回晚</b></header>
+    <p>秒表 · 4 个候选控件 · 采集 1391 ms · 推理 1485 ms · 等待 804 ms · 晚于发起点击 681 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>浏览时钟</span><span class="">其他（回退）</span></div>
+    <div class="line"><b>意图</b>
+    <span>探索时钟功能</span><span class="">其他（回退）</span></div>
+    <div class="line"><b>操作</b><span>点击 计时器 <small>k50</small><br><small>计时器</small></span>
+    <span><span class="good">1. 点击 计时器 <small>k50</small></span><br><span class="">2. 点击 闹钟 <small>k41</small></span><br><span class="">3. 点击 世界时钟 <small>k44</small></span></span></div>
+    <p class="summary">用户连续切换时钟功能并停留在秒表页，下一步可能使用秒表或继续切换其他时钟功能。</p>
+    <p><b>HDC 已核验</b>　秒表切换到计时器
+    
+    </p>
+    <details><summary>输入 · 3 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-clock",
+      "seq": 1,
+      "revision": 0,
+      "kind": "state_change",
+      "event_at": "2026-12-16T09:13:26.728Z",
+      "available_at": "2026-12-16T09:13:26.729Z",
+      "action": null,
+      "current_view": {
+        "app_id": "com.huawei.hmos.clock",
+        "app": "时钟",
+        "app_build": "harmony-usb",
+        "window": "clock_main",
+        "id": "c1928c81ab",
+        "page": "闹钟",
+        "entities": {
+          "e1": {
+            "type": "时钟功能",
+            "name": "闹钟"
+          },
+          "e2": {
+            "type": "时钟功能",
+            "name": "世界时钟"
+          },
+          "e3": {
+            "type": "时钟功能",
+            "name": "秒表"
+          },
+          "e4": {
+            "type": "时钟功能",
+            "name": "计时器"
+          }
+        },
+        "targets": {
+          "k103": {
+            "label": "闹钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e1"
+          },
+          "k106": {
+            "label": "世界时钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e2"
+          },
+          "k109": {
+            "label": "秒表",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e3"
+          },
+          "k112": {
+            "label": "计时器",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.huawei.hmos.clock",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-clock",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:13:27.692Z",
+      "available_at": "2026-12-16T09:13:31.227Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k106",
+        "label": "世界时钟",
+        "region": "世界时钟",
+        "app_id": "com.huawei.hmos.clock",
+        "window": "clock_main",
+        "view": "c1928c81ab",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.huawei.hmos.clock",
+        "app": "时钟",
+        "app_build": "harmony-usb",
+        "window": "clock_main",
+        "id": "cc9e071b34",
+        "page": "世界时钟",
+        "entities": {
+          "e1": {
+            "type": "时钟功能",
+            "name": "闹钟"
+          },
+          "e2": {
+            "type": "时钟功能",
+            "name": "世界时钟"
+          },
+          "e3": {
+            "type": "时钟功能",
+            "name": "秒表"
+          },
+          "e4": {
+            "type": "时钟功能",
+            "name": "计时器"
+          }
+        },
+        "targets": {
+          "k109": {
+            "label": "闹钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e1"
+          },
+          "k112": {
+            "label": "世界时钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e2"
+          },
+          "k115": {
+            "label": "秒表",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e3"
+          },
+          "k118": {
+            "label": "计时器",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.huawei.hmos.clock",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-clock",
+      "seq": 3,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:13:32.436Z",
+      "available_at": "2026-12-16T09:13:36.112Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k115",
+        "label": "秒表",
+        "region": "秒表",
+        "app_id": "com.huawei.hmos.clock",
+        "window": "clock_main",
+        "view": "cc9e071b34",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.huawei.hmos.clock",
+        "app": "时钟",
+        "app_build": "harmony-usb",
+        "window": "clock_main",
+        "id": "4cc4a16bf9",
+        "page": "秒表",
+        "entities": {
+          "e1": {
+            "type": "时钟功能",
+            "name": "闹钟"
+          },
+          "e2": {
+            "type": "时钟功能",
+            "name": "世界时钟"
+          },
+          "e3": {
+            "type": "时钟功能",
+            "name": "秒表"
+          },
+          "e4": {
+            "type": "时钟功能",
+            "name": "计时器"
+          }
+        },
+        "targets": {
+          "k41": {
+            "label": "闹钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e1"
+          },
+          "k44": {
+            "label": "世界时钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e2"
+          },
+          "k47": {
+            "label": "秒表",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e3"
+          },
+          "k50": {
+            "label": "计时器",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.huawei.hmos.clock",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-clock",
+  "through_seq": 3,
+  "revision": 0,
+  "as_of": "2026-12-16T09:13:36.112Z",
+  "prediction_status": "ranked",
+  "summary": "用户连续切换时钟功能并停留在秒表页，下一步可能使用秒表或继续切换其他时钟功能。",
+  "observed": {
+    "foreground_app_id": "com.huawei.hmos.clock",
+    "location_type": null,
+    "ongoing": null,
+    "view": "clock_main:4cc4a16bf9",
+    "page": "秒表",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "com.huawei.hmos.clock",
+        "kind": "state_change",
+        "fact": "当前页面为闹钟"
+      },
+      {
+        "seq": 2,
+        "app_id": "com.huawei.hmos.clock",
+        "kind": "tap",
+        "fact": "世界时钟 · 世界时钟 · 当前页面为世界时钟"
+      },
+      {
+        "seq": 3,
+        "app_id": "com.huawei.hmos.clock",
+        "kind": "tap",
+        "fact": "秒表 · 秒表 · 当前页面为秒表"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "在时钟应用中查看秒表功能",
+    "interaction": "tap",
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t1",
+    "task_type": "other",
+    "app_id": "com.huawei.hmos.clock",
+    "app": "时钟",
+    "goal": "在时钟应用中查看秒表功能",
+    "object": {
+      "type": "时钟功能",
+      "name": "秒表",
+      "id": "obj_3"
+    },
+    "stage": "other",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      1,
+      2,
+      3
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "用户从闹钟页依次切换到世界时钟和秒表，当前停留在秒表页，尚无启动计时等操作信号。",
+      "object_id": "obj_3",
+      "evidence": [
+        1,
+        2,
+        3
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": null,
+      "rank": 1,
+      "intent_type": "other"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "type": "tap",
+      "target_id": "k50",
+      "label": "计时器",
+      "operation": "tab",
+      "object_id": "obj_4",
+      "expected_foreground_app_id": null,
+      "intent_ids": [
+        "i1"
+      ],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 1
+    },
+    {
+      "id": "a2",
+      "type": "tap",
+      "target_id": "k41",
+      "label": "闹钟",
+      "operation": "tab",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 2
+    },
+    {
+      "id": "a3",
+      "type": "tap",
+      "target_id": "k44",
+      "label": "世界时钟",
+      "operation": "tab",
+      "object_id": "obj_2",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 3
+    }
+  ],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "09-timer",
+  "receipt_id": "55446c888a794ac289ac9dff1842c671",
+  "target_id": "k50",
+  "postcondition": "秒表切换到计时器",
+  "frame_sha256": "772517bc4fb9d502c0718b57080f31efca57918675184fe3dd63281c155dca2b",
+  "hdc_action_ms": 378,
+  "observed_after_ms": 2295
+}</pre></details>
+  </article><article id="sample-10">
+    <header><h2><small>#10</small> 高德 · 从搜索建议直接查路线</h2>
+    <b class="miss">第 2 位命中</b></header>
+    <p>搜索建议 · 12 个候选控件 · 采集 2338 ms · 推理 1161 ms · 等待 959 ms · 晚于发起点击 202 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>查找地点</span><span class="good">查找地点</span></div>
+    <div class="line"><b>意图</b>
+    <span>查询路线</span><span class="miss">其他</span></div>
+    <div class="line"><b>操作</b><span>点击 路线 <small>k116</small><br><small>故宫博物院</small></span>
+    <span><span class="">1. 点击 故宫博物院 <small>k86</small></span><br><span class="good">2. 点击 路线 <small>k116</small></span><br><span class="">3. 点击 搜索 <small>k60</small></span></span></div>
+    <p class="summary">返回后停留在故宫博物院搜索建议页，预测将打开故宫博物院地点详情，也可能查看路线。</p>
+    <p><b>HDC 已核验</b>　故宫博物院公共交通方案出现
+    
+    </p>
+    <details><summary>输入 · 1 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-direct",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:14:13.378Z",
+      "available_at": "2026-12-16T09:15:40.921Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "detail",
+        "type": "back",
+        "label": "返回",
+        "region": "故宫博物院",
+        "match": "hdc_action"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "38914775d1",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "故宫博物院"
+          },
+          "e2": {
+            "type": "地点",
+            "name": "故宫博物院-午门"
+          },
+          "e3": {
+            "type": "地点",
+            "name": "故宫博物院-神武门"
+          },
+          "e4": {
+            "type": "地点",
+            "name": "故宫博物院附近酒店"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k86": {
+            "label": "故宫博物院",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k109": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k116": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          },
+          "k184": {
+            "label": "故宫博物院-午门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e2"
+          },
+          "k198": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e2"
+          },
+          "k205": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e2"
+          },
+          "k217": {
+            "label": "故宫博物院-神武门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e3"
+          },
+          "k231": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e3"
+          },
+          "k238": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e3"
+          },
+          "k250": {
+            "label": "故宫博物院附近酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-direct",
+  "through_seq": 1,
+  "revision": 0,
+  "as_of": "2026-12-16T09:15:40.921Z",
+  "prediction_status": "ranked",
+  "summary": "返回后停留在故宫博物院搜索建议页，预测将打开故宫博物院地点详情，也可能查看路线。",
+  "observed": {
+    "foreground_app_id": "com.amap.hmapp",
+    "location_type": null,
+    "ongoing": null,
+    "view": "map_main:38914775d1",
+    "page": "搜索建议",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "com.amap.hmapp",
+        "kind": "back",
+        "fact": "返回 · 故宫博物院 · 当前页面为搜索建议"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "查看故宫博物院的地点信息",
+    "interaction": "back",
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t1",
+    "task_type": "place_lookup",
+    "app_id": "com.amap.hmapp",
+    "app": "高德地图",
+    "goal": "查看故宫博物院的地点信息",
+    "object": {
+      "type": "地点",
+      "name": "故宫博物院",
+      "id": "obj_1"
+    },
+    "stage": "results",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      1
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "用户从故宫博物院页面返回搜索建议，当前仍围绕故宫博物院，最可能点开地点详情；路线按钮也可作为后续选择。",
+      "object_id": "obj_1",
+      "evidence": [
+        1
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": null,
+      "rank": 1,
+      "intent_type": "other"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "type": "tap",
+      "target_id": "k86",
+      "label": "故宫博物院",
+      "operation": "open_place",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [
+        "i1"
+      ],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 1
+    },
+    {
+      "id": "a2",
+      "type": "tap",
+      "target_id": "k116",
+      "label": "路线",
+      "operation": "view_routes",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 2
+    },
+    {
+      "id": "a3",
+      "type": "tap",
+      "target_id": "k60",
+      "label": "搜索",
+      "operation": "search",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 3
+    }
+  ],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "10-direct",
+  "receipt_id": "9aa5d85cbfab4d79a1f4422868e86ee4",
+  "target_id": "k116",
+  "postcondition": "故宫博物院公共交通方案出现",
+  "frame_sha256": "e800c46ab45ede7b5b909e926809f16cba35500d18e19b6992fc1a709b99eb9f",
+  "hdc_action_ms": 413,
+  "observed_after_ms": 3299
+}</pre></details>
+  </article><article id="sample-11">
+    <header><h2><small>#11</small> 高德 · 比较火车方案</h2>
+    <b class="miss">Top 3 未命中</b></header>
+    <p>路线规划 · 公共交通 · 9 个候选控件 · 采集 2486 ms · 推理 844 ms · 等待 1157 ms · 提前 313 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>规划路线</span><span class="good">规划路线</span></div>
+    <div class="line"><b>意图</b>
+    <span>查询路线</span><span class="good">查询路线</span></div>
+    <div class="line"><b>操作</b><span>点击 火车 <small>k87</small><br><small>故宫博物院</small></span>
+    <span><span class="">1. 点击 高德推荐 <small>k121</small></span><br><span class="">2. 点击 现在出发 <small>k105</small></span><br><span class="">3. 点击 偏好 <small>k113</small></span></span></div>
+    <p class="summary">用户从搜索建议返回后进入故宫博物院路线规划，当前为公共交通页，预计继续查看或筛选路线。</p>
+    <p><b>HDC 已核验</b>　出现火车列表和行程耗时排序选项
+    
+    </p>
+    <details><summary>输入 · 2 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-direct",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:14:13.378Z",
+      "available_at": "2026-12-16T09:15:40.921Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "detail",
+        "type": "back",
+        "label": "返回",
+        "region": "故宫博物院",
+        "match": "hdc_action"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "38914775d1",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "故宫博物院"
+          },
+          "e2": {
+            "type": "地点",
+            "name": "故宫博物院-午门"
+          },
+          "e3": {
+            "type": "地点",
+            "name": "故宫博物院-神武门"
+          },
+          "e4": {
+            "type": "地点",
+            "name": "故宫博物院附近酒店"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k86": {
+            "label": "故宫博物院",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k109": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k116": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          },
+          "k184": {
+            "label": "故宫博物院-午门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e2"
+          },
+          "k198": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e2"
+          },
+          "k205": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e2"
+          },
+          "k217": {
+            "label": "故宫博物院-神武门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e3"
+          },
+          "k231": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e3"
+          },
+          "k238": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e3"
+          },
+          "k250": {
+            "label": "故宫博物院附近酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-direct",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:15:41.883Z",
+      "available_at": "2026-12-16T09:16:30.510Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k116",
+        "label": "路线",
+        "region": "故宫博物院",
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "38914775d1",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "ee41deba72",
+        "page": "路线规划 · 公共交通",
+        "entities": {
+          "e1": {
+            "type": "路线目的地",
+            "name": "故宫博物院"
+          }
+        },
+        "targets": {
+          "k66": {
+            "label": "打车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k73": {
+            "label": "顺风车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k80": {
+            "label": "公共交通",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k87": {
+            "label": "火车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k94": {
+            "label": "飞机",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k105": {
+            "label": "现在出发",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k113": {
+            "label": "偏好",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k121": {
+            "label": "高德推荐",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k125": {
+            "label": "仅看有票",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-direct",
+  "through_seq": 2,
+  "revision": 0,
+  "as_of": "2026-12-16T09:16:30.510Z",
+  "prediction_status": "ranked",
+  "summary": "用户从搜索建议返回后进入故宫博物院路线规划，当前为公共交通页，预计继续查看或筛选路线。",
+  "observed": {
+    "foreground_app_id": "com.amap.hmapp",
+    "location_type": null,
+    "ongoing": null,
+    "view": "map_main:ee41deba72",
+    "page": "路线规划 · 公共交通",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "com.amap.hmapp",
+        "kind": "back",
+        "fact": "返回 · 故宫博物院 · 当前页面为搜索建议"
+      },
+      {
+        "seq": 2,
+        "app_id": "com.amap.hmapp",
+        "kind": "tap",
+        "fact": "路线 · 故宫博物院 · 当前页面为路线规划 · 公共交通"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "查看前往故宫博物院的公共交通路线",
+    "interaction": "tap",
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t2",
+    "task_type": "route_planning",
+    "app_id": "com.amap.hmapp",
+    "app": "高德地图",
+    "goal": "查看前往故宫博物院的公共交通路线",
+    "object": {
+      "type": "路线目的地",
+      "name": "故宫博物院",
+      "id": "obj_1"
+    },
+    "stage": "results",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      2
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "用户已进入故宫博物院的路线规划页并选择公共交通，当前应查看或筛选路线结果。",
+      "object_id": "obj_1",
+      "evidence": [
+        1,
+        2
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": "route_options_shown",
+      "rank": 1,
+      "intent_type": "check_route"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "type": "tap",
+      "target_id": "k121",
+      "label": "高德推荐",
+      "operation": "filter",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [
+        "i1"
+      ],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 1
+    },
+    {
+      "id": "a2",
+      "type": "tap",
+      "target_id": "k105",
+      "label": "现在出发",
+      "operation": "filter",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 2
+    },
+    {
+      "id": "a3",
+      "type": "tap",
+      "target_id": "k113",
+      "label": "偏好",
+      "operation": "filter",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 3
+    }
+  ],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "11-rail",
+  "receipt_id": "574c0f2cd8a543e5b4f9b2980a8c5eb4",
+  "target_id": "k87",
+  "postcondition": "出现火车列表和行程耗时排序选项",
+  "frame_sha256": "e0cc62cbd5f562046c1b9aa88fac46a18747b98beedace401627994f8e41dfff",
+  "hdc_action_ms": 394,
+  "observed_after_ms": 3349
+}</pre></details>
+  </article><article id="sample-12">
+    <header><h2><small>#12</small> 高德 · 按行程耗时排序</h2>
+    <b class="good">Top 1 及时命中</b></header>
+    <p>路线规划 · 火车 · 10 个候选控件 · 采集 2836 ms · 推理 901 ms · 等待 1509 ms · 提前 609 ms</p>
+    <div class="line head"><span></span><span>脚本标签与点击</span><span>Agent 1 预测</span></div>
+    <div class="line"><b>任务</b>
+    <span>规划路线</span><span class="good">规划路线</span></div>
+    <div class="line"><b>意图</b>
+    <span>查询路线</span><span class="good">查询路线</span></div>
+    <div class="line"><b>操作</b><span>点击 耗时最短 <small>k476</small><br><small>故宫博物院</small></span>
+    <span><span class="good">1. 点击 耗时最短 <small>k476</small></span><br><span class="">2. 点击 价格最低 <small>k483</small></span><br><span class="">3. 点击 出发最早 <small>k469</small></span></span></div>
+    <p class="summary">用户正在规划到故宫博物院的火车路线，已选中火车方式，可能继续筛选或查看路线结果。</p>
+    <p><b>HDC 已核验</b>　列车耗时从无序变为升序
+    
+    </p>
+    <details><summary>输入 · 3 帧语义轨迹</summary><pre>{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-direct",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:14:13.378Z",
+      "available_at": "2026-12-16T09:15:40.921Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "detail",
+        "type": "back",
+        "label": "返回",
+        "region": "故宫博物院",
+        "match": "hdc_action"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "38914775d1",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "故宫博物院"
+          },
+          "e2": {
+            "type": "地点",
+            "name": "故宫博物院-午门"
+          },
+          "e3": {
+            "type": "地点",
+            "name": "故宫博物院-神武门"
+          },
+          "e4": {
+            "type": "地点",
+            "name": "故宫博物院附近酒店"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k86": {
+            "label": "故宫博物院",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k109": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k116": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          },
+          "k184": {
+            "label": "故宫博物院-午门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e2"
+          },
+          "k198": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e2"
+          },
+          "k205": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e2"
+          },
+          "k217": {
+            "label": "故宫博物院-神武门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e3"
+          },
+          "k231": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e3"
+          },
+          "k238": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e3"
+          },
+          "k250": {
+            "label": "故宫博物院附近酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-direct",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:15:41.883Z",
+      "available_at": "2026-12-16T09:16:30.510Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k116",
+        "label": "路线",
+        "region": "故宫博物院",
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "38914775d1",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "ee41deba72",
+        "page": "路线规划 · 公共交通",
+        "entities": {
+          "e1": {
+            "type": "路线目的地",
+            "name": "故宫博物院"
+          }
+        },
+        "targets": {
+          "k66": {
+            "label": "打车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k73": {
+            "label": "顺风车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k80": {
+            "label": "公共交通",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k87": {
+            "label": "火车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k94": {
+            "label": "飞机",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k105": {
+            "label": "现在出发",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k113": {
+            "label": "偏好",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k121": {
+            "label": "高德推荐",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k125": {
+            "label": "仅看有票",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-direct",
+      "seq": 3,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:16:31.670Z",
+      "available_at": "2026-12-16T09:17:25.963Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k87",
+        "label": "火车",
+        "region": "故宫博物院",
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "ee41deba72",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "7974d252ae",
+        "page": "路线规划 · 火车",
+        "entities": {
+          "e1": {
+            "type": "路线目的地",
+            "name": "故宫博物院"
+          }
+        },
+        "targets": {
+          "k60": {
+            "label": "火车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k67": {
+            "label": "客车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k74": {
+            "label": "飞机",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k81": {
+            "label": "骑行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k88": {
+            "label": "步行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k95": {
+            "label": "代驾",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k462": {
+            "label": "高级筛选",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k469": {
+            "label": "出发最早",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k476": {
+            "label": "耗时最短",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k483": {
+            "label": "价格最低",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": []
+}</pre></details>
+    <details><summary>输出 · deepseek-flash</summary><pre>{
+  "schema_version": 1,
+  "session": "usb-direct",
+  "through_seq": 3,
+  "revision": 0,
+  "as_of": "2026-12-16T09:17:25.963Z",
+  "prediction_status": "ranked",
+  "summary": "用户正在规划到故宫博物院的火车路线，已选中火车方式，可能继续筛选或查看路线结果。",
+  "observed": {
+    "foreground_app_id": "com.amap.hmapp",
+    "location_type": null,
+    "ongoing": null,
+    "view": "map_main:7974d252ae",
+    "page": "路线规划 · 火车",
+    "events": [
+      {
+        "seq": 1,
+        "app_id": "com.amap.hmapp",
+        "kind": "back",
+        "fact": "返回 · 故宫博物院 · 当前页面为搜索建议"
+      },
+      {
+        "seq": 2,
+        "app_id": "com.amap.hmapp",
+        "kind": "tap",
+        "fact": "路线 · 故宫博物院 · 当前页面为路线规划 · 公共交通"
+      },
+      {
+        "seq": 3,
+        "app_id": "com.amap.hmapp",
+        "kind": "tap",
+        "fact": "火车 · 故宫博物院 · 当前页面为路线规划 · 火车"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "查看前往故宫博物院的火车路线方案",
+    "interaction": "tap",
+    "unresolved": []
+  },
+  "current_task": {
+    "id": "t2",
+    "task_type": "route_planning",
+    "app_id": "com.amap.hmapp",
+    "app": "高德地图",
+    "goal": "查看前往故宫博物院的火车路线方案",
+    "object": {
+      "type": "路线目的地",
+      "name": "故宫博物院",
+      "id": "obj_1"
+    },
+    "stage": "results",
+    "status": "active",
+    "source_task_id": null,
+    "evidence": [
+      2,
+      3
+    ]
+  },
+  "suspended_tasks": [],
+  "memory_version": null,
+  "memory_evidence": [],
+  "user_intents": [
+    {
+      "id": "i1",
+      "goal": "用户已进入故宫博物院路线规划并切换到火车方式，当前在火车路线结果页，下一步可能筛选或比较方案。",
+      "object_id": "obj_1",
+      "evidence": [
+        2,
+        3
+      ],
+      "memory_refs": [],
+      "unconfirmed": "用户尚未确认最终目的",
+      "success_event": "route_options_shown",
+      "rank": 1,
+      "intent_type": "check_route"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "type": "tap",
+      "target_id": "k476",
+      "label": "耗时最短",
+      "operation": "filter",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [
+        "i1"
+      ],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 1
+    },
+    {
+      "id": "a2",
+      "type": "tap",
+      "target_id": "k483",
+      "label": "价格最低",
+      "operation": "filter",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 2
+    },
+    {
+      "id": "a3",
+      "type": "tap",
+      "target_id": "k469",
+      "label": "出发最早",
+      "operation": "filter",
+      "object_id": "obj_1",
+      "expected_foreground_app_id": null,
+      "intent_ids": [],
+      "expected_result": null,
+      "memory_refs": [],
+      "rank": 3
+    }
+  ],
+  "next_tasks": []
+}</pre></details>
+    <details><summary>核验 · 点击回执与页面变化</summary><pre>{
+  "id": "12-sort",
+  "receipt_id": "476916c03ce143f98b7d2c2315d4ecac",
+  "target_id": "k476",
+  "postcondition": "列车耗时从无序变为升序",
+  "frame_sha256": "0c1ec12081c93940cfe7c0d77d1b86c9d31857bd5c1c3d0d944217c2a75ef181",
+  "hdc_action_ms": 411,
+  "observed_after_ms": 3312
+}</pre></details>
+  </article>
+</main></html>

@@ -1,0 +1,535 @@
+{
+  "id": "hm-9-1",
+  "scene": "地点搜索建议",
+  "phase": "validation",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "16643792-9e91-47fd-9176-a7b57aa6853c",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:52:34.772Z",
+      "available_at": "2026-12-16T10:52:34.772Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "search",
+        "type": "edit",
+        "target_id": "input",
+        "label": "查找地点",
+        "region": "北京大兴国际机场",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "66c1181239",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "北京大兴国际机场"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k83": {
+            "label": "北京大兴国际机场",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k94": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k101": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "observed_at": "2026-12-16T10:52:34.772Z",
+  "actual": {
+    "type": "tap",
+    "target_id": "k101",
+    "label": "路线",
+    "region": "北京大兴国际机场",
+    "app_id": "com.amap.hmapp",
+    "window": "map_main",
+    "view": "66c1181239",
+    "match": "hdc_tree"
+  },
+  "input_hash": "e4f515adaeebddebbd9a6aba049a8a68dbc29bf6597c4310fbd83eacc13676ba",
+  "predicted_at": "2026-12-16T10:52:35.906Z",
+  "model": "deepseek-flash",
+  "model_ms": 1130,
+  "raw": {
+    "schema_version": 1,
+    "session": "16643792-9e91-47fd-9176-a7b57aa6853c",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:52:34.772Z",
+    "prediction_status": "ranked",
+    "summary": "用户正在高德地图搜索北京大兴国际机场，下一步可能打开该地点详情，也可能直接查看路线。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "view": "map_main:66c1181239",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 北京大兴国际机场 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查找北京大兴国际机场并查看其地点信息",
+      "interaction": "edit",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "place_lookup",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查找北京大兴国际机场并查看其地点信息",
+      "object": {
+        "type": "地点",
+        "name": "北京大兴国际机场",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已输入“北京大兴国际机场”，当前搜索建议中已出现该地点，最可能点击地点条目查看详情。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "北京大兴国际机场",
+        "operation": "open_place",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k101",
+        "label": "路线",
+        "operation": "view_routes",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k60",
+        "label": "搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "16643792-9e91-47fd-9176-a7b57aa6853c",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:52:34.772Z",
+    "prediction_status": "ranked",
+    "summary": "用户正在高德地图搜索北京大兴国际机场，下一步可能打开该地点详情，也可能直接查看路线。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:66c1181239",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 北京大兴国际机场 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查找北京大兴国际机场并查看其地点信息",
+      "interaction": "edit",
+      "unresolved": [],
+      "phase": {
+        "type": "search_suggestions",
+        "label": "搜索建议"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "place_lookup",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查找北京大兴国际机场并查看其地点信息",
+      "object": {
+        "type": "地点",
+        "name": "北京大兴国际机场",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已输入“北京大兴国际机场”，当前搜索建议中已出现该地点，最可能点击地点条目查看详情。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "北京大兴国际机场",
+        "operation": "open_place",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k101",
+        "label": "路线",
+        "operation": "view_routes",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k60",
+        "label": "搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [
+      {
+        "id": "b1",
+        "state": "candidate",
+        "intent_id": null,
+        "via_action_id": "a2",
+        "transition": "new",
+        "resume_task_id": null,
+        "task_type": "route_planning",
+        "goal": "比较路线和出行方式",
+        "object_id": "obj_1",
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "foreground_change": "stay",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "rank": 1
+      }
+    ],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "16643792-9e91-47fd-9176-a7b57aa6853c",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:52:34.772Z",
+    "prediction_status": "ranked",
+    "summary": "正在查看地点信息，首选操作指向路线规划，出行方式尚未确定。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:66c1181239",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 北京大兴国际机场 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查找北京大兴国际机场并查看其地点信息",
+      "interaction": "edit",
+      "unresolved": [],
+      "phase": {
+        "type": "search_suggestions",
+        "label": "搜索建议"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "place_lookup",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查找北京大兴国际机场并查看其地点信息",
+      "object": {
+        "type": "地点",
+        "name": "北京大兴国际机场",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "可能想查看前往该地点的路线",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "根据首选路线入口推断，尚未点击",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k101",
+        "label": "路线",
+        "operation": "view_routes",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "进入该地点的路线规划页",
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "plan_route"
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "北京大兴国际机场",
+        "operation": "open_place",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "browse"
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k60",
+        "label": "搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3,
+        "behavior_type": "search"
+      }
+    ],
+    "next_tasks": [
+      {
+        "id": "b1",
+        "state": "candidate",
+        "intent_id": "i1",
+        "via_action_id": "a2",
+        "transition": "new",
+        "resume_task_id": null,
+        "task_type": "route_planning",
+        "goal": "比较路线和出行方式",
+        "object_id": "obj_1",
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "foreground_change": "stay",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "rank": 1
+      }
+    ],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "trajectory_history",
+      "transition": "direct_entry"
+    },
+    "next_behavior": {
+      "type": "plan_route",
+      "label": "查看路线",
+      "basis": "trajectory_history",
+      "specificity": "family_first",
+      "evidence": {
+        "type": "plan_route",
+        "support": 15,
+        "total": 15,
+        "recent_share": 1
+      },
+      "action_ids": [
+        "a2"
+      ]
+    }
+  },
+  "audit": {
+    "tap_at": "2026-12-16T10:52:36.019Z",
+    "verified_at": "2026-12-16T10:52:39.625Z",
+    "verified": true,
+    "receipt_id": "0d3fd18b061041ebb9f239198747e6a3",
+    "execution_status": "succeeded",
+    "proof": "同一目的地进入路线规划，出现至少两种出行方式",
+    "tree_ms": 1824
+  },
+  "scores": {
+    "before": {
+      "rank": 2,
+      "behavior": false
+    },
+    "after": {
+      "rank": 1,
+      "behavior": true
+    }
+  },
+  "gold_behavior": "plan_route"
+}

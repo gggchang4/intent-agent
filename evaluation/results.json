@@ -1,0 +1,938 @@
+{
+  "protocol": "群体先验仅来自训练用户。开发集选门槛，留出集逐人按时间回放，先出预测再写真实结果。意图、事件与任务边界假定能获得真实历史标签。序列评测和真机控件评测分开报告。",
+  "public": [
+    {
+      "id": "fingertip",
+      "title": "FingerTip-20K",
+      "target": "下一条意图类别",
+      "note": "已完成记录的意图已知，只预测下一条采样记录。",
+      "split": {
+        "train": 50,
+        "dev": 16,
+        "test": 17
+      },
+      "splitHash": "67b7024c4f3ac8830122a0056d4f0734385285ed069a79f078e14f0342a04999",
+      "n": 4208,
+      "users": 17,
+      "modes": {
+        "base": {
+          "top1": 605,
+          "top3": 1440,
+          "changed": 0,
+          "gain": 0,
+          "loss": 0,
+          "macro": 0.14602438355564704
+        },
+        "fixed": {
+          "top1": 611,
+          "top3": 1442,
+          "changed": 15,
+          "gain": 7,
+          "loss": 1,
+          "macro": 0.14731481425784243
+        },
+        "adaptive": {
+          "top1": 809,
+          "top3": 1551,
+          "changed": 1910,
+          "gain": 397,
+          "loss": 193,
+          "macro": 0.18531656764194235
+        },
+        "always": {
+          "top1": 787,
+          "top3": 1567,
+          "changed": 3020,
+          "gain": 513,
+          "loss": 331,
+          "macro": 0.17709459983057463
+        }
+      },
+      "delta": {
+        "gain": 390,
+        "loss": 192,
+        "changed": 1895,
+        "ci": [
+          2.200424178154825,
+          7.242779783393502
+        ]
+      },
+      "vsAlways": {
+        "gain": 138,
+        "loss": 116,
+        "changed": 1110,
+        "ci": [
+          -0.1611047180667434,
+          1.2663852477227282
+        ]
+      },
+      "usersDelta": {
+        "up": 14,
+        "flat": 1,
+        "down": 2
+      },
+      "sourceHash": "03db03eecd3d9b4180a7344f8adb214b0f19820d746ed92ac8246e91302181f2",
+      "classes": 41,
+      "cold": 377
+    },
+    {
+      "id": "act2",
+      "title": "Act2Intention · RR",
+      "target": "下一条事件类别",
+      "note": "使用 RR 的 ID 用户建立先验和开发，OOD 用户全部留出。",
+      "split": {
+        "train": 60,
+        "dev": 20,
+        "test": 10
+      },
+      "splitHash": "e63b829e7c8f89d0d569e96a19704016d79ad1cd43b55ee9be9f1b8b19b34380",
+      "n": 1651,
+      "users": 10,
+      "modes": {
+        "base": {
+          "top1": 807,
+          "top3": 989,
+          "changed": 0,
+          "gain": 0,
+          "loss": 0,
+          "macro": 0.508614993633531
+        },
+        "fixed": {
+          "top1": 822,
+          "top3": 1007,
+          "changed": 39,
+          "gain": 22,
+          "loss": 7,
+          "macro": 0.5161234261528559
+        },
+        "adaptive": {
+          "top1": 866,
+          "top3": 1059,
+          "changed": 253,
+          "gain": 94,
+          "loss": 35,
+          "macro": 0.5398511487187736
+        },
+        "always": {
+          "top1": 859,
+          "top3": 1100,
+          "changed": 485,
+          "gain": 158,
+          "loss": 106,
+          "macro": 0.5281619703579004
+        }
+      },
+      "delta": {
+        "gain": 73,
+        "loss": 29,
+        "changed": 218,
+        "ci": [
+          0.247320692497939,
+          5.702023298589822
+        ]
+      },
+      "vsAlways": {
+        "gain": 71,
+        "loss": 64,
+        "changed": 232,
+        "ci": [
+          -0.9221902017291066,
+          2.279924002533249
+        ]
+      },
+      "usersDelta": {
+        "up": 5,
+        "flat": 4,
+        "down": 1
+      },
+      "sourceHash": "510eea97c6996fe5cf4593782aaf0d4517263482265be2892edd552760dd4196",
+      "classes": 23,
+      "cold": 82
+    },
+    {
+      "id": "androidintent",
+      "title": "AndroidIntent",
+      "target": "同一任务的下一步操作",
+      "note": "包含等待与结束。与 FingerTip 共用用户划分。 仅使用已结束会话时，固定门槛与自适应的 Top 1 分别为 47.44% 和 47.24%。 排除等待和结束后的 679 步中，两者分别命中 464 和 459 次。",
+      "split": {
+        "train": 49,
+        "dev": 16,
+        "test": 17
+      },
+      "splitHash": "9d65be492cb80dac36d8bb59b601a65bb6de08ea18715084bc79cdfa827f33e8",
+      "n": 997,
+      "users": 17,
+      "modes": {
+        "base": {
+          "top1": 472,
+          "top3": 846,
+          "changed": 0,
+          "gain": 0,
+          "loss": 0,
+          "macro": 0.5028722601003066
+        },
+        "fixed": {
+          "top1": 469,
+          "top3": 846,
+          "changed": 9,
+          "gain": 2,
+          "loss": 5,
+          "macro": 0.5003253516369167
+        },
+        "adaptive": {
+          "top1": 470,
+          "top3": 850,
+          "changed": 34,
+          "gain": 8,
+          "loss": 10,
+          "macro": 0.5003633173340108
+        },
+        "always": {
+          "top1": 435,
+          "top3": 848,
+          "changed": 273,
+          "gain": 63,
+          "loss": 100,
+          "macro": 0.46398513746842374
+        }
+      },
+      "delta": {
+        "gain": 11,
+        "loss": 10,
+        "changed": 37,
+        "ci": [
+          -0.2751031636863824,
+          0.40106951871657753
+        ]
+      },
+      "vsAlways": {
+        "gain": 90,
+        "loss": 55,
+        "changed": 239,
+        "ci": [
+          1.4038876889848813,
+          5.788423153692615
+        ]
+      },
+      "usersDelta": {
+        "up": 2,
+        "flat": 14,
+        "down": 1
+      },
+      "sourceHash": "c6d9bf2733cb91f3afc1596b3cf9d05022322448be6a8cbc84c87756091e14dd",
+      "classes": 9,
+      "cold": 82,
+      "pastSessions": {
+        "n": 997,
+        "users": 17,
+        "modes": {
+          "base": {
+            "top1": 472,
+            "top3": 846,
+            "changed": 0,
+            "gain": 0,
+            "loss": 0,
+            "macro": 0.5028722601003066
+          },
+          "fixed": {
+            "top1": 473,
+            "top3": 846,
+            "changed": 11,
+            "gain": 5,
+            "loss": 4,
+            "macro": 0.5044620852195435
+          },
+          "adaptive": {
+            "top1": 471,
+            "top3": 850,
+            "changed": 39,
+            "gain": 11,
+            "loss": 12,
+            "macro": 0.5026238499254259
+          },
+          "always": {
+            "top1": 422,
+            "top3": 851,
+            "changed": 330,
+            "gain": 83,
+            "loss": 133,
+            "macro": 0.44356963232577856
+          }
+        },
+        "delta": {
+          "gain": 11,
+          "loss": 13,
+          "changed": 40,
+          "ci": [
+            -0.7246376811594203,
+            0
+          ]
+        },
+        "vsAlways": {
+          "gain": 121,
+          "loss": 72,
+          "changed": 291,
+          "ci": [
+            1.867816091954023,
+            9.056603773584905
+          ]
+        },
+        "usersDelta": {
+          "up": 0,
+          "flat": 16,
+          "down": 1
+        }
+      },
+      "active": {
+        "n": 679,
+        "users": 17,
+        "modes": {
+          "base": {
+            "top1": 469,
+            "top3": 593,
+            "changed": 0,
+            "gain": 0,
+            "loss": 0,
+            "macro": 0.7492763146200088
+          },
+          "fixed": {
+            "top1": 464,
+            "top3": 593,
+            "changed": 6,
+            "gain": 0,
+            "loss": 5,
+            "macro": 0.7402427820072716
+          },
+          "adaptive": {
+            "top1": 459,
+            "top3": 591,
+            "changed": 19,
+            "gain": 0,
+            "loss": 10,
+            "macro": 0.7362749606257256
+          },
+          "always": {
+            "top1": 395,
+            "top3": 591,
+            "changed": 166,
+            "gain": 26,
+            "loss": 100,
+            "macro": 0.6073774640716609
+          }
+        },
+        "delta": {
+          "gain": 3,
+          "loss": 8,
+          "changed": 19,
+          "ci": [
+            -2.756508422664625,
+            0.5291005291005291
+          ]
+        },
+        "vsAlways": {
+          "gain": 90,
+          "loss": 26,
+          "changed": 147,
+          "ci": [
+            6.790799561883899,
+            13.450292397660819
+          ]
+        },
+        "usersDelta": {
+          "up": 2,
+          "flat": 13,
+          "down": 2
+        }
+      }
+    },
+    {
+      "id": "lsapp",
+      "title": "LSApp",
+      "target": "会话内下一款不同应用",
+      "note": "只在存在切换时评目标应用，连续重复打开已合并。 仅使用已结束会话时，固定门槛与自适应的 Top 1 分别为 24.97% 和 41.53%。",
+      "split": {
+        "train": 175,
+        "dev": 58,
+        "test": 58
+      },
+      "splitHash": "8d95206065f85fd7d44f0fc772bcd230b8d087ac89bc7055c8f3315873410870",
+      "n": 37516,
+      "users": 56,
+      "modes": {
+        "base": {
+          "top1": 7576,
+          "top3": 13313,
+          "changed": 0,
+          "gain": 0,
+          "loss": 0,
+          "macro": 0.2232396734050228
+        },
+        "fixed": {
+          "top1": 9499,
+          "top3": 14468,
+          "changed": 2709,
+          "gain": 2017,
+          "loss": 94,
+          "macro": 0.2647286975360989
+        },
+        "adaptive": {
+          "top1": 16039,
+          "top3": 19988,
+          "changed": 25947,
+          "gain": 10274,
+          "loss": 1811,
+          "macro": 0.39641079424464376
+        },
+        "always": {
+          "top1": 15937,
+          "top3": 20069,
+          "changed": 26631,
+          "gain": 10402,
+          "loss": 2041,
+          "macro": 0.38980143542523094
+        }
+      },
+      "delta": {
+        "gain": 8257,
+        "loss": 1717,
+        "changed": 23238,
+        "ci": [
+          13.211436766155776,
+          22.727423253965625
+        ]
+      },
+      "vsAlways": {
+        "gain": 230,
+        "loss": 128,
+        "changed": 684,
+        "ci": [
+          0.08462120874716074,
+          0.5147172137463399
+        ]
+      },
+      "usersDelta": {
+        "up": 47,
+        "flat": 4,
+        "down": 5
+      },
+      "sourceHash": "0ba04a1db911cb960ab3fd4ed7bc340fbaacc0b926f8c8cdbebe1654daa4f6cb",
+      "classes": 75,
+      "cold": 911,
+      "pastSessions": {
+        "n": 37516,
+        "users": 56,
+        "modes": {
+          "base": {
+            "top1": 7576,
+            "top3": 13313,
+            "changed": 0,
+            "gain": 0,
+            "loss": 0,
+            "macro": 0.2232396734050228
+          },
+          "fixed": {
+            "top1": 9366,
+            "top3": 14389,
+            "changed": 2605,
+            "gain": 1884,
+            "loss": 94,
+            "macro": 0.261880244402946
+          },
+          "adaptive": {
+            "top1": 15579,
+            "top3": 19686,
+            "changed": 25748,
+            "gain": 9912,
+            "loss": 1909,
+            "macro": 0.3695490490563745
+          },
+          "always": {
+            "top1": 15485,
+            "top3": 19773,
+            "changed": 26471,
+            "gain": 10044,
+            "loss": 2135,
+            "macro": 0.3639993813597373
+          }
+        },
+        "delta": {
+          "gain": 8028,
+          "loss": 1815,
+          "changed": 23143,
+          "ci": [
+            12.26894230201382,
+            21.801511163935817
+          ]
+        },
+        "vsAlways": {
+          "gain": 226,
+          "loss": 132,
+          "changed": 723,
+          "ci": [
+            0.030424420668323106,
+            0.5453849588569242
+          ]
+        },
+        "usersDelta": {
+          "up": 47,
+          "flat": 3,
+          "down": 6
+        }
+      }
+    },
+    {
+      "id": "task",
+      "title": "Mobile Task",
+      "target": "当前任务是否切换",
+      "note": "输入为应用是否相同及间隔。任务编号产生的切换标签在计分后才用于更新。 新任务 F1 为 0.719。",
+      "split": {
+        "train": 12,
+        "dev": 4,
+        "test": 4
+      },
+      "splitHash": "d857f16c61ffa80762ace7769e99902be8bdf2543a95090dfdca9a3490abbee3",
+      "n": 245,
+      "users": 4,
+      "modes": {
+        "base": {
+          "top1": 181,
+          "top3": 245,
+          "changed": 0,
+          "gain": 0,
+          "loss": 0,
+          "macro": 0.7849081095852976
+        },
+        "fixed": {
+          "top1": 185,
+          "top3": 245,
+          "changed": 12,
+          "gain": 8,
+          "loss": 4,
+          "macro": 0.7947820591651295
+        },
+        "adaptive": {
+          "top1": 181,
+          "top3": 245,
+          "changed": 0,
+          "gain": 0,
+          "loss": 0,
+          "macro": 0.7849081095852976
+        },
+        "always": {
+          "top1": 176,
+          "top3": 245,
+          "changed": 43,
+          "gain": 19,
+          "loss": 24,
+          "macro": 0.7594725695156112
+        }
+      },
+      "delta": {
+        "gain": 4,
+        "loss": 8,
+        "changed": 12,
+        "ci": [
+          -2.34192037470726,
+          0
+        ]
+      },
+      "vsAlways": {
+        "gain": 24,
+        "loss": 19,
+        "changed": 43,
+        "ci": [
+          0,
+          5.699481865284974
+        ]
+      },
+      "usersDelta": {
+        "up": 0,
+        "flat": 2,
+        "down": 2
+      },
+      "sourceHash": "f6ef8bede8f55600c0ab1f70e811eb9708bafb9a7f001b7e5ef3a294908d0334",
+      "classes": 2,
+      "cold": 21,
+      "binary": {
+        "base": {
+          "tp": 82,
+          "fp": 27,
+          "fn": 37,
+          "tn": 99,
+          "f1": 0.7192982456140351
+        },
+        "fixed": {
+          "tp": 90,
+          "fp": 31,
+          "fn": 29,
+          "tn": 95,
+          "f1": 0.75
+        },
+        "adaptive": {
+          "tp": 82,
+          "fp": 27,
+          "fn": 37,
+          "tn": 99,
+          "f1": 0.7192982456140351
+        },
+        "always": {
+          "tp": 98,
+          "fp": 48,
+          "fn": 21,
+          "tn": 78,
+          "f1": 0.7396226415094339
+        }
+      }
+    }
+  ],
+  "device": [
+    {
+      "id": "behavior",
+      "title": "行为类别",
+      "target": "单台测试机 · 脚本模拟用户",
+      "n": 27,
+      "users": 1,
+      "modes": {
+        "base": {
+          "top1": 21,
+          "changed": 0,
+          "gain": 0,
+          "loss": 0,
+          "macro": 0.7777777777777778
+        },
+        "fixed": {
+          "top1": 25,
+          "changed": 8,
+          "gain": 6,
+          "loss": 2,
+          "macro": 0.9259259259259259
+        },
+        "adaptive": {
+          "top1": 26,
+          "changed": 7,
+          "gain": 6,
+          "loss": 1,
+          "macro": 0.9629629629629629
+        }
+      },
+      "delta": {
+        "gain": 1,
+        "loss": 0,
+        "changed": 1,
+        "ci": null
+      },
+      "archived": {
+        "top1": 25,
+        "changed": 8,
+        "gain": 6,
+        "loss": 2,
+        "macro": 0.9259259259259259
+      },
+      "note": "同一份模型输出、同一批 64 条历史。含 36 条原始记忆和 28 条前期已核验点击。 变化来自一条地点检索。两次同类地点都先看详情，本次保留了模型首选，将路线留作备选。另有 3 次路线重排通过意图与动作一致性检查。"
+    },
+    {
+      "id": "button",
+      "title": "具体控件",
+      "target": "单台测试机 · 脚本模拟用户",
+      "n": 27,
+      "users": 1,
+      "modes": {
+        "base": {
+          "top1": 14,
+          "top3": 19,
+          "changed": 0,
+          "gain": 0,
+          "loss": 0,
+          "macro": 0.5185185185185185
+        },
+        "fixed": {
+          "top1": 16,
+          "top3": 22,
+          "changed": 8,
+          "gain": 4,
+          "loss": 2,
+          "macro": 0.5925925925925926
+        },
+        "adaptive": {
+          "top1": 17,
+          "top3": 22,
+          "changed": 7,
+          "gain": 4,
+          "loss": 1,
+          "macro": 0.6296296296296297
+        }
+      },
+      "delta": {
+        "gain": 1,
+        "loss": 0,
+        "changed": 1,
+        "ci": null
+      },
+      "archived": {
+        "top1": 16,
+        "top3": 22,
+        "changed": 8,
+        "gain": 4,
+        "loss": 2,
+        "macro": 0.5925925925925926
+      },
+      "note": "沿用同一页面的候选控件，未给出具体按钮也计入分母。"
+    }
+  ],
+  "policyHash": "7aa0a4ecdbafc254036f6afc72a4076dfc24784a545da5f6d798e77a2c57f37b",
+  "deviceCases": [
+    {
+      "id": "hm-6-1",
+      "gate": null,
+      "before": "plan_route",
+      "after": "plan_route",
+      "actual": "plan_route",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hm-6-2",
+      "gate": null,
+      "before": "filter",
+      "after": "filter",
+      "actual": "filter",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hm-7-1",
+      "gate": {
+        "decision": "keep_context",
+        "kind": "leisure",
+        "for_memory": 0,
+        "for_context": 2
+      },
+      "before": "plan_route",
+      "after": "browse",
+      "actual": "browse",
+      "rankBefore": 2,
+      "rankAfter": 1
+    },
+    {
+      "id": "hm-7-2",
+      "gate": null,
+      "before": "plan_route",
+      "after": "plan_route",
+      "actual": "plan_route",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hm-8-1",
+      "gate": null,
+      "before": "plan_route",
+      "after": "plan_route",
+      "actual": "plan_route",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hm-8-2",
+      "gate": null,
+      "before": "filter",
+      "after": "filter",
+      "actual": "filter",
+      "rankBefore": 3,
+      "rankAfter": 3
+    },
+    {
+      "id": "hm-9-1",
+      "gate": null,
+      "before": "plan_route",
+      "after": "plan_route",
+      "actual": "plan_route",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hm-9-2",
+      "gate": null,
+      "before": "filter",
+      "after": "filter",
+      "actual": "filter",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hv-5-search",
+      "gate": null,
+      "before": "search",
+      "after": "search",
+      "actual": "search",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hv-5-sort",
+      "gate": null,
+      "before": "filter",
+      "after": "filter",
+      "actual": "filter",
+      "rankBefore": null,
+      "rankAfter": null
+    },
+    {
+      "id": "hv-5-open",
+      "gate": null,
+      "before": "open_media",
+      "after": "open_media",
+      "actual": "open_media",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hv-6-search",
+      "gate": null,
+      "before": "search",
+      "after": "search",
+      "actual": "search",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hv-6-sort",
+      "gate": null,
+      "before": "filter",
+      "after": "filter",
+      "actual": "filter",
+      "rankBefore": 3,
+      "rankAfter": 3
+    },
+    {
+      "id": "hv-6-open",
+      "gate": null,
+      "before": "open_media",
+      "after": "open_media",
+      "actual": "open_media",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hv-7-search",
+      "gate": null,
+      "before": "search",
+      "after": "search",
+      "actual": "search",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hv-7-sort",
+      "gate": null,
+      "before": "filter",
+      "after": "filter",
+      "actual": "filter",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hv-7-open",
+      "gate": null,
+      "before": "open_media",
+      "after": "open_media",
+      "actual": "open_media",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hv-8-search",
+      "gate": null,
+      "before": "search",
+      "after": "search",
+      "actual": "search",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "hv-8-open",
+      "gate": null,
+      "before": "filter",
+      "after": "filter",
+      "actual": "open_media",
+      "rankBefore": 2,
+      "rankAfter": 2
+    },
+    {
+      "id": "vc-1",
+      "gate": null,
+      "before": "tab",
+      "after": "tab",
+      "actual": "tab",
+      "rankBefore": null,
+      "rankAfter": null
+    },
+    {
+      "id": "vc-2",
+      "gate": null,
+      "before": "tab",
+      "after": "tab",
+      "actual": "tab",
+      "rankBefore": 2,
+      "rankAfter": 2
+    },
+    {
+      "id": "vc-3",
+      "gate": null,
+      "before": "tab",
+      "after": "tab",
+      "actual": "tab",
+      "rankBefore": 3,
+      "rankAfter": 3
+    },
+    {
+      "id": "vc-4",
+      "gate": null,
+      "before": "tab",
+      "after": "tab",
+      "actual": "tab",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "vn-1",
+      "gate": null,
+      "before": "input",
+      "after": "input",
+      "actual": "input",
+      "rankBefore": null,
+      "rankAfter": null
+    },
+    {
+      "id": "vn-2",
+      "gate": null,
+      "before": "input",
+      "after": "input",
+      "actual": "input",
+      "rankBefore": null,
+      "rankAfter": null
+    },
+    {
+      "id": "vn-3",
+      "gate": null,
+      "before": "input",
+      "after": "input",
+      "actual": "input",
+      "rankBefore": 1,
+      "rankAfter": 1
+    },
+    {
+      "id": "vn-4",
+      "gate": null,
+      "before": "input",
+      "after": "input",
+      "actual": "input",
+      "rankBefore": null,
+      "rankAfter": null
+    }
+  ],
+  "routeChecks": [
+    "hm-6-1",
+    "hm-8-1",
+    "hm-9-1"
+  ]
+}

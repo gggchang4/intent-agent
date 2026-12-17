@@ -1,0 +1,418 @@
+{
+  "input_hash": "71eb4982c3901c2896205f104ed905856b06ecd9592b9cf2a3694fc515c4499b",
+  "predicted_at": "2026-12-16T10:53:07.259Z",
+  "model": "deepseek-flash",
+  "model_ms": 766,
+  "raw": {
+    "schema_version": 1,
+    "session": "9aa866b0-9fde-4220-9c6e-ba20b28f3ab7",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:53:06.489Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索企鹅纪录片并按弹幕多排序，当前停留在视频搜索结果页，预计将打开纪录片视频。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:2ae12a51f5",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 企鹅纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 企鹅纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "弹幕多 · 企鹅纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在哔哩哔哩搜索结果中挑选并打开企鹅纪录片视频",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在哔哩哔哩搜索结果中挑选并打开企鹅纪录片视频",
+      "object": {
+        "type": "搜索词",
+        "name": "企鹅纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“企鹅纪录片”并进入视频搜索结果，刚点击“弹幕多”排序，下一步最可能打开相关视频观看。",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k86",
+        "label": "【纪录片】企鹅群里有特务(2012)[3集]国语配",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "终抵世界尽头！看企鹅、抓帝王蟹、在世界最南端的中餐",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k142",
+        "label": "【木鱼微剧场】《帝企鹅日记》",
+        "operation": "open_video",
+        "object_id": "obj_5",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "9aa866b0-9fde-4220-9c6e-ba20b28f3ab7",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:53:06.489Z",
+    "prediction_status": "ranked",
+    "summary": "列表刚按用户选择重新排序，预计点击“终抵世界尽头！看企鹅、抓帝王蟹、在世界最南端的中餐”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:2ae12a51f5",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 企鹅纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 企鹅纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "弹幕多 · 企鹅纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在哔哩哔哩搜索结果中挑选并打开企鹅纪录片视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "refined_results",
+        "label": "筛选后浏览"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "筛选或查看视频搜索结果",
+      "object": {
+        "type": "视频",
+        "name": "终抵世界尽头！看企鹅、抓帝王蟹、在世界最南端的中餐",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "查找要观看的视频",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "终抵世界尽头！看企鹅、抓帝王蟹、在世界最南端的中餐",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k86",
+        "label": "【纪录片】企鹅群里有特务(2012)[3集]国语配",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k142",
+        "label": "【木鱼微剧场】《帝企鹅日记》",
+        "operation": "open_video",
+        "object_id": "obj_5",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "sorted_position",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "9aa866b0-9fde-4220-9c6e-ba20b28f3ab7",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:53:06.489Z",
+    "prediction_status": "ranked",
+    "summary": "列表刚按用户选择重新排序，预计点击“终抵世界尽头！看企鹅、抓帝王蟹、在世界最南端的中餐”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:2ae12a51f5",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 企鹅纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 企鹅纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "弹幕多 · 企鹅纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在哔哩哔哩搜索结果中挑选并打开企鹅纪录片视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "refined_results",
+        "label": "筛选后浏览"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "筛选或查看视频搜索结果",
+      "object": {
+        "type": "视频",
+        "name": "终抵世界尽头！看企鹅、抓帝王蟹、在世界最南端的中餐",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "查找要观看的视频",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "终抵世界尽头！看企鹅、抓帝王蟹、在世界最南端的中餐",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k86",
+        "label": "【纪录片】企鹅群里有特务(2012)[3集]国语配",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k142",
+        "label": "【木鱼微剧场】《帝企鹅日记》",
+        "operation": "open_video",
+        "object_id": "obj_5",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3,
+        "behavior_type": "open_media"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "sorted_position",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "open_media",
+      "basis": "sorted_position",
+      "specificity": "ranked",
+      "label": "打开媒体内容",
+      "action_ids": [
+        "a2",
+        "a1",
+        "a3"
+      ]
+    }
+  }
+}

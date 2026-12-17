@@ -1,0 +1,956 @@
+{
+  "id": "hv-6-open",
+  "scene": "排序后打开视频",
+  "phase": "validation",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "71e2f121-f91f-4904-8a42-b26526b8ee75",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:53:17.624Z",
+      "available_at": "2026-12-16T10:53:21.096Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "蜜蜂纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "56e3ae9790",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "蜜蜂纪录片"
+          },
+          "e2": {
+            "type": "视频关键词",
+            "name": "蜜蜂纪录片英文"
+          },
+          "e3": {
+            "type": "视频关键词",
+            "name": "蜜蜂纪录片儿童"
+          },
+          "e4": {
+            "type": "视频关键词",
+            "name": "蜜蜂纪录片国语"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "蜜蜂纪录片英文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e2"
+          },
+          "k31": {
+            "label": "蜜蜂纪录片儿童",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e3"
+          },
+          "k36": {
+            "label": "蜜蜂纪录片国语",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "71e2f121-f91f-4904-8a42-b26526b8ee75",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:53:21.222Z",
+      "available_at": "2026-12-16T10:53:24.354Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "region": "蜜蜂纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "56e3ae9790",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "a260648971",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "蜜蜂纪录片"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "2026纪录片《蜜蜂的秘密》1080p.HD中字"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "[ALONE]纪录片-一只蜜蜂的奇幻冒险"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "其他公开视频 3"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "we filmed one bee's entir"
+          },
+          "e6": {
+            "type": "视频",
+            "name": "蜜蜂：来自混沌的守序"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k179": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k181": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k183": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k185": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "2026纪录片《蜜蜂的秘密》1080p.HD中字",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k83": {
+            "label": "[ALONE]纪录片-一只蜜蜂的奇幻冒险",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k131": {
+            "label": "其他公开视频 3",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k150": {
+            "label": "we filmed one bee's entir",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          },
+          "k174": {
+            "label": "蜜蜂：来自混沌的守序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e6"
+          }
+        },
+        "visible_order": [
+          "k58",
+          "k83",
+          "k131",
+          "k150",
+          "k174"
+        ]
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "71e2f121-f91f-4904-8a42-b26526b8ee75",
+      "seq": 3,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:53:26.057Z",
+      "available_at": "2026-12-16T10:53:29.029Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k183",
+        "label": "播放多",
+        "region": "蜜蜂纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "a260648971",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "882f7a1cb1",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "蜜蜂纪录片"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "北半球的胖熊蜂。不是胖熊，是蜜蜂"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "一斤蜂蜜蜜蜂要付出多少？小蝌蚪湖底历险记，北极狐偷"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "其他公开视频 3"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "蜜蜂如何迁移蜂巢"
+          },
+          "e6": {
+            "type": "视频",
+            "name": "胖熊蜂报仇路上太坎坷，跟老鼠练胆量，最后竟被“甜死"
+          },
+          "e7": {
+            "type": "视频",
+            "name": "其他公开视频 6"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k187": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k189": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k191": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k193": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "北半球的胖熊蜂。不是胖熊，是蜜蜂",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k83": {
+            "label": "一斤蜂蜜蜜蜂要付出多少？小蝌蚪湖底历险记，北极狐偷",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k108": {
+            "label": "其他公开视频 3",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k133": {
+            "label": "蜜蜂如何迁移蜂巢",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          },
+          "k158": {
+            "label": "胖熊蜂报仇路上太坎坷，跟老鼠练胆量，最后竟被“甜死",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e6"
+          },
+          "k182": {
+            "label": "其他公开视频 6",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e7"
+          }
+        },
+        "visible_order": [
+          "k58",
+          "k83",
+          "k108",
+          "k133",
+          "k158",
+          "k182"
+        ]
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "observed_at": "2026-12-16T10:53:29.029Z",
+  "actual": {
+    "type": "tap",
+    "target_id": "k58",
+    "label": "北半球的胖熊蜂。不是胖熊，是蜜蜂",
+    "region": "北半球的胖熊蜂。不是胖熊，是蜜蜂",
+    "app_id": "yylx.danmaku.bili",
+    "window": "bili_main",
+    "view": "882f7a1cb1",
+    "match": "hdc_tree"
+  },
+  "input_hash": "dde92534b741f7759f3bc9454a4474b4c86524662e35b69bdc2542437939afda",
+  "predicted_at": "2026-12-16T10:53:30.862Z",
+  "model": "deepseek-flash",
+  "model_ms": 1830,
+  "raw": {
+    "schema_version": 1,
+    "session": "71e2f121-f91f-4904-8a42-b26526b8ee75",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:53:29.029Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索蜜蜂纪录片并切换为播放多排序，预计将打开一个蜜蜂相关视频观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:882f7a1cb1",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 蜜蜂纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 蜜蜂纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "播放多 · 蜜蜂纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“蜜蜂纪录片”搜索结果中挑选并打开一个蜜蜂相关视频观看",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“蜜蜂纪录片”搜索结果中挑选并打开一个蜜蜂相关视频观看",
+      "object": {
+        "type": "搜索词",
+        "name": "蜜蜂纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“蜜蜂纪录片”并进入视频搜索结果，刚点击“播放多”排序，下一步最可能打开排序后的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "北半球的胖熊蜂。不是胖熊，是蜜蜂",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k133",
+        "label": "蜜蜂如何迁移蜂巢",
+        "operation": "open_video",
+        "object_id": "obj_5",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "一斤蜂蜜蜜蜂要付出多少？小蝌蚪湖底历险记，北极狐偷",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "71e2f121-f91f-4904-8a42-b26526b8ee75",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:53:29.029Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索蜜蜂纪录片并切换为播放多排序，预计将打开一个蜜蜂相关视频观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:882f7a1cb1",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 蜜蜂纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 蜜蜂纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "播放多 · 蜜蜂纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“蜜蜂纪录片”搜索结果中挑选并打开一个蜜蜂相关视频观看",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "refined_results",
+        "label": "筛选后浏览"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“蜜蜂纪录片”搜索结果中挑选并打开一个蜜蜂相关视频观看",
+      "object": {
+        "type": "搜索词",
+        "name": "蜜蜂纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“蜜蜂纪录片”并进入视频搜索结果，刚点击“播放多”排序，下一步最可能打开排序后的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "北半球的胖熊蜂。不是胖熊，是蜜蜂",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k133",
+        "label": "蜜蜂如何迁移蜂巢",
+        "operation": "open_video",
+        "object_id": "obj_5",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "一斤蜂蜜蜜蜂要付出多少？小蝌蚪湖底历险记，北极狐偷",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "71e2f121-f91f-4904-8a42-b26526b8ee75",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:53:29.029Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索蜜蜂纪录片并切换为播放多排序，预计将打开一个蜜蜂相关视频观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:882f7a1cb1",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 蜜蜂纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 蜜蜂纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "播放多 · 蜜蜂纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“蜜蜂纪录片”搜索结果中挑选并打开一个蜜蜂相关视频观看",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "refined_results",
+        "label": "筛选后浏览"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“蜜蜂纪录片”搜索结果中挑选并打开一个蜜蜂相关视频观看",
+      "object": {
+        "type": "搜索词",
+        "name": "蜜蜂纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“蜜蜂纪录片”并进入视频搜索结果，刚点击“播放多”排序，下一步最可能打开排序后的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "北半球的胖熊蜂。不是胖熊，是蜜蜂",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k133",
+        "label": "蜜蜂如何迁移蜂巢",
+        "operation": "open_video",
+        "object_id": "obj_5",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "一斤蜂蜜蜜蜂要付出多少？小蝌蚪湖底历险记，北极狐偷",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3,
+        "behavior_type": "open_media"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "open_media",
+      "basis": "model",
+      "specificity": "ranked",
+      "label": "打开媒体内容",
+      "action_ids": [
+        "a1",
+        "a2",
+        "a3"
+      ]
+    }
+  },
+  "audit": {
+    "tap_at": "2026-12-16T10:53:30.975Z",
+    "verified_at": "2026-12-16T10:53:33.871Z",
+    "verified": true,
+    "receipt_id": "c0b457adba6c4f779fa106c790280a69",
+    "execution_status": "succeeded",
+    "proof": "同一标题在视频详情页可见，出现简介或评论，排序栏消失",
+    "tree_ms": 1591
+  },
+  "scores": {
+    "before": {
+      "rank": 1,
+      "behavior": true
+    },
+    "after": {
+      "rank": 1,
+      "behavior": true
+    }
+  },
+  "gold_behavior": "open_media"
+}

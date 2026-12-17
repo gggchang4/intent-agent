@@ -1,0 +1,673 @@
+{
+  "id": "hm-4-2",
+  "scene": "火车方案",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "3c625d1c-9f89-4fda-9946-6cc3db32683e",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:48:11.476Z",
+      "available_at": "2026-12-16T10:48:11.476Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "search",
+        "type": "edit",
+        "target_id": "input",
+        "label": "查找地点",
+        "region": "中国人民大学中关村校区",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "1b9ada5314",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "中国人民大学中关村校区"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k83": {
+            "label": "中国人民大学中关村校区",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k94": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k101": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "3c625d1c-9f89-4fda-9946-6cc3db32683e",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:48:12.425Z",
+      "available_at": "2026-12-16T10:48:16.004Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k101",
+        "label": "路线",
+        "region": "中国人民大学中关村校区",
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "1b9ada5314",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "b7498e530d",
+        "page": "路线规划 · 火车",
+        "entities": {
+          "e1": {
+            "type": "路线目的地",
+            "name": "中国人民大学中关村校区"
+          }
+        },
+        "targets": {
+          "k60": {
+            "label": "火车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k67": {
+            "label": "客车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k74": {
+            "label": "飞机",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k81": {
+            "label": "骑行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k88": {
+            "label": "步行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k95": {
+            "label": "代驾",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k488": {
+            "label": "高级筛选",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k495": {
+            "label": "出发最早",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k502": {
+            "label": "耗时最短",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k509": {
+            "label": "价格最低",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "observed_at": "2026-12-16T10:48:16.004Z",
+  "actual": {
+    "type": "tap",
+    "target_id": "k488",
+    "label": "高级筛选",
+    "region": "中国人民大学中关村校区",
+    "app_id": "com.amap.hmapp",
+    "window": "map_main",
+    "view": "b7498e530d",
+    "match": "hdc_tree"
+  },
+  "input_hash": "1edaedb3515b9c4f1a1f3c0c9d16a41c28b27b19b7cdd53a4d2319deb3c862a3",
+  "predicted_at": "2026-12-16T10:48:16.912Z",
+  "model": "deepseek-flash",
+  "model_ms": 902,
+  "raw": {
+    "schema_version": 1,
+    "session": "3c625d1c-9f89-4fda-9946-6cc3db32683e",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:48:16.004Z",
+    "prediction_status": "ranked",
+    "summary": "用户已进入前往中国人民大学中关村校区的火车路线规划页，下一步可能按耗时或价格筛选方案。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "view": "map_main:b7498e530d",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 中国人民大学中关村校区 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 中国人民大学中关村校区 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看前往中国人民大学中关村校区的火车路线方案",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查看前往中国人民大学中关村校区的火车路线方案",
+      "object": {
+        "type": "路线目的地",
+        "name": "中国人民大学中关村校区",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索该校区后进入路线规划并选择火车，当前页面显示火车路线选项与筛选条件。",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k502",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k509",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k495",
+        "label": "出发最早",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "3c625d1c-9f89-4fda-9946-6cc3db32683e",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:48:16.004Z",
+    "prediction_status": "ranked",
+    "summary": "比较前往“中国人民大学中关村校区”的出行方案，预计点击“耗时最短”。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:b7498e530d",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 中国人民大学中关村校区 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 中国人民大学中关村校区 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "比较前往“中国人民大学中关村校区”的出行方案",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "selecting_mode",
+        "label": "查看出行方式"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "比较前往“中国人民大学中关村校区”的出行方案",
+      "object": {
+        "name": "中国人民大学中关村校区",
+        "type": "路线目的地",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k488",
+        "operation": "filter",
+        "label": "高级筛选",
+        "support": 9,
+        "total": 15,
+        "id": "habit_sFLk2WdCBrc0VbvjwqjE4sDz",
+        "source": "personal_L3",
+        "recent_share": 0.4179
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "选择合适的路线前往“中国人民大学中关村校区”",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k502",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "优先显示耗时较短的方案",
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k509",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a_filter_1",
+        "type": "tap",
+        "target_id": "k488",
+        "label": "高级筛选",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_sFLk2WdCBrc0VbvjwqjE4sDz"
+        ],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null,
+      "alternatives": "competing_habits"
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "3c625d1c-9f89-4fda-9946-6cc3db32683e",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:48:16.004Z",
+    "prediction_status": "ranked",
+    "summary": "比较前往“中国人民大学中关村校区”的出行方案，预计点击“耗时最短”。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:b7498e530d",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 中国人民大学中关村校区 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 中国人民大学中关村校区 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "比较前往“中国人民大学中关村校区”的出行方案",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "selecting_mode",
+        "label": "查看出行方式"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "比较前往“中国人民大学中关村校区”的出行方案",
+      "object": {
+        "name": "中国人民大学中关村校区",
+        "type": "路线目的地",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k488",
+        "operation": "filter",
+        "label": "高级筛选",
+        "support": 9,
+        "total": 15,
+        "id": "habit_sFLk2WdCBrc0VbvjwqjE4sDz",
+        "source": "personal_L3",
+        "recent_share": 0.4179
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "选择合适的路线前往“中国人民大学中关村校区”",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k502",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "优先显示耗时较短的方案",
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k509",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a_filter_1",
+        "type": "tap",
+        "target_id": "k488",
+        "label": "高级筛选",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_sFLk2WdCBrc0VbvjwqjE4sDz"
+        ],
+        "rank": 3,
+        "behavior_type": "filter"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null,
+      "alternatives": "competing_habits"
+    },
+    "next_behavior": {
+      "type": "filter",
+      "basis": "family_history",
+      "evidence": {
+        "type": "filter",
+        "support": 15,
+        "total": 15,
+        "recent_share": 1
+      },
+      "specificity": "family_first",
+      "label": "筛选或排序",
+      "action_ids": [
+        "a1",
+        "a2",
+        "a_filter_1"
+      ]
+    }
+  },
+  "audit": {
+    "tap_at": "2026-12-16T10:48:17.026Z",
+    "verified_at": "2026-12-16T10:48:20.613Z",
+    "verified": true,
+    "receipt_id": "893fad7da4cb4c078e4a22fdcee1c806",
+    "execution_status": "succeeded",
+    "proof": "同一目的地出现车站筛选面板",
+    "tree_ms": 1946
+  },
+  "scores": {
+    "before": {
+      "rank": 3,
+      "behavior": true
+    },
+    "after": {
+      "rank": 3,
+      "behavior": true
+    }
+  },
+  "gold_behavior": "filter"
+}

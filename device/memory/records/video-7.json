@@ -1,0 +1,735 @@
+{
+  "id": "video-7",
+  "group": "video",
+  "split": "test",
+  "variant": "routine",
+  "query": "航天纪录片",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "habits-video-7",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:50:47.987Z",
+      "available_at": "2026-12-16T09:50:47.987Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "航天纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "21f9b16932",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "航天纪录片"
+          },
+          "e2": {
+            "type": "视频关键词",
+            "name": "航天纪录片儿童"
+          },
+          "e3": {
+            "type": "视频关键词",
+            "name": "航天纪录片儿童科普"
+          },
+          "e4": {
+            "type": "视频关键词",
+            "name": "航天纪录片英文"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k31": {
+            "label": "航天纪录片儿童",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e2"
+          },
+          "k36": {
+            "label": "航天纪录片儿童科普",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e3"
+          },
+          "k41": {
+            "label": "航天纪录片英文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "habits-video-7",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:50:47.987Z",
+      "available_at": "2026-12-16T09:50:51.137Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "region": "航天纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "21f9b16932",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "785dcedfb7",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "航天纪录片"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "中国航天纪录片《探索无垠》：揭秘中国载人航天三十年"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "携手叩问苍穹｜首次中外航天员联合飞行纪实"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "【大型航天纪录片】逐梦星空七十载（高清五集全）"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "其他公开视频 4"
+          },
+          "e6": {
+            "type": "视频",
+            "name": "“即使回不去，也要让中国国旗在太空飘扬”【寻找·中"
+          },
+          "e7": {
+            "type": "视频",
+            "name": "【DVDRIP】大型航天电视纪录片《撼天记》【全1"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k187": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k189": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k191": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k193": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "中国航天纪录片《探索无垠》：揭秘中国载人航天三十年",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k83": {
+            "label": "携手叩问苍穹｜首次中外航天员联合飞行纪实",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k108": {
+            "label": "【大型航天纪录片】逐梦星空七十载（高清五集全）",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k133": {
+            "label": "其他公开视频 4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          },
+          "k158": {
+            "label": "“即使回不去，也要让中国国旗在太空飘扬”【寻找·中",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e6"
+          },
+          "k182": {
+            "label": "【DVDRIP】大型航天电视纪录片《撼天记》【全1",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e7"
+          }
+        },
+        "visible_order": [
+          "k58",
+          "k83",
+          "k108",
+          "k133",
+          "k158",
+          "k182"
+        ]
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "history_size": 6,
+  "observed_at": "2026-12-16T09:50:51.137Z",
+  "model": "deepseek-flash",
+  "model_ms": 777,
+  "raw": {
+    "schema_version": 1,
+    "session": "habits-video-7",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T09:50:51.137Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索航天纪录片后停留在结果页，预计点开《探索无垠》等纪录片开始观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:785dcedfb7",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 航天纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 航天纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开一部航天纪录片观看",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开一部航天纪录片观看",
+      "object": {
+        "type": "视频",
+        "name": "中国航天纪录片《探索无垠》：揭秘中国载人航天三十年",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“航天纪录片”并进入视频搜索结果，下一步最可能点开排名靠前的相关纪录片",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "中国航天纪录片《探索无垠》：揭秘中国载人航天三十年",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "携手叩问苍穹｜首次中外航天员联合飞行纪实",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k108",
+        "label": "【大型航天纪录片】逐梦星空七十载（高清五集全）",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "base": {
+    "schema_version": 1,
+    "session": "habits-video-7",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T09:50:51.137Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索航天纪录片后停留在结果页，预计点开《探索无垠》等纪录片开始观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:785dcedfb7",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 航天纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 航天纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开一部航天纪录片观看",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开一部航天纪录片观看",
+      "object": {
+        "type": "视频",
+        "name": "中国航天纪录片《探索无垠》：揭秘中国载人航天三十年",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“航天纪录片”并进入视频搜索结果，下一步最可能点开排名靠前的相关纪录片",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "中国航天纪录片《探索无垠》：揭秘中国载人航天三十年",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "携手叩问苍穹｜首次中外航天员联合飞行纪实",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k108",
+        "label": "【大型航天纪录片】逐梦星空七十载（高清五集全）",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "personal": {
+    "schema_version": 1,
+    "session": "habits-video-7",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T09:50:51.137Z",
+    "prediction_status": "ranked",
+    "summary": "参考相似页面的已核验操作，预计点击“播放多”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:785dcedfb7",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 航天纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 航天纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开一部航天纪录片观看",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "筛选或查看视频搜索结果",
+      "object": {
+        "type": "搜索词",
+        "name": "航天纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "verified_v1",
+    "memory_evidence": [
+      {
+        "key": "k191",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 3,
+        "total": 3,
+        "id": "habit_HYqpe0hixa0wW6iegP9eq2_U",
+        "source": "personal_L3"
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "查找要观看的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k191",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_HYqpe0hixa0wW6iegP9eq2_U"
+        ],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "中国航天纪录片《探索无垠》：揭秘中国载人航天三十年",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "携手叩问苍穹｜首次中外航天员联合飞行纪实",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "verified_habit",
+      "transition": null
+    }
+  },
+  "actual": {
+    "type": "tap",
+    "target_id": "k191",
+    "label": "播放多",
+    "region": "航天纪录片",
+    "app_id": "yylx.danmaku.bili",
+    "window": "bili_main",
+    "view": "785dcedfb7",
+    "match": "hdc_tree"
+  },
+  "audit": {
+    "input_hash": "316b09ecdae0faa413092a98003551ea1a6788c96f425d63877f79a2325ca6a7",
+    "predicted_at": "2026-12-16T09:50:51.921Z",
+    "tap_at": "2026-12-16T09:50:52.057Z",
+    "verified_at": "2026-12-16T09:50:54.984Z",
+    "receipt_id": "998c44c11f194044aa3b3ad50f79e6fd",
+    "execution_status": "succeeded",
+    "lead_ms": 136,
+    "tree_ms": 1778,
+    "verified": true,
+    "proof": "同一查询下，排序前后前三张卡片发生变化"
+  },
+  "scores": {
+    "base": {
+      "rank": null,
+      "task": true,
+      "intent": true
+    },
+    "personal": {
+      "rank": 1,
+      "task": true,
+      "intent": true
+    }
+  }
+}

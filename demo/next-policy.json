@@ -1,0 +1,16 @@
+{
+  "fingertip": {
+    "recent": 0.5,
+    "app": 0.25,
+    "hourRadius": null,
+    "halfLife": 30,
+    "appStrength": 6
+  },
+  "act2": {
+    "recent": 1.5,
+    "app": 0.5,
+    "hourRadius": 2,
+    "halfLife": 30,
+    "appStrength": 6
+  }
+}

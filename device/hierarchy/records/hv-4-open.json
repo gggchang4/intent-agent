@@ -1,0 +1,766 @@
+{
+  "id": "hv-4-open",
+  "scene": "直接打开视频",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "d636c907-4085-4139-bd30-d798d66ee92f",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:44:47.361Z",
+      "available_at": "2026-12-16T10:44:50.827Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "恐龙世界纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "2b0f265f46",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "恐龙世界纪录片"
+          },
+          "e2": {
+            "type": "视频关键词",
+            "name": "恐龙世界纪录片儿童"
+          },
+          "e3": {
+            "type": "视频关键词",
+            "name": "恐龙世界纪录片中文版"
+          },
+          "e4": {
+            "type": "视频关键词",
+            "name": "恐龙世界纪录片中文"
+          },
+          "e5": {
+            "type": "视频关键词",
+            "name": "恐龙世界纪录片英文"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "恐龙世界纪录片儿童",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e2"
+          },
+          "k31": {
+            "label": "恐龙世界纪录片中文版",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e3"
+          },
+          "k36": {
+            "label": "恐龙世界纪录片中文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e4"
+          },
+          "k41": {
+            "label": "恐龙世界纪录片英文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e5"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "d636c907-4085-4139-bd30-d798d66ee92f",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:44:50.951Z",
+      "available_at": "2026-12-16T10:44:54.151Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "region": "恐龙世界纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "2b0f265f46",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "02f0918fb0",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "恐龙世界纪录片"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "【儿童趣味视频】恐龙历险记-走进恐龙世界"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "其他公开视频 2"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "豆瓣9.3分，神级恐龙纪录片，每一秒都在燃烧经费，"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "【国语/纪录片】与恐龙同行-人与自然 超清1080"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k193": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k195": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k197": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k199": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k108": {
+            "label": "【儿童趣味视频】恐龙历险记-走进恐龙世界",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k138": {
+            "label": "其他公开视频 2",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k164": {
+            "label": "豆瓣9.3分，神级恐龙纪录片，每一秒都在燃烧经费，",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k188": {
+            "label": "【国语/纪录片】与恐龙同行-人与自然 超清1080",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          }
+        },
+        "visible_order": [
+          "k108",
+          "k138",
+          "k164",
+          "k188"
+        ]
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "observed_at": "2026-12-16T10:44:54.151Z",
+  "actual": {
+    "type": "tap",
+    "target_id": "k108",
+    "label": "【儿童趣味视频】恐龙历险记-走进恐龙世界",
+    "region": "【儿童趣味视频】恐龙历险记-走进恐龙世界",
+    "app_id": "yylx.danmaku.bili",
+    "window": "bili_main",
+    "view": "02f0918fb0",
+    "match": "hdc_tree"
+  },
+  "input_hash": "17242548d369bd6e5a0dedcd480a09a1235ec80632b24edae2242c1d452b0730",
+  "predicted_at": "2026-12-16T10:44:54.950Z",
+  "model": "deepseek-flash",
+  "model_ms": 790,
+  "raw": {
+    "schema_version": 1,
+    "session": "d636c907-4085-4139-bd30-d798d66ee92f",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:54.151Z",
+    "prediction_status": "ranked",
+    "summary": "用户已搜索恐龙世界纪录片并看到结果列表，预计将点开其中一部纪录片观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:02f0918fb0",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 恐龙世界纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 恐龙世界纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开一部恐龙纪录片观看",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开一部恐龙纪录片观看",
+      "object": {
+        "type": "搜索词",
+        "name": "恐龙世界纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索“恐龙世界纪录片”并进入视频搜索结果，下一步最可能点开相关纪录片视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k188",
+        "label": "【国语/纪录片】与恐龙同行-人与自然 超清1080",
+        "operation": "open_video",
+        "object_id": "obj_5",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k164",
+        "label": "豆瓣9.3分，神级恐龙纪录片，每一秒都在燃烧经费，",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k108",
+        "label": "【儿童趣味视频】恐龙历险记-走进恐龙世界",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "d636c907-4085-4139-bd30-d798d66ee92f",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:54.151Z",
+    "prediction_status": "ranked",
+    "summary": "在“恐龙世界纪录片”的搜索结果中挑选视频，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:02f0918fb0",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 恐龙世界纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 恐龙世界纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“恐龙世界纪录片”的搜索结果中挑选视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“恐龙世界纪录片”的搜索结果中挑选视频",
+      "object": {
+        "name": "恐龙世界纪录片",
+        "type": "搜索词",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k195",
+        "operation": "filter",
+        "label": "新发布",
+        "support": 9,
+        "total": 21,
+        "id": "habit_0eU9JG358aQOUGBW6_dIjS7v",
+        "source": "personal_L3",
+        "recent_share": 0.6506
+      },
+      {
+        "key": "k197",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 21,
+        "id": "habit_SRkfrMWfBbaJR5sGKvpyRMJP",
+        "source": "personal_L3",
+        "recent_share": 0.2024
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "观看与“恐龙世界纪录片”相关的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k195",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "搜索结果按“新发布”重新排序",
+        "memory_refs": [
+          "habit_0eU9JG358aQOUGBW6_dIjS7v"
+        ],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k188",
+        "label": "【国语/纪录片】与恐龙同行-人与自然 超清1080",
+        "operation": "open_video",
+        "object_id": "obj_5",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k197",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_SRkfrMWfBbaJR5sGKvpyRMJP"
+        ],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "recent_habit",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "d636c907-4085-4139-bd30-d798d66ee92f",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:54.151Z",
+    "prediction_status": "ranked",
+    "summary": "在“恐龙世界纪录片”的搜索结果中挑选视频，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:02f0918fb0",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 恐龙世界纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 恐龙世界纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“恐龙世界纪录片”的搜索结果中挑选视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“恐龙世界纪录片”的搜索结果中挑选视频",
+      "object": {
+        "name": "恐龙世界纪录片",
+        "type": "搜索词",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k195",
+        "operation": "filter",
+        "label": "新发布",
+        "support": 9,
+        "total": 21,
+        "id": "habit_0eU9JG358aQOUGBW6_dIjS7v",
+        "source": "personal_L3",
+        "recent_share": 0.6506
+      },
+      {
+        "key": "k197",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 21,
+        "id": "habit_SRkfrMWfBbaJR5sGKvpyRMJP",
+        "source": "personal_L3",
+        "recent_share": 0.2024
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "观看与“恐龙世界纪录片”相关的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k195",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "搜索结果按“新发布”重新排序",
+        "memory_refs": [
+          "habit_0eU9JG358aQOUGBW6_dIjS7v"
+        ],
+        "rank": 1,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k188",
+        "label": "【国语/纪录片】与恐龙同行-人与自然 超清1080",
+        "operation": "open_video",
+        "object_id": "obj_5",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k197",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_SRkfrMWfBbaJR5sGKvpyRMJP"
+        ],
+        "rank": 3,
+        "behavior_type": "filter"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "recent_habit",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "filter",
+      "basis": "recent_habit",
+      "specificity": "ranked",
+      "label": "筛选或排序",
+      "action_ids": [
+        "a_local",
+        "a_backup"
+      ]
+    }
+  },
+  "audit": {
+    "tap_at": "2026-12-16T10:44:55.075Z",
+    "verified_at": "2026-12-16T10:44:57.938Z",
+    "verified": true,
+    "receipt_id": "32a5f0d7910d44fca792e3bcfc974d3d",
+    "execution_status": "succeeded",
+    "proof": "同一标题在视频详情页可见，出现简介或评论，排序栏消失",
+    "tree_ms": 1723
+  },
+  "scores": {
+    "before": {
+      "rank": null,
+      "behavior": false
+    },
+    "after": {
+      "rank": null,
+      "behavior": false
+    }
+  },
+  "gold_behavior": "open_media"
+}

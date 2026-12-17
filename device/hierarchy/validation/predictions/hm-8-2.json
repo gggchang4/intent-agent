@@ -1,0 +1,428 @@
+{
+  "input_hash": "4842a5e91ec5030d5cdc98c8f9b723acd10ff8e9bc92f642e54c48c14161b124",
+  "predicted_at": "2026-12-16T10:52:14.798Z",
+  "model": "deepseek-flash",
+  "model_ms": 1180,
+  "raw": {
+    "schema_version": 1,
+    "session": "771c2eeb-e7bd-4409-9dc6-cf95e107544c",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:52:13.613Z",
+    "prediction_status": "ranked",
+    "summary": "用户正在查询到北京丰台站的火车路线，当前处于路线结果页，可能继续筛选方案。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "view": "map_main:27ff7f866a",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 北京丰台站 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 北京丰台站 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看前往北京丰台站的火车路线方案",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查看前往北京丰台站的火车路线方案",
+      "object": {
+        "type": "路线目的地",
+        "name": "北京丰台站",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索北京丰台站后进入路线规划并选择火车，当前页面为火车路线结果，下一步可能按耗时或价格筛选。",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k513",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k520",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k506",
+        "label": "出发最早",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "771c2eeb-e7bd-4409-9dc6-cf95e107544c",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:52:13.613Z",
+    "prediction_status": "ranked",
+    "summary": "比较前往“北京丰台站”的出行方案，预计点击“耗时最短”。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:27ff7f866a",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 北京丰台站 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 北京丰台站 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "比较前往“北京丰台站”的出行方案",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "selecting_mode",
+        "label": "查看出行方式"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "比较前往“北京丰台站”的出行方案",
+      "object": {
+        "name": "北京丰台站",
+        "type": "路线目的地",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k499",
+        "operation": "filter",
+        "label": "高级筛选",
+        "support": 9,
+        "total": 15,
+        "id": "habit_ZtcJHnn_b1ZOvMd6WnZcfutF",
+        "source": "personal_L3",
+        "recent_share": 0.4179
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "选择合适的路线前往“北京丰台站”",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k513",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "优先显示耗时较短的方案",
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k520",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a_filter_1",
+        "type": "tap",
+        "target_id": "k499",
+        "label": "高级筛选",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_ZtcJHnn_b1ZOvMd6WnZcfutF"
+        ],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null,
+      "alternatives": "competing_habits"
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "771c2eeb-e7bd-4409-9dc6-cf95e107544c",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:52:13.613Z",
+    "prediction_status": "ranked",
+    "summary": "比较前往“北京丰台站”的出行方案，预计点击“耗时最短”。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:27ff7f866a",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 北京丰台站 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 北京丰台站 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "比较前往“北京丰台站”的出行方案",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "selecting_mode",
+        "label": "查看出行方式"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "比较前往“北京丰台站”的出行方案",
+      "object": {
+        "name": "北京丰台站",
+        "type": "路线目的地",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k499",
+        "operation": "filter",
+        "label": "高级筛选",
+        "support": 9,
+        "total": 15,
+        "id": "habit_ZtcJHnn_b1ZOvMd6WnZcfutF",
+        "source": "personal_L3",
+        "recent_share": 0.4179
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "选择合适的路线前往“北京丰台站”",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k513",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "优先显示耗时较短的方案",
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k520",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a_filter_1",
+        "type": "tap",
+        "target_id": "k499",
+        "label": "高级筛选",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_ZtcJHnn_b1ZOvMd6WnZcfutF"
+        ],
+        "rank": 3,
+        "behavior_type": "filter"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null,
+      "alternatives": "competing_habits"
+    },
+    "next_behavior": {
+      "type": "filter",
+      "basis": "family_history",
+      "evidence": {
+        "type": "filter",
+        "support": 15,
+        "total": 15,
+        "recent_share": 1
+      },
+      "specificity": "family_first",
+      "label": "筛选或排序",
+      "action_ids": [
+        "a1",
+        "a2",
+        "a_filter_1"
+      ]
+    }
+  }
+}

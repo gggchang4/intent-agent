@@ -1,0 +1,832 @@
+{
+  "id": "f-video-8",
+  "group": "video",
+  "query": "播放量过亿的音乐",
+  "phase": "cue",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "habits-f-video-8",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:24:59.630Z",
+      "available_at": "2026-12-16T10:24:59.630Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "播放量过亿的音乐",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "ad4ff4df01",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "播放量过亿的音乐"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "habits-f-video-8",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:24:59.630Z",
+      "available_at": "2026-12-16T10:25:02.568Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "region": "播放量过亿的音乐",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "ad4ff4df01",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "a623a80508",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "播放量过亿的音乐"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "油管上1亿播放量的神级演奏是什么样的"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "油管上亿播放量的音乐  排箫版  《寂静之声》  "
+          },
+          "e4": {
+            "type": "视频",
+            "name": "其他公开视频 3"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "其他公开视频 4"
+          },
+          "e6": {
+            "type": "视频",
+            "name": "2026破亿播放宝藏神曲（再听亿遍）"
+          },
+          "e7": {
+            "type": "视频",
+            "name": "其他公开视频 6"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k191": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k193": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k195": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k197": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "油管上1亿播放量的神级演奏是什么样的",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k83": {
+            "label": "油管上亿播放量的音乐  排箫版  《寂静之声》  ",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k114": {
+            "label": "其他公开视频 3",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k143": {
+            "label": "其他公开视频 4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          },
+          "k162": {
+            "label": "2026破亿播放宝藏神曲（再听亿遍）",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e6"
+          },
+          "k186": {
+            "label": "其他公开视频 6",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e7"
+          }
+        },
+        "visible_order": [
+          "k58",
+          "k83",
+          "k114",
+          "k143",
+          "k162",
+          "k186"
+        ]
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "history_size": 21,
+  "observed_at": "2026-12-16T10:25:02.568Z",
+  "model": "deepseek-flash",
+  "model_ms": 712,
+  "raw": {
+    "schema_version": 1,
+    "session": "habits-f-video-8",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:25:02.568Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索播放量过亿的音乐并查看结果，预计点击首个相关视频播放。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:a623a80508",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 播放量过亿的音乐 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 播放量过亿的音乐 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开播放量过亿的音乐视频",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开播放量过亿的音乐视频",
+      "object": {
+        "type": "视频",
+        "name": "油管上1亿播放量的神级演奏是什么样的",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“播放量过亿的音乐”并进入视频搜索结果，下一步最可能点击相关视频观看。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "油管上1亿播放量的神级演奏是什么样的",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "油管上亿播放量的音乐  排箫版  《寂静之声》  ",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k162",
+        "label": "2026破亿播放宝藏神曲（再听亿遍）",
+        "operation": "open_video",
+        "object_id": "obj_6",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "base": {
+    "schema_version": 1,
+    "session": "habits-f-video-8",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:25:02.568Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索播放量过亿的音乐并查看结果，预计点击首个相关视频播放。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:a623a80508",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 播放量过亿的音乐 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 播放量过亿的音乐 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开播放量过亿的音乐视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开播放量过亿的音乐视频",
+      "object": {
+        "type": "视频",
+        "name": "油管上1亿播放量的神级演奏是什么样的",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“播放量过亿的音乐”并进入视频搜索结果，下一步最可能点击相关视频观看。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "油管上1亿播放量的神级演奏是什么样的",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "油管上亿播放量的音乐  排箫版  《寂静之声》  ",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k162",
+        "label": "2026破亿播放宝藏神曲（再听亿遍）",
+        "operation": "open_video",
+        "object_id": "obj_6",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "personal": {
+    "schema_version": 1,
+    "session": "habits-f-video-8",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:25:02.568Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索播放量过亿的音乐并查看结果，预计点击首个相关视频播放。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:a623a80508",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 播放量过亿的音乐 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 播放量过亿的音乐 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开播放量过亿的音乐视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开播放量过亿的音乐视频",
+      "object": {
+        "type": "视频",
+        "name": "油管上1亿播放量的神级演奏是什么样的",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“播放量过亿的音乐”并进入视频搜索结果，下一步最可能点击相关视频观看。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "油管上1亿播放量的神级演奏是什么样的",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "油管上亿播放量的音乐  排箫版  《寂静之声》  ",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k162",
+        "label": "2026破亿播放宝藏神曲（再听亿遍）",
+        "operation": "open_video",
+        "object_id": "obj_6",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "adaptive": {
+    "schema_version": 1,
+    "session": "habits-f-video-8",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:25:02.568Z",
+    "prediction_status": "ranked",
+    "summary": "根据刚提交的搜索词，预计点击“播放多”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:a623a80508",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 播放量过亿的音乐 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 播放量过亿的音乐 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开播放量过亿的音乐视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "筛选或查看视频搜索结果",
+      "object": {
+        "type": "搜索词",
+        "name": "播放量过亿的音乐",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k193",
+        "operation": "filter",
+        "label": "新发布",
+        "support": 6,
+        "total": 14,
+        "id": "habit_aIQf_NRheKYdxP38MMgo00po",
+        "source": "personal_L3",
+        "recent_share": 0.8333
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "查找要观看的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k195",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "油管上1亿播放量的神级演奏是什么样的",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k193",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_aIQf_NRheKYdxP38MMgo00po"
+        ],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "query_preference",
+      "transition": null
+    }
+  },
+  "actual": {
+    "type": "tap",
+    "target_id": "k195",
+    "label": "播放多",
+    "region": "播放量过亿的音乐",
+    "app_id": "yylx.danmaku.bili",
+    "window": "bili_main",
+    "view": "a623a80508",
+    "match": "hdc_tree"
+  },
+  "audit": {
+    "input_hash": "e2e3dcc3fd79e3f3ec8adc3e089ef114bbaa366693cdf8e4a9c2652829585043",
+    "predicted_at": "2026-12-16T10:25:03.288Z",
+    "tap_at": "2026-12-16T10:25:03.415Z",
+    "verified_at": "2026-12-16T10:25:06.563Z",
+    "receipt_id": "77f9b262feef460baa7170df5c96e1ca",
+    "execution_status": "succeeded",
+    "lead_ms": 127,
+    "tree_ms": 1588,
+    "verified": true,
+    "proof": "同一查询下，排序前后前三张卡片发生变化"
+  },
+  "scores": {
+    "base": {
+      "rank": null,
+      "task": true,
+      "intent": true
+    },
+    "personal": {
+      "rank": null,
+      "task": true,
+      "intent": true
+    },
+    "adaptive": {
+      "rank": 1,
+      "task": true,
+      "intent": true
+    }
+  }
+}

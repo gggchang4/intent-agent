@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Agent 1 · 个人记忆评测</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#182f42;--muted:#536a7b;--line:#dce6ed;--blue:#215ea0;--green:#087063;--red:#ad4926}
+body{margin:0;background:#f4f7fa;color:var(--ink);font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(904px,93%);margin:32px auto 60px;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(22px,4vw,31px);line-height:1.3;margin:12px 0;text-wrap:balance}
+h2{margin-top:28px;font-size:21px}h3{font-size:18px}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;color:var(--blue);font-weight:700}
+a,summary{color:var(--blue);font-weight:500;font-size:14px;text-underline-offset:3px;cursor:pointer}
+summary:hover{text-decoration:underline}
+.hint,.note,.meta,small,caption{color:var(--muted);font-size:13px}
+.note,.hint{margin:6px 0}
+input{vertical-align:middle;margin:0 6px 1px 0;accent-color:var(--blue)}
+label{font-size:14px;cursor:pointer}
+#always:not(:checked)~article .always{display:none}
+article,.overview{background:white;border:1px solid var(--line);border-radius:14px;padding:18px 24px;margin:14px 0;break-inside:avoid}
+article:target{border-color:var(--blue);scroll-margin:14px}
+.overview{padding-block:9px}
+.overview table{margin:0}
+.overview th:first-child{width:40%}
+.overview a{font-size:inherit;font-weight:600}
+.overview small{display:inline-block;margin-left:12px;font-weight:400}
+.overview sup{position:absolute;margin-left:2px}
+.overview .note{margin-bottom:0}
+article summary{margin-top:12px;font-size:13px}
+table{width:100%;border-collapse:collapse;table-layout:fixed;margin:12px 0 0;text-align:center;font-size:14px}
+caption{text-align:left;padding-bottom:6px}
+th,td{padding:7px 8px}tr{border-bottom:1px solid #e5edf1}
+tbody th,thead th:first-child{text-align:left}th:first-child{width:22%}
+thead th{font-size:13px;color:var(--muted);font-weight:500}
+.rates b{font-size:17px}.rates small{margin-left:10px;font-size:12px}
+.track{width:88%;height:4px;margin:4px auto 1px;background:#e6edf2;border-radius:5px;overflow:hidden}
+.track i{display:block;height:100%;background:#8da4b5;border-radius:5px}
+.fixed i{background:var(--blue)}.adaptive i{background:var(--green)}
+.adaptive{background:#f0f8f7}.adaptive b,.gain{color:var(--green)}.loss{color:var(--red)}
+.delta{margin:14px 0 8px;font-size:14px;text-wrap:pretty}.delta strong{font-size:17px;white-space:nowrap}
+.delta small{display:block;margin-top:3px}
+@media(max-width:830px){
+ .rates small,.overview small{display:block;margin:0}article{padding:15px 16px}
+ .overview{padding-inline:16px}
+ .rates b{font-size:16px}.track{width:95%}
+}
+@media(max-width:540px){
+ main{margin:20px auto 38px}article{padding:13px 10px}
+ th,td{padding:6px 2px}table,thead th,.rates small{font-size:12px}
+ th:first-child{width:24%}
+ .rates b{font-size:14px}
+ .meta{font-size:12px}.rates thead th:last-child{white-space:normal;word-break:keep-all}
+ .changes th:first-child{width:27%}
+ .overview{padding:5px 10px}.overview small{font-size:11px}
+ .overview span{display:block;font-size:11px}
+}
+@media(max-width:355px){
+ .overview{padding-inline:6px}.overview th:first-child{width:41%}
+ .overview a{font-size:11px}.overview span{font-size:10px}
+}
+@media print{
+ body{background:white}main{width:100%;margin:0}header a,label,input{display:none}
+}
+</style></head>
+<body><main>
+<header><span>Agent 1　·　个人记忆评测</span><a href="joint.html">联合推理与历史误差 ↗</a><a href="#device">真机历史回放 ↓</a></header>
+<h1>个人记忆能改善下一步预测吗？</h1>
+<details><summary>评测方法与计分口径</summary>
+  <p class="note">群体先验仅来自训练用户。开发集选门槛，留出集逐人按时间回放，先出预测再写真实结果。意图、事件与任务边界假定能获得真实历史标签。序列评测和真机控件评测分开报告。</p>
+  <p class="note">Top 1 统计首选命中，Top 3 统计前三个候选中任一命中。首选从错误变为正确计为纠正，从正确变为错误计为误改。两次都未命中时，更换首选只计入改动次数。</p>
+</details>
+<section id="public">
+    <h2>公开留出集 · Top 1 命中率</h2>
+    <div class="overview">
+    <table aria-label="公开留出集 Top 1 命中率对比">
+      <thead><tr><th scope="col">数据集</th><th scope="col">固定门槛</th><th scope="col">自适应</th><th scope="col">变化 <span>（百分点）</span></th></tr></thead>
+      <tbody><tr>
+      <th scope="row"><a href="#public-fingertip">FingerTip-20K</a><small>下一条意图类别</small></th>
+      <td>14.52%</td><td>19.23%</td>
+      <td class="gain"><b>+4.71</b></td>
+    </tr><tr>
+      <th scope="row"><a href="#public-act2">Act2Intention · RR</a><small>下一条事件类别</small></th>
+      <td>49.79%</td><td>52.45%</td>
+      <td class="gain"><b>+2.67</b></td>
+    </tr><tr>
+      <th scope="row"><a href="#public-androidintent">AndroidIntent</a><small>同一任务的下一步操作</small></th>
+      <td>47.04%</td><td>47.14%</td>
+      <td class="gain"><b>+0.10</b><sup>*</sup></td>
+    </tr><tr>
+      <th scope="row"><a href="#public-lsapp">LSApp</a><small>会话内下一款不同应用</small></th>
+      <td>25.32%</td><td>42.75%</td>
+      <td class="gain"><b>+17.43</b></td>
+    </tr><tr>
+      <th scope="row"><a href="#public-task">Mobile Task</a><small>当前任务是否切换</small></th>
+      <td>75.51%</td><td>73.88%</td>
+      <td class="loss"><b>−1.63</b><sup>*</sup></td>
+    </tr></tbody>
+    </table>
+    <p class="note">* 变化的 95% 区间包含 0。</p>
+  </div>
+    <p class="hint">仅用行为序列预测，固定门槛沿用 V4 的频次条件。类别数为留出样本中实际出现的目标类别数。用户平均 Top 1 按人等权，排除无有效样本的用户。</p>
+    <input type="checkbox" id="always"><label for="always">显示强制用记忆的结果（有匹配时）</label>
+    <article id="public-fingertip">
+    <h3>FingerTip-20K</h3>
+    <p class="meta">下一条意图类别　·　17 名用户　·　41 类　·　4,208 次预测</p>
+    <table class="rates">
+    <thead><tr><th scope="col">方案</th><th scope="col">Top 1</th><th scope="col">Top 3</th>
+      <th scope="col">用户平均 Top&nbsp;1</th></tr></thead>
+    <tbody><tr class="base"><th scope="row">无个人记忆</th><td><b>14.38%</b><small>605 次</small>
+    <div class="track"><i style="width:14.38%"></i></div></td>
+        <td><b>34.22%</b><small>1,440 次</small>
+    <div class="track"><i style="width:34.22%"></i></div></td><td>14.60%</td></tr><tr class="fixed"><th scope="row">固定门槛</th><td><b>14.52%</b><small>611 次</small>
+    <div class="track"><i style="width:14.52%"></i></div></td>
+        <td><b>34.27%</b><small>1,442 次</small>
+    <div class="track"><i style="width:34.27%"></i></div></td><td>14.73%</td></tr><tr class="adaptive"><th scope="row">自适应</th><td><b>19.23%</b><small>809 次</small>
+    <div class="track"><i style="width:19.23%"></i></div></td>
+        <td><b>36.86%</b><small>1,551 次</small>
+    <div class="track"><i style="width:36.86%"></i></div></td><td>18.53%</td></tr><tr class="always"><th scope="row">强制用记忆</th><td><b>18.70%</b><small>787 次</small>
+    <div class="track"><i style="width:18.70%"></i></div></td>
+        <td><b>37.24%</b><small>1,567 次</small>
+    <div class="track"><i style="width:37.24%"></i></div></td><td>17.71%</td></tr></tbody>
+  </table>
+    <div class="delta">
+      <p>自适应相对固定门槛，Top 1 <strong class="gain">+4.71 个百分点</strong></p>
+      <p>改变首选 1,895 次，纠正 390 次，误改 192 次，命中净增 198 次。</p>
+      <small>按用户看，14 人提升，1 人持平，2 人下降。</small>
+      <small>按用户重采样的 95% 区间为 [+2.20, +7.24] 个百分点。</small>
+    </div>
+    <p class="note">已完成记录的意图已知，只预测下一条采样记录。</p>
+    <details><summary>查看各方案相对无个人记忆的得失</summary>
+      <table class="changes">
+    <caption>相对无个人记忆的首选变化（次）</caption>
+    <thead><tr><th scope="col">方案</th><th scope="col">改动</th><th scope="col">纠正</th>
+      <th scope="col">误改</th><th scope="col">净增</th></tr></thead>
+    <tbody><tr class="fixed"><th scope="row">固定门槛</th><td>15</td>
+        <td>7</td><td>1</td><td class="gain">+6</td></tr><tr class="adaptive"><th scope="row">自适应</th><td>1,910</td>
+        <td>397</td><td>193</td><td class="gain">+204</td></tr><tr class="always"><th scope="row">强制用记忆</th><td>3,020</td>
+        <td>513</td><td>331</td><td class="gain">+182</td></tr></tbody>
+  </table>
+      <p class="note">与有匹配就用记忆相比，自适应少误改 138 次，也少纠正 116 次。Top 1 变化 +0.52 个百分点。</p>
+      <p class="note">按用户划分，训练集 50 人，开发集 16 人，留出集 17 人。</p>
+    </details>
+  </article><article id="public-act2">
+    <h3>Act2Intention · RR</h3>
+    <p class="meta">下一条事件类别　·　10 名用户　·　23 类　·　1,651 次预测</p>
+    <table class="rates">
+    <thead><tr><th scope="col">方案</th><th scope="col">Top 1</th><th scope="col">Top 3</th>
+      <th scope="col">用户平均 Top&nbsp;1</th></tr></thead>
+    <tbody><tr class="base"><th scope="row">无个人记忆</th><td><b>48.88%</b><small>807 次</small>
+    <div class="track"><i style="width:48.88%"></i></div></td>
+        <td><b>59.90%</b><small>989 次</small>
+    <div class="track"><i style="width:59.90%"></i></div></td><td>50.86%</td></tr><tr class="fixed"><th scope="row">固定门槛</th><td><b>49.79%</b><small>822 次</small>
+    <div class="track"><i style="width:49.79%"></i></div></td>
+        <td><b>60.99%</b><small>1,007 次</small>
+    <div class="track"><i style="width:60.99%"></i></div></td><td>51.61%</td></tr><tr class="adaptive"><th scope="row">自适应</th><td><b>52.45%</b><small>866 次</small>
+    <div class="track"><i style="width:52.45%"></i></div></td>
+        <td><b>64.14%</b><small>1,059 次</small>
+    <div class="track"><i style="width:64.14%"></i></div></td><td>53.99%</td></tr><tr class="always"><th scope="row">强制用记忆</th><td><b>52.03%</b><small>859 次</small>
+    <div class="track"><i style="width:52.03%"></i></div></td>
+        <td><b>66.63%</b><small>1,100 次</small>
+    <div class="track"><i style="width:66.63%"></i></div></td><td>52.82%</td></tr></tbody>
+  </table>
+    <div class="delta">
+      <p>自适应相对固定门槛，Top 1 <strong class="gain">+2.67 个百分点</strong></p>
+      <p>改变首选 218 次，纠正 73 次，误改 29 次，命中净增 44 次。</p>
+      <small>按用户看，5 人提升，4 人持平，1 人下降。</small>
+      <small>按用户重采样的 95% 区间为 [+0.25, +5.70] 个百分点。</small>
+    </div>
+    <p class="note">使用 RR 的 ID 用户建立先验和开发，OOD 用户全部留出。</p>
+    <details><summary>查看各方案相对无个人记忆的得失</summary>
+      <table class="changes">
+    <caption>相对无个人记忆的首选变化（次）</caption>
+    <thead><tr><th scope="col">方案</th><th scope="col">改动</th><th scope="col">纠正</th>
+      <th scope="col">误改</th><th scope="col">净增</th></tr></thead>
+    <tbody><tr class="fixed"><th scope="row">固定门槛</th><td>39</td>
+        <td>22</td><td>7</td><td class="gain">+15</td></tr><tr class="adaptive"><th scope="row">自适应</th><td>253</td>
+        <td>94</td><td>35</td><td class="gain">+59</td></tr><tr class="always"><th scope="row">强制用记忆</th><td>485</td>
+        <td>158</td><td>106</td><td class="gain">+52</td></tr></tbody>
+  </table>
+      <p class="note">与有匹配就用记忆相比，自适应少误改 71 次，也少纠正 64 次。Top 1 变化 +0.42 个百分点。</p>
+      <p class="note">按用户划分，训练集 60 人，开发集 20 人，留出集 10 人。</p>
+    </details>
+  </article><article id="public-androidintent">
+    <h3>AndroidIntent</h3>
+    <p class="meta">同一任务的下一步操作　·　17 名用户　·　9 类　·　997 次预测</p>
+    <table class="rates">
+    <thead><tr><th scope="col">方案</th><th scope="col">Top 1</th><th scope="col">Top 3</th>
+      <th scope="col">用户平均 Top&nbsp;1</th></tr></thead>
+    <tbody><tr class="base"><th scope="row">无个人记忆</th><td><b>47.34%</b><small>472 次</small>
+    <div class="track"><i style="width:47.34%"></i></div></td>
+        <td><b>84.85%</b><small>846 次</small>
+    <div class="track"><i style="width:84.85%"></i></div></td><td>50.29%</td></tr><tr class="fixed"><th scope="row">固定门槛</th><td><b>47.04%</b><small>469 次</small>
+    <div class="track"><i style="width:47.04%"></i></div></td>
+        <td><b>84.85%</b><small>846 次</small>
+    <div class="track"><i style="width:84.85%"></i></div></td><td>50.03%</td></tr><tr class="adaptive"><th scope="row">自适应</th><td><b>47.14%</b><small>470 次</small>
+    <div class="track"><i style="width:47.14%"></i></div></td>
+        <td><b>85.26%</b><small>850 次</small>
+    <div class="track"><i style="width:85.26%"></i></div></td><td>50.04%</td></tr><tr class="always"><th scope="row">强制用记忆</th><td><b>43.63%</b><small>435 次</small>
+    <div class="track"><i style="width:43.63%"></i></div></td>
+        <td><b>85.06%</b><small>848 次</small>
+    <div class="track"><i style="width:85.06%"></i></div></td><td>46.40%</td></tr></tbody>
+  </table>
+    <div class="delta">
+      <p>自适应相对固定门槛，Top 1 <strong class="gain">+0.10 个百分点</strong></p>
+      <p>改变首选 37 次，纠正 11 次，误改 10 次，命中净增 1 次。</p>
+      <small>按用户看，2 人提升，14 人持平，1 人下降。</small>
+      <small>按用户重采样的 95% 区间为 [−0.28, +0.40] 个百分点，包含 0。</small>
+    </div>
+    <p class="note">包含等待与结束。与 FingerTip 共用用户划分。 仅使用已结束会话时，固定门槛与自适应的 Top 1 分别为 47.44% 和 47.24%。 排除等待和结束后的 679 步中，两者分别命中 464 和 459 次。</p>
+    <details><summary>查看各方案相对无个人记忆的得失</summary>
+      <table class="changes">
+    <caption>相对无个人记忆的首选变化（次）</caption>
+    <thead><tr><th scope="col">方案</th><th scope="col">改动</th><th scope="col">纠正</th>
+      <th scope="col">误改</th><th scope="col">净增</th></tr></thead>
+    <tbody><tr class="fixed"><th scope="row">固定门槛</th><td>9</td>
+        <td>2</td><td>5</td><td class="loss">−3</td></tr><tr class="adaptive"><th scope="row">自适应</th><td>34</td>
+        <td>8</td><td>10</td><td class="loss">−2</td></tr><tr class="always"><th scope="row">强制用记忆</th><td>273</td>
+        <td>63</td><td>100</td><td class="loss">−37</td></tr></tbody>
+  </table>
+      <p class="note">与有匹配就用记忆相比，自适应少误改 90 次，也少纠正 55 次。Top 1 变化 +3.51 个百分点。</p>
+      <p class="note">按用户划分，训练集 49 人，开发集 16 人，留出集 17 人。</p>
+    </details>
+  </article><article id="public-lsapp">
+    <h3>LSApp</h3>
+    <p class="meta">会话内下一款不同应用　·　56 名用户　·　75 类　·　37,516 次预测</p>
+    <table class="rates">
+    <thead><tr><th scope="col">方案</th><th scope="col">Top 1</th><th scope="col">Top 3</th>
+      <th scope="col">用户平均 Top&nbsp;1</th></tr></thead>
+    <tbody><tr class="base"><th scope="row">无个人记忆</th><td><b>20.19%</b><small>7,576 次</small>
+    <div class="track"><i style="width:20.19%"></i></div></td>
+        <td><b>35.49%</b><small>13,313 次</small>
+    <div class="track"><i style="width:35.49%"></i></div></td><td>22.32%</td></tr><tr class="fixed"><th scope="row">固定门槛</th><td><b>25.32%</b><small>9,499 次</small>
+    <div class="track"><i style="width:25.32%"></i></div></td>
+        <td><b>38.56%</b><small>14,468 次</small>
+    <div class="track"><i style="width:38.56%"></i></div></td><td>26.47%</td></tr><tr class="adaptive"><th scope="row">自适应</th><td><b>42.75%</b><small>16,039 次</small>
+    <div class="track"><i style="width:42.75%"></i></div></td>
+        <td><b>53.28%</b><small>19,988 次</small>
+    <div class="track"><i style="width:53.28%"></i></div></td><td>39.64%</td></tr><tr class="always"><th scope="row">强制用记忆</th><td><b>42.48%</b><small>15,937 次</small>
+    <div class="track"><i style="width:42.48%"></i></div></td>
+        <td><b>53.49%</b><small>20,069 次</small>
+    <div class="track"><i style="width:53.49%"></i></div></td><td>38.98%</td></tr></tbody>
+  </table>
+    <div class="delta">
+      <p>自适应相对固定门槛，Top 1 <strong class="gain">+17.43 个百分点</strong></p>
+      <p>改变首选 23,238 次，纠正 8,257 次，误改 1,717 次，命中净增 6,540 次。</p>
+      <small>按用户看，47 人提升，4 人持平，5 人下降。</small>
+      <small>按用户重采样的 95% 区间为 [+13.21, +22.73] 个百分点。</small>
+    </div>
+    <p class="note">留出集 58 人中有 2 人没有有效应用切换，计分用户为 56 人。只在存在切换时评目标应用，连续重复打开已合并。 仅使用已结束会话时，固定门槛与自适应的 Top 1 分别为 24.97% 和 41.53%。</p>
+    <details><summary>查看各方案相对无个人记忆的得失</summary>
+      <table class="changes">
+    <caption>相对无个人记忆的首选变化（次）</caption>
+    <thead><tr><th scope="col">方案</th><th scope="col">改动</th><th scope="col">纠正</th>
+      <th scope="col">误改</th><th scope="col">净增</th></tr></thead>
+    <tbody><tr class="fixed"><th scope="row">固定门槛</th><td>2,709</td>
+        <td>2,017</td><td>94</td><td class="gain">+1,923</td></tr><tr class="adaptive"><th scope="row">自适应</th><td>25,947</td>
+        <td>10,274</td><td>1,811</td><td class="gain">+8,463</td></tr><tr class="always"><th scope="row">强制用记忆</th><td>26,631</td>
+        <td>10,402</td><td>2,041</td><td class="gain">+8,361</td></tr></tbody>
+  </table>
+      <p class="note">与有匹配就用记忆相比，自适应少误改 230 次，也少纠正 128 次。Top 1 变化 +0.27 个百分点。</p>
+      <p class="note">按用户划分，训练集 175 人，开发集 58 人，留出集 58 人。</p>
+    </details>
+  </article><article id="public-task">
+    <h3>Mobile Task</h3>
+    <p class="meta">当前任务是否切换　·　4 名用户　·　2 类　·　245 次预测</p>
+    <table class="rates">
+    <thead><tr><th scope="col">方案</th><th scope="col">Top 1</th>
+      <th scope="col">用户平均 Top&nbsp;1</th></tr></thead>
+    <tbody><tr class="base"><th scope="row">无个人记忆</th><td><b>73.88%</b><small>181 次</small>
+    <div class="track"><i style="width:73.88%"></i></div></td>
+        <td>78.49%</td></tr><tr class="fixed"><th scope="row">固定门槛</th><td><b>75.51%</b><small>185 次</small>
+    <div class="track"><i style="width:75.51%"></i></div></td>
+        <td>79.48%</td></tr><tr class="adaptive"><th scope="row">自适应</th><td><b>73.88%</b><small>181 次</small>
+    <div class="track"><i style="width:73.88%"></i></div></td>
+        <td>78.49%</td></tr><tr class="always"><th scope="row">强制用记忆</th><td><b>71.84%</b><small>176 次</small>
+    <div class="track"><i style="width:71.84%"></i></div></td>
+        <td>75.95%</td></tr></tbody>
+  </table>
+    <div class="delta">
+      <p>自适应相对固定门槛，Top 1 <strong class="loss">−1.63 个百分点</strong></p>
+      <p>改变首选 12 次，纠正 4 次，误改 8 次，命中净减 4 次。</p>
+      <small>按用户看，0 人提升，2 人持平，2 人下降。</small>
+      <small>按用户重采样的 95% 区间为 [−2.34, 0.00] 个百分点，包含 0。</small>
+    </div>
+    <p class="note">输入为应用是否相同及间隔。任务编号产生的切换标签在计分后才用于更新。 新任务 F1 为 0.719。</p>
+    <details><summary>查看各方案相对无个人记忆的得失</summary>
+      <table class="changes">
+    <caption>相对无个人记忆的首选变化（次）</caption>
+    <thead><tr><th scope="col">方案</th><th scope="col">改动</th><th scope="col">纠正</th>
+      <th scope="col">误改</th><th scope="col">净增</th></tr></thead>
+    <tbody><tr class="fixed"><th scope="row">固定门槛</th><td>12</td>
+        <td>8</td><td>4</td><td class="gain">+4</td></tr><tr class="adaptive"><th scope="row">自适应</th><td>0</td>
+        <td>0</td><td>0</td><td class="">0</td></tr><tr class="always"><th scope="row">强制用记忆</th><td>43</td>
+        <td>19</td><td>24</td><td class="loss">−5</td></tr></tbody>
+  </table>
+      <p class="note">与有匹配就用记忆相比，自适应少误改 24 次，也少纠正 19 次。Top 1 变化 +2.04 个百分点。</p>
+      <p class="note">按用户划分，训练集 12 人，开发集 4 人，留出集 4 人。</p>
+    </details>
+  </article>
+  </section>
+<section id="device">
+    <h2>真机历史回放</h2>
+    
+    <p class="hint">同一批真机记录离线重放，对照原版 V4，单独计分。</p>
+    
+    <article>
+    <h3>行为类别</h3>
+    <p class="meta">单台测试机 · 脚本模拟用户　·　27 次预测</p>
+    <table class="rates">
+    <thead><tr><th scope="col">方案</th><th scope="col">Top 1</th>
+      </tr></thead>
+    <tbody><tr class="base"><th scope="row">无个人记忆</th><td><b>77.78%</b><small>21 次</small>
+    <div class="track"><i style="width:77.78%"></i></div></td>
+        </tr><tr class="fixed"><th scope="row">V4</th><td><b>92.59%</b><small>25 次</small>
+    <div class="track"><i style="width:92.59%"></i></div></td>
+        </tr><tr class="adaptive"><th scope="row">自适应</th><td><b>96.30%</b><small>26 次</small>
+    <div class="track"><i style="width:96.30%"></i></div></td>
+        </tr></tbody>
+  </table>
+    <div class="delta">
+      <p>自适应相对 V4，Top 1 <strong class="gain">+3.70 个百分点</strong></p>
+      <p>改变首选 1 次，纠正 1 次，误改 0 次，命中净增 1 次。</p>
+      
+      
+    </div>
+    <p class="note">同一份模型输出、同一批 64 条历史。含 36 条原始记忆和 28 条前期已核验点击。 变化来自一条地点检索。两次同类地点都先看详情，本次保留了模型首选，将路线留作备选。另有 3 次路线重排通过意图与动作一致性检查。</p>
+    <details><summary>查看各方案相对无个人记忆的得失</summary>
+      <table class="changes">
+    <caption>相对无个人记忆的首选变化（次）</caption>
+    <thead><tr><th scope="col">方案</th><th scope="col">改动</th><th scope="col">纠正</th>
+      <th scope="col">误改</th><th scope="col">净增</th></tr></thead>
+    <tbody><tr class="fixed"><th scope="row">V4</th><td>8</td>
+        <td>6</td><td>2</td><td class="gain">+4</td></tr><tr class="adaptive"><th scope="row">自适应</th><td>7</td>
+        <td>6</td><td>1</td><td class="gain">+5</td></tr></tbody>
+  </table>
+      
+      
+    </details>
+  </article><article>
+    <h3>具体控件</h3>
+    <p class="meta">单台测试机 · 脚本模拟用户　·　27 次预测</p>
+    <table class="rates">
+    <thead><tr><th scope="col">方案</th><th scope="col">Top 1</th><th scope="col">Top 3</th>
+      </tr></thead>
+    <tbody><tr class="base"><th scope="row">无个人记忆</th><td><b>51.85%</b><small>14 次</small>
+    <div class="track"><i style="width:51.85%"></i></div></td>
+        <td><b>70.37%</b><small>19 次</small>
+    <div class="track"><i style="width:70.37%"></i></div></td></tr><tr class="fixed"><th scope="row">V4</th><td><b>59.26%</b><small>16 次</small>
+    <div class="track"><i style="width:59.26%"></i></div></td>
+        <td><b>81.48%</b><small>22 次</small>
+    <div class="track"><i style="width:81.48%"></i></div></td></tr><tr class="adaptive"><th scope="row">自适应</th><td><b>62.96%</b><small>17 次</small>
+    <div class="track"><i style="width:62.96%"></i></div></td>
+        <td><b>81.48%</b><small>22 次</small>
+    <div class="track"><i style="width:81.48%"></i></div></td></tr></tbody>
+  </table>
+    <div class="delta">
+      <p>自适应相对 V4，Top 1 <strong class="gain">+3.70 个百分点</strong></p>
+      <p>改变首选 1 次，纠正 1 次，误改 0 次，命中净增 1 次。</p>
+      
+      
+    </div>
+    <p class="note">沿用同一页面的候选控件，未给出具体按钮也计入分母。</p>
+    <details><summary>查看各方案相对无个人记忆的得失</summary>
+      <table class="changes">
+    <caption>相对无个人记忆的首选变化（次）</caption>
+    <thead><tr><th scope="col">方案</th><th scope="col">改动</th><th scope="col">纠正</th>
+      <th scope="col">误改</th><th scope="col">净增</th></tr></thead>
+    <tbody><tr class="fixed"><th scope="row">V4</th><td>8</td>
+        <td>4</td><td>2</td><td class="gain">+2</td></tr><tr class="adaptive"><th scope="row">自适应</th><td>7</td>
+        <td>4</td><td>1</td><td class="gain">+3</td></tr></tbody>
+  </table>
+      
+      
+    </details>
+  </article>
+  </section>
+</main></body></html>

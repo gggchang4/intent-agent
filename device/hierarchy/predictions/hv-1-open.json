@@ -1,0 +1,416 @@
+{
+  "input_hash": "5fbd56a8ce4256f5534cf491af897230a50c03ee71b5587427d219727df61817",
+  "predicted_at": "2026-12-16T10:43:49.980Z",
+  "model": "deepseek-flash",
+  "model_ms": 781,
+  "raw": {
+    "schema_version": 1,
+    "session": "56fc6a03-3f93-4274-a163-1891cbb65e13",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:43:49.196Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索鸟类纪录片并选择弹幕多排序，预计随后打开一部纪录片视频观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:024fc6443d",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "弹幕多 · 鸟类纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“鸟类纪录片”搜索结果中挑选并打开一部鸟类纪录片观看",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“鸟类纪录片”搜索结果中挑选并打开一部鸟类纪录片观看",
+      "object": {
+        "type": "搜索词",
+        "name": "鸟类纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“鸟类纪录片”并进入结果页，刚点击“弹幕多”排序，下一步最可能打开排序后的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k208",
+        "label": "弹幕多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k86",
+        "label": "【入站必刷动物园纪录片·柏林之生】115分钟完整版",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k114",
+        "label": "纪录片《迁徙的鸟》【蓝光原盘|正片|花絮|删减画面",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "56fc6a03-3f93-4274-a163-1891cbb65e13",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:43:49.196Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索鸟类纪录片并选择弹幕多排序，预计随后打开一部纪录片视频观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:024fc6443d",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "弹幕多 · 鸟类纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“鸟类纪录片”搜索结果中挑选并打开一部鸟类纪录片观看",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "refined_results",
+        "label": "筛选后浏览"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“鸟类纪录片”搜索结果中挑选并打开一部鸟类纪录片观看",
+      "object": {
+        "type": "搜索词",
+        "name": "鸟类纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“鸟类纪录片”并进入结果页，刚点击“弹幕多”排序，下一步最可能打开排序后的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k208",
+        "label": "弹幕多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k86",
+        "label": "【入站必刷动物园纪录片·柏林之生】115分钟完整版",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k114",
+        "label": "纪录片《迁徙的鸟》【蓝光原盘|正片|花絮|删减画面",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "56fc6a03-3f93-4274-a163-1891cbb65e13",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:43:49.196Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索鸟类纪录片并选择弹幕多排序，预计随后打开一部纪录片视频观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:024fc6443d",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "弹幕多 · 鸟类纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“鸟类纪录片”搜索结果中挑选并打开一部鸟类纪录片观看",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "refined_results",
+        "label": "筛选后浏览"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“鸟类纪录片”搜索结果中挑选并打开一部鸟类纪录片观看",
+      "object": {
+        "type": "搜索词",
+        "name": "鸟类纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“鸟类纪录片”并进入结果页，刚点击“弹幕多”排序，下一步最可能打开排序后的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k208",
+        "label": "弹幕多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k86",
+        "label": "【入站必刷动物园纪录片·柏林之生】115分钟完整版",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k114",
+        "label": "纪录片《迁徙的鸟》【蓝光原盘|正片|花絮|删减画面",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3,
+        "behavior_type": "open_media"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "filter",
+      "basis": "model",
+      "specificity": "ranked",
+      "label": "筛选或排序",
+      "action_ids": [
+        "a1"
+      ]
+    }
+  }
+}

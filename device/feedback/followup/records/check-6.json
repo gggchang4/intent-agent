@@ -1,0 +1,965 @@
+{
+  "id": "check-6",
+  "group": "video",
+  "query": "今日科学新闻",
+  "phase": "followup",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "habits-check-6",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:32:22.800Z",
+      "available_at": "2026-12-16T10:32:22.800Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "今日科学新闻",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "53e6f44c0a",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "今日科学新闻"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "habits-check-6",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:32:22.800Z",
+      "available_at": "2026-12-16T10:32:25.768Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "region": "今日科学新闻",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "53e6f44c0a",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "f5dacef78e",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "今日科学新闻"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "其他公开视频 1"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "2026年12月16号一觉醒来发生了什么——今日新"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "其他公开视频 3"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "其他公开视频 4"
+          },
+          "e6": {
+            "type": "视频",
+            "name": "其他公开视频 5"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k190": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k192": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k194": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k196": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "其他公开视频 1",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k83": {
+            "label": "2026年12月16号一觉醒来发生了什么——今日新",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k114": {
+            "label": "其他公开视频 3",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k146": {
+            "label": "其他公开视频 4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          },
+          "k171": {
+            "label": "其他公开视频 5",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e6"
+          }
+        },
+        "visible_order": [
+          "k58",
+          "k83",
+          "k114",
+          "k146",
+          "k171"
+        ]
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "history_size": 35,
+  "observed_at": "2026-12-16T10:32:25.768Z",
+  "model": "deepseek-flash",
+  "model_ms": 1545,
+  "raw": {
+    "schema_version": 1,
+    "session": "habits-check-6",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:32:25.768Z",
+    "prediction_status": "ranked",
+    "summary": "搜索“今日科学新闻”后进入视频结果页，预测将打开与今日新闻最相关的视频。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:f5dacef78e",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 今日科学新闻 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 今日科学新闻 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中查看“今日科学新闻”相关视频",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中查看“今日科学新闻”相关视频",
+      "object": {
+        "type": "视频",
+        "name": "2026年12月16号一觉醒来发生了什么——今日新",
+        "id": "obj_3"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已输入并搜索“今日科学新闻”，当前停留在视频搜索结果页，下一步最可能打开相关视频。",
+        "object_id": "obj_3",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "2026年12月16号一觉醒来发生了什么——今日新",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "其他公开视频 1",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k114",
+        "label": "其他公开视频 3",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "base": {
+    "schema_version": 1,
+    "session": "habits-check-6",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:32:25.768Z",
+    "prediction_status": "ranked",
+    "summary": "搜索“今日科学新闻”后进入视频结果页，预测将打开与今日新闻最相关的视频。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:f5dacef78e",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 今日科学新闻 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 今日科学新闻 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中查看“今日科学新闻”相关视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中查看“今日科学新闻”相关视频",
+      "object": {
+        "type": "视频",
+        "name": "2026年12月16号一觉醒来发生了什么——今日新",
+        "id": "obj_3"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已输入并搜索“今日科学新闻”，当前停留在视频搜索结果页，下一步最可能打开相关视频。",
+        "object_id": "obj_3",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "2026年12月16号一觉醒来发生了什么——今日新",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "其他公开视频 1",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k114",
+        "label": "其他公开视频 3",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "personal": {
+    "schema_version": 1,
+    "session": "habits-check-6",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:32:25.768Z",
+    "prediction_status": "ranked",
+    "summary": "搜索“今日科学新闻”后进入视频结果页，预测将打开与今日新闻最相关的视频。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:f5dacef78e",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 今日科学新闻 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 今日科学新闻 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中查看“今日科学新闻”相关视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中查看“今日科学新闻”相关视频",
+      "object": {
+        "type": "视频",
+        "name": "2026年12月16号一觉醒来发生了什么——今日新",
+        "id": "obj_3"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已输入并搜索“今日科学新闻”，当前停留在视频搜索结果页，下一步最可能打开相关视频。",
+        "object_id": "obj_3",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "2026年12月16号一觉醒来发生了什么——今日新",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "其他公开视频 1",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k114",
+        "label": "其他公开视频 3",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "adaptive": {
+    "schema_version": 1,
+    "session": "habits-check-6",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:32:25.768Z",
+    "prediction_status": "ranked",
+    "summary": "根据刚提交的搜索词，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:f5dacef78e",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 今日科学新闻 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 今日科学新闻 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中查看“今日科学新闻”相关视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "筛选或查看视频搜索结果",
+      "object": {
+        "type": "搜索词",
+        "name": "今日科学新闻",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k194",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 20,
+        "id": "habit_QA-5C-CHENjewXq7cQJHDsjy",
+        "source": "personal_L3",
+        "recent_share": 0.2892
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "查找要观看的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k192",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "2026年12月16号一觉醒来发生了什么——今日新",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k194",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_QA-5C-CHENjewXq7cQJHDsjy"
+        ],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "query_preference",
+      "transition": null
+    }
+  },
+  "online": {
+    "schema_version": 1,
+    "session": "habits-check-6",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:32:25.768Z",
+    "prediction_status": "ranked",
+    "summary": "根据刚提交的搜索词，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:f5dacef78e",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 今日科学新闻 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 今日科学新闻 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中查看“今日科学新闻”相关视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "筛选或查看视频搜索结果",
+      "object": {
+        "type": "搜索词",
+        "name": "今日科学新闻",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k194",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 20,
+        "id": "habit_QA-5C-CHENjewXq7cQJHDsjy",
+        "source": "personal_L3",
+        "recent_share": 0.2892
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "查找要观看的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k192",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "2026年12月16号一觉醒来发生了什么——今日新",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k194",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_QA-5C-CHENjewXq7cQJHDsjy"
+        ],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "query_preference",
+      "transition": null
+    }
+  },
+  "actual": {
+    "type": "tap",
+    "target_id": "k192",
+    "label": "新发布",
+    "region": "今日科学新闻",
+    "app_id": "yylx.danmaku.bili",
+    "window": "bili_main",
+    "view": "f5dacef78e",
+    "match": "hdc_tree"
+  },
+  "audit": {
+    "input_hash": "1c8f5c202519663e973148e0a2ddd8651ac1572dc6b732be85f1dede467053a5",
+    "predicted_at": "2026-12-16T10:32:27.325Z",
+    "tap_at": "2026-12-16T10:32:27.454Z",
+    "verified_at": "2026-12-16T10:32:30.537Z",
+    "receipt_id": "2f8cbd7c932142acb3b62cfc44253ef1",
+    "execution_status": "succeeded",
+    "lead_ms": 129,
+    "tree_ms": 1619,
+    "verified": true,
+    "proof": "同一查询下，排序前后前三张卡片发生变化"
+  },
+  "scores": {
+    "base": {
+      "rank": null,
+      "task": true,
+      "intent": true
+    },
+    "personal": {
+      "rank": null,
+      "task": true,
+      "intent": true
+    },
+    "adaptive": {
+      "rank": 1,
+      "task": true,
+      "intent": true
+    },
+    "online": {
+      "rank": 1,
+      "task": true,
+      "intent": true
+    }
+  }
+}

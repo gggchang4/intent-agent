@@ -1,0 +1,110 @@
+[
+  {
+    "id": "01-map-select",
+    "receipt_id": "b0ffd16283f946f6853a9fd979028942",
+    "target_id": "k79",
+    "postcondition": "景点详情出现分享、门票和路线",
+    "frame_sha256": "1d28eb9b78cdb4fd35d6196c5cfceb20625f3b49028ede3062ca22708a1380d6",
+    "hdc_action_ms": 409,
+    "observed_after_ms": 3864
+  },
+  {
+    "id": "02-map-route",
+    "receipt_id": "7e362f132fa449a3862a75056082e16f",
+    "target_id": "k707",
+    "postcondition": "出现驾车方案和公共交通选项",
+    "frame_sha256": "b700c5c19d46c4a4933b96cdf7add7ee95d58a0f120f8ffe15c0f18d9bf14e9e",
+    "hdc_action_ms": 365,
+    "observed_after_ms": 3028
+  },
+  {
+    "id": "03-map-transit",
+    "receipt_id": "598020aab9f74bd6b6e0ffc20fb08bc1",
+    "target_id": "k140",
+    "postcondition": "出现公交换乘方案，驾车导航入口消失",
+    "frame_sha256": "df316e43bb028101e6676a2f2d8bd73270d7cc97f5bef21a0e250f388ccbd10d",
+    "hdc_action_ms": 427,
+    "observed_after_ms": 3175
+  },
+  {
+    "id": "04-bili-search",
+    "receipt_id": "be8f94d8acc14dca953b228b036e56f8",
+    "target_id": "k18",
+    "postcondition": "出现故宫相关视频、综合分类和排序控件",
+    "frame_sha256": "2a95e43e41772025b369df1ba956e643664700f0c6e5bd8a2e754da54ab9fe08",
+    "hdc_action_ms": 452,
+    "observed_after_ms": 3352
+  },
+  {
+    "id": "05-bili-sort",
+    "receipt_id": "66ad6e51a83f4cebae4014ee179c4220",
+    "target_id": "k192",
+    "postcondition": "同一查询下首条视频标题改变",
+    "frame_sha256": "82523886caa511bb8d951c9a8884598cee896ce916f5967169401fb9895f782b",
+    "hdc_action_ms": 462,
+    "observed_after_ms": 3071
+  },
+  {
+    "id": "06-bili-play",
+    "receipt_id": "ce77be26282546258c59671fa00e4587",
+    "target_id": "k58",
+    "postcondition": "视频标题匹配，出现简介和评论",
+    "frame_sha256": "49288cf3c22f95db0748547fefb5b47b812bc2d6cf72e2aac764493767035324",
+    "hdc_action_ms": 456,
+    "observed_after_ms": 2927
+  },
+  {
+    "id": "07-world",
+    "receipt_id": "a9e99f1488e24895b53c36ac4027dca7",
+    "target_id": "k106",
+    "postcondition": "闹钟页切换到世界时钟",
+    "frame_sha256": "2ed39c0bc9269cb9e374b3515a79b6bd17987a64798aa9e434abc27c175221ba",
+    "hdc_action_ms": 379,
+    "observed_after_ms": 2286
+  },
+  {
+    "id": "08-stopwatch",
+    "receipt_id": "281c0ff7297049888a849c0a069cafd3",
+    "target_id": "k115",
+    "postcondition": "世界时钟切换到秒表",
+    "frame_sha256": "b9c604b361360ba20a325f558250ad5a84ba512bb28bf8d354228402cca1a4b8",
+    "hdc_action_ms": 397,
+    "observed_after_ms": 2280
+  },
+  {
+    "id": "09-timer",
+    "receipt_id": "55446c888a794ac289ac9dff1842c671",
+    "target_id": "k50",
+    "postcondition": "秒表切换到计时器",
+    "frame_sha256": "772517bc4fb9d502c0718b57080f31efca57918675184fe3dd63281c155dca2b",
+    "hdc_action_ms": 378,
+    "observed_after_ms": 2295
+  },
+  {
+    "id": "10-direct",
+    "receipt_id": "9aa5d85cbfab4d79a1f4422868e86ee4",
+    "target_id": "k116",
+    "postcondition": "故宫博物院公共交通方案出现",
+    "frame_sha256": "e800c46ab45ede7b5b909e926809f16cba35500d18e19b6992fc1a709b99eb9f",
+    "hdc_action_ms": 413,
+    "observed_after_ms": 3299
+  },
+  {
+    "id": "11-rail",
+    "receipt_id": "574c0f2cd8a543e5b4f9b2980a8c5eb4",
+    "target_id": "k87",
+    "postcondition": "出现火车列表和行程耗时排序选项",
+    "frame_sha256": "e0cc62cbd5f562046c1b9aa88fac46a18747b98beedace401627994f8e41dfff",
+    "hdc_action_ms": 394,
+    "observed_after_ms": 3349
+  },
+  {
+    "id": "12-sort",
+    "receipt_id": "476916c03ce143f98b7d2c2315d4ecac",
+    "target_id": "k476",
+    "postcondition": "列车耗时从无序变为升序",
+    "frame_sha256": "0c1ec12081c93940cfe7c0d77d1b86c9d31857bd5c1c3d0d944217c2a75ef181",
+    "hdc_action_ms": 411,
+    "observed_after_ms": 3312
+  }
+]

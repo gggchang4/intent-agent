@@ -1,0 +1,1547 @@
+[
+  {
+    "id": "fingertip",
+    "split": {
+      "train": 50,
+      "dev": 16,
+      "test": 17
+    },
+    "splitHash": "67b7024c4f3ac8830122a0056d4f0734385285ed069a79f078e14f0342a04999",
+    "n": 4320,
+    "base": {
+      "top1": 811,
+      "top3": 1588,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.17266432639034676
+    },
+    "fixed": {
+      "top1": 817,
+      "top3": 1597,
+      "changed": 25,
+      "gain": 9,
+      "loss": 3,
+      "macro": 0.17392608758970968
+    },
+    "always": {
+      "top1": 1028,
+      "top3": 1784,
+      "changed": 2716,
+      "gain": 498,
+      "loss": 281,
+      "macro": 0.21776594294861995
+    },
+    "cold": 335,
+    "once": [
+      233,
+      27,
+      19
+    ],
+    "few": [
+      529,
+      55,
+      51
+    ],
+    "many": [
+      1954,
+      416,
+      211
+    ],
+    "weakPrior": [
+      1711,
+      312,
+      150
+    ],
+    "strongPrior": [
+      1005,
+      186,
+      131
+    ],
+    "fading": [
+      229,
+      40,
+      27
+    ],
+    "adaptive": {
+      "top1": 1040,
+      "top3": 1756,
+      "changed": 1770,
+      "gain": 384,
+      "loss": 155,
+      "macro": 0.220717136380578
+    },
+    "curve": [
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 190.25,
+        "gain": 384,
+        "loss": 155,
+        "changed": 1770
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 181.5,
+        "gain": 389,
+        "loss": 166,
+        "changed": 1796
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 174.75,
+        "gain": 356,
+        "loss": 145,
+        "changed": 1578
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": 173.75,
+        "gain": 420,
+        "loss": 197,
+        "changed": 1966
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": 172.25,
+        "gain": 421,
+        "loss": 199,
+        "changed": 1972
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": 171.75,
+        "gain": 478,
+        "loss": 245,
+        "changed": 2526
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": 170,
+        "gain": 480,
+        "loss": 248,
+        "changed": 2557
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": 169.25,
+        "gain": 413,
+        "loss": 195,
+        "changed": 1932
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 166.75,
+        "gain": 363,
+        "loss": 157,
+        "changed": 1620
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": 165.75,
+        "gain": 472,
+        "loss": 245,
+        "changed": 2512
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": 163,
+        "gain": 423,
+        "loss": 208,
+        "changed": 1988
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": 158.75,
+        "gain": 485,
+        "loss": 261,
+        "changed": 2619
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 146,
+        "gain": 266,
+        "loss": 96,
+        "changed": 1011
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": 145.75,
+        "gain": 297,
+        "loss": 121,
+        "changed": 1161
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": 144.25,
+        "gain": 298,
+        "loss": 123,
+        "changed": 1166
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 140.25,
+        "gain": 274,
+        "loss": 107,
+        "changed": 1064
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": 137.5,
+        "gain": 295,
+        "loss": 126,
+        "changed": 1163
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": 136.75,
+        "gain": 288,
+        "loss": 121,
+        "changed": 1135
+      },
+      {
+        "rule": {
+          "mode": "fixed"
+        },
+        "utility": 5.25,
+        "gain": 9,
+        "loss": 3,
+        "changed": 25
+      },
+      {
+        "rule": {
+          "mode": "off"
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      }
+    ]
+  },
+  {
+    "id": "act2",
+    "split": {
+      "train": 60,
+      "dev": 20,
+      "test": 10
+    },
+    "splitHash": "e63b829e7c8f89d0d569e96a19704016d79ad1cd43b55ee9be9f1b8b19b34380",
+    "n": 3163,
+    "base": {
+      "top1": 1680,
+      "top3": 1934,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.483457993118302
+    },
+    "fixed": {
+      "top1": 1719,
+      "top3": 1984,
+      "changed": 78,
+      "gain": 50,
+      "loss": 11,
+      "macro": 0.4948347969793578
+    },
+    "always": {
+      "top1": 1721,
+      "top3": 2122,
+      "changed": 744,
+      "gain": 226,
+      "loss": 185,
+      "macro": 0.4980296725409651
+    },
+    "cold": 181,
+    "once": [
+      94,
+      23,
+      18
+    ],
+    "few": [
+      252,
+      51,
+      59
+    ],
+    "many": [
+      398,
+      152,
+      108
+    ],
+    "weakPrior": [
+      103,
+      31,
+      6
+    ],
+    "strongPrior": [
+      641,
+      195,
+      179
+    ],
+    "fading": [
+      15,
+      4,
+      9
+    ],
+    "adaptive": {
+      "top1": 1747,
+      "top3": 2011,
+      "changed": 150,
+      "gain": 83,
+      "loss": 16,
+      "macro": 0.5085971939177967
+    },
+    "curve": [
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 63,
+        "gain": 83,
+        "loss": 16,
+        "changed": 150
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 62.25,
+        "gain": 86,
+        "loss": 19,
+        "changed": 158
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 61.5,
+        "gain": 84,
+        "loss": 18,
+        "changed": 169
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 60.75,
+        "gain": 87,
+        "loss": 21,
+        "changed": 177
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": 58.75,
+        "gain": 120,
+        "loss": 49,
+        "changed": 229
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 57.75,
+        "gain": 74,
+        "loss": 13,
+        "changed": 118
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 57.25,
+        "gain": 76,
+        "loss": 15,
+        "changed": 123
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": 56.25,
+        "gain": 105,
+        "loss": 39,
+        "changed": 194
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": 54.75,
+        "gain": 116,
+        "loss": 49,
+        "changed": 220
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": 54.5,
+        "gain": 102,
+        "loss": 38,
+        "changed": 186
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": 52,
+        "gain": 137,
+        "loss": 68,
+        "changed": 322
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": 50,
+        "gain": 135,
+        "loss": 68,
+        "changed": 316
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": 45.25,
+        "gain": 149,
+        "loss": 83,
+        "changed": 401
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": 43.25,
+        "gain": 147,
+        "loss": 83,
+        "changed": 395
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": 37.25,
+        "gain": 176,
+        "loss": 111,
+        "changed": 445
+      },
+      {
+        "rule": {
+          "mode": "fixed"
+        },
+        "utility": 36.25,
+        "gain": 50,
+        "loss": 11,
+        "changed": 78
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": 28.75,
+        "gain": 170,
+        "loss": 113,
+        "changed": 431
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": 27.75,
+        "gain": 209,
+        "loss": 145,
+        "changed": 621
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": 18.5,
+        "gain": 201,
+        "loss": 146,
+        "changed": 599
+      },
+      {
+        "rule": {
+          "mode": "off"
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      }
+    ]
+  },
+  {
+    "id": "androidintent",
+    "split": {
+      "train": 49,
+      "dev": 16,
+      "test": 17
+    },
+    "splitHash": "9d65be492cb80dac36d8bb59b601a65bb6de08ea18715084bc79cdfa827f33e8",
+    "n": 1792,
+    "base": {
+      "top1": 922,
+      "top3": 1509,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.529704545237125
+    },
+    "fixed": {
+      "top1": 923,
+      "top3": 1509,
+      "changed": 18,
+      "gain": 9,
+      "loss": 8,
+      "macro": 0.5292404931897824
+    },
+    "always": {
+      "top1": 886,
+      "top3": 1510,
+      "changed": 294,
+      "gain": 87,
+      "loss": 123,
+      "macro": 0.499214833626205
+    },
+    "cold": 90,
+    "once": [
+      32,
+      7,
+      16
+    ],
+    "few": [
+      67,
+      15,
+      29
+    ],
+    "many": [
+      195,
+      65,
+      78
+    ],
+    "weakPrior": [
+      29,
+      10,
+      19
+    ],
+    "strongPrior": [
+      265,
+      77,
+      104
+    ],
+    "fading": [
+      28,
+      10,
+      10
+    ],
+    "adaptive": {
+      "top1": 932,
+      "top3": 1509,
+      "changed": 92,
+      "gain": 39,
+      "loss": 29,
+      "macro": 0.531456056469186
+    },
+    "curve": [
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 2.75,
+        "gain": 39,
+        "loss": 29,
+        "changed": 92
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 2.75,
+        "gain": 39,
+        "loss": 29,
+        "changed": 92
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 1.75,
+        "gain": 38,
+        "loss": 29,
+        "changed": 91
+      },
+      {
+        "rule": {
+          "mode": "off"
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      },
+      {
+        "rule": {
+          "mode": "fixed"
+        },
+        "utility": -1,
+        "gain": 9,
+        "loss": 8,
+        "changed": 18
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": -2.5,
+        "gain": 35,
+        "loss": 30,
+        "changed": 85
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": -2.5,
+        "gain": 35,
+        "loss": 30,
+        "changed": 85
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": -3.5,
+        "gain": 34,
+        "loss": 30,
+        "changed": 84
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": -13.25,
+        "gain": 48,
+        "loss": 49,
+        "changed": 132
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": -14.75,
+        "gain": 54,
+        "loss": 55,
+        "changed": 148
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": -15.5,
+        "gain": 47,
+        "loss": 50,
+        "changed": 133
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": -15.5,
+        "gain": 62,
+        "loss": 62,
+        "changed": 166
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": -17.75,
+        "gain": 61,
+        "loss": 63,
+        "changed": 167
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": -20.75,
+        "gain": 48,
+        "loss": 55,
+        "changed": 143
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": -23.25,
+        "gain": 63,
+        "loss": 69,
+        "changed": 175
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": -25.5,
+        "gain": 62,
+        "loss": 70,
+        "changed": 176
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": -30.25,
+        "gain": 71,
+        "loss": 81,
+        "changed": 207
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": -34.5,
+        "gain": 63,
+        "loss": 78,
+        "changed": 194
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": -45.75,
+        "gain": 78,
+        "loss": 99,
+        "changed": 246
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": -50,
+        "gain": 70,
+        "loss": 96,
+        "changed": 233
+      }
+    ]
+  },
+  {
+    "id": "lsapp",
+    "split": {
+      "train": 175,
+      "dev": 58,
+      "test": 58
+    },
+    "splitHash": "8d95206065f85fd7d44f0fc772bcd230b8d087ac89bc7055c8f3315873410870",
+    "n": 32933,
+    "base": {
+      "top1": 7702,
+      "top3": 12981,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.2411875998413307
+    },
+    "fixed": {
+      "top1": 8579,
+      "top3": 13306,
+      "changed": 1241,
+      "gain": 918,
+      "loss": 41,
+      "macro": 0.2956037795130266
+    },
+    "always": {
+      "top1": 12703,
+      "top3": 16543,
+      "changed": 20191,
+      "gain": 6748,
+      "loss": 1747,
+      "macro": 0.4227675964705461
+    },
+    "cold": 780,
+    "once": [
+      492,
+      165,
+      73
+    ],
+    "few": [
+      1086,
+      390,
+      130
+    ],
+    "many": [
+      18613,
+      6193,
+      1544
+    ],
+    "weakPrior": [
+      6676,
+      2484,
+      595
+    ],
+    "strongPrior": [
+      13515,
+      4264,
+      1152
+    ],
+    "fading": [
+      2848,
+      428,
+      582
+    ],
+    "adaptive": {
+      "top1": 12845,
+      "top3": 16476,
+      "changed": 19412,
+      "gain": 6620,
+      "loss": 1477,
+      "macro": 0.42659483417744015
+    },
+    "curve": [
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": 4773.75,
+        "gain": 6620,
+        "loss": 1477,
+        "changed": 19412
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": 4745.25,
+        "gain": 6484,
+        "loss": 1391,
+        "changed": 18954
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": 4645.75,
+        "gain": 6302,
+        "loss": 1325,
+        "changed": 18376
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": 4635,
+        "gain": 6360,
+        "loss": 1380,
+        "changed": 18608
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": 4559.75,
+        "gain": 6661,
+        "loss": 1681,
+        "changed": 19914
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 4535.5,
+        "gain": 6013,
+        "loss": 1182,
+        "changed": 17401
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": 4527,
+        "gain": 6547,
+        "loss": 1616,
+        "changed": 19532
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 4516.25,
+        "gain": 5975,
+        "loss": 1167,
+        "changed": 17280
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": 4431.5,
+        "gain": 6369,
+        "loss": 1550,
+        "changed": 18960
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": 4429,
+        "gain": 6409,
+        "loss": 1584,
+        "changed": 19121
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": 4356.75,
+        "gain": 5858,
+        "loss": 1201,
+        "changed": 17094
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": 4350.75,
+        "gain": 5887,
+        "loss": 1229,
+        "changed": 17221
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 4330.75,
+        "gain": 5727,
+        "loss": 1117,
+        "changed": 16605
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 4301.5,
+        "gain": 6039,
+        "loss": 1390,
+        "changed": 17851
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 4282.25,
+        "gain": 6001,
+        "loss": 1375,
+        "changed": 17732
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": 4147.25,
+        "gain": 5931,
+        "loss": 1427,
+        "changed": 17685
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": 4144.5,
+        "gain": 5947,
+        "loss": 1442,
+        "changed": 17763
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 4101,
+        "gain": 5761,
+        "loss": 1328,
+        "changed": 17084
+      },
+      {
+        "rule": {
+          "mode": "fixed"
+        },
+        "utility": 866.75,
+        "gain": 918,
+        "loss": 41,
+        "changed": 1241
+      },
+      {
+        "rule": {
+          "mode": "off"
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      }
+    ]
+  },
+  {
+    "id": "task",
+    "split": {
+      "train": 12,
+      "dev": 4,
+      "test": 4
+    },
+    "splitHash": "d857f16c61ffa80762ace7769e99902be8bdf2543a95090dfdca9a3490abbee3",
+    "n": 651,
+    "base": {
+      "top1": 559,
+      "top3": 651,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.8658929697933264
+    },
+    "fixed": {
+      "top1": 559,
+      "top3": 651,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.8658929697933264
+    },
+    "always": {
+      "top1": 553,
+      "top3": 651,
+      "changed": 12,
+      "gain": 3,
+      "loss": 9,
+      "macro": 0.8559128795493723
+    },
+    "cold": 18,
+    "once": [
+      5,
+      0,
+      5
+    ],
+    "few": [
+      3,
+      2,
+      1
+    ],
+    "many": [
+      4,
+      1,
+      3
+    ],
+    "weakPrior": [
+      0,
+      0,
+      0
+    ],
+    "strongPrior": [
+      12,
+      3,
+      9
+    ],
+    "fading": [
+      0,
+      0,
+      0
+    ],
+    "adaptive": {
+      "top1": 559,
+      "top3": 651,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.8658929697933264
+    },
+    "curve": [
+      {
+        "rule": {
+          "mode": "off"
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      },
+      {
+        "rule": {
+          "mode": "fixed"
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 12,
+          "recency": 0
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 12,
+          "recency": 0.25
+        },
+        "utility": 0,
+        "gain": 0,
+        "loss": 0,
+        "changed": 0
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": -0.25,
+        "gain": 1,
+        "loss": 1,
+        "changed": 2
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 4,
+          "recency": 0.25
+        },
+        "utility": -0.25,
+        "gain": 1,
+        "loss": 1,
+        "changed": 2
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": -1.25,
+        "gain": 0,
+        "loss": 1,
+        "changed": 1
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 4,
+          "recency": 0
+        },
+        "utility": -1.25,
+        "gain": 0,
+        "loss": 1,
+        "changed": 1
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": -1.25,
+        "gain": 0,
+        "loss": 1,
+        "changed": 1
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 4,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": -1.25,
+        "gain": 0,
+        "loss": 1,
+        "changed": 1
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": -2.75,
+        "gain": 1,
+        "loss": 3,
+        "changed": 4
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 2,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": -2.75,
+        "gain": 1,
+        "loss": 3,
+        "changed": 4
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 1,
+          "recency": 0
+        },
+        "utility": -9,
+        "gain": 1,
+        "loss": 8,
+        "changed": 9
+      },
+      {
+        "rule": {
+          "mode": "relative",
+          "min": 1,
+          "strength": 1,
+          "recency": 0.25
+        },
+        "utility": -9,
+        "gain": 1,
+        "loss": 8,
+        "changed": 9
+      }
+    ]
+  }
+]

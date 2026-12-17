@@ -1,0 +1,35 @@
+{
+  "initial": 36,
+  "records": 29,
+  "verified": 28,
+  "unverified": 1,
+  "before": {
+    "behavior": 21,
+    "top1": 14,
+    "top3": 21
+  },
+  "after": {
+    "behavior": 21,
+    "top1": 14,
+    "top3": 21
+  },
+  "changes": {
+    "behavior": {
+      "gain": 0,
+      "loss": 0
+    },
+    "top1": {
+      "gain": 0,
+      "loss": 0
+    },
+    "top3": {
+      "gain": 0,
+      "loss": 0
+    }
+  },
+  "excluded": [
+    "hv-3-open"
+  ],
+  "matched_receipts": 29,
+  "saved_before_tap": 29
+}

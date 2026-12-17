@@ -1,0 +1,789 @@
+{
+  "id": "f-video-5",
+  "group": "video",
+  "query": "鲸鱼纪录片",
+  "phase": "shift",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "habits-f-video-5",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:24:14.144Z",
+      "available_at": "2026-12-16T10:24:14.144Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "鲸鱼纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "8c969279b3",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "鲸鱼纪录片"
+          },
+          "e2": {
+            "type": "视频关键词",
+            "name": "鲸鱼纪录片中文"
+          },
+          "e3": {
+            "type": "视频关键词",
+            "name": "鲸鱼纪录片儿童"
+          },
+          "e4": {
+            "type": "视频关键词",
+            "name": "鲸鱼纪录片英文"
+          },
+          "e5": {
+            "type": "视频关键词",
+            "name": "鲸鱼纪录片国语"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "鲸鱼纪录片中文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e2"
+          },
+          "k31": {
+            "label": "鲸鱼纪录片儿童",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e3"
+          },
+          "k36": {
+            "label": "鲸鱼纪录片英文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e4"
+          },
+          "k41": {
+            "label": "鲸鱼纪录片国语",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e5"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "habits-f-video-5",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:24:14.144Z",
+      "available_at": "2026-12-16T10:24:17.020Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "region": "鲸鱼纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "8c969279b3",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "f4952c8560",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "鲸鱼纪录片"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "【纪录片】鲸鱼的秘密（2021）[4集] 超清10"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "CCTV9 纪录片《海洋巨兽-抹香鲸》"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "其他公开视频 3"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "其他公开视频 4"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k201": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k203": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k205": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k207": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k107": {
+            "label": "【纪录片】鲸鱼的秘密（2021）[4集] 超清10",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k132": {
+            "label": "CCTV9 纪录片《海洋巨兽-抹香鲸》",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k157": {
+            "label": "其他公开视频 3",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k182": {
+            "label": "其他公开视频 4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          }
+        },
+        "visible_order": [
+          "k107",
+          "k132",
+          "k157",
+          "k182"
+        ]
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "history_size": 18,
+  "observed_at": "2026-12-16T10:24:17.020Z",
+  "model": "deepseek-flash",
+  "model_ms": 723,
+  "raw": {
+    "schema_version": 1,
+    "session": "habits-f-video-5",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:24:17.020Z",
+    "prediction_status": "ranked",
+    "summary": "搜索“鲸鱼纪录片”后进入结果页，预测点击《鲸鱼的秘密》开始观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:f4952c8560",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 鲸鱼纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 鲸鱼纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中打开鲸鱼纪录片观看",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中打开鲸鱼纪录片观看",
+      "object": {
+        "type": "视频",
+        "name": "【纪录片】鲸鱼的秘密（2021）[4集] 超清10",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“鲸鱼纪录片”并进入视频搜索结果，最可能点击相关纪录片视频。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k107",
+        "label": "【纪录片】鲸鱼的秘密（2021）[4集] 超清10",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k132",
+        "label": "CCTV9 纪录片《海洋巨兽-抹香鲸》",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      }
+    ],
+    "next_tasks": []
+  },
+  "base": {
+    "schema_version": 1,
+    "session": "habits-f-video-5",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:24:17.020Z",
+    "prediction_status": "ranked",
+    "summary": "搜索“鲸鱼纪录片”后进入结果页，预测点击《鲸鱼的秘密》开始观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:f4952c8560",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 鲸鱼纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 鲸鱼纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中打开鲸鱼纪录片观看",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中打开鲸鱼纪录片观看",
+      "object": {
+        "type": "视频",
+        "name": "【纪录片】鲸鱼的秘密（2021）[4集] 超清10",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“鲸鱼纪录片”并进入视频搜索结果，最可能点击相关纪录片视频。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k107",
+        "label": "【纪录片】鲸鱼的秘密（2021）[4集] 超清10",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k132",
+        "label": "CCTV9 纪录片《海洋巨兽-抹香鲸》",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "personal": {
+    "schema_version": 1,
+    "session": "habits-f-video-5",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:24:17.020Z",
+    "prediction_status": "ranked",
+    "summary": "搜索“鲸鱼纪录片”后进入结果页，预测点击《鲸鱼的秘密》开始观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:f4952c8560",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 鲸鱼纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 鲸鱼纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中打开鲸鱼纪录片观看",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中打开鲸鱼纪录片观看",
+      "object": {
+        "type": "视频",
+        "name": "【纪录片】鲸鱼的秘密（2021）[4集] 超清10",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“鲸鱼纪录片”并进入视频搜索结果，最可能点击相关纪录片视频。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k107",
+        "label": "【纪录片】鲸鱼的秘密（2021）[4集] 超清10",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k132",
+        "label": "CCTV9 纪录片《海洋巨兽-抹香鲸》",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "adaptive": {
+    "schema_version": 1,
+    "session": "habits-f-video-5",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:24:17.020Z",
+    "prediction_status": "ranked",
+    "summary": "搜索“鲸鱼纪录片”后进入结果页，预测点击《鲸鱼的秘密》开始观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:f4952c8560",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 鲸鱼纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 鲸鱼纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中打开鲸鱼纪录片观看",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中打开鲸鱼纪录片观看",
+      "object": {
+        "type": "视频",
+        "name": "【纪录片】鲸鱼的秘密（2021）[4集] 超清10",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“鲸鱼纪录片”并进入视频搜索结果，最可能点击相关纪录片视频。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k107",
+        "label": "【纪录片】鲸鱼的秘密（2021）[4集] 超清10",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k132",
+        "label": "CCTV9 纪录片《海洋巨兽-抹香鲸》",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "actual": {
+    "type": "tap",
+    "target_id": "k203",
+    "label": "新发布",
+    "region": "鲸鱼纪录片",
+    "app_id": "yylx.danmaku.bili",
+    "window": "bili_main",
+    "view": "f4952c8560",
+    "match": "hdc_tree"
+  },
+  "audit": {
+    "input_hash": "915c6c92a1f83813de31da90c7af01ed7e3dcab93fe58458a5f95d8dc4030964",
+    "predicted_at": "2026-12-16T10:24:17.749Z",
+    "tap_at": "2026-12-16T10:24:17.870Z",
+    "verified_at": "2026-12-16T10:24:20.898Z",
+    "receipt_id": "bc8cd77d79eb4064942d876fdc385f71",
+    "execution_status": "succeeded",
+    "lead_ms": 121,
+    "tree_ms": 1540,
+    "verified": true,
+    "proof": "同一查询下，排序前后前三张卡片发生变化"
+  },
+  "scores": {
+    "base": {
+      "rank": null,
+      "task": true,
+      "intent": true
+    },
+    "personal": {
+      "rank": null,
+      "task": true,
+      "intent": true
+    },
+    "adaptive": {
+      "rank": null,
+      "task": true,
+      "intent": true
+    }
+  }
+}

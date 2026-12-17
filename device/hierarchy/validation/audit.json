@@ -1,0 +1,33 @@
+{
+  "initial": 36,
+  "records": 27,
+  "verified": 27,
+  "unverified": 0,
+  "before": {
+    "behavior": 22,
+    "top1": 14,
+    "top3": 22
+  },
+  "after": {
+    "behavior": 25,
+    "top1": 16,
+    "top3": 22
+  },
+  "changes": {
+    "behavior": {
+      "gain": 4,
+      "loss": 1
+    },
+    "top1": {
+      "gain": 3,
+      "loss": 1
+    },
+    "top3": {
+      "gain": 0,
+      "loss": 0
+    }
+  },
+  "excluded": [],
+  "matched_receipts": 27,
+  "saved_before_tap": 27
+}

@@ -1,0 +1,386 @@
+{
+  "input_hash": "f0bd4433566275148ecc99f4af1dfc4c50a6e41d6fc8bb4c84ae3f60653c3b7c",
+  "predicted_at": "2026-12-16T10:49:29.380Z",
+  "model": "deepseek-flash",
+  "model_ms": 658,
+  "raw": {
+    "schema_version": 1,
+    "session": "e8126745-71d5-4bdc-84b3-64316ea28b57",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:49:28.718Z",
+    "prediction_status": "ranked",
+    "summary": "用户在计算器输入了8，下一步可能继续输入数字或运算符，具体算式不确定。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.calculator",
+      "location_type": null,
+      "ongoing": null,
+      "view": "calc_main:c16a8c16be",
+      "page": "计算器键盘",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "state_change",
+          "fact": "当前页面为计算器键盘"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": "8 · 当前算式 · 当前页面为计算器键盘"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在计算器中输入算式，已输入数字8，可能继续输入数字或运算符",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.calculator",
+      "app": "计算器",
+      "goal": "在计算器中输入算式，已输入数字8，可能继续输入数字或运算符",
+      "object": {
+        "type": "算式",
+        "name": "当前算式",
+        "id": "obj_1"
+      },
+      "stage": "composing",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "当前在计算器键盘，刚点击数字8，尚无明确计算目标或历史依据",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k46",
+        "label": "8",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k42",
+        "label": "7",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k50",
+        "label": "9",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "e8126745-71d5-4bdc-84b3-64316ea28b57",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:49:28.718Z",
+    "prediction_status": "ranked",
+    "summary": "用户在计算器输入了8，下一步可能继续输入数字或运算符，具体算式不确定。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.calculator",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "calc_main:c16a8c16be",
+      "page": "计算器键盘",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "state_change",
+          "fact": "当前页面为计算器键盘"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": "8 · 当前算式 · 当前页面为计算器键盘"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在计算器中输入算式，已输入数字8，可能继续输入数字或运算符",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.calculator",
+      "app": "计算器",
+      "goal": "在计算器中输入算式，已输入数字8，可能继续输入数字或运算符",
+      "object": {
+        "type": "算式",
+        "name": "当前算式",
+        "id": "obj_1"
+      },
+      "stage": "composing",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "当前在计算器键盘，刚点击数字8，尚无明确计算目标或历史依据",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k46",
+        "label": "8",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k42",
+        "label": "7",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k50",
+        "label": "9",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "e8126745-71d5-4bdc-84b3-64316ea28b57",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:49:28.718Z",
+    "prediction_status": "ranked",
+    "summary": "用户在计算器输入了8，下一步可能继续输入数字或运算符，具体算式不确定。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.calculator",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "calc_main:c16a8c16be",
+      "page": "计算器键盘",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "state_change",
+          "fact": "当前页面为计算器键盘"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": "8 · 当前算式 · 当前页面为计算器键盘"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在计算器中输入算式，已输入数字8，可能继续输入数字或运算符",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.calculator",
+      "app": "计算器",
+      "goal": "在计算器中输入算式，已输入数字8，可能继续输入数字或运算符",
+      "object": {
+        "type": "算式",
+        "name": "当前算式",
+        "id": "obj_1"
+      },
+      "stage": "composing",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "当前在计算器键盘，刚点击数字8，尚无明确计算目标或历史依据",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k46",
+        "label": "8",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "input"
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k42",
+        "label": "7",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "input"
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k50",
+        "label": "9",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3,
+        "behavior_type": "input"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "input",
+      "basis": "model",
+      "specificity": "ranked",
+      "label": "输入内容",
+      "action_ids": [
+        "a1",
+        "a2",
+        "a3"
+      ]
+    }
+  }
+}

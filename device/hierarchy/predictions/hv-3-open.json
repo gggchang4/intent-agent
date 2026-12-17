@@ -1,0 +1,418 @@
+{
+  "input_hash": "5e4ed9ecb79236ab87a5935fd3531f75972b059885c8f43035312cd618c64d56",
+  "predicted_at": "2026-12-16T10:44:34.188Z",
+  "model": "deepseek-flash",
+  "model_ms": 854,
+  "raw": {
+    "schema_version": 1,
+    "session": "0d0186f9-9d3a-4571-bdc7-630d665482db",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:33.331Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索深海纪录片并切换为播放多排序，预计将打开一条深海相关视频观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:d6d16736dc",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 深海纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 深海纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "播放多 · 深海纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开一部深海纪录片观看",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开一部深海纪录片观看",
+      "object": {
+        "type": "搜索词",
+        "name": "深海纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“深海纪录片”并进入视频搜索结果，刚点击“播放多”排序，下一步倾向打开相关视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "深海画面放大5倍后能看到什么？",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k182",
+        "label": "不为天使 便成恶魔 深海物种全网最强图鉴【龙女动物",
+        "operation": "open_video",
+        "object_id": "obj_7",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k158",
+        "label": "房角石堪称5亿年前海洋霸主，却一只三叶虫都抓不到，",
+        "operation": "open_video",
+        "object_id": "obj_6",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "0d0186f9-9d3a-4571-bdc7-630d665482db",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:33.331Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索深海纪录片并切换为播放多排序，预计将打开一条深海相关视频观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:d6d16736dc",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 深海纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 深海纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "播放多 · 深海纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开一部深海纪录片观看",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "refined_results",
+        "label": "筛选后浏览"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开一部深海纪录片观看",
+      "object": {
+        "type": "搜索词",
+        "name": "深海纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“深海纪录片”并进入视频搜索结果，刚点击“播放多”排序，下一步倾向打开相关视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "深海画面放大5倍后能看到什么？",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k182",
+        "label": "不为天使 便成恶魔 深海物种全网最强图鉴【龙女动物",
+        "operation": "open_video",
+        "object_id": "obj_7",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k158",
+        "label": "房角石堪称5亿年前海洋霸主，却一只三叶虫都抓不到，",
+        "operation": "open_video",
+        "object_id": "obj_6",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "0d0186f9-9d3a-4571-bdc7-630d665482db",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:33.331Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索深海纪录片并切换为播放多排序，预计将打开一条深海相关视频观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:d6d16736dc",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 深海纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 深海纪录片 · 当前页面为视频搜索结果"
+        },
+        {
+          "seq": 3,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "播放多 · 深海纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开一部深海纪录片观看",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "refined_results",
+        "label": "筛选后浏览"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开一部深海纪录片观看",
+      "object": {
+        "type": "搜索词",
+        "name": "深海纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“深海纪录片”并进入视频搜索结果，刚点击“播放多”排序，下一步倾向打开相关视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "深海画面放大5倍后能看到什么？",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k182",
+        "label": "不为天使 便成恶魔 深海物种全网最强图鉴【龙女动物",
+        "operation": "open_video",
+        "object_id": "obj_7",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k158",
+        "label": "房角石堪称5亿年前海洋霸主，却一只三叶虫都抓不到，",
+        "operation": "open_video",
+        "object_id": "obj_6",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3,
+        "behavior_type": "open_media"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "open_media",
+      "basis": "model",
+      "specificity": "ranked",
+      "label": "打开媒体内容",
+      "action_ids": [
+        "a1",
+        "a2",
+        "a3"
+      ]
+    }
+  }
+}

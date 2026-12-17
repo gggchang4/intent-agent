@@ -1,0 +1,477 @@
+{
+  "id": "hc-1",
+  "scene": "时钟功能切换",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "16f8749f-22d5-4b9f-b323-616654c4a93a",
+      "seq": 1,
+      "revision": 0,
+      "kind": "state_change",
+      "event_at": "2026-12-16T10:49:03.896Z",
+      "available_at": "2026-12-16T10:49:03.896Z",
+      "action": null,
+      "current_view": {
+        "app_id": "com.huawei.hmos.clock",
+        "app": "时钟",
+        "app_build": "harmony-usb",
+        "window": "clock_main",
+        "id": "7ad4df94ef",
+        "page": "闹钟",
+        "entities": {
+          "e1": {
+            "type": "时钟功能",
+            "name": "闹钟"
+          },
+          "e2": {
+            "type": "时钟功能",
+            "name": "世界时钟"
+          },
+          "e3": {
+            "type": "时钟功能",
+            "name": "秒表"
+          },
+          "e4": {
+            "type": "时钟功能",
+            "name": "计时器"
+          }
+        },
+        "targets": {
+          "k103": {
+            "label": "闹钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e1"
+          },
+          "k106": {
+            "label": "世界时钟",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e2"
+          },
+          "k109": {
+            "label": "秒表",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e3"
+          },
+          "k112": {
+            "label": "计时器",
+            "actions": [
+              "tap"
+            ],
+            "operation": "tab",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.huawei.hmos.clock",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "observed_at": "2026-12-16T10:49:03.896Z",
+  "actual": {
+    "type": "tap",
+    "target_id": "k106",
+    "label": "世界时钟",
+    "region": "世界时钟",
+    "app_id": "com.huawei.hmos.clock",
+    "window": "clock_main",
+    "view": "7ad4df94ef",
+    "match": "hdc_tree"
+  },
+  "input_hash": "2413e3728810d2cf48361e488f11a80d35364a1435d885081fa4674833617f00",
+  "predicted_at": "2026-12-16T10:49:04.851Z",
+  "model": "deepseek-flash",
+  "model_ms": 950,
+  "raw": {
+    "schema_version": 1,
+    "session": "16f8749f-22d5-4b9f-b323-616654c4a93a",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:49:03.896Z",
+    "prediction_status": "ranked",
+    "summary": "用户刚进入时钟应用的闹钟页，尚无进一步操作，可能继续查看或切换其他时钟功能。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.clock",
+      "location_type": null,
+      "ongoing": null,
+      "view": "clock_main:7ad4df94ef",
+      "page": "闹钟",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.clock",
+          "kind": "state_change",
+          "fact": "当前页面为闹钟"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看或操作时钟应用中的闹钟功能",
+      "interaction": null,
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.clock",
+      "app": "时钟",
+      "goal": "查看或操作时钟应用中的闹钟功能",
+      "object": {
+        "type": "时钟功能",
+        "name": "闹钟",
+        "id": "obj_1"
+      },
+      "stage": "other",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "当前停留在闹钟页面，候选均为时钟功能切换，无明确操作信号",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k103",
+        "label": "闹钟",
+        "operation": "tab",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k106",
+        "label": "世界时钟",
+        "operation": "tab",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k112",
+        "label": "计时器",
+        "operation": "tab",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "16f8749f-22d5-4b9f-b323-616654c4a93a",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:49:03.896Z",
+    "prediction_status": "ranked",
+    "summary": "用户刚进入时钟应用的闹钟页，尚无进一步操作，可能继续查看或切换其他时钟功能。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.clock",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "clock_main:7ad4df94ef",
+      "page": "闹钟",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.clock",
+          "kind": "state_change",
+          "fact": "当前页面为闹钟"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看或操作时钟应用中的闹钟功能",
+      "interaction": null,
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.clock",
+      "app": "时钟",
+      "goal": "查看或操作时钟应用中的闹钟功能",
+      "object": {
+        "type": "时钟功能",
+        "name": "闹钟",
+        "id": "obj_1"
+      },
+      "stage": "other",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "当前停留在闹钟页面，候选均为时钟功能切换，无明确操作信号",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k103",
+        "label": "闹钟",
+        "operation": "tab",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k106",
+        "label": "世界时钟",
+        "operation": "tab",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k112",
+        "label": "计时器",
+        "operation": "tab",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "16f8749f-22d5-4b9f-b323-616654c4a93a",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:49:03.896Z",
+    "prediction_status": "ranked",
+    "summary": "用户刚进入时钟应用的闹钟页，尚无进一步操作，可能继续查看或切换其他时钟功能。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.clock",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "clock_main:7ad4df94ef",
+      "page": "闹钟",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.clock",
+          "kind": "state_change",
+          "fact": "当前页面为闹钟"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看或操作时钟应用中的闹钟功能",
+      "interaction": null,
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.clock",
+      "app": "时钟",
+      "goal": "查看或操作时钟应用中的闹钟功能",
+      "object": {
+        "type": "时钟功能",
+        "name": "闹钟",
+        "id": "obj_1"
+      },
+      "stage": "other",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "当前停留在闹钟页面，候选均为时钟功能切换，无明确操作信号",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k103",
+        "label": "闹钟",
+        "operation": "tab",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "tab"
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k106",
+        "label": "世界时钟",
+        "operation": "tab",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "tab"
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k112",
+        "label": "计时器",
+        "operation": "tab",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3,
+        "behavior_type": "tab"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "tab",
+      "basis": "page_options",
+      "specificity": "family_first",
+      "label": "切换功能页",
+      "action_ids": [
+        "a1",
+        "a2",
+        "a3"
+      ]
+    }
+  },
+  "audit": {
+    "tap_at": "2026-12-16T10:49:04.965Z",
+    "verified_at": "2026-12-16T10:49:07.340Z",
+    "verified": true,
+    "receipt_id": "bb613c16606749d1915a601f6f9c3a30",
+    "execution_status": "succeeded",
+    "proof": "目标功能页的特有控件已出现",
+    "tree_ms": 1365
+  },
+  "scores": {
+    "before": {
+      "rank": 2,
+      "behavior": true
+    },
+    "after": {
+      "rank": 2,
+      "behavior": true
+    }
+  },
+  "gold_behavior": "tab"
+}

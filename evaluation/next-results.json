@@ -1,0 +1,254 @@
+{
+  "protocol": "沿用上轮留出用户和截点进行配对复评。模型只接收已观察的应用、记录时间和会话，逐步识别当前与历史。权重由开发集和训练用户五折验证选定。95% 区间按用户重采样 5,000 次。",
+  "datasets": [
+    {
+      "id": "act2",
+      "title": "Act2Intention · RR",
+      "target": "下一条事件类别",
+      "n": 1651,
+      "users": 10,
+      "sourceHash": "510eea97c6996fe5cf4593782aaf0d4517263482265be2892edd552760dd4196",
+      "splitHash": "e63b829e7c8f89d0d569e96a19704016d79ad1cd43b55ee9be9f1b8b19b34380",
+      "policy": {
+        "recent": 1.5,
+        "app": 0.5,
+        "hourRadius": 2,
+        "halfLife": 30,
+        "appStrength": 6
+      },
+      "note": "近期分布只取与当前钟点相距不超过 2 小时的历史和当前记录。原转移、近期分布、应用转移的相对权重为 1 ∶ 1.5 ∶ 0.5。",
+      "modes": {
+        "before": {
+          "current": 1341,
+          "current3": 1641,
+          "top1": 778,
+          "top3": 1117,
+          "macro": 0.48393274778828543
+        },
+        "after": {
+          "current": 1341,
+          "current3": 1641,
+          "top1": 812,
+          "top3": 1175,
+          "macro": 0.5077376132417044
+        },
+        "app": {
+          "current": 1341,
+          "current3": 1641,
+          "top1": 784,
+          "top3": 1106,
+          "macro": 0.4915530082731368
+        },
+        "recent": {
+          "current": 1341,
+          "current3": 1641,
+          "top1": 805,
+          "top3": 1184,
+          "macro": 0.49905599416784074
+        }
+      },
+      "delta": {
+        "gain": 79,
+        "loss": 45,
+        "changed": 260,
+        "ci": [
+          1.043956043956044,
+          3.135423615743829
+        ],
+        "up": 9,
+        "down": 1
+      },
+      "dev": {
+        "n": 3163,
+        "before": 1618,
+        "after": 1697
+      },
+      "cv": {
+        "n": 8522,
+        "before": 4022,
+        "after": 4195
+      },
+      "transitions": {
+        "stay": {
+          "n": 852,
+          "before": 680,
+          "after": 673,
+          "changed": 95,
+          "gain": 26,
+          "loss": 33
+        },
+        "switch": {
+          "n": 799,
+          "before": 98,
+          "after": 139,
+          "changed": 165,
+          "gain": 53,
+          "loss": 12
+        }
+      }
+    },
+    {
+      "id": "fingertip",
+      "title": "FingerTip-20K",
+      "target": "下一条意图类别",
+      "n": 4208,
+      "users": 17,
+      "sourceHash": "03db03eecd3d9b4180a7344f8adb214b0f19820d746ed92ac8246e91302181f2",
+      "splitHash": "67b7024c4f3ac8830122a0056d4f0734385285ed069a79f078e14f0342a04999",
+      "policy": {
+        "recent": 0.5,
+        "app": 0.25,
+        "hourRadius": null,
+        "halfLife": 30,
+        "appStrength": 6
+      },
+      "note": "近期分布汇总所有时段。原转移、近期分布、应用转移的相对权重为 1 ∶ 0.5 ∶ 0.25。",
+      "modes": {
+        "before": {
+          "current": 2290,
+          "current3": 2882,
+          "top1": 684,
+          "top3": 1655,
+          "macro": 0.1653529495833812
+        },
+        "after": {
+          "current": 2290,
+          "current3": 2882,
+          "top1": 723,
+          "top3": 1720,
+          "macro": 0.17584661244817454
+        },
+        "app": {
+          "current": 2290,
+          "current3": 2882,
+          "top1": 690,
+          "top3": 1667,
+          "macro": 0.16865422253419005
+        },
+        "recent": {
+          "current": 2290,
+          "current3": 2882,
+          "top1": 713,
+          "top3": 1717,
+          "macro": 0.17275515505682054
+        }
+      },
+      "delta": {
+        "gain": 93,
+        "loss": 54,
+        "changed": 657,
+        "ci": [
+          0.4166666666666667,
+          1.55168297923132
+        ],
+        "up": 13,
+        "down": 2
+      },
+      "dev": {
+        "n": 4320,
+        "before": 889,
+        "after": 921
+      },
+      "cv": {
+        "n": 11389,
+        "before": 1916,
+        "after": 1965
+      },
+      "transitions": {
+        "stay": {
+          "n": 580,
+          "before": 228,
+          "after": 229,
+          "changed": 66,
+          "gain": 10,
+          "loss": 9
+        },
+        "switch": {
+          "n": 3628,
+          "before": 456,
+          "after": 494,
+          "changed": 591,
+          "gain": 83,
+          "loss": 45
+        }
+      }
+    }
+  ],
+  "diagnosis": {
+    "n": 1651,
+    "groups": [
+      {
+        "key": "corrected",
+        "label": "纠正",
+        "n": 117,
+        "before": 53,
+        "after": 58,
+        "changed": 23,
+        "gain": 9,
+        "loss": 4
+      },
+      {
+        "key": "broken",
+        "label": "误改",
+        "n": 68,
+        "before": 34,
+        "after": 30,
+        "changed": 14,
+        "gain": 2,
+        "loss": 6
+      },
+      {
+        "key": "same",
+        "label": "始终正确",
+        "n": 1224,
+        "before": 627,
+        "after": 621,
+        "changed": 65,
+        "gain": 11,
+        "loss": 17
+      },
+      {
+        "key": "wrong",
+        "label": "始终错误",
+        "n": 242,
+        "before": 64,
+        "after": 69,
+        "changed": 50,
+        "gain": 9,
+        "loss": 4
+      }
+    ],
+    "oldCurrent": 1292,
+    "current": 1341,
+    "oldNext": 778,
+    "next": 778,
+    "oldTop3": 1106,
+    "top3": 1117,
+    "currentOnly": {
+      "n": 1651,
+      "before": 778,
+      "after": 777,
+      "changed": 79,
+      "gain": 15,
+      "loss": 16
+    },
+    "transitions": {
+      "stay": {
+        "n": 852,
+        "before": 677,
+        "after": 680,
+        "changed": 59,
+        "gain": 20,
+        "loss": 17
+      },
+      "switch": {
+        "n": 799,
+        "before": 101,
+        "after": 98,
+        "changed": 93,
+        "gain": 11,
+        "loss": 14
+      }
+    }
+  }
+}

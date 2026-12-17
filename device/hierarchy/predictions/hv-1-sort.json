@@ -1,0 +1,443 @@
+{
+  "input_hash": "32664f86f6d134b1174a551cfce1cea3c07695616f649d734d3018014cd1e65b",
+  "predicted_at": "2026-12-16T10:43:45.946Z",
+  "model": "deepseek-flash",
+  "model_ms": 950,
+  "raw": {
+    "schema_version": 1,
+    "session": "56fc6a03-3f93-4274-a163-1891cbb65e13",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:43:44.992Z",
+    "prediction_status": "ranked",
+    "summary": "已搜索鸟类纪录片并看到多个视频结果，预计点击其中一部纪录片开始观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:e091a0f9e7",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开一部鸟类纪录片观看",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开一部鸟类纪录片观看",
+      "object": {
+        "type": "视频",
+        "name": "CCTV9纪录片《鸟类——大自然的精灵》",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索“鸟类纪录片”并进入结果页，下一步最可能点击相关视频播放。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "CCTV9纪录片《鸟类——大自然的精灵》",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k133",
+        "label": "【央视 1080P+60】羽之精灵【纪录片】",
+        "operation": "open_video",
+        "object_id": "obj_5",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "最大鸟类收藏8K 60FPS超高清 - 观鸟(4K",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "56fc6a03-3f93-4274-a163-1891cbb65e13",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:43:44.992Z",
+    "prediction_status": "ranked",
+    "summary": "在“鸟类纪录片”的搜索结果中挑选视频，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:e091a0f9e7",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“鸟类纪录片”的搜索结果中挑选视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“鸟类纪录片”的搜索结果中挑选视频",
+      "object": {
+        "name": "鸟类纪录片",
+        "type": "搜索词",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k189",
+        "operation": "filter",
+        "label": "新发布",
+        "support": 9,
+        "total": 21,
+        "id": "habit_DVb2EFzq4CBOHCgkc6sUUi6E",
+        "source": "personal_L3",
+        "recent_share": 0.6506
+      },
+      {
+        "key": "k191",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 21,
+        "id": "habit_Ncom-jl6DT4WqJfdGsv9o9HI",
+        "source": "personal_L3",
+        "recent_share": 0.2024
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "观看与“鸟类纪录片”相关的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k189",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "搜索结果按“新发布”重新排序",
+        "memory_refs": [
+          "habit_DVb2EFzq4CBOHCgkc6sUUi6E"
+        ],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "CCTV9纪录片《鸟类——大自然的精灵》",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k191",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_Ncom-jl6DT4WqJfdGsv9o9HI"
+        ],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "recent_habit",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "56fc6a03-3f93-4274-a163-1891cbb65e13",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:43:44.992Z",
+    "prediction_status": "ranked",
+    "summary": "在“鸟类纪录片”的搜索结果中挑选视频，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:e091a0f9e7",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 鸟类纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“鸟类纪录片”的搜索结果中挑选视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“鸟类纪录片”的搜索结果中挑选视频",
+      "object": {
+        "name": "鸟类纪录片",
+        "type": "搜索词",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k189",
+        "operation": "filter",
+        "label": "新发布",
+        "support": 9,
+        "total": 21,
+        "id": "habit_DVb2EFzq4CBOHCgkc6sUUi6E",
+        "source": "personal_L3",
+        "recent_share": 0.6506
+      },
+      {
+        "key": "k191",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 21,
+        "id": "habit_Ncom-jl6DT4WqJfdGsv9o9HI",
+        "source": "personal_L3",
+        "recent_share": 0.2024
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "观看与“鸟类纪录片”相关的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k189",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "搜索结果按“新发布”重新排序",
+        "memory_refs": [
+          "habit_DVb2EFzq4CBOHCgkc6sUUi6E"
+        ],
+        "rank": 1,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "CCTV9纪录片《鸟类——大自然的精灵》",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k191",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_Ncom-jl6DT4WqJfdGsv9o9HI"
+        ],
+        "rank": 3,
+        "behavior_type": "filter"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "recent_habit",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "filter",
+      "basis": "recent_habit",
+      "specificity": "ranked",
+      "label": "筛选或排序",
+      "action_ids": [
+        "a_local",
+        "a_backup"
+      ]
+    }
+  }
+}

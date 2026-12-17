@@ -1,0 +1,23 @@
+{
+  "fingertip": {
+    "appStrength": 1,
+    "local": 12,
+    "width": 4,
+    "power": 0.55,
+    "confidence": 0,
+    "anchor": 0,
+    "strength": 6,
+    "decay": 1
+  },
+  "act2": {
+    "appStrength": 1,
+    "local": 12,
+    "width": 4,
+    "power": 1.5,
+    "confidence": 0,
+    "anchor": 0,
+    "strength": 0.5,
+    "decay": 1,
+    "coverage": 0.25
+  }
+}

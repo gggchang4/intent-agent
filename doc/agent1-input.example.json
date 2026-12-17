@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "session": "s7",
+  "seq": 42,
+  "revision": 1,
+  "kind": "user_action",
+  "event_at": "2026-12-16T18:05:08.120+08:00",
+  "available_at": "2026-12-16T18:05:08.420+08:00",
+  "action": {
+    "app_id": "app_map",
+    "window": "w2",
+    "view": "v7",
+    "type": "tap",
+    "target_id": "d2",
+    "label": "详情",
+    "region": "A 餐厅·东门店",
+    "match": "event_source"
+  },
+  "current_view": {
+    "app_id": "app_map",
+    "app": "高德地图",
+    "app_build": "demo-1",
+    "window": "w2",
+    "id": "v8",
+    "page": "门店详情",
+    "entities": {
+      "e1": {
+        "type": "餐厅门店",
+        "name": "A 餐厅",
+        "branch": "东门店",
+        "name_ref": "name_1"
+      }
+    },
+    "targets": {
+      "s1": {
+        "label": "分享",
+        "actions": [
+          "tap"
+        ],
+        "entity_ref": "e1",
+        "operation": "open_share_panel"
+      },
+      "r1": {
+        "label": "路线",
+        "actions": [
+          "tap"
+        ],
+        "entity_ref": "e1",
+        "operation": "view_routes"
+      },
+      "p1": {
+        "label": "电话",
+        "actions": [
+          "tap"
+        ],
+        "entity_ref": "e1",
+        "operation": "call_store"
+      }
+    }
+  },
+  "system_actions": [
+    "back",
+    "switch_app"
+  ],
+  "context": {
+    "foreground_app_id": "app_map",
+    "location_type": "办公区",
+    "ongoing": []
+  }
+}

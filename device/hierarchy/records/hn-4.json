@@ -1,0 +1,1023 @@
+{
+  "id": "hn-4",
+  "scene": "小数输入",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "e8126745-71d5-4bdc-84b3-64316ea28b57",
+      "seq": 1,
+      "revision": 0,
+      "kind": "state_change",
+      "event_at": "2026-12-16T10:49:25.194Z",
+      "available_at": "2026-12-16T10:49:25.194Z",
+      "action": null,
+      "current_view": {
+        "app_id": "com.huawei.hmos.calculator",
+        "app": "计算器",
+        "app_build": "harmony-usb",
+        "window": "calc_main",
+        "id": "44dd1539bd",
+        "page": "计算器键盘",
+        "entities": {
+          "e1": {
+            "type": "算式",
+            "name": "当前算式"
+          }
+        },
+        "targets": {
+          "k42": {
+            "label": "7",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k46": {
+            "label": "8",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k50": {
+            "label": "9",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k62": {
+            "label": "5",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k66": {
+            "label": "6",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k74": {
+            "label": "1",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k78": {
+            "label": "2",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k82": {
+            "label": "3",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k90": {
+            "label": "%",
+            "actions": [
+              "tap"
+            ],
+            "operation": "operator",
+            "entity_ref": "e1"
+          },
+          "k94": {
+            "label": "0",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k98": {
+            "label": ".",
+            "actions": [
+              "tap"
+            ],
+            "operation": "decimal",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.huawei.hmos.calculator",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "e8126745-71d5-4bdc-84b3-64316ea28b57",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:49:26.681Z",
+      "available_at": "2026-12-16T10:49:28.718Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k46",
+        "label": "8",
+        "region": "当前算式",
+        "app_id": "com.huawei.hmos.calculator",
+        "window": "calc_main",
+        "view": "44dd1539bd",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.huawei.hmos.calculator",
+        "app": "计算器",
+        "app_build": "harmony-usb",
+        "window": "calc_main",
+        "id": "c16a8c16be",
+        "page": "计算器键盘",
+        "entities": {
+          "e1": {
+            "type": "算式",
+            "name": "当前算式"
+          }
+        },
+        "targets": {
+          "k42": {
+            "label": "7",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k46": {
+            "label": "8",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k50": {
+            "label": "9",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k62": {
+            "label": "5",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k66": {
+            "label": "6",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k74": {
+            "label": "1",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k78": {
+            "label": "2",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k82": {
+            "label": "3",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k90": {
+            "label": "%",
+            "actions": [
+              "tap"
+            ],
+            "operation": "operator",
+            "entity_ref": "e1"
+          },
+          "k94": {
+            "label": "0",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k98": {
+            "label": ".",
+            "actions": [
+              "tap"
+            ],
+            "operation": "decimal",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.huawei.hmos.calculator",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "e8126745-71d5-4bdc-84b3-64316ea28b57",
+      "seq": 3,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:49:29.497Z",
+      "available_at": "2026-12-16T10:49:31.619Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k98",
+        "label": ".",
+        "region": "当前算式",
+        "app_id": "com.huawei.hmos.calculator",
+        "window": "calc_main",
+        "view": "c16a8c16be",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.huawei.hmos.calculator",
+        "app": "计算器",
+        "app_build": "harmony-usb",
+        "window": "calc_main",
+        "id": "3b0c439014",
+        "page": "计算器键盘",
+        "entities": {
+          "e1": {
+            "type": "算式",
+            "name": "当前算式"
+          }
+        },
+        "targets": {
+          "k42": {
+            "label": "7",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k46": {
+            "label": "8",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k50": {
+            "label": "9",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k62": {
+            "label": "5",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k66": {
+            "label": "6",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k74": {
+            "label": "1",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k78": {
+            "label": "2",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k82": {
+            "label": "3",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k90": {
+            "label": "%",
+            "actions": [
+              "tap"
+            ],
+            "operation": "operator",
+            "entity_ref": "e1"
+          },
+          "k94": {
+            "label": "0",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k98": {
+            "label": ".",
+            "actions": [
+              "tap"
+            ],
+            "operation": "decimal",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.huawei.hmos.calculator",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "e8126745-71d5-4bdc-84b3-64316ea28b57",
+      "seq": 4,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:49:32.415Z",
+      "available_at": "2026-12-16T10:49:34.496Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k78",
+        "label": "2",
+        "region": "当前算式",
+        "app_id": "com.huawei.hmos.calculator",
+        "window": "calc_main",
+        "view": "3b0c439014",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.huawei.hmos.calculator",
+        "app": "计算器",
+        "app_build": "harmony-usb",
+        "window": "calc_main",
+        "id": "60144b7ec4",
+        "page": "计算器键盘",
+        "entities": {
+          "e1": {
+            "type": "算式",
+            "name": "当前算式"
+          }
+        },
+        "targets": {
+          "k42": {
+            "label": "7",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k46": {
+            "label": "8",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k50": {
+            "label": "9",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k62": {
+            "label": "5",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k66": {
+            "label": "6",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k74": {
+            "label": "1",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k78": {
+            "label": "2",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k82": {
+            "label": "3",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k90": {
+            "label": "%",
+            "actions": [
+              "tap"
+            ],
+            "operation": "operator",
+            "entity_ref": "e1"
+          },
+          "k94": {
+            "label": "0",
+            "actions": [
+              "tap"
+            ],
+            "operation": "digit",
+            "entity_ref": "e1"
+          },
+          "k98": {
+            "label": ".",
+            "actions": [
+              "tap"
+            ],
+            "operation": "decimal",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.huawei.hmos.calculator",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "observed_at": "2026-12-16T10:49:34.496Z",
+  "actual": {
+    "type": "tap",
+    "target_id": "k62",
+    "label": "5",
+    "region": "当前算式",
+    "app_id": "com.huawei.hmos.calculator",
+    "window": "calc_main",
+    "view": "60144b7ec4",
+    "match": "hdc_tree"
+  },
+  "input_hash": "4d6c7f923b31c76d4fa2466ca5114f5d739d6eed48d42a1d304e437386ffb6ba",
+  "predicted_at": "2026-12-16T10:49:35.324Z",
+  "model": "deepseek-flash",
+  "model_ms": 825,
+  "raw": {
+    "schema_version": 1,
+    "session": "e8126745-71d5-4bdc-84b3-64316ea28b57",
+    "through_seq": 4,
+    "revision": 0,
+    "as_of": "2026-12-16T10:49:34.496Z",
+    "prediction_status": "ranked",
+    "summary": "用户正在计算器中输入8.2，下一步可能继续输入数字或运算符。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.calculator",
+      "location_type": null,
+      "ongoing": null,
+      "view": "calc_main:60144b7ec4",
+      "page": "计算器键盘",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "state_change",
+          "fact": "当前页面为计算器键盘"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": "8 · 当前算式 · 当前页面为计算器键盘"
+        },
+        {
+          "seq": 3,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": ". · 当前算式 · 当前页面为计算器键盘"
+        },
+        {
+          "seq": 4,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": "2 · 当前算式 · 当前页面为计算器键盘"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在计算器中输入小数算式",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.calculator",
+      "app": "计算器",
+      "goal": "在计算器中输入小数算式",
+      "object": {
+        "type": "算式",
+        "name": "当前算式",
+        "id": "obj_1"
+      },
+      "stage": "composing",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户连续在计算器键盘输入8、小数点、2，当前算式为8.2，尚未出现运算符或等号。",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k42",
+        "label": "7",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "4",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k90",
+        "label": "%",
+        "operation": "operator",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "e8126745-71d5-4bdc-84b3-64316ea28b57",
+    "through_seq": 4,
+    "revision": 0,
+    "as_of": "2026-12-16T10:49:34.496Z",
+    "prediction_status": "ranked",
+    "summary": "用户正在计算器中输入8.2，下一步可能继续输入数字或运算符。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.calculator",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "calc_main:60144b7ec4",
+      "page": "计算器键盘",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "state_change",
+          "fact": "当前页面为计算器键盘"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": "8 · 当前算式 · 当前页面为计算器键盘"
+        },
+        {
+          "seq": 3,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": ". · 当前算式 · 当前页面为计算器键盘"
+        },
+        {
+          "seq": 4,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": "2 · 当前算式 · 当前页面为计算器键盘"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在计算器中输入小数算式",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.calculator",
+      "app": "计算器",
+      "goal": "在计算器中输入小数算式",
+      "object": {
+        "type": "算式",
+        "name": "当前算式",
+        "id": "obj_1"
+      },
+      "stage": "composing",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户连续在计算器键盘输入8、小数点、2，当前算式为8.2，尚未出现运算符或等号。",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k42",
+        "label": "7",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "4",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k90",
+        "label": "%",
+        "operation": "operator",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "e8126745-71d5-4bdc-84b3-64316ea28b57",
+    "through_seq": 4,
+    "revision": 0,
+    "as_of": "2026-12-16T10:49:34.496Z",
+    "prediction_status": "ranked",
+    "summary": "用户正在计算器中输入8.2，下一步可能继续输入数字或运算符。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.calculator",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "calc_main:60144b7ec4",
+      "page": "计算器键盘",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "state_change",
+          "fact": "当前页面为计算器键盘"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": "8 · 当前算式 · 当前页面为计算器键盘"
+        },
+        {
+          "seq": 3,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": ". · 当前算式 · 当前页面为计算器键盘"
+        },
+        {
+          "seq": 4,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "tap",
+          "fact": "2 · 当前算式 · 当前页面为计算器键盘"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在计算器中输入小数算式",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.calculator",
+      "app": "计算器",
+      "goal": "在计算器中输入小数算式",
+      "object": {
+        "type": "算式",
+        "name": "当前算式",
+        "id": "obj_1"
+      },
+      "stage": "composing",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户连续在计算器键盘输入8、小数点、2，当前算式为8.2，尚未出现运算符或等号。",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k42",
+        "label": "7",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "input"
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "4",
+        "operation": "digit",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "input"
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k90",
+        "label": "%",
+        "operation": "operator",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3,
+        "behavior_type": "calculate"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "input",
+      "basis": "model",
+      "specificity": "ranked",
+      "label": "输入内容",
+      "action_ids": [
+        "a1",
+        "a2"
+      ]
+    }
+  },
+  "audit": {
+    "tap_at": "2026-12-16T10:49:35.443Z",
+    "verified_at": "2026-12-16T10:49:37.570Z",
+    "verified": true,
+    "receipt_id": "32733dc1e416409c9fc85c6e432ac949",
+    "execution_status": "succeeded",
+    "proof": "表达式末尾追加对应字符",
+    "tree_ms": 1287
+  },
+  "scores": {
+    "before": {
+      "rank": null,
+      "behavior": true
+    },
+    "after": {
+      "rank": null,
+      "behavior": true
+    }
+  },
+  "gold_behavior": "input"
+}

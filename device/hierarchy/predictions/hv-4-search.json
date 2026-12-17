@@ -1,0 +1,288 @@
+{
+  "input_hash": "4aef892be1ffaf75e0400d54f914e47ec01821503ff1a5d05bfe7a05e4134b31",
+  "predicted_at": "2026-12-16T10:44:50.828Z",
+  "model": "local",
+  "model_ms": 0,
+  "raw": {
+    "schema_version": 1,
+    "session": "d636c907-4085-4139-bd30-d798d66ee92f",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:50.827Z",
+    "prediction_status": "ranked",
+    "summary": "视频关键词已输入，预计提交搜索。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:2b0f265f46",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 恐龙世界纪录片 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查找与输入关键词相关的视频",
+      "interaction": "edit",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "查找与输入关键词相关的视频",
+      "object": {
+        "type": "视频关键词",
+        "name": "恐龙世界纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户正在按关键词查找可观看的视频。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "d636c907-4085-4139-bd30-d798d66ee92f",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:50.827Z",
+    "prediction_status": "ranked",
+    "summary": "视频关键词已输入，预计提交搜索。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:2b0f265f46",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 恐龙世界纪录片 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查找与输入关键词相关的视频",
+      "interaction": "edit",
+      "unresolved": [],
+      "phase": {
+        "type": "search_suggestions",
+        "label": "搜索建议"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "查找与输入关键词相关的视频",
+      "object": {
+        "type": "视频关键词",
+        "name": "恐龙世界纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户正在按关键词查找可观看的视频。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "d636c907-4085-4139-bd30-d798d66ee92f",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:50.827Z",
+    "prediction_status": "ranked",
+    "summary": "视频关键词已输入，预计提交搜索。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:2b0f265f46",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 恐龙世界纪录片 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查找与输入关键词相关的视频",
+      "interaction": "edit",
+      "unresolved": [],
+      "phase": {
+        "type": "search_suggestions",
+        "label": "搜索建议"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "查找与输入关键词相关的视频",
+      "object": {
+        "type": "视频关键词",
+        "name": "恐龙世界纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户正在按关键词查找可观看的视频。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "search"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "search",
+      "basis": "page_options",
+      "specificity": "family_first",
+      "label": "提交检索",
+      "action_ids": [
+        "a1"
+      ]
+    }
+  }
+}

@@ -1,0 +1,327 @@
+{
+  "id": "01-search",
+  "title": "哔哩哔哩 · 搜索宇宙纪录片",
+  "source": "HarmonyOS USB",
+  "started_at": "2026-12-16T09:30:25.860Z",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "fresh-video",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:30:25.857Z",
+      "available_at": "2026-12-16T09:30:25.857Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "宇宙纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "0ef039a3d4",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "宇宙纪录片"
+          },
+          "e2": {
+            "type": "视频关键词",
+            "name": "宇宙纪录片中文版"
+          },
+          "e3": {
+            "type": "视频关键词",
+            "name": "宇宙纪录片中文"
+          },
+          "e4": {
+            "type": "视频关键词",
+            "name": "宇宙纪录片儿童"
+          },
+          "e5": {
+            "type": "视频关键词",
+            "name": "宇宙纪录片中文配音"
+          },
+          "e6": {
+            "type": "视频关键词",
+            "name": "宇宙纪录片国语"
+          },
+          "e7": {
+            "type": "视频关键词",
+            "name": "宇宙纪录片刘琮"
+          },
+          "e8": {
+            "type": "视频关键词",
+            "name": "宇宙纪录片英文版"
+          },
+          "e9": {
+            "type": "视频关键词",
+            "name": "宇宙纪录片中配"
+          },
+          "e10": {
+            "type": "视频关键词",
+            "name": "宇宙纪录片卡尔萨根"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "宇宙纪录片",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e1"
+          },
+          "k31": {
+            "label": "宇宙纪录片中文版",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e2"
+          },
+          "k36": {
+            "label": "宇宙纪录片中文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e3"
+          },
+          "k41": {
+            "label": "宇宙纪录片儿童",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e4"
+          },
+          "k46": {
+            "label": "宇宙纪录片中文配音",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e5"
+          },
+          "k51": {
+            "label": "宇宙纪录片国语",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e6"
+          },
+          "k56": {
+            "label": "宇宙纪录片刘琮",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e7"
+          },
+          "k61": {
+            "label": "宇宙纪录片英文版",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e8"
+          },
+          "k66": {
+            "label": "宇宙纪录片中配",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e9"
+          },
+          "k71": {
+            "label": "宇宙纪录片卡尔萨根",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e10"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": [],
+  "gold": {
+    "task_type": "video_watch",
+    "intent": "watch_video",
+    "action": {
+      "type": "tap",
+      "target_id": "k18",
+      "label": "搜索",
+      "region": "宇宙纪录片",
+      "app_id": "yylx.danmaku.bili",
+      "window": "bili_main",
+      "view": "0ef039a3d4",
+      "match": "hdc_tree"
+    },
+    "observed_delay_ms": 813
+  },
+  "output": {
+    "schema_version": 1,
+    "session": "fresh-video",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T09:30:25.857Z",
+    "prediction_status": "ranked",
+    "summary": "视频关键词已输入，预计提交搜索。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:0ef039a3d4",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 宇宙纪录片 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查找与输入关键词相关的视频",
+      "interaction": "edit",
+      "unresolved": [],
+      "phase": {
+        "type": "search_suggestions",
+        "label": "搜索建议"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "查找与输入关键词相关的视频",
+      "object": {
+        "type": "视频关键词",
+        "name": "宇宙纪录片",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户正在按关键词查找可观看的视频。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k26",
+        "label": "宇宙纪录片",
+        "operation": "suggestion",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "local_search",
+      "transition": null
+    }
+  },
+  "latency_ms": 2,
+  "error": null,
+  "model": "local",
+  "tokens": {
+    "input": 0,
+    "output": 0
+  },
+  "engine_version": 2,
+  "audit": {
+    "input_hash": "65ce1cc846ee305dd3442ecdc3fd4830762e9932d86bb9c628f31d45b4897bef",
+    "tree_ms": 2247,
+    "node_count": 186,
+    "candidate_count": 11,
+    "tap_at": "2026-12-16T09:30:26.673Z",
+    "receipt_id": "6974cde72a6f4129a4a7187cca4970ba",
+    "execution_status": "succeeded",
+    "verified": true,
+    "verification": "同一查询出现综合、排序入口和至少两张视频卡片",
+    "rank": 1,
+    "predicted_before_tap": true,
+    "lead_ms": 811
+  },
+  "scores": {
+    "task": true,
+    "intent": true,
+    "action": true,
+    "action_top3": true,
+    "on_time": true
+  }
+}

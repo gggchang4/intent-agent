@@ -1,0 +1,29 @@
+{
+  "fingertip": {
+    "mode": "relative",
+    "min": 1,
+    "strength": 12,
+    "recency": 0.25
+  },
+  "act2": {
+    "mode": "relative",
+    "min": 2,
+    "strength": 12,
+    "recency": 0
+  },
+  "androidintent": {
+    "mode": "relative",
+    "min": 1,
+    "strength": 12,
+    "recency": 0
+  },
+  "lsapp": {
+    "mode": "relative",
+    "min": 1,
+    "strength": 1,
+    "recency": 0.25
+  },
+  "task": {
+    "mode": "off"
+  }
+}

@@ -1,0 +1,486 @@
+{
+  "previous": {
+    "n": 8,
+    "top1": 6,
+    "before": 7,
+    "after": 7,
+    "added": 0,
+    "lost": 0,
+    "rows": [
+      {
+        "id": "video-4",
+        "query": "南极纪录片",
+        "actual": "播放多",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "播放多",
+        "options": [
+          "播放多",
+          "【央视 1080P+60】南极 世界尽头之旅【纪录",
+          "【走进自然】南极帝企鹅的世界#纪录片 #企鹅 #南"
+        ],
+        "changed": false
+      },
+      {
+        "id": "video-5",
+        "query": "火山纪录片",
+        "actual": "播放多",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "播放多",
+        "options": [
+          "播放多",
+          "【纪录片】完美星球–火山（第一集）",
+          "在这里，万亿吨水被强行灌进火山……【地理志】"
+        ],
+        "changed": false
+      },
+      {
+        "id": "video-6",
+        "query": "熊猫纪录片",
+        "actual": "新发布",
+        "verified": true,
+        "before": null,
+        "after": null,
+        "first": "播放多",
+        "options": [
+          "播放多",
+          "跟拍20只新生熊猫幼崽的20天：从粉红小团子到第一",
+          "【转】CCTV9 纪录片-《大熊猫》全1集"
+        ],
+        "changed": false
+      },
+      {
+        "id": "video-7",
+        "query": "航天纪录片",
+        "actual": "播放多",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "播放多",
+        "options": [
+          "播放多",
+          "中国航天纪录片《探索无垠》：揭秘中国载人航天三十年",
+          "携手叩问苍穹｜首次中外航天员联合飞行纪实"
+        ],
+        "changed": false
+      },
+      {
+        "id": "map-4",
+        "query": "天安门广场",
+        "actual": "高级筛选",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "高级筛选",
+        "options": [
+          "高级筛选",
+          "耗时最短",
+          "价格最低"
+        ],
+        "changed": false
+      },
+      {
+        "id": "map-5",
+        "query": "国家体育场",
+        "actual": "高级筛选",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "高级筛选",
+        "options": [
+          "高级筛选",
+          "耗时最短",
+          "价格最低"
+        ],
+        "changed": false
+      },
+      {
+        "id": "map-6",
+        "query": "北京动物园",
+        "actual": "耗时最短",
+        "verified": true,
+        "before": 2,
+        "after": 2,
+        "first": "高级筛选",
+        "options": [
+          "高级筛选",
+          "耗时最短",
+          "价格最低"
+        ],
+        "changed": false
+      },
+      {
+        "id": "map-7",
+        "query": "国家植物园",
+        "actual": "高级筛选",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "高级筛选",
+        "options": [
+          "高级筛选",
+          "耗时最短",
+          "价格最低"
+        ],
+        "changed": false
+      }
+    ]
+  },
+  "replay": {
+    "n": 16,
+    "top1": 11,
+    "before": 15,
+    "after": 16,
+    "added": 1,
+    "lost": 0,
+    "rows": [
+      {
+        "id": "f-video-1",
+        "query": "沙漠纪录片",
+        "actual": "播放多",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "播放多",
+        "options": [
+          "播放多",
+          "央视新闻纪录片《沙海壮歌》：绿围大漠 人沙共生",
+          "新发布"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-video-2",
+        "query": "本周科技新闻",
+        "actual": "新发布",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "新发布",
+        "options": [
+          "新发布",
+          "【爱否科技FView】一起聊聊本周的科技新闻 20",
+          "播放多"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-video-3",
+        "query": "极地纪录片",
+        "actual": "播放多",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "播放多",
+        "options": [
+          "播放多",
+          "【人文地理文化纪录片】极地（7集全）",
+          "新发布"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-video-4",
+        "query": "古城纪录片",
+        "actual": "新发布",
+        "verified": true,
+        "before": 3,
+        "after": 3,
+        "first": "播放多",
+        "options": [
+          "播放多",
+          "【6K极清】纪录片《南浔古镇》——极致江南水乡风光",
+          "新发布"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-video-5",
+        "query": "鲸鱼纪录片",
+        "actual": "新发布",
+        "verified": true,
+        "before": null,
+        "after": 2,
+        "first": "【纪录片】鲸鱼的秘密（2021）[4集] 超清10",
+        "options": [
+          "【纪录片】鲸鱼的秘密（2021）[4集] 超清10",
+          "新发布",
+          "播放多"
+        ],
+        "changed": true
+      },
+      {
+        "id": "f-video-6",
+        "query": "湿地纪录片",
+        "actual": "新发布",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "新发布",
+        "options": [
+          "新发布",
+          "【央视】纪录频道CCTV-9《中国湿地》",
+          "播放多"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-video-7",
+        "query": "地球纪录片",
+        "actual": "新发布",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "新发布",
+        "options": [
+          "新发布",
+          "【国语】9.7高分纪录片《我们的星球》 | 第一集",
+          "播放多"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-video-8",
+        "query": "播放量过亿的音乐",
+        "actual": "播放多",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "播放多",
+        "options": [
+          "播放多",
+          "油管上1亿播放量的神级演奏是什么样的",
+          "新发布"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-map-1",
+        "query": "圆明园遗址公园",
+        "actual": "高级筛选",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "高级筛选",
+        "options": [
+          "高级筛选",
+          "耗时最短",
+          "价格最低"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-map-2",
+        "query": "北京大学",
+        "actual": "耗时最短",
+        "verified": true,
+        "before": 2,
+        "after": 2,
+        "first": "高级筛选",
+        "options": [
+          "高级筛选",
+          "耗时最短",
+          "价格最低"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-map-3",
+        "query": "清华大学",
+        "actual": "高级筛选",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "高级筛选",
+        "options": [
+          "高级筛选",
+          "耗时最短",
+          "价格最低"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-map-4",
+        "query": "北京南站",
+        "actual": "耗时最短",
+        "verified": true,
+        "before": 3,
+        "after": 3,
+        "first": "高级筛选",
+        "options": [
+          "高级筛选",
+          "火车",
+          "耗时最短"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-map-5",
+        "query": "北京西站",
+        "actual": "耗时最短",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "耗时最短",
+        "options": [
+          "耗时最短",
+          "价格最低",
+          "高级筛选"
+        ],
+        "changed": true
+      },
+      {
+        "id": "f-map-6",
+        "query": "北京站",
+        "actual": "耗时最短",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "耗时最短",
+        "options": [
+          "耗时最短",
+          "价格最低",
+          "高级筛选"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-map-7",
+        "query": "北京北站",
+        "actual": "耗时最短",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "耗时最短",
+        "options": [
+          "耗时最短",
+          "出发最早",
+          "高级筛选"
+        ],
+        "changed": false
+      },
+      {
+        "id": "f-map-8",
+        "query": "北京科技大学",
+        "actual": "高级筛选",
+        "verified": true,
+        "before": 3,
+        "after": 3,
+        "first": "耗时最短",
+        "options": [
+          "耗时最短",
+          "价格最低",
+          "高级筛选"
+        ],
+        "changed": false
+      }
+    ]
+  },
+  "live": {
+    "n": 6,
+    "top1": 1,
+    "before": 2,
+    "after": 5,
+    "added": 3,
+    "lost": 0,
+    "rows": [
+      {
+        "id": "check-1",
+        "query": "雨林纪录片",
+        "actual": "播放多",
+        "verified": true,
+        "before": null,
+        "after": 3,
+        "first": "我误入了中国最恐怖的热带雨林，在成群的蚂蝗里寻找最",
+        "options": [
+          "我误入了中国最恐怖的热带雨林，在成群的蚂蝗里寻找最",
+          "新发布",
+          "播放多"
+        ],
+        "changed": true
+      },
+      {
+        "id": "check-2",
+        "query": "雪山纪录片",
+        "actual": "新发布",
+        "verified": true,
+        "before": 3,
+        "after": 3,
+        "first": "播放多",
+        "options": [
+          "播放多",
+          "《我曾来过》I WAS HERE-珠穆朗玛峰攀登纪",
+          "新发布"
+        ],
+        "changed": false
+      },
+      {
+        "id": "check-3",
+        "query": "古建筑纪录片",
+        "actual": "播放多",
+        "verified": true,
+        "before": null,
+        "after": 3,
+        "first": "《古建里的山西》【央视四集大型历史人文纪录片】",
+        "options": [
+          "《古建里的山西》【央视四集大型历史人文纪录片】",
+          "新发布",
+          "播放多"
+        ],
+        "changed": true
+      },
+      {
+        "id": "check-4",
+        "query": "珊瑚纪录片",
+        "actual": "弹幕多",
+        "verified": true,
+        "before": null,
+        "after": null,
+        "first": "[纪录片/Netflix] 追逐珊瑚 Chasin",
+        "options": [
+          "[纪录片/Netflix] 追逐珊瑚 Chasin",
+          "播放多",
+          "新发布"
+        ],
+        "changed": true
+      },
+      {
+        "id": "check-5",
+        "query": "太阳系纪录片",
+        "actual": "新发布",
+        "verified": true,
+        "before": null,
+        "after": 3,
+        "first": "【纪录片】太阳系新探索（太阳系生命探索）【中字】",
+        "options": [
+          "【纪录片】太阳系新探索（太阳系生命探索）【中字】",
+          "播放多",
+          "新发布"
+        ],
+        "changed": true
+      },
+      {
+        "id": "check-6",
+        "query": "今日科学新闻",
+        "actual": "新发布",
+        "verified": true,
+        "before": 1,
+        "after": 1,
+        "first": "新发布",
+        "options": [
+          "新发布",
+          "2026年12月16号一觉醒来发生了什么——今日新",
+          "播放多"
+        ],
+        "changed": false
+      }
+    ]
+  },
+  "initial": 30,
+  "final": 36,
+  "matched_receipts": 6,
+  "saved_before_tap": 6
+}

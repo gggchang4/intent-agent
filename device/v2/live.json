@@ -1,0 +1,2789 @@
+{
+  "generated_at": "2026-12-16T09:34:32.274Z",
+  "model": "Agent 1 v2 · 新真机验证",
+  "labels": {
+    "place_lookup": "查找地点",
+    "route_planning": "路线规划",
+    "group_chat": "群聊沟通",
+    "chat": "聊天",
+    "product_purchase": "购买商品",
+    "payment": "支付",
+    "video_watch": "观看视频",
+    "parcel_lookup": "查询快递",
+    "address_selection": "选择地址",
+    "join_meeting": "查看入会信息",
+    "video_call": "线上通话",
+    "details": "查看详情",
+    "results": "选择结果",
+    "checkout": "确认订单",
+    "playing": "播放中",
+    "composing": "编辑消息",
+    "meeting_details": "查看会议详情",
+    "loading": "等待加载",
+    "other": "其他",
+    "share_location": "分享位置",
+    "check_route": "查询路线",
+    "call_store": "联系门店",
+    "select_address": "选择地址",
+    "purchase": "完成购买",
+    "watch_video": "观看视频",
+    "track_parcel": "追踪包裹",
+    "send_message": "发送消息",
+    "attend_meeting": "参加会议",
+    "new": "新建",
+    "resume": "恢复",
+    "tap": "点击",
+    "edit": "编辑",
+    "back": "返回",
+    "switch_app": "切换应用"
+  },
+  "cases": [
+    {
+      "id": "01-search",
+      "title": "哔哩哔哩 · 搜索宇宙纪录片",
+      "source": "HarmonyOS USB",
+      "started_at": "2026-12-16T09:30:25.860Z",
+      "frames": [
+        {
+          "schema_version": 1,
+          "session": "fresh-video",
+          "seq": 1,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T09:30:25.857Z",
+          "available_at": "2026-12-16T09:30:25.857Z",
+          "action": {
+            "type": "edit",
+            "target_id": "input",
+            "label": "搜索",
+            "region": "宇宙纪录片",
+            "app_id": "yylx.danmaku.bili",
+            "window": "bili_main",
+            "view": "search",
+            "match": "hdc_input"
+          },
+          "current_view": {
+            "app_id": "yylx.danmaku.bili",
+            "app": "哔哩哔哩",
+            "app_build": "harmony-usb",
+            "window": "bili_main",
+            "id": "0ef039a3d4",
+            "page": "搜索建议",
+            "entities": {
+              "e1": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片"
+              },
+              "e2": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中文版"
+              },
+              "e3": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中文"
+              },
+              "e4": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片儿童"
+              },
+              "e5": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中文配音"
+              },
+              "e6": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片国语"
+              },
+              "e7": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片刘琮"
+              },
+              "e8": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片英文版"
+              },
+              "e9": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中配"
+              },
+              "e10": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片卡尔萨根"
+              }
+            },
+            "targets": {
+              "k18": {
+                "label": "搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "search",
+                "entity_ref": "e1"
+              },
+              "k26": {
+                "label": "宇宙纪录片",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e1"
+              },
+              "k31": {
+                "label": "宇宙纪录片中文版",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e2"
+              },
+              "k36": {
+                "label": "宇宙纪录片中文",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e3"
+              },
+              "k41": {
+                "label": "宇宙纪录片儿童",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e4"
+              },
+              "k46": {
+                "label": "宇宙纪录片中文配音",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e5"
+              },
+              "k51": {
+                "label": "宇宙纪录片国语",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e6"
+              },
+              "k56": {
+                "label": "宇宙纪录片刘琮",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e7"
+              },
+              "k61": {
+                "label": "宇宙纪录片英文版",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e8"
+              },
+              "k66": {
+                "label": "宇宙纪录片中配",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e9"
+              },
+              "k71": {
+                "label": "宇宙纪录片卡尔萨根",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e10"
+              }
+            }
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "yylx.danmaku.bili",
+            "location_type": null,
+            "ongoing": null
+          }
+        }
+      ],
+      "memory": [],
+      "gold": {
+        "task_type": "video_watch",
+        "intent": "watch_video",
+        "action": {
+          "type": "tap",
+          "target_id": "k18",
+          "label": "搜索",
+          "region": "宇宙纪录片",
+          "app_id": "yylx.danmaku.bili",
+          "window": "bili_main",
+          "view": "0ef039a3d4",
+          "match": "hdc_tree"
+        },
+        "observed_delay_ms": 813
+      },
+      "output": {
+        "schema_version": 1,
+        "session": "fresh-video",
+        "through_seq": 1,
+        "revision": 0,
+        "as_of": "2026-12-16T09:30:25.857Z",
+        "prediction_status": "ranked",
+        "summary": "视频关键词已输入，预计提交搜索。",
+        "observed": {
+          "foreground_app_id": "yylx.danmaku.bili",
+          "location_type": null,
+          "ongoing": null,
+          "view": "bili_main:0ef039a3d4",
+          "page": "搜索建议",
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "yylx.danmaku.bili",
+              "kind": "edit",
+              "fact": "搜索 · 宇宙纪录片 · 当前页面为搜索建议"
+            }
+          ]
+        },
+        "scene": {
+          "macro_scene": null,
+          "micro_scene": "查找与输入关键词相关的视频",
+          "interaction": "edit",
+          "unresolved": [],
+          "phase": {
+            "type": "search_suggestions",
+            "label": "搜索建议"
+          }
+        },
+        "current_task": {
+          "id": "t1",
+          "task_type": "video_watch",
+          "app_id": "yylx.danmaku.bili",
+          "app": "哔哩哔哩",
+          "goal": "查找与输入关键词相关的视频",
+          "object": {
+            "type": "视频关键词",
+            "name": "宇宙纪录片",
+            "id": "obj_1"
+          },
+          "stage": "results",
+          "status": "active",
+          "source_task_id": null,
+          "evidence": [
+            1
+          ]
+        },
+        "suspended_tasks": [],
+        "memory_version": null,
+        "memory_evidence": [],
+        "user_intents": [
+          {
+            "id": "i1",
+            "goal": "用户正在按关键词查找可观看的视频。",
+            "object_id": "obj_1",
+            "evidence": [
+              1
+            ],
+            "memory_refs": [],
+            "unconfirmed": "用户尚未确认最终目的",
+            "success_event": "playback_started",
+            "rank": 1,
+            "intent_type": "watch_video"
+          }
+        ],
+        "next_actions": [
+          {
+            "id": "a1",
+            "type": "tap",
+            "target_id": "k18",
+            "label": "搜索",
+            "operation": "search",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [
+              "i1"
+            ],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 1
+          },
+          {
+            "id": "a2",
+            "type": "tap",
+            "target_id": "k26",
+            "label": "宇宙纪录片",
+            "operation": "suggestion",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 2
+          }
+        ],
+        "next_tasks": [],
+        "conditional_tasks": [],
+        "basis": {
+          "action": "local_search",
+          "transition": null
+        }
+      },
+      "latency_ms": 2,
+      "error": null,
+      "model": "local",
+      "tokens": {
+        "input": 0,
+        "output": 0
+      },
+      "engine_version": 2,
+      "audit": {
+        "input_hash": "65ce1cc846ee305dd3442ecdc3fd4830762e9932d86bb9c628f31d45b4897bef",
+        "tree_ms": 2247,
+        "node_count": 186,
+        "candidate_count": 11,
+        "tap_at": "2026-12-16T09:30:26.673Z",
+        "receipt_id": "6974cde72a6f4129a4a7187cca4970ba",
+        "execution_status": "succeeded",
+        "verified": true,
+        "verification": "同一查询出现综合、排序入口和至少两张视频卡片",
+        "rank": 1,
+        "predicted_before_tap": true,
+        "lead_ms": 811
+      },
+      "scores": {
+        "task": true,
+        "intent": true,
+        "action": true,
+        "action_top3": true,
+        "next_task": null,
+        "on_time": true
+      },
+      "proof": "同一查询出现分类、排序和视频卡片"
+    },
+    {
+      "id": "02-sort",
+      "title": "哔哩哔哩 · 按播放量排序",
+      "source": "HarmonyOS USB",
+      "started_at": "2026-12-16T09:30:29.582Z",
+      "frames": [
+        {
+          "schema_version": 1,
+          "session": "fresh-video",
+          "seq": 1,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T09:30:25.857Z",
+          "available_at": "2026-12-16T09:30:25.857Z",
+          "action": {
+            "type": "edit",
+            "target_id": "input",
+            "label": "搜索",
+            "region": "宇宙纪录片",
+            "app_id": "yylx.danmaku.bili",
+            "window": "bili_main",
+            "view": "search",
+            "match": "hdc_input"
+          },
+          "current_view": {
+            "app_id": "yylx.danmaku.bili",
+            "app": "哔哩哔哩",
+            "app_build": "harmony-usb",
+            "window": "bili_main",
+            "id": "0ef039a3d4",
+            "page": "搜索建议",
+            "entities": {
+              "e1": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片"
+              },
+              "e2": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中文版"
+              },
+              "e3": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中文"
+              },
+              "e4": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片儿童"
+              },
+              "e5": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中文配音"
+              },
+              "e6": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片国语"
+              },
+              "e7": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片刘琮"
+              },
+              "e8": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片英文版"
+              },
+              "e9": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中配"
+              },
+              "e10": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片卡尔萨根"
+              }
+            },
+            "targets": {
+              "k18": {
+                "label": "搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "search",
+                "entity_ref": "e1"
+              },
+              "k26": {
+                "label": "宇宙纪录片",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e1"
+              },
+              "k31": {
+                "label": "宇宙纪录片中文版",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e2"
+              },
+              "k36": {
+                "label": "宇宙纪录片中文",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e3"
+              },
+              "k41": {
+                "label": "宇宙纪录片儿童",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e4"
+              },
+              "k46": {
+                "label": "宇宙纪录片中文配音",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e5"
+              },
+              "k51": {
+                "label": "宇宙纪录片国语",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e6"
+              },
+              "k56": {
+                "label": "宇宙纪录片刘琮",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e7"
+              },
+              "k61": {
+                "label": "宇宙纪录片英文版",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e8"
+              },
+              "k66": {
+                "label": "宇宙纪录片中配",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e9"
+              },
+              "k71": {
+                "label": "宇宙纪录片卡尔萨根",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e10"
+              }
+            }
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "yylx.danmaku.bili",
+            "location_type": null,
+            "ongoing": null
+          }
+        },
+        {
+          "schema_version": 1,
+          "session": "fresh-video",
+          "seq": 2,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T09:30:26.673Z",
+          "available_at": "2026-12-16T09:30:29.581Z",
+          "action": {
+            "type": "tap",
+            "target_id": "k18",
+            "label": "搜索",
+            "region": "宇宙纪录片",
+            "app_id": "yylx.danmaku.bili",
+            "window": "bili_main",
+            "view": "0ef039a3d4",
+            "match": "hdc_tree"
+          },
+          "current_view": {
+            "app_id": "yylx.danmaku.bili",
+            "app": "哔哩哔哩",
+            "app_build": "harmony-usb",
+            "window": "bili_main",
+            "id": "4ee78d823d",
+            "page": "视频搜索结果",
+            "entities": {
+              "e1": {
+                "type": "搜索词",
+                "name": "宇宙纪录片"
+              },
+              "e2": {
+                "type": "视频",
+                "name": "240分钟，带你深度了解宇宙天文知识，看完将颠覆你"
+              },
+              "e3": {
+                "type": "视频",
+                "name": "其他公开视频 2"
+              },
+              "e4": {
+                "type": "视频",
+                "name": "其他公开视频 3"
+              },
+              "e5": {
+                "type": "视频",
+                "name": "其他公开视频 4"
+              }
+            },
+            "targets": {
+              "k18": {
+                "label": "搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k26": {
+                "label": "综合",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k28": {
+                "label": "番剧",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k30": {
+                "label": "直播",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k32": {
+                "label": "用户",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k34": {
+                "label": "影视",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k36": {
+                "label": "图文",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k195": {
+                "label": "默认排序",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k197": {
+                "label": "新发布",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k199": {
+                "label": "播放多",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k201": {
+                "label": "弹幕多",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k107": {
+                "label": "240分钟，带你深度了解宇宙天文知识，看完将颠覆你",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e2"
+              },
+              "k138": {
+                "label": "其他公开视频 2",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e3"
+              },
+              "k166": {
+                "label": "其他公开视频 3",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e4"
+              },
+              "k190": {
+                "label": "其他公开视频 4",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e5"
+              }
+            },
+            "visible_order": [
+              "k107",
+              "k138",
+              "k166",
+              "k190"
+            ]
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "yylx.danmaku.bili",
+            "location_type": null,
+            "ongoing": null
+          }
+        }
+      ],
+      "memory": [],
+      "gold": {
+        "task_type": "video_watch",
+        "intent": "watch_video",
+        "action": {
+          "type": "tap",
+          "target_id": "k199",
+          "label": "播放多",
+          "region": "宇宙纪录片",
+          "app_id": "yylx.danmaku.bili",
+          "window": "bili_main",
+          "view": "4ee78d823d",
+          "match": "hdc_tree"
+        },
+        "observed_delay_ms": 1460
+      },
+      "output": {
+        "schema_version": 1,
+        "session": "fresh-video",
+        "through_seq": 2,
+        "revision": 0,
+        "as_of": "2026-12-16T09:30:29.581Z",
+        "prediction_status": "ranked",
+        "summary": "用户搜索宇宙纪录片后到达结果页，预测将打开首条相关视频。",
+        "observed": {
+          "foreground_app_id": "yylx.danmaku.bili",
+          "location_type": null,
+          "ongoing": null,
+          "view": "bili_main:4ee78d823d",
+          "page": "视频搜索结果",
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "yylx.danmaku.bili",
+              "kind": "edit",
+              "fact": "搜索 · 宇宙纪录片 · 当前页面为搜索建议"
+            },
+            {
+              "seq": 2,
+              "app_id": "yylx.danmaku.bili",
+              "kind": "tap",
+              "fact": "搜索 · 宇宙纪录片 · 当前页面为视频搜索结果"
+            }
+          ]
+        },
+        "scene": {
+          "macro_scene": null,
+          "micro_scene": "在搜索结果中打开宇宙纪录片视频观看",
+          "interaction": "tap",
+          "unresolved": [],
+          "phase": {
+            "type": "browsing_results",
+            "label": "浏览结果"
+          }
+        },
+        "current_task": {
+          "id": "t1",
+          "task_type": "video_watch",
+          "app_id": "yylx.danmaku.bili",
+          "app": "哔哩哔哩",
+          "goal": "在搜索结果中打开宇宙纪录片视频观看",
+          "object": {
+            "type": "视频",
+            "name": "240分钟，带你深度了解宇宙天文知识，看完将颠覆你",
+            "id": "obj_2"
+          },
+          "stage": "results",
+          "status": "active",
+          "source_task_id": null,
+          "evidence": [
+            1,
+            2
+          ]
+        },
+        "suspended_tasks": [],
+        "memory_version": null,
+        "memory_evidence": [],
+        "user_intents": [
+          {
+            "id": "i1",
+            "goal": "用户已搜索“宇宙纪录片”并进入视频搜索结果，首条视频与搜索词直接相关，最可能点击观看。",
+            "object_id": "obj_2",
+            "evidence": [
+              1,
+              2
+            ],
+            "memory_refs": [],
+            "unconfirmed": "用户尚未确认最终目的",
+            "success_event": "playback_started",
+            "rank": 1,
+            "intent_type": "watch_video"
+          }
+        ],
+        "next_actions": [
+          {
+            "id": "a1",
+            "type": "tap",
+            "target_id": "k107",
+            "label": "240分钟，带你深度了解宇宙天文知识，看完将颠覆你",
+            "operation": "open_video",
+            "object_id": "obj_2",
+            "expected_foreground_app_id": null,
+            "intent_ids": [
+              "i1"
+            ],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 1
+          },
+          {
+            "id": "a2",
+            "type": "tap",
+            "target_id": "k138",
+            "label": "其他公开视频 2",
+            "operation": "open_video",
+            "object_id": "obj_3",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 2
+          },
+          {
+            "id": "a3",
+            "type": "tap",
+            "target_id": "k166",
+            "label": "其他公开视频 3",
+            "operation": "open_video",
+            "object_id": "obj_4",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 3
+          }
+        ],
+        "next_tasks": [],
+        "conditional_tasks": [],
+        "basis": {
+          "action": "model",
+          "transition": null
+        }
+      },
+      "latency_ms": 735,
+      "error": null,
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1614,
+        "output": 118
+      },
+      "engine_version": 2,
+      "audit": {
+        "input_hash": "1a674ed406e640a8e0a843522ea83d97623cf68dff0ab0681ed84c61ed2be624",
+        "tree_ms": 1468,
+        "node_count": 251,
+        "candidate_count": 15,
+        "tap_at": "2026-12-16T09:30:31.042Z",
+        "receipt_id": "eb14d4e26f0e4aa88a0a24e55b84ad98",
+        "execution_status": "succeeded",
+        "verified": true,
+        "verification": "同一查询下首个视频标题发生变化",
+        "rank": null,
+        "predicted_before_tap": true,
+        "lead_ms": 725
+      },
+      "scores": {
+        "task": true,
+        "intent": true,
+        "action": false,
+        "action_top3": false,
+        "next_task": null,
+        "on_time": false
+      },
+      "proof": "同一关键词的首个视频标题改变"
+    },
+    {
+      "id": "03-open",
+      "title": "哔哩哔哩 · 打开排序后首条视频",
+      "source": "HarmonyOS USB",
+      "started_at": "2026-12-16T09:30:34.151Z",
+      "frames": [
+        {
+          "schema_version": 1,
+          "session": "fresh-video",
+          "seq": 1,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T09:30:25.857Z",
+          "available_at": "2026-12-16T09:30:25.857Z",
+          "action": {
+            "type": "edit",
+            "target_id": "input",
+            "label": "搜索",
+            "region": "宇宙纪录片",
+            "app_id": "yylx.danmaku.bili",
+            "window": "bili_main",
+            "view": "search",
+            "match": "hdc_input"
+          },
+          "current_view": {
+            "app_id": "yylx.danmaku.bili",
+            "app": "哔哩哔哩",
+            "app_build": "harmony-usb",
+            "window": "bili_main",
+            "id": "0ef039a3d4",
+            "page": "搜索建议",
+            "entities": {
+              "e1": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片"
+              },
+              "e2": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中文版"
+              },
+              "e3": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中文"
+              },
+              "e4": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片儿童"
+              },
+              "e5": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中文配音"
+              },
+              "e6": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片国语"
+              },
+              "e7": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片刘琮"
+              },
+              "e8": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片英文版"
+              },
+              "e9": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片中配"
+              },
+              "e10": {
+                "type": "视频关键词",
+                "name": "宇宙纪录片卡尔萨根"
+              }
+            },
+            "targets": {
+              "k18": {
+                "label": "搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "search",
+                "entity_ref": "e1"
+              },
+              "k26": {
+                "label": "宇宙纪录片",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e1"
+              },
+              "k31": {
+                "label": "宇宙纪录片中文版",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e2"
+              },
+              "k36": {
+                "label": "宇宙纪录片中文",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e3"
+              },
+              "k41": {
+                "label": "宇宙纪录片儿童",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e4"
+              },
+              "k46": {
+                "label": "宇宙纪录片中文配音",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e5"
+              },
+              "k51": {
+                "label": "宇宙纪录片国语",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e6"
+              },
+              "k56": {
+                "label": "宇宙纪录片刘琮",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e7"
+              },
+              "k61": {
+                "label": "宇宙纪录片英文版",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e8"
+              },
+              "k66": {
+                "label": "宇宙纪录片中配",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e9"
+              },
+              "k71": {
+                "label": "宇宙纪录片卡尔萨根",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "suggestion",
+                "entity_ref": "e10"
+              }
+            }
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "yylx.danmaku.bili",
+            "location_type": null,
+            "ongoing": null
+          }
+        },
+        {
+          "schema_version": 1,
+          "session": "fresh-video",
+          "seq": 2,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T09:30:26.673Z",
+          "available_at": "2026-12-16T09:30:29.581Z",
+          "action": {
+            "type": "tap",
+            "target_id": "k18",
+            "label": "搜索",
+            "region": "宇宙纪录片",
+            "app_id": "yylx.danmaku.bili",
+            "window": "bili_main",
+            "view": "0ef039a3d4",
+            "match": "hdc_tree"
+          },
+          "current_view": {
+            "app_id": "yylx.danmaku.bili",
+            "app": "哔哩哔哩",
+            "app_build": "harmony-usb",
+            "window": "bili_main",
+            "id": "4ee78d823d",
+            "page": "视频搜索结果",
+            "entities": {
+              "e1": {
+                "type": "搜索词",
+                "name": "宇宙纪录片"
+              },
+              "e2": {
+                "type": "视频",
+                "name": "240分钟，带你深度了解宇宙天文知识，看完将颠覆你"
+              },
+              "e3": {
+                "type": "视频",
+                "name": "其他公开视频 2"
+              },
+              "e4": {
+                "type": "视频",
+                "name": "其他公开视频 3"
+              },
+              "e5": {
+                "type": "视频",
+                "name": "其他公开视频 4"
+              }
+            },
+            "targets": {
+              "k18": {
+                "label": "搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k26": {
+                "label": "综合",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k28": {
+                "label": "番剧",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k30": {
+                "label": "直播",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k32": {
+                "label": "用户",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k34": {
+                "label": "影视",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k36": {
+                "label": "图文",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k195": {
+                "label": "默认排序",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k197": {
+                "label": "新发布",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k199": {
+                "label": "播放多",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k201": {
+                "label": "弹幕多",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k107": {
+                "label": "240分钟，带你深度了解宇宙天文知识，看完将颠覆你",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e2"
+              },
+              "k138": {
+                "label": "其他公开视频 2",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e3"
+              },
+              "k166": {
+                "label": "其他公开视频 3",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e4"
+              },
+              "k190": {
+                "label": "其他公开视频 4",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e5"
+              }
+            },
+            "visible_order": [
+              "k107",
+              "k138",
+              "k166",
+              "k190"
+            ]
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "yylx.danmaku.bili",
+            "location_type": null,
+            "ongoing": null
+          }
+        },
+        {
+          "schema_version": 1,
+          "session": "fresh-video",
+          "seq": 3,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T09:30:31.042Z",
+          "available_at": "2026-12-16T09:30:34.150Z",
+          "action": {
+            "type": "tap",
+            "target_id": "k199",
+            "label": "播放多",
+            "region": "宇宙纪录片",
+            "app_id": "yylx.danmaku.bili",
+            "window": "bili_main",
+            "view": "4ee78d823d",
+            "match": "hdc_tree"
+          },
+          "current_view": {
+            "app_id": "yylx.danmaku.bili",
+            "app": "哔哩哔哩",
+            "app_build": "harmony-usb",
+            "window": "bili_main",
+            "id": "8e9cef0698",
+            "page": "视频搜索结果",
+            "entities": {
+              "e1": {
+                "type": "搜索词",
+                "name": "宇宙纪录片"
+              },
+              "e2": {
+                "type": "视频",
+                "name": "【基德】史上最神秘天体！宇宙大爆炸竟然是白洞？"
+              },
+              "e3": {
+                "type": "视频",
+                "name": "穿越10亿年历史，从黑洞碰撞到殖民比邻星，这9.6"
+              },
+              "e4": {
+                "type": "视频",
+                "name": "【灵魂拷问篇-01问】宇宙到底有多大？从空间曲率到"
+              },
+              "e5": {
+                "type": "视频",
+                "name": "其他公开视频 4"
+              },
+              "e6": {
+                "type": "视频",
+                "name": "其他公开视频 5"
+              },
+              "e7": {
+                "type": "视频",
+                "name": "大型纪录片《街投霸王》“给她一次投诉的机会，她能投"
+              }
+            },
+            "targets": {
+              "k18": {
+                "label": "搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k26": {
+                "label": "综合",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k28": {
+                "label": "番剧",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k30": {
+                "label": "直播",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k32": {
+                "label": "用户",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k34": {
+                "label": "影视",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k36": {
+                "label": "图文",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k187": {
+                "label": "默认排序",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k189": {
+                "label": "新发布",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k191": {
+                "label": "播放多",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k193": {
+                "label": "弹幕多",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "filter",
+                "entity_ref": "e1"
+              },
+              "k58": {
+                "label": "【基德】史上最神秘天体！宇宙大爆炸竟然是白洞？",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e2"
+              },
+              "k83": {
+                "label": "穿越10亿年历史，从黑洞碰撞到殖民比邻星，这9.6",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e3"
+              },
+              "k108": {
+                "label": "【灵魂拷问篇-01问】宇宙到底有多大？从空间曲率到",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e4"
+              },
+              "k133": {
+                "label": "其他公开视频 4",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e5"
+              },
+              "k158": {
+                "label": "其他公开视频 5",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e6"
+              },
+              "k182": {
+                "label": "大型纪录片《街投霸王》“给她一次投诉的机会，她能投",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_video",
+                "entity_ref": "e7"
+              }
+            },
+            "visible_order": [
+              "k58",
+              "k83",
+              "k108",
+              "k133",
+              "k158",
+              "k182"
+            ]
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "yylx.danmaku.bili",
+            "location_type": null,
+            "ongoing": null
+          }
+        }
+      ],
+      "memory": [],
+      "gold": {
+        "task_type": "video_watch",
+        "intent": "watch_video",
+        "action": {
+          "type": "tap",
+          "target_id": "k58",
+          "label": "【基德】史上最神秘天体！宇宙大爆炸竟然是白洞？",
+          "region": "【基德】史上最神秘天体！宇宙大爆炸竟然是白洞？",
+          "app_id": "yylx.danmaku.bili",
+          "window": "bili_main",
+          "view": "8e9cef0698",
+          "match": "hdc_tree"
+        },
+        "observed_delay_ms": 1366
+      },
+      "output": {
+        "schema_version": 1,
+        "session": "fresh-video",
+        "through_seq": 3,
+        "revision": 0,
+        "as_of": "2026-12-16T09:30:34.150Z",
+        "prediction_status": "ranked",
+        "summary": "用户搜索宇宙纪录片并按播放量排序，预计将打开排名靠前的宇宙主题视频观看。",
+        "observed": {
+          "foreground_app_id": "yylx.danmaku.bili",
+          "location_type": null,
+          "ongoing": null,
+          "view": "bili_main:8e9cef0698",
+          "page": "视频搜索结果",
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "yylx.danmaku.bili",
+              "kind": "edit",
+              "fact": "搜索 · 宇宙纪录片 · 当前页面为搜索建议"
+            },
+            {
+              "seq": 2,
+              "app_id": "yylx.danmaku.bili",
+              "kind": "tap",
+              "fact": "搜索 · 宇宙纪录片 · 当前页面为视频搜索结果"
+            },
+            {
+              "seq": 3,
+              "app_id": "yylx.danmaku.bili",
+              "kind": "tap",
+              "fact": "播放多 · 宇宙纪录片 · 当前页面为视频搜索结果"
+            }
+          ]
+        },
+        "scene": {
+          "macro_scene": null,
+          "micro_scene": "在搜索结果中挑选并打开一部宇宙纪录片观看",
+          "interaction": "tap",
+          "unresolved": [],
+          "phase": {
+            "type": "refined_results",
+            "label": "筛选后浏览"
+          }
+        },
+        "current_task": {
+          "id": "t1",
+          "task_type": "video_watch",
+          "app_id": "yylx.danmaku.bili",
+          "app": "哔哩哔哩",
+          "goal": "在搜索结果中挑选并打开一部宇宙纪录片观看",
+          "object": {
+            "type": "视频",
+            "name": "【基德】史上最神秘天体！宇宙大爆炸竟然是白洞？",
+            "id": "obj_2"
+          },
+          "stage": "results",
+          "status": "active",
+          "source_task_id": null,
+          "evidence": [
+            1,
+            2,
+            3
+          ]
+        },
+        "suspended_tasks": [],
+        "memory_version": null,
+        "memory_evidence": [],
+        "user_intents": [
+          {
+            "id": "i1",
+            "goal": "用户已搜索“宇宙纪录片”并进入视频搜索结果，刚点击“播放多”排序，下一步最可能打开相关视频。",
+            "object_id": "obj_2",
+            "evidence": [
+              1,
+              2,
+              3
+            ],
+            "memory_refs": [],
+            "unconfirmed": "用户尚未确认最终目的",
+            "success_event": "playback_started",
+            "rank": 1,
+            "intent_type": "watch_video"
+          }
+        ],
+        "next_actions": [
+          {
+            "id": "a1",
+            "type": "tap",
+            "target_id": "k58",
+            "label": "【基德】史上最神秘天体！宇宙大爆炸竟然是白洞？",
+            "operation": "open_video",
+            "object_id": "obj_2",
+            "expected_foreground_app_id": null,
+            "intent_ids": [
+              "i1"
+            ],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 1
+          },
+          {
+            "id": "a2",
+            "type": "tap",
+            "target_id": "k83",
+            "label": "穿越10亿年历史，从黑洞碰撞到殖民比邻星，这9.6",
+            "operation": "open_video",
+            "object_id": "obj_3",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 2
+          },
+          {
+            "id": "a3",
+            "type": "tap",
+            "target_id": "k108",
+            "label": "【灵魂拷问篇-01问】宇宙到底有多大？从空间曲率到",
+            "operation": "open_video",
+            "object_id": "obj_4",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 3
+          }
+        ],
+        "next_tasks": [],
+        "conditional_tasks": [],
+        "basis": {
+          "action": "model",
+          "transition": null
+        }
+      },
+      "latency_ms": 761,
+      "error": null,
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1890,
+        "output": 126
+      },
+      "engine_version": 2,
+      "audit": {
+        "input_hash": "4a43e8ea22eb02b64e17eabb4979f1c7fbc9001da614e199092d6e4bbf156344",
+        "tree_ms": 1668,
+        "node_count": 243,
+        "candidate_count": 17,
+        "tap_at": "2026-12-16T09:30:35.517Z",
+        "receipt_id": "9c621334abd44fdeac446b8cc4d6ddc3",
+        "execution_status": "succeeded",
+        "verified": false,
+        "verification": "标题匹配且出现简介或评论",
+        "rank": 1,
+        "predicted_before_tap": true,
+        "lead_ms": 605
+      },
+      "scores": {
+        "task": null,
+        "intent": null,
+        "action": null,
+        "action_top3": null,
+        "next_task": null,
+        "on_time": null
+      },
+      "proof": "首条标题控件与回执匹配，已进入视频页，详情标题未核实"
+    },
+    {
+      "id": "04-place",
+      "title": "高德 · 选择颐和园",
+      "source": "HarmonyOS USB",
+      "started_at": "2026-12-16T09:32:42.519Z",
+      "frames": [
+        {
+          "schema_version": 1,
+          "session": "fresh-map",
+          "seq": 1,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T09:32:42.516Z",
+          "available_at": "2026-12-16T09:32:42.517Z",
+          "action": {
+            "app_id": "com.amap.hmapp",
+            "window": "map_main",
+            "view": "search",
+            "type": "edit",
+            "target_id": "input",
+            "label": "查找地点",
+            "region": "颐和园",
+            "match": "hdc_input"
+          },
+          "current_view": {
+            "app_id": "com.amap.hmapp",
+            "app": "高德地图",
+            "app_build": "harmony-usb",
+            "window": "map_main",
+            "id": "2319694096",
+            "page": "搜索建议",
+            "entities": {
+              "e1": {
+                "type": "地点",
+                "name": "颐和园"
+              },
+              "e2": {
+                "type": "地点",
+                "name": "颐和园-佛香阁"
+              },
+              "e3": {
+                "type": "地点",
+                "name": "颐和园附近酒店"
+              },
+              "e4": {
+                "type": "地点",
+                "name": "颐和园门票购买建议"
+              }
+            },
+            "targets": {
+              "k47": {
+                "label": "深度搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "search",
+                "entity_ref": "e1"
+              },
+              "k60": {
+                "label": "搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "search",
+                "entity_ref": "e1"
+              },
+              "k86": {
+                "label": "颐和园",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e1"
+              },
+              "k105": {
+                "label": "搜周边",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "nearby_search",
+                "entity_ref": "e1"
+              },
+              "k112": {
+                "label": "路线",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "view_routes",
+                "entity_ref": "e1"
+              },
+              "k183": {
+                "label": "颐和园-佛香阁",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e2"
+              },
+              "k202": {
+                "label": "搜周边",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "nearby_search",
+                "entity_ref": "e2"
+              },
+              "k209": {
+                "label": "路线",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "view_routes",
+                "entity_ref": "e2"
+              },
+              "k221": {
+                "label": "颐和园附近酒店",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e3"
+              },
+              "k236": {
+                "label": "颐和园门票购买建议",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e4"
+              }
+            }
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "com.amap.hmapp",
+            "location_type": null,
+            "ongoing": null
+          }
+        }
+      ],
+      "memory": [],
+      "gold": {
+        "task_type": "place_lookup",
+        "intent": "check_route",
+        "action": {
+          "type": "tap",
+          "target_id": "k86",
+          "label": "颐和园",
+          "region": "颐和园",
+          "app_id": "com.amap.hmapp",
+          "window": "map_main",
+          "view": "2319694096",
+          "match": "hdc_tree"
+        },
+        "observed_delay_ms": 1463
+      },
+      "output": {
+        "schema_version": 1,
+        "session": "fresh-map",
+        "through_seq": 1,
+        "revision": 0,
+        "as_of": "2026-12-16T09:32:42.517Z",
+        "prediction_status": "ranked",
+        "summary": "用户在搜索建议页查找颐和园，最可能点击颐和园查看地点详情，也可能直接查看路线。",
+        "observed": {
+          "foreground_app_id": "com.amap.hmapp",
+          "location_type": null,
+          "ongoing": null,
+          "view": "map_main:2319694096",
+          "page": "搜索建议",
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "com.amap.hmapp",
+              "kind": "edit",
+              "fact": "查找地点 · 颐和园 · 当前页面为搜索建议"
+            }
+          ]
+        },
+        "scene": {
+          "macro_scene": null,
+          "micro_scene": "查找颐和园并查看其地点信息",
+          "interaction": "edit",
+          "unresolved": [],
+          "phase": {
+            "type": "search_suggestions",
+            "label": "搜索建议"
+          }
+        },
+        "current_task": {
+          "id": "t1",
+          "task_type": "place_lookup",
+          "app_id": "com.amap.hmapp",
+          "app": "高德地图",
+          "goal": "查找颐和园并查看其地点信息",
+          "object": {
+            "type": "地点",
+            "name": "颐和园",
+            "id": "obj_1"
+          },
+          "stage": "results",
+          "status": "active",
+          "source_task_id": null,
+          "evidence": [
+            1
+          ]
+        },
+        "suspended_tasks": [],
+        "memory_version": null,
+        "memory_evidence": [],
+        "user_intents": [
+          {
+            "id": "i1",
+            "goal": "用户已输入“颐和园”，当前为搜索建议页，首选打开匹配地点查看详情；路线按钮也可直接进入路线规划。",
+            "object_id": "obj_1",
+            "evidence": [
+              1
+            ],
+            "memory_refs": [],
+            "unconfirmed": "用户尚未确认最终目的",
+            "success_event": null,
+            "rank": 1,
+            "intent_type": "other"
+          }
+        ],
+        "next_actions": [
+          {
+            "id": "a1",
+            "type": "tap",
+            "target_id": "k86",
+            "label": "颐和园",
+            "operation": "open_place",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [
+              "i1"
+            ],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 1
+          },
+          {
+            "id": "a2",
+            "type": "tap",
+            "target_id": "k112",
+            "label": "路线",
+            "operation": "view_routes",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 2
+          },
+          {
+            "id": "a3",
+            "type": "tap",
+            "target_id": "k60",
+            "label": "搜索",
+            "operation": "search",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 3
+          }
+        ],
+        "next_tasks": [],
+        "conditional_tasks": [
+          {
+            "id": "b1",
+            "state": "candidate",
+            "intent_id": null,
+            "via_action_id": "a2",
+            "transition": "new",
+            "resume_task_id": null,
+            "task_type": "route_planning",
+            "goal": "比较路线和出行方式",
+            "object_id": "obj_1",
+            "app_id": "com.amap.hmapp",
+            "app": "高德地图",
+            "foreground_change": "stay",
+            "evidence": [
+              1
+            ],
+            "memory_refs": [],
+            "rank": 1
+          }
+        ],
+        "basis": {
+          "action": "model",
+          "transition": null
+        }
+      },
+      "latency_ms": 1068,
+      "error": null,
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1392,
+        "output": 125
+      },
+      "engine_version": 2,
+      "audit": {
+        "input_hash": "d6b3e26fc30da829dcbd689e991545164c2de5a843888f90fce51badcc1602ff",
+        "tree_ms": 2446,
+        "node_count": 374,
+        "candidate_count": 10,
+        "tap_at": "2026-12-16T09:32:43.982Z",
+        "receipt_id": "1b632aced53348a98c0abb8c14bb0b63",
+        "execution_status": "succeeded",
+        "verified": true,
+        "verification": "景点详情出现同一地点、路线和分享，搜索框退场",
+        "rank": 1,
+        "predicted_before_tap": true,
+        "lead_ms": 395
+      },
+      "scores": {
+        "task": true,
+        "intent": false,
+        "action": true,
+        "action_top3": true,
+        "next_task": null,
+        "on_time": true
+      },
+      "proof": "地点详情显示路线及分享入口"
+    },
+    {
+      "id": "05-route",
+      "title": "高德 · 从详情规划路线",
+      "source": "HarmonyOS USB",
+      "started_at": "2026-12-16T09:32:48.003Z",
+      "frames": [
+        {
+          "schema_version": 1,
+          "session": "fresh-map",
+          "seq": 1,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T09:32:42.516Z",
+          "available_at": "2026-12-16T09:32:42.517Z",
+          "action": {
+            "app_id": "com.amap.hmapp",
+            "window": "map_main",
+            "view": "search",
+            "type": "edit",
+            "target_id": "input",
+            "label": "查找地点",
+            "region": "颐和园",
+            "match": "hdc_input"
+          },
+          "current_view": {
+            "app_id": "com.amap.hmapp",
+            "app": "高德地图",
+            "app_build": "harmony-usb",
+            "window": "map_main",
+            "id": "2319694096",
+            "page": "搜索建议",
+            "entities": {
+              "e1": {
+                "type": "地点",
+                "name": "颐和园"
+              },
+              "e2": {
+                "type": "地点",
+                "name": "颐和园-佛香阁"
+              },
+              "e3": {
+                "type": "地点",
+                "name": "颐和园附近酒店"
+              },
+              "e4": {
+                "type": "地点",
+                "name": "颐和园门票购买建议"
+              }
+            },
+            "targets": {
+              "k47": {
+                "label": "深度搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "search",
+                "entity_ref": "e1"
+              },
+              "k60": {
+                "label": "搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "search",
+                "entity_ref": "e1"
+              },
+              "k86": {
+                "label": "颐和园",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e1"
+              },
+              "k105": {
+                "label": "搜周边",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "nearby_search",
+                "entity_ref": "e1"
+              },
+              "k112": {
+                "label": "路线",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "view_routes",
+                "entity_ref": "e1"
+              },
+              "k183": {
+                "label": "颐和园-佛香阁",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e2"
+              },
+              "k202": {
+                "label": "搜周边",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "nearby_search",
+                "entity_ref": "e2"
+              },
+              "k209": {
+                "label": "路线",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "view_routes",
+                "entity_ref": "e2"
+              },
+              "k221": {
+                "label": "颐和园附近酒店",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e3"
+              },
+              "k236": {
+                "label": "颐和园门票购买建议",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e4"
+              }
+            }
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "com.amap.hmapp",
+            "location_type": null,
+            "ongoing": null
+          }
+        },
+        {
+          "schema_version": 1,
+          "session": "fresh-map",
+          "seq": 2,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T09:32:43.982Z",
+          "available_at": "2026-12-16T09:32:48.003Z",
+          "action": {
+            "type": "tap",
+            "target_id": "k86",
+            "label": "颐和园",
+            "region": "颐和园",
+            "app_id": "com.amap.hmapp",
+            "window": "map_main",
+            "view": "2319694096",
+            "match": "hdc_tree"
+          },
+          "current_view": {
+            "app_id": "com.amap.hmapp",
+            "app": "高德地图",
+            "app_build": "harmony-usb",
+            "window": "map_main",
+            "id": "37f96ead67",
+            "page": "景点详情",
+            "entities": {
+              "e1": {
+                "type": "景点",
+                "name": "颐和园"
+              }
+            },
+            "targets": {
+              "k177": {
+                "label": "酒店",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "hotel_search",
+                "entity_ref": "e1"
+              },
+              "k188": {
+                "label": "美食",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "food_search",
+                "entity_ref": "e1"
+              },
+              "k210": {
+                "label": "停车场",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "parking_search",
+                "entity_ref": "e1"
+              },
+              "k221": {
+                "label": "景点",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "attraction_search",
+                "entity_ref": "e1"
+              },
+              "k467": {
+                "label": "电话",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "call_store",
+                "entity_ref": "e1"
+              },
+              "k782": {
+                "label": "搜周边",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "nearby_search",
+                "entity_ref": "e1"
+              },
+              "k791": {
+                "label": "收藏",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "favorite",
+                "entity_ref": "e1"
+              },
+              "k799": {
+                "label": "分享",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_share_panel",
+                "entity_ref": "e1"
+              },
+              "k806": {
+                "label": "导航",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "start_navigation",
+                "entity_ref": "e1"
+              },
+              "k812": {
+                "label": "路线",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "view_routes",
+                "entity_ref": "e1"
+              }
+            }
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "com.amap.hmapp",
+            "location_type": null,
+            "ongoing": null
+          }
+        }
+      ],
+      "memory": [],
+      "gold": {
+        "task_type": "place_lookup",
+        "intent": "check_route",
+        "action": {
+          "type": "tap",
+          "target_id": "k812",
+          "label": "路线",
+          "region": "颐和园",
+          "app_id": "com.amap.hmapp",
+          "window": "map_main",
+          "view": "37f96ead67",
+          "match": "hdc_tree"
+        },
+        "observed_delay_ms": 1512,
+        "next_task_type": "route_planning",
+        "transition": "new"
+      },
+      "output": {
+        "schema_version": 1,
+        "session": "fresh-map",
+        "through_seq": 2,
+        "revision": 0,
+        "as_of": "2026-12-16T09:32:48.003Z",
+        "prediction_status": "ranked",
+        "summary": "用户已进入颐和园景点详情页，可能点击路线查看出行方案。",
+        "observed": {
+          "foreground_app_id": "com.amap.hmapp",
+          "location_type": null,
+          "ongoing": null,
+          "view": "map_main:37f96ead67",
+          "page": "景点详情",
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "com.amap.hmapp",
+              "kind": "edit",
+              "fact": "查找地点 · 颐和园 · 当前页面为搜索建议"
+            },
+            {
+              "seq": 2,
+              "app_id": "com.amap.hmapp",
+              "kind": "tap",
+              "fact": "颐和园 · 颐和园 · 当前页面为景点详情"
+            }
+          ]
+        },
+        "scene": {
+          "macro_scene": null,
+          "micro_scene": "查看颐和园景点详情并规划前往路线",
+          "interaction": "tap",
+          "unresolved": [],
+          "phase": {
+            "type": "reviewing_details",
+            "label": "查看详情"
+          }
+        },
+        "current_task": {
+          "id": "t1",
+          "task_type": "place_lookup",
+          "app_id": "com.amap.hmapp",
+          "app": "高德地图",
+          "goal": "查看颐和园景点详情并规划前往路线",
+          "object": {
+            "type": "景点",
+            "name": "颐和园",
+            "id": "obj_1"
+          },
+          "stage": "details",
+          "status": "active",
+          "source_task_id": null,
+          "evidence": [
+            1,
+            2
+          ]
+        },
+        "suspended_tasks": [],
+        "memory_version": null,
+        "memory_evidence": [],
+        "user_intents": [
+          {
+            "id": "i1",
+            "goal": "用户搜索并打开颐和园详情，下一步最可能查看路线或导航前往",
+            "object_id": "obj_1",
+            "evidence": [
+              1,
+              2
+            ],
+            "memory_refs": [],
+            "unconfirmed": "用户尚未确认最终目的",
+            "success_event": "route_options_shown",
+            "rank": 1,
+            "intent_type": "check_route"
+          }
+        ],
+        "next_actions": [
+          {
+            "id": "a1",
+            "type": "tap",
+            "target_id": "k812",
+            "label": "路线",
+            "operation": "view_routes",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [
+              "i1"
+            ],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 1
+          },
+          {
+            "id": "a2",
+            "type": "tap",
+            "target_id": "k806",
+            "label": "导航",
+            "operation": "start_navigation",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 2
+          },
+          {
+            "id": "a3",
+            "type": "tap",
+            "target_id": "k782",
+            "label": "搜周边",
+            "operation": "nearby_search",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 3
+          }
+        ],
+        "next_tasks": [
+          {
+            "id": "b2",
+            "state": "candidate",
+            "intent_id": "i1",
+            "via_action_id": "a1",
+            "transition": "new",
+            "resume_task_id": null,
+            "task_type": "route_planning",
+            "goal": "比较路线和出行方式",
+            "object_id": "obj_1",
+            "app_id": "com.amap.hmapp",
+            "app": "高德地图",
+            "foreground_change": "stay",
+            "evidence": [
+              1,
+              2
+            ],
+            "memory_refs": [],
+            "rank": 1
+          }
+        ],
+        "conditional_tasks": [],
+        "basis": {
+          "action": "model",
+          "transition": "model"
+        }
+      },
+      "latency_ms": 694,
+      "error": null,
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1395,
+        "output": 112
+      },
+      "engine_version": 2,
+      "audit": {
+        "input_hash": "1e863c955497c91ed09dabd7fd58696f08c87ab4edf6c42ddb37992c1735200a",
+        "tree_ms": 2419,
+        "node_count": 884,
+        "candidate_count": 10,
+        "tap_at": "2026-12-16T09:32:49.516Z",
+        "receipt_id": "853dc9a8cf304a6ca4d989389746b982",
+        "execution_status": "succeeded",
+        "verified": true,
+        "verification": "同一目的地出现起点和至少两种出行方式",
+        "rank": 1,
+        "predicted_before_tap": true,
+        "lead_ms": 819
+      },
+      "scores": {
+        "task": true,
+        "intent": true,
+        "action": true,
+        "action_top3": true,
+        "next_task": true,
+        "on_time": true
+      },
+      "proof": "路线页的目的地匹配，出行方式包括火车、步行"
+    },
+    {
+      "id": "06-direct",
+      "title": "高德 · 返回后从建议列表查路线",
+      "source": "HarmonyOS USB",
+      "started_at": "2026-12-16T09:32:59.279Z",
+      "frames": [
+        {
+          "schema_version": 1,
+          "session": "fresh-return",
+          "seq": 1,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T09:32:56.348Z",
+          "available_at": "2026-12-16T09:32:59.278Z",
+          "action": {
+            "app_id": "com.amap.hmapp",
+            "window": "map_main",
+            "view": "detail",
+            "type": "back",
+            "label": "返回",
+            "region": "颐和园",
+            "match": "hdc_action"
+          },
+          "current_view": {
+            "app_id": "com.amap.hmapp",
+            "app": "高德地图",
+            "app_build": "harmony-usb",
+            "window": "map_main",
+            "id": "46a576f0c8",
+            "page": "搜索建议",
+            "entities": {
+              "e1": {
+                "type": "地点",
+                "name": "颐和园"
+              },
+              "e2": {
+                "type": "地点",
+                "name": "颐和园-佛香阁"
+              },
+              "e3": {
+                "type": "地点",
+                "name": "颐和园附近酒店"
+              },
+              "e4": {
+                "type": "地点",
+                "name": "颐和园门票购买建议"
+              }
+            },
+            "targets": {
+              "k47": {
+                "label": "深度搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "search",
+                "entity_ref": "e1"
+              },
+              "k60": {
+                "label": "搜索",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "search",
+                "entity_ref": "e1"
+              },
+              "k86": {
+                "label": "颐和园",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e1"
+              },
+              "k109": {
+                "label": "搜周边",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "nearby_search",
+                "entity_ref": "e1"
+              },
+              "k116": {
+                "label": "路线",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "view_routes",
+                "entity_ref": "e1"
+              },
+              "k187": {
+                "label": "颐和园-佛香阁",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e2"
+              },
+              "k206": {
+                "label": "搜周边",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "nearby_search",
+                "entity_ref": "e2"
+              },
+              "k213": {
+                "label": "路线",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "view_routes",
+                "entity_ref": "e2"
+              },
+              "k225": {
+                "label": "颐和园附近酒店",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e3"
+              },
+              "k240": {
+                "label": "颐和园门票购买建议",
+                "actions": [
+                  "tap"
+                ],
+                "operation": "open_place",
+                "entity_ref": "e4"
+              }
+            }
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "com.amap.hmapp",
+            "location_type": null,
+            "ongoing": null
+          }
+        }
+      ],
+      "memory": [],
+      "gold": {
+        "task_type": "place_lookup",
+        "intent": "check_route",
+        "action": {
+          "type": "tap",
+          "target_id": "k116",
+          "label": "路线",
+          "region": "颐和园",
+          "app_id": "com.amap.hmapp",
+          "window": "map_main",
+          "view": "46a576f0c8",
+          "match": "hdc_tree"
+        },
+        "observed_delay_ms": 1205,
+        "next_task_type": "route_planning",
+        "transition": "new"
+      },
+      "output": {
+        "schema_version": 1,
+        "session": "fresh-return",
+        "through_seq": 1,
+        "revision": 0,
+        "as_of": "2026-12-16T09:32:59.278Z",
+        "prediction_status": "ranked",
+        "summary": "正在查看地点信息，首选操作指向路线规划，出行方式尚未确定。",
+        "observed": {
+          "foreground_app_id": "com.amap.hmapp",
+          "location_type": null,
+          "ongoing": null,
+          "view": "map_main:46a576f0c8",
+          "page": "搜索建议",
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "com.amap.hmapp",
+              "kind": "back",
+              "fact": "返回 · 颐和园 · 当前页面为搜索建议"
+            }
+          ]
+        },
+        "scene": {
+          "macro_scene": null,
+          "micro_scene": "查看颐和园的地点信息",
+          "interaction": "back",
+          "unresolved": [],
+          "phase": {
+            "type": "search_suggestions",
+            "label": "搜索建议"
+          }
+        },
+        "current_task": {
+          "id": "t1",
+          "task_type": "place_lookup",
+          "app_id": "com.amap.hmapp",
+          "app": "高德地图",
+          "goal": "查看颐和园的地点信息",
+          "object": {
+            "type": "地点",
+            "name": "颐和园",
+            "id": "obj_1"
+          },
+          "stage": "results",
+          "status": "active",
+          "source_task_id": null,
+          "evidence": [
+            1
+          ]
+        },
+        "suspended_tasks": [],
+        "memory_version": null,
+        "memory_evidence": [],
+        "user_intents": [
+          {
+            "id": "i1",
+            "goal": "可能想查看前往该地点的路线",
+            "object_id": "obj_1",
+            "evidence": [
+              1
+            ],
+            "memory_refs": [],
+            "unconfirmed": "根据首选路线入口推断，尚未点击",
+            "success_event": "route_options_shown",
+            "rank": 1,
+            "intent_type": "check_route"
+          }
+        ],
+        "next_actions": [
+          {
+            "id": "a2",
+            "type": "tap",
+            "target_id": "k116",
+            "label": "路线",
+            "operation": "view_routes",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [
+              "i1"
+            ],
+            "expected_result": "进入该地点的路线规划页",
+            "memory_refs": [],
+            "rank": 1
+          },
+          {
+            "id": "a1",
+            "type": "tap",
+            "target_id": "k86",
+            "label": "颐和园",
+            "operation": "open_place",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 2
+          },
+          {
+            "id": "a3",
+            "type": "tap",
+            "target_id": "k47",
+            "label": "深度搜索",
+            "operation": "search",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 3
+          }
+        ],
+        "next_tasks": [
+          {
+            "id": "b1",
+            "state": "candidate",
+            "intent_id": "i1",
+            "via_action_id": "a2",
+            "transition": "new",
+            "resume_task_id": null,
+            "task_type": "route_planning",
+            "goal": "比较路线和出行方式",
+            "object_id": "obj_1",
+            "app_id": "com.amap.hmapp",
+            "app": "高德地图",
+            "foreground_change": "stay",
+            "evidence": [
+              1
+            ],
+            "memory_refs": [],
+            "rank": 1
+          }
+        ],
+        "conditional_tasks": [],
+        "basis": {
+          "action": "avoid_reopen",
+          "transition": "direct_entry"
+        }
+      },
+      "latency_ms": 1050,
+      "error": null,
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1391,
+        "output": 124
+      },
+      "engine_version": 2,
+      "audit": {
+        "input_hash": "dcc883c3e83b5a175a95e0b856a45bfb8405eedea0097d933c94a8d0bd2187cd",
+        "tree_ms": 1674,
+        "node_count": 378,
+        "candidate_count": 10,
+        "tap_at": "2026-12-16T09:33:00.484Z",
+        "receipt_id": "e66e9abd60a14e6884ddd26394509560",
+        "execution_status": "succeeded",
+        "verified": true,
+        "verification": "同一目的地出现起点和至少两种出行方式",
+        "rank": 1,
+        "predicted_before_tap": true,
+        "lead_ms": 155
+      },
+      "scores": {
+        "task": true,
+        "intent": true,
+        "action": true,
+        "action_top3": true,
+        "next_task": true,
+        "on_time": true
+      },
+      "proof": "路线页的目的地匹配，出行方式包括火车、步行"
+    }
+  ]
+}

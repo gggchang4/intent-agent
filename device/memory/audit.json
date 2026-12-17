@@ -1,0 +1,25 @@
+{
+  "planned": 14,
+  "records": 14,
+  "learned": 6,
+  "tested": 8,
+  "unverified": 0,
+  "used_memory": 8,
+  "improved": 6,
+  "regressed": 1,
+  "base": {
+    "top1": 1,
+    "top3": 1,
+    "task": 8,
+    "intent": 8
+  },
+  "personal": {
+    "top1": 6,
+    "top3": 7,
+    "task": 8,
+    "intent": 8
+  },
+  "matched_receipts": 14,
+  "returned_before_submission": 8,
+  "returned_before_hdc": 8
+}

@@ -1,0 +1,643 @@
+{
+  "id": "map-4",
+  "group": "map",
+  "split": "test",
+  "variant": "routine",
+  "query": "天安门广场",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "habits-map-4",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:51:19.049Z",
+      "available_at": "2026-12-16T09:51:19.050Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "search",
+        "type": "edit",
+        "target_id": "input",
+        "label": "查找地点",
+        "region": "天安门广场",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "723c6ad04d",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "天安门广场"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k86": {
+            "label": "天安门广场",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k102": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k109": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "habits-map-4",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:51:19.050Z",
+      "available_at": "2026-12-16T09:51:22.424Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k109",
+        "label": "路线",
+        "region": "天安门广场",
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "723c6ad04d",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "a277318fb5",
+        "page": "路线规划 · 火车",
+        "entities": {
+          "e1": {
+            "type": "路线目的地",
+            "name": "天安门广场"
+          }
+        },
+        "targets": {
+          "k60": {
+            "label": "火车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k67": {
+            "label": "客车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k74": {
+            "label": "飞机",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k81": {
+            "label": "骑行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k88": {
+            "label": "步行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k95": {
+            "label": "代驾",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k486": {
+            "label": "高级筛选",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k493": {
+            "label": "出发最早",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k500": {
+            "label": "耗时最短",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k507": {
+            "label": "价格最低",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "history_size": 6,
+  "observed_at": "2026-12-16T09:51:22.424Z",
+  "model": "deepseek-flash",
+  "model_ms": 1079,
+  "raw": {
+    "schema_version": 1,
+    "session": "habits-map-4",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T09:51:22.424Z",
+    "prediction_status": "ranked",
+    "summary": "用户已进入天安门广场的火车路线规划页，下一步可能按耗时或价格筛选方案。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "view": "map_main:a277318fb5",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 天安门广场 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 天安门广场 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看前往天安门广场的火车路线方案",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查看前往天安门广场的火车路线方案",
+      "object": {
+        "type": "路线目的地",
+        "name": "天安门广场",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索天安门广场后进入路线规划并选择火车，当前需查看或筛选火车方案",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k500",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k507",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k493",
+        "label": "出发最早",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "base": {
+    "schema_version": 1,
+    "session": "habits-map-4",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T09:51:22.424Z",
+    "prediction_status": "ranked",
+    "summary": "用户已进入天安门广场的火车路线规划页，下一步可能按耗时或价格筛选方案。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:a277318fb5",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 天安门广场 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 天安门广场 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看前往天安门广场的火车路线方案",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "selecting_mode",
+        "label": "查看出行方式"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查看前往天安门广场的火车路线方案",
+      "object": {
+        "type": "路线目的地",
+        "name": "天安门广场",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索天安门广场后进入路线规划并选择火车，当前需查看或筛选火车方案",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k500",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k507",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k493",
+        "label": "出发最早",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "personal": {
+    "schema_version": 1,
+    "session": "habits-map-4",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T09:51:22.424Z",
+    "prediction_status": "ranked",
+    "summary": "参考相似页面的已核验操作，预计点击“高级筛选”。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:a277318fb5",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 天安门广场 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 天安门广场 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看前往天安门广场的火车路线方案",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "selecting_mode",
+        "label": "查看出行方式"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查看前往天安门广场的火车路线方案",
+      "object": {
+        "type": "路线目的地",
+        "name": "天安门广场",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "verified_v1",
+    "memory_evidence": [
+      {
+        "key": "k486",
+        "operation": "filter",
+        "label": "高级筛选",
+        "support": 3,
+        "total": 3,
+        "id": "habit_85QnWVR8l1ACCTfoUtStqdET",
+        "source": "personal_L3"
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索天安门广场后进入路线规划并选择火车，当前需查看或筛选火车方案",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k486",
+        "label": "高级筛选",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_85QnWVR8l1ACCTfoUtStqdET"
+        ],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k500",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k507",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "verified_habit",
+      "transition": null
+    }
+  },
+  "actual": {
+    "type": "tap",
+    "target_id": "k486",
+    "label": "高级筛选",
+    "region": "天安门广场",
+    "app_id": "com.amap.hmapp",
+    "window": "map_main",
+    "view": "a277318fb5",
+    "match": "hdc_tree"
+  },
+  "audit": {
+    "input_hash": "6724470b3b79d92f29a6c6520037c0c0ab72ca4d975c01cfeb58b49b372e06eb",
+    "predicted_at": "2026-12-16T09:51:23.511Z",
+    "tap_at": "2026-12-16T09:51:23.638Z",
+    "verified_at": "2026-12-16T09:51:26.866Z",
+    "receipt_id": "682b4a387eb24e018a000cc37b655806",
+    "execution_status": "succeeded",
+    "lead_ms": 127,
+    "tree_ms": 1884,
+    "verified": true,
+    "proof": "同一目的地下展开筛选面板，含出发和到达车站"
+  },
+  "scores": {
+    "base": {
+      "rank": null,
+      "task": true,
+      "intent": true
+    },
+    "personal": {
+      "rank": 1,
+      "task": true,
+      "intent": true
+    }
+  }
+}

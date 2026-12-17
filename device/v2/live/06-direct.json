@@ -1,0 +1,327 @@
+{
+  "id": "06-direct",
+  "title": "高德 · 返回后从建议列表查路线",
+  "source": "HarmonyOS USB",
+  "started_at": "2026-12-16T09:32:59.279Z",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "fresh-return",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:32:56.348Z",
+      "available_at": "2026-12-16T09:32:59.278Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "detail",
+        "type": "back",
+        "label": "返回",
+        "region": "颐和园",
+        "match": "hdc_action"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "46a576f0c8",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "颐和园"
+          },
+          "e2": {
+            "type": "地点",
+            "name": "颐和园-佛香阁"
+          },
+          "e3": {
+            "type": "地点",
+            "name": "颐和园附近酒店"
+          },
+          "e4": {
+            "type": "地点",
+            "name": "颐和园门票购买建议"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k86": {
+            "label": "颐和园",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k109": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k116": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          },
+          "k187": {
+            "label": "颐和园-佛香阁",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e2"
+          },
+          "k206": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e2"
+          },
+          "k213": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e2"
+          },
+          "k225": {
+            "label": "颐和园附近酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e3"
+          },
+          "k240": {
+            "label": "颐和园门票购买建议",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": [],
+  "gold": {
+    "task_type": "place_lookup",
+    "intent": "check_route",
+    "action": {
+      "type": "tap",
+      "target_id": "k116",
+      "label": "路线",
+      "region": "颐和园",
+      "app_id": "com.amap.hmapp",
+      "window": "map_main",
+      "view": "46a576f0c8",
+      "match": "hdc_tree"
+    },
+    "observed_delay_ms": 1205
+  },
+  "output": {
+    "schema_version": 1,
+    "session": "fresh-return",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T09:32:59.278Z",
+    "prediction_status": "ranked",
+    "summary": "正在查看地点信息，首选操作指向路线规划，出行方式尚未确定。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "view": "map_main:46a576f0c8",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "back",
+          "fact": "返回 · 颐和园 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看颐和园的地点信息",
+      "interaction": "back",
+      "unresolved": [],
+      "phase": {
+        "type": "search_suggestions",
+        "label": "搜索建议"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "place_lookup",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查看颐和园的地点信息",
+      "object": {
+        "type": "地点",
+        "name": "颐和园",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "可能想查看前往该地点的路线",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "根据首选路线入口推断，尚未点击",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k116",
+        "label": "路线",
+        "operation": "view_routes",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "进入该地点的路线规划页",
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k86",
+        "label": "颐和园",
+        "operation": "open_place",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k47",
+        "label": "深度搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [
+      {
+        "id": "b1",
+        "state": "candidate",
+        "intent_id": "i1",
+        "via_action_id": "a2",
+        "transition": "new",
+        "resume_task_id": null,
+        "task_type": "route_planning",
+        "goal": "比较路线和出行方式",
+        "object_id": "obj_1",
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "foreground_change": "stay",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "rank": 1
+      }
+    ],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "avoid_reopen",
+      "transition": "direct_entry"
+    }
+  },
+  "latency_ms": 1050,
+  "error": null,
+  "model": "deepseek-flash",
+  "tokens": {
+    "input": 1391,
+    "output": 124
+  },
+  "engine_version": 2,
+  "audit": {
+    "input_hash": "dcc883c3e83b5a175a95e0b856a45bfb8405eedea0097d933c94a8d0bd2187cd",
+    "tree_ms": 1674,
+    "node_count": 378,
+    "candidate_count": 10,
+    "tap_at": "2026-12-16T09:33:00.484Z",
+    "receipt_id": "e66e9abd60a14e6884ddd26394509560",
+    "execution_status": "succeeded",
+    "verified": true,
+    "verification": "同一目的地出现起点和至少两种出行方式",
+    "rank": 1,
+    "predicted_before_tap": true,
+    "lead_ms": 155
+  },
+  "scores": {
+    "task": true,
+    "intent": true,
+    "action": true,
+    "action_top3": true,
+    "on_time": true
+  }
+}

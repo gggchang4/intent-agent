@@ -1,0 +1,765 @@
+{
+  "protocol": "应用已可见时，按应用标识、时段、上个应用及已发生间隔识别当前记录。V5 写入单一标签，联合推理按多个候选的权重检索转移。开发集筛选后在训练用户上做五折验证，再用上轮相同的留出用户回放。变化按相同截点配对，以用户为单位重采样 5,000 次。",
+  "policyHash": "94319fc7682af9c1c1ac9f07f2212248ec87e1fd54fe82c2fb76fd44e00d5a6d",
+  "datasets": [
+    {
+      "id": "fingertip",
+      "title": "FingerTip-20K",
+      "target": "下一条意图类别",
+      "n": 4208,
+      "users": 17,
+      "splitHash": "67b7024c4f3ac8830122a0056d4f0734385285ed069a79f078e14f0342a04999",
+      "sourceHash": "03db03eecd3d9b4180a7344f8adb214b0f19820d746ed92ac8246e91302181f2",
+      "note": "用任务应用标识近似已打开的应用，未使用用户填写的意图描述和地点。预测目标为下一条采样意图。",
+      "modes": {
+        "oracle": {
+          "current": 4208,
+          "current3": 4208,
+          "top1": 809,
+          "top3": 1551,
+          "macro": 0.18531656764194235
+        },
+        "teacher": {
+          "current": 2265,
+          "current3": 2874,
+          "top1": 697,
+          "top3": 1421,
+          "macro": 0.1612847728367075
+        },
+        "hard": {
+          "current": 2265,
+          "current3": 2874,
+          "top1": 615,
+          "top3": 1375,
+          "macro": 0.15210829067719922
+        },
+        "jointOracle": {
+          "current": 4208,
+          "current3": 4208,
+          "top1": 799,
+          "top3": 1826,
+          "macro": 0.18167132982155154
+        },
+        "jointTeacher": {
+          "current": 2340,
+          "current3": 2956,
+          "top1": 806,
+          "top3": 1829,
+          "macro": 0.18203239429891863
+        },
+        "joint": {
+          "current": 2290,
+          "current3": 2882,
+          "top1": 684,
+          "top3": 1655,
+          "macro": 0.1653529495833812
+        },
+        "frozen": {
+          "current": 2290,
+          "current3": 2882,
+          "top1": 799,
+          "top3": 1806,
+          "macro": 0.17881756559269518
+        },
+        "independent": {
+          "current": 2265,
+          "current3": 2874,
+          "top1": 680,
+          "top3": 1678,
+          "macro": 0.16507809913243612
+        },
+        "noMemory": {
+          "current": 2291,
+          "current3": 2892,
+          "top1": 573,
+          "top3": 1390,
+          "macro": 0.13654515266967512
+        },
+        "reversed": {
+          "current": 2340,
+          "current3": 2956,
+          "top1": 691,
+          "top3": 1655,
+          "macro": 0.16690674559923768
+        },
+        "previous": {
+          "current": 2290,
+          "current3": 2882,
+          "top1": 684,
+          "top3": 1655,
+          "macro": 0.1653529495833812
+        }
+      },
+      "delta": {
+        "current": {
+          "gain": 170,
+          "loss": 282,
+          "changed": 1630,
+          "ci": [
+            -4.434349989184512,
+            -0.8465879938429964
+          ],
+          "up": 5,
+          "down": 12
+        },
+        "history": {
+          "gain": 204,
+          "loss": 286,
+          "changed": 1905,
+          "ci": [
+            -4.064272211720227,
+            0
+          ],
+          "up": 6,
+          "down": 11
+        },
+        "upgrade": {
+          "gain": 245,
+          "loss": 176,
+          "changed": 1766,
+          "ci": [
+            -0.375,
+            3.1583182458257895
+          ],
+          "up": 13,
+          "down": 2
+        },
+        "jointCurrent": {
+          "gain": 236,
+          "loss": 229,
+          "changed": 1550,
+          "ci": [
+            -1.1678200692041523,
+            1.4545454545454546
+          ],
+          "up": 8,
+          "down": 7
+        },
+        "jointHistory": {
+          "gain": 279,
+          "loss": 401,
+          "changed": 2076,
+          "ci": [
+            -5.813702182839853,
+            0.16051364365971107
+          ],
+          "up": 7,
+          "down": 8
+        },
+        "jointRetrieval": {
+          "gain": 273,
+          "loss": 388,
+          "changed": 2021,
+          "ci": [
+            -5.731922398589065,
+            0.38847523470378764
+          ],
+          "up": 9,
+          "down": 8
+        },
+        "jointRecognition": {
+          "gain": 49,
+          "loss": 56,
+          "changed": 329,
+          "ci": [
+            -0.5413766434648105,
+            0.16603415559772297
+          ],
+          "up": 5,
+          "down": 8
+        },
+        "recognitionUpgrade": {
+          "gain": 57,
+          "loss": 32,
+          "changed": 408,
+          "ci": [
+            -0.37220843672456577,
+            1.8018018018018018
+          ],
+          "up": 8,
+          "down": 8
+        },
+        "feedback": {
+          "gain": 57,
+          "loss": 53,
+          "changed": 375,
+          "ci": [
+            -0.17681232634503663,
+            0.3804089396100808
+          ],
+          "up": 6,
+          "down": 5
+        },
+        "recognitionHistory": {
+          "gain": 49,
+          "loss": 99,
+          "changed": 609,
+          "ci": [
+            -2.3854511100614078,
+            -0.23183925811437403
+          ],
+          "up": 3,
+          "down": 12
+        },
+        "overall": {
+          "gain": 346,
+          "loss": 461,
+          "changed": 2587,
+          "ci": [
+            -5.954529050884157,
+            0.6975269499048827
+          ],
+          "up": 6,
+          "down": 10
+        },
+        "personal": {
+          "gain": 254,
+          "loss": 143,
+          "changed": 1705,
+          "ci": [
+            1.0255061793321063,
+            4.717391304347826
+          ],
+          "up": 12,
+          "down": 4
+        },
+        "revision": {
+          "gain": 0,
+          "loss": 0,
+          "changed": 0,
+          "ci": [
+            0,
+            0
+          ],
+          "up": 0,
+          "down": 0
+        },
+        "currentRevision": {
+          "gain": 0,
+          "loss": 0,
+          "changed": 0,
+          "ci": [
+            0,
+            0
+          ],
+          "up": 0,
+          "down": 0
+        },
+        "retrievalFirst": {
+          "gain": 273,
+          "loss": 388,
+          "changed": 2014,
+          "ci": [
+            -5.563002680965147,
+            0.23161551823972207
+          ],
+          "up": 9,
+          "down": 8
+        },
+        "recognitionLast": {
+          "gain": 22,
+          "loss": 29,
+          "changed": 194,
+          "ci": [
+            -0.39904229848363926,
+            0.052700922266139656
+          ],
+          "up": 4,
+          "down": 6
+        }
+      },
+      "depth": [
+        {
+          "k": 0,
+          "n": 3358,
+          "users": 17,
+          "hard": 575,
+          "joint": 666
+        },
+        {
+          "k": 1,
+          "n": 3358,
+          "users": 17,
+          "hard": 563,
+          "joint": 665
+        },
+        {
+          "k": 5,
+          "n": 3358,
+          "users": 17,
+          "hard": 576,
+          "joint": 669
+        },
+        {
+          "k": 20,
+          "n": 3358,
+          "users": 17,
+          "hard": 566,
+          "joint": 662
+        },
+        {
+          "k": 50,
+          "n": 3358,
+          "users": 17,
+          "hard": 540,
+          "joint": 627
+        },
+        {
+          "k": "all",
+          "n": 3358,
+          "users": 17,
+          "hard": 487,
+          "joint": 557
+        }
+      ],
+      "impulse": [
+        {
+          "h": 1,
+          "n": 1437,
+          "hard": {
+            "changed": 133,
+            "gain": 17,
+            "loss": 21
+          },
+          "joint": {
+            "changed": 207,
+            "gain": 28,
+            "loss": 37
+          }
+        },
+        {
+          "h": 5,
+          "n": 1437,
+          "hard": {
+            "changed": 103,
+            "gain": 15,
+            "loss": 8
+          },
+          "joint": {
+            "changed": 54,
+            "gain": 8,
+            "loss": 5
+          }
+        },
+        {
+          "h": 20,
+          "n": 1437,
+          "hard": {
+            "changed": 98,
+            "gain": 12,
+            "loss": 11
+          },
+          "joint": {
+            "changed": 54,
+            "gain": 8,
+            "loss": 7
+          }
+        },
+        {
+          "h": 50,
+          "n": 1437,
+          "hard": {
+            "changed": 76,
+            "gain": 19,
+            "loss": 6
+          },
+          "joint": {
+            "changed": 46,
+            "gain": 8,
+            "loss": 5
+          }
+        }
+      ],
+      "policy": {
+        "appStrength": 1,
+        "local": 12,
+        "width": 4,
+        "power": 0.55,
+        "confidence": 0,
+        "anchor": 0,
+        "strength": 6,
+        "decay": 1
+      }
+    },
+    {
+      "id": "act2",
+      "title": "Act2Intention · RR",
+      "target": "下一条事件类别",
+      "n": 1651,
+      "users": 10,
+      "splitHash": "e63b829e7c8f89d0d569e96a19704016d79ad1cd43b55ee9be9f1b8b19b34380",
+      "sourceHash": "510eea97c6996fe5cf4593782aaf0d4517263482265be2892edd552760dd4196",
+      "note": "沿用 RR 的 10 位 OOD 用户，预测目标为下一条事件类别。未使用 Wi-Fi 状态、操作描述或任务全文。",
+      "modes": {
+        "oracle": {
+          "current": 1651,
+          "current3": 1651,
+          "top1": 866,
+          "top3": 1059,
+          "macro": 0.5398511487187736
+        },
+        "teacher": {
+          "current": 1262,
+          "current3": 1638,
+          "top1": 688,
+          "top3": 929,
+          "macro": 0.43661646741544935
+        },
+        "hard": {
+          "current": 1262,
+          "current3": 1638,
+          "top1": 715,
+          "top3": 928,
+          "macro": 0.44766687878945677
+        },
+        "jointOracle": {
+          "current": 1651,
+          "current3": 1651,
+          "top1": 859,
+          "top3": 1296,
+          "macro": 0.5308745277446546
+        },
+        "jointTeacher": {
+          "current": 1552,
+          "current3": 1648,
+          "top1": 839,
+          "top3": 1275,
+          "macro": 0.512686884976536
+        },
+        "joint": {
+          "current": 1341,
+          "current3": 1641,
+          "top1": 778,
+          "top3": 1117,
+          "macro": 0.48393274778828543
+        },
+        "frozen": {
+          "current": 1341,
+          "current3": 1641,
+          "top1": 773,
+          "top3": 1200,
+          "macro": 0.4797809454255163
+        },
+        "independent": {
+          "current": 1262,
+          "current3": 1638,
+          "top1": 774,
+          "top3": 1099,
+          "macro": 0.4824649443494543
+        },
+        "noMemory": {
+          "current": 1304,
+          "current3": 1633,
+          "top1": 647,
+          "top3": 898,
+          "macro": 0.41777647256701667
+        },
+        "reversed": {
+          "current": 1552,
+          "current3": 1648,
+          "top1": 799,
+          "top3": 1141,
+          "macro": 0.49501356376629835
+        },
+        "previous": {
+          "current": 1292,
+          "current3": 1641,
+          "top1": 778,
+          "top3": 1106,
+          "macro": 0.48476163178708304
+        }
+      },
+      "delta": {
+        "current": {
+          "gain": 6,
+          "loss": 184,
+          "changed": 384,
+          "ci": [
+            -14.556962025316455,
+            -6.929133858267717
+          ],
+          "up": 0,
+          "down": 10
+        },
+        "history": {
+          "gain": 49,
+          "loss": 22,
+          "changed": 111,
+          "ci": [
+            -0.1984126984126984,
+            4.166666666666667
+          ],
+          "up": 5,
+          "down": 2
+        },
+        "upgrade": {
+          "gain": 150,
+          "loss": 87,
+          "changed": 522,
+          "ci": [
+            0.8754208754208754,
+            6.828528072837633
+          ],
+          "up": 8,
+          "down": 2
+        },
+        "jointCurrent": {
+          "gain": 14,
+          "loss": 34,
+          "changed": 104,
+          "ci": [
+            -2.365415986949429,
+            -0.4584527220630373
+          ],
+          "up": 1,
+          "down": 8
+        },
+        "jointHistory": {
+          "gain": 34,
+          "loss": 95,
+          "changed": 271,
+          "ci": [
+            -6.685552407932011,
+            -0.8977900552486188
+          ],
+          "up": 3,
+          "down": 6
+        },
+        "jointRetrieval": {
+          "gain": 58,
+          "loss": 53,
+          "changed": 276,
+          "ci": [
+            -2.8923076923076922,
+            2.558271745309835
+          ],
+          "up": 8,
+          "down": 2
+        },
+        "jointRecognition": {
+          "gain": 9,
+          "loss": 75,
+          "changed": 182,
+          "ci": [
+            -6.7064083457526085,
+            -1.8563357546408394
+          ],
+          "up": 0,
+          "down": 10
+        },
+        "recognitionUpgrade": {
+          "gain": 169,
+          "loss": 90,
+          "changed": 290,
+          "ci": [
+            0.48439181916038754,
+            8.754208754208754
+          ],
+          "up": 7,
+          "down": 3
+        },
+        "feedback": {
+          "gain": 38,
+          "loss": 34,
+          "changed": 195,
+          "ci": [
+            -0.8207934336525308,
+            1.3847080072245634
+          ],
+          "up": 5,
+          "down": 5
+        },
+        "recognitionHistory": {
+          "gain": 13,
+          "loss": 224,
+          "changed": 239,
+          "ci": [
+            -20.86374695863747,
+            -5.714285714285714
+          ],
+          "up": 0,
+          "down": 10
+        },
+        "overall": {
+          "gain": 36,
+          "loss": 117,
+          "changed": 307,
+          "ci": [
+            -7.822410147991543,
+            -2.3718439173680186
+          ],
+          "up": 1,
+          "down": 9
+        },
+        "personal": {
+          "gain": 201,
+          "loss": 70,
+          "changed": 620,
+          "ci": [
+            2.7676240208877285,
+            12.904967602591793
+          ],
+          "up": 9,
+          "down": 1
+        },
+        "revision": {
+          "gain": 31,
+          "loss": 31,
+          "changed": 152,
+          "ci": [
+            -0.989010989010989,
+            0.8210180623973727
+          ],
+          "up": 5,
+          "down": 3
+        },
+        "currentRevision": {
+          "gain": 117,
+          "loss": 68,
+          "changed": 216,
+          "ci": [
+            -1.0395010395010396,
+            6.748864373783258
+          ],
+          "up": 5,
+          "down": 3
+        },
+        "retrievalFirst": {
+          "gain": 42,
+          "loss": 82,
+          "changed": 249,
+          "ci": [
+            -5.0181378476420795,
+            -0.06071645415907711
+          ],
+          "up": 4,
+          "down": 6
+        },
+        "recognitionLast": {
+          "gain": 5,
+          "loss": 26,
+          "changed": 85,
+          "ci": [
+            -1.9495412844036697,
+            -0.5944517833553501
+          ],
+          "up": 0,
+          "down": 7
+        }
+      },
+      "depth": [
+        {
+          "k": 0,
+          "n": 1151,
+          "users": 10,
+          "hard": 480,
+          "joint": 586
+        },
+        {
+          "k": 1,
+          "n": 1151,
+          "users": 10,
+          "hard": 480,
+          "joint": 582
+        },
+        {
+          "k": 5,
+          "n": 1151,
+          "users": 10,
+          "hard": 479,
+          "joint": 578
+        },
+        {
+          "k": 20,
+          "n": 1151,
+          "users": 10,
+          "hard": 477,
+          "joint": 582
+        },
+        {
+          "k": 50,
+          "n": 1151,
+          "users": 10,
+          "hard": 485,
+          "joint": 584
+        },
+        {
+          "k": "all",
+          "n": 1151,
+          "users": 10,
+          "hard": 511,
+          "joint": 546
+        }
+      ],
+      "impulse": [
+        {
+          "h": 1,
+          "n": 46,
+          "hard": {
+            "changed": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "joint": {
+            "changed": 9,
+            "gain": 1,
+            "loss": 4
+          }
+        },
+        {
+          "h": 5,
+          "n": 46,
+          "hard": {
+            "changed": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "joint": {
+            "changed": 2,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        {
+          "h": 20,
+          "n": 46,
+          "hard": {
+            "changed": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "joint": {
+            "changed": 3,
+            "gain": 0,
+            "loss": 0
+          }
+        },
+        {
+          "h": 50,
+          "n": 46,
+          "hard": {
+            "changed": 0,
+            "gain": 0,
+            "loss": 0
+          },
+          "joint": {
+            "changed": 1,
+            "gain": 0,
+            "loss": 0
+          }
+        }
+      ],
+      "policy": {
+        "appStrength": 1,
+        "local": 12,
+        "width": 4,
+        "power": 1.5,
+        "confidence": 0,
+        "anchor": 0,
+        "strength": 0.5,
+        "decay": 1,
+        "coverage": 0.25
+      }
+    }
+  ]
+}

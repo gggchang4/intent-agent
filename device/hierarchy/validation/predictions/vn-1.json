@@ -1,0 +1,229 @@
+{
+  "input_hash": "1054f5245bbc01f805422695a315d9d1bb7106f60d2e1f51ed2dbff2f2f6aed2",
+  "predicted_at": "2026-12-16T10:55:54.936Z",
+  "model": "deepseek-flash",
+  "model_ms": 1570,
+  "raw": {
+    "schema_version": 1,
+    "session": "b8fb66c3-cc39-42e5-a9fe-398bbb899cf4",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:55:53.362Z",
+    "prediction_status": "abstained",
+    "summary": "用户停留在计算器键盘，可能准备输入数字或运算符，但缺少可定位的具体目标。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.calculator",
+      "location_type": null,
+      "ongoing": null,
+      "view": "calc_main:6257aab79e",
+      "page": "计算器键盘",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "state_change",
+          "fact": "当前页面为计算器键盘"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在计算器中输入算式进行计算",
+      "interaction": null,
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.calculator",
+      "app": "计算器",
+      "goal": "在计算器中输入算式进行计算",
+      "object": {
+        "type": "算式",
+        "name": "当前算式",
+        "id": "obj_1"
+      },
+      "stage": "other",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "当前仅见计算器键盘，无具体算式或历史偏好，无法确定要输入的数字或运算。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "b8fb66c3-cc39-42e5-a9fe-398bbb899cf4",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:55:53.362Z",
+    "prediction_status": "abstained",
+    "summary": "用户停留在计算器键盘，可能准备输入数字或运算符，但缺少可定位的具体目标。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.calculator",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "calc_main:6257aab79e",
+      "page": "计算器键盘",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "state_change",
+          "fact": "当前页面为计算器键盘"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在计算器中输入算式进行计算",
+      "interaction": null,
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.calculator",
+      "app": "计算器",
+      "goal": "在计算器中输入算式进行计算",
+      "object": {
+        "type": "算式",
+        "name": "当前算式",
+        "id": "obj_1"
+      },
+      "stage": "other",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "当前仅见计算器键盘，无具体算式或历史偏好，无法确定要输入的数字或运算。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "abstained",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "b8fb66c3-cc39-42e5-a9fe-398bbb899cf4",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:55:53.362Z",
+    "prediction_status": "abstained",
+    "summary": "用户停留在计算器键盘，可能准备输入数字或运算符，但缺少可定位的具体目标。",
+    "observed": {
+      "foreground_app_id": "com.huawei.hmos.calculator",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "calc_main:6257aab79e",
+      "page": "计算器键盘",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.huawei.hmos.calculator",
+          "kind": "state_change",
+          "fact": "当前页面为计算器键盘"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在计算器中输入算式进行计算",
+      "interaction": null,
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "other",
+      "app_id": "com.huawei.hmos.calculator",
+      "app": "计算器",
+      "goal": "在计算器中输入算式进行计算",
+      "object": {
+        "type": "算式",
+        "name": "当前算式",
+        "id": "obj_1"
+      },
+      "stage": "other",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "当前仅见计算器键盘，无具体算式或历史偏好，无法确定要输入的数字或运算。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "abstained",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "input",
+      "label": "输入内容",
+      "specificity": "behavior_only",
+      "basis": "page_affordance",
+      "action_ids": []
+    }
+  }
+}

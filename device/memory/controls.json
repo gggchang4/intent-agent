@@ -1,0 +1,49 @@
+{
+  "profiles": [
+    {
+      "records_per_app": 0,
+      "other_user": false,
+      "n": 8,
+      "adopted": 0,
+      "top1": 1,
+      "top3": 1
+    },
+    {
+      "records_per_app": 1,
+      "other_user": false,
+      "n": 8,
+      "adopted": 0,
+      "top1": 1,
+      "top3": 1
+    },
+    {
+      "records_per_app": 2,
+      "other_user": false,
+      "n": 8,
+      "adopted": 0,
+      "top1": 1,
+      "top3": 1
+    },
+    {
+      "records_per_app": 3,
+      "other_user": false,
+      "n": 8,
+      "adopted": 8,
+      "top1": 6,
+      "top3": 7
+    },
+    {
+      "records_per_app": 3,
+      "other_user": true,
+      "n": 8,
+      "adopted": 0,
+      "top1": 1,
+      "top3": 1
+    }
+  ],
+  "frequency": {
+    "n": 8,
+    "top1": 6,
+    "same_as_personal": 8
+  }
+}

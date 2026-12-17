@@ -1,0 +1,567 @@
+{
+  "id": "12-sort",
+  "title": "高德 · 按行程耗时排序",
+  "source": "HarmonyOS USB",
+  "started_at": "2026-12-16T09:17:25.966Z",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-direct",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:14:13.378Z",
+      "available_at": "2026-12-16T09:15:40.921Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "detail",
+        "type": "back",
+        "label": "返回",
+        "region": "故宫博物院",
+        "match": "hdc_action"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "38914775d1",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "故宫博物院"
+          },
+          "e2": {
+            "type": "地点",
+            "name": "故宫博物院-午门"
+          },
+          "e3": {
+            "type": "地点",
+            "name": "故宫博物院-神武门"
+          },
+          "e4": {
+            "type": "地点",
+            "name": "故宫博物院附近酒店"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k86": {
+            "label": "故宫博物院",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k109": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k116": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          },
+          "k184": {
+            "label": "故宫博物院-午门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e2"
+          },
+          "k198": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e2"
+          },
+          "k205": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e2"
+          },
+          "k217": {
+            "label": "故宫博物院-神武门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e3"
+          },
+          "k231": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e3"
+          },
+          "k238": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e3"
+          },
+          "k250": {
+            "label": "故宫博物院附近酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-direct",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:15:41.883Z",
+      "available_at": "2026-12-16T09:16:30.510Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k116",
+        "label": "路线",
+        "region": "故宫博物院",
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "38914775d1",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "ee41deba72",
+        "page": "路线规划 · 公共交通",
+        "entities": {
+          "e1": {
+            "type": "路线目的地",
+            "name": "故宫博物院"
+          }
+        },
+        "targets": {
+          "k66": {
+            "label": "打车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k73": {
+            "label": "顺风车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k80": {
+            "label": "公共交通",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k87": {
+            "label": "火车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k94": {
+            "label": "飞机",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k105": {
+            "label": "现在出发",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k113": {
+            "label": "偏好",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k121": {
+            "label": "高德推荐",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k125": {
+            "label": "仅看有票",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-direct",
+      "seq": 3,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:16:31.670Z",
+      "available_at": "2026-12-16T09:17:25.963Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k87",
+        "label": "火车",
+        "region": "故宫博物院",
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "ee41deba72",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "7974d252ae",
+        "page": "路线规划 · 火车",
+        "entities": {
+          "e1": {
+            "type": "路线目的地",
+            "name": "故宫博物院"
+          }
+        },
+        "targets": {
+          "k60": {
+            "label": "火车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k67": {
+            "label": "客车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k74": {
+            "label": "飞机",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k81": {
+            "label": "骑行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k88": {
+            "label": "步行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k95": {
+            "label": "代驾",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k462": {
+            "label": "高级筛选",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k469": {
+            "label": "出发最早",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k476": {
+            "label": "耗时最短",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k483": {
+            "label": "价格最低",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": [],
+  "gold": {
+    "task_type": "route_planning",
+    "intent": "check_route",
+    "action": {
+      "type": "tap",
+      "target_id": "k476",
+      "label": "耗时最短",
+      "region": "故宫博物院",
+      "app_id": "com.amap.hmapp",
+      "window": "map_main",
+      "view": "7974d252ae",
+      "match": "hdc_tree"
+    },
+    "observed_delay_ms": 1509
+  },
+  "output": {
+    "schema_version": 1,
+    "session": "usb-direct",
+    "through_seq": 3,
+    "revision": 0,
+    "as_of": "2026-12-16T09:17:25.963Z",
+    "prediction_status": "ranked",
+    "summary": "用户正在规划到故宫博物院的火车路线，已选中火车方式，可能继续筛选或查看路线结果。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "view": "map_main:7974d252ae",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "back",
+          "fact": "返回 · 故宫博物院 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 故宫博物院 · 当前页面为路线规划 · 公共交通"
+        },
+        {
+          "seq": 3,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "火车 · 故宫博物院 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看前往故宫博物院的火车路线方案",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t2",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查看前往故宫博物院的火车路线方案",
+      "object": {
+        "type": "路线目的地",
+        "name": "故宫博物院",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        2,
+        3
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已进入故宫博物院路线规划并切换到火车方式，当前在火车路线结果页，下一步可能筛选或比较方案。",
+        "object_id": "obj_1",
+        "evidence": [
+          2,
+          3
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k476",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k483",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k469",
+        "label": "出发最早",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "latency_ms": 901,
+  "error": null,
+  "model": "deepseek-flash",
+  "tokens": {
+    "input": 1400,
+    "output": 125
+  },
+  "audit": {
+    "input_hash": "0c1ec12081c93940cfe7c0d77d1b86c9d31857bd5c1c3d0d944217c2a75ef181",
+    "tree_ms": 2836,
+    "node_count": 619,
+    "candidate_count": 10,
+    "tap_at": "2026-12-16T09:17:27.475Z",
+    "receipt_id": "476916c03ce143f98b7d2c2315d4ecac",
+    "execution_status": "succeeded",
+    "verified": true,
+    "verification": "列车列表由耗时无序变为由短到长",
+    "rank": 1,
+    "predicted_before_tap": true,
+    "lead_ms": 609
+  },
+  "scores": {
+    "task": true,
+    "intent": true,
+    "action": true,
+    "action_top3": true,
+    "on_time": true
+  }
+}

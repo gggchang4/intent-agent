@@ -1,0 +1,674 @@
+{
+  "id": "hm-9-2",
+  "scene": "火车方案",
+  "phase": "validation",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "16643792-9e91-47fd-9176-a7b57aa6853c",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:52:34.772Z",
+      "available_at": "2026-12-16T10:52:34.772Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "search",
+        "type": "edit",
+        "target_id": "input",
+        "label": "查找地点",
+        "region": "北京大兴国际机场",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "66c1181239",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "北京大兴国际机场"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k83": {
+            "label": "北京大兴国际机场",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k94": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k101": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "16643792-9e91-47fd-9176-a7b57aa6853c",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:52:36.019Z",
+      "available_at": "2026-12-16T10:52:39.626Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k101",
+        "label": "路线",
+        "region": "北京大兴国际机场",
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "66c1181239",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "a18f4fbfe5",
+        "page": "路线规划 · 火车",
+        "entities": {
+          "e1": {
+            "type": "路线目的地",
+            "name": "北京大兴国际机场"
+          }
+        },
+        "targets": {
+          "k60": {
+            "label": "火车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k67": {
+            "label": "客车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k74": {
+            "label": "飞机",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k81": {
+            "label": "骑行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k88": {
+            "label": "步行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k95": {
+            "label": "代驾",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k488": {
+            "label": "高级筛选",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k495": {
+            "label": "出发最早",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k502": {
+            "label": "耗时最短",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k509": {
+            "label": "价格最低",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "observed_at": "2026-12-16T10:52:39.626Z",
+  "actual": {
+    "type": "tap",
+    "target_id": "k502",
+    "label": "耗时最短",
+    "region": "北京大兴国际机场",
+    "app_id": "com.amap.hmapp",
+    "window": "map_main",
+    "view": "a18f4fbfe5",
+    "match": "hdc_tree"
+  },
+  "input_hash": "e2c992278f2d1e477a2d2c7b069209168e812af5369bbd76602c0d55d2f17336",
+  "predicted_at": "2026-12-16T10:52:40.412Z",
+  "model": "deepseek-flash",
+  "model_ms": 782,
+  "raw": {
+    "schema_version": 1,
+    "session": "16643792-9e91-47fd-9176-a7b57aa6853c",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:52:39.626Z",
+    "prediction_status": "ranked",
+    "summary": "用户已进入北京大兴国际机场的火车路线规划页，可能继续筛选或查看路线方案。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "view": "map_main:a18f4fbfe5",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 北京大兴国际机场 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 北京大兴国际机场 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看前往北京大兴国际机场的火车路线方案",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查看前往北京大兴国际机场的火车路线方案",
+      "object": {
+        "type": "路线目的地",
+        "name": "北京大兴国际机场",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索机场后进入路线规划并选择火车，当前页面为火车路线结果，下一步可能按耗时或价格筛选方案。",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k502",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k509",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k495",
+        "label": "出发最早",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "16643792-9e91-47fd-9176-a7b57aa6853c",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:52:39.626Z",
+    "prediction_status": "ranked",
+    "summary": "比较前往“北京大兴国际机场”的出行方案，预计点击“耗时最短”。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:a18f4fbfe5",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 北京大兴国际机场 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 北京大兴国际机场 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "比较前往“北京大兴国际机场”的出行方案",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "selecting_mode",
+        "label": "查看出行方式"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "比较前往“北京大兴国际机场”的出行方案",
+      "object": {
+        "name": "北京大兴国际机场",
+        "type": "路线目的地",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k488",
+        "operation": "filter",
+        "label": "高级筛选",
+        "support": 9,
+        "total": 15,
+        "id": "habit_ciKDFvIyYPGeZLuSS5x7bF3J",
+        "source": "personal_L3",
+        "recent_share": 0.4179
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "选择合适的路线前往“北京大兴国际机场”",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k502",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "优先显示耗时较短的方案",
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k509",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a_filter_1",
+        "type": "tap",
+        "target_id": "k488",
+        "label": "高级筛选",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_ciKDFvIyYPGeZLuSS5x7bF3J"
+        ],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null,
+      "alternatives": "competing_habits"
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "16643792-9e91-47fd-9176-a7b57aa6853c",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:52:39.626Z",
+    "prediction_status": "ranked",
+    "summary": "比较前往“北京大兴国际机场”的出行方案，预计点击“耗时最短”。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:a18f4fbfe5",
+      "page": "路线规划 · 火车",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 北京大兴国际机场 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "路线 · 北京大兴国际机场 · 当前页面为路线规划 · 火车"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "比较前往“北京大兴国际机场”的出行方案",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "selecting_mode",
+        "label": "查看出行方式"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "route_planning",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "比较前往“北京大兴国际机场”的出行方案",
+      "object": {
+        "name": "北京大兴国际机场",
+        "type": "路线目的地",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k488",
+        "operation": "filter",
+        "label": "高级筛选",
+        "support": 9,
+        "total": 15,
+        "id": "habit_ciKDFvIyYPGeZLuSS5x7bF3J",
+        "source": "personal_L3",
+        "recent_share": 0.4179
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "选择合适的路线前往“北京大兴国际机场”",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k502",
+        "label": "耗时最短",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "优先显示耗时较短的方案",
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k509",
+        "label": "价格最低",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a_filter_1",
+        "type": "tap",
+        "target_id": "k488",
+        "label": "高级筛选",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_ciKDFvIyYPGeZLuSS5x7bF3J"
+        ],
+        "rank": 3,
+        "behavior_type": "filter"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": null,
+      "alternatives": "competing_habits"
+    },
+    "next_behavior": {
+      "type": "filter",
+      "basis": "family_history",
+      "evidence": {
+        "type": "filter",
+        "support": 15,
+        "total": 15,
+        "recent_share": 1
+      },
+      "specificity": "family_first",
+      "label": "筛选或排序",
+      "action_ids": [
+        "a1",
+        "a2",
+        "a_filter_1"
+      ]
+    }
+  },
+  "audit": {
+    "tap_at": "2026-12-16T10:52:40.528Z",
+    "verified_at": "2026-12-16T10:52:44.046Z",
+    "verified": true,
+    "receipt_id": "378377caa18142b88120448c081aa1b8",
+    "execution_status": "succeeded",
+    "proof": "同一目的地的车次由耗时无序变为升序",
+    "tree_ms": 1965
+  },
+  "scores": {
+    "before": {
+      "rank": 1,
+      "behavior": true
+    },
+    "after": {
+      "rank": 1,
+      "behavior": true
+    }
+  },
+  "gold_behavior": "filter"
+}

@@ -1,0 +1,554 @@
+{
+  "id": "05-bili-sort",
+  "title": "哔哩哔哩 · 按播放量排序",
+  "source": "HarmonyOS USB",
+  "started_at": "2026-12-16T09:09:34.059Z",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-bili",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:08:45.635Z",
+      "available_at": "2026-12-16T09:08:45.635Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "故宫纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "c60301349f",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "故宫纪录片"
+          },
+          "e2": {
+            "type": "视频关键词",
+            "name": "故宫纪录片完整版"
+          },
+          "e3": {
+            "type": "视频关键词",
+            "name": "故宫纪录片儿童"
+          },
+          "e4": {
+            "type": "视频关键词",
+            "name": "故宫纪录片主题曲"
+          },
+          "e5": {
+            "type": "视频关键词",
+            "name": "故宫纪录片100"
+          },
+          "e6": {
+            "type": "视频关键词",
+            "name": "故宫纪录片12集"
+          },
+          "e7": {
+            "type": "视频关键词",
+            "name": "故宫纪录片2005"
+          },
+          "e8": {
+            "type": "视频关键词",
+            "name": "故宫纪录片日本"
+          },
+          "e9": {
+            "type": "视频关键词",
+            "name": "故宫纪录片nhk"
+          },
+          "e10": {
+            "type": "视频关键词",
+            "name": "故宫纪录片第二集"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "故宫纪录片",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e1"
+          },
+          "k31": {
+            "label": "故宫纪录片完整版",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e2"
+          },
+          "k36": {
+            "label": "故宫纪录片儿童",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e3"
+          },
+          "k41": {
+            "label": "故宫纪录片主题曲",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e4"
+          },
+          "k46": {
+            "label": "故宫纪录片100",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e5"
+          },
+          "k51": {
+            "label": "故宫纪录片12集",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e6"
+          },
+          "k56": {
+            "label": "故宫纪录片2005",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e7"
+          },
+          "k61": {
+            "label": "故宫纪录片日本",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e8"
+          },
+          "k66": {
+            "label": "故宫纪录片nhk",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e9"
+          },
+          "k71": {
+            "label": "故宫纪录片第二集",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e10"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "usb-bili",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:08:47.089Z",
+      "available_at": "2026-12-16T09:09:34.056Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "region": "故宫纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "c60301349f",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "a516127293",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "故宫纪录片"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "央视大型纪录片《故宫》The Palace Mus"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "其他公开视频 2"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "故宫100 百集解说版｜第1–100集 每集原创解"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "其他公开视频 4"
+          },
+          "e6": {
+            "type": "视频",
+            "name": "故宫为何600年屹立不倒？其内部到底隐藏了什么秘密"
+          },
+          "e7": {
+            "type": "视频",
+            "name": "全两季76集【看动画，游故宫】带孩子了解中国的顶端"
+          },
+          "e8": {
+            "type": "视频",
+            "name": "其他公开视频 7"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k188": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k190": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k192": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k194": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k58": {
+            "label": "央视大型纪录片《故宫》The Palace Mus",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k67": {
+            "label": "其他公开视频 2",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k83": {
+            "label": "故宫100 百集解说版｜第1–100集 每集原创解",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k114": {
+            "label": "其他公开视频 4",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          },
+          "k144": {
+            "label": "故宫为何600年屹立不倒？其内部到底隐藏了什么秘密",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e6"
+          },
+          "k169": {
+            "label": "全两季76集【看动画，游故宫】带孩子了解中国的顶端",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e7"
+          },
+          "k173": {
+            "label": "其他公开视频 7",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e8"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": [],
+  "gold": {
+    "task_type": "video_watch",
+    "intent": "watch_video",
+    "action": {
+      "type": "tap",
+      "target_id": "k192",
+      "label": "播放多",
+      "region": "故宫纪录片",
+      "app_id": "yylx.danmaku.bili",
+      "window": "bili_main",
+      "view": "a516127293",
+      "match": "hdc_tree"
+    },
+    "observed_delay_ms": 2209
+  },
+  "output": {
+    "schema_version": 1,
+    "session": "usb-bili",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T09:09:34.056Z",
+    "prediction_status": "ranked",
+    "summary": "用户搜索故宫纪录片后到达结果页，预测将点开央视纪录片《故宫》开始观看。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:a516127293",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 故宫纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 故宫纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中打开一部故宫纪录片观看",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中打开一部故宫纪录片观看",
+      "object": {
+        "type": "视频",
+        "name": "央视大型纪录片《故宫》The Palace Mus",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“故宫纪录片”并进入视频搜索结果，下一步最可能点开相关纪录片视频。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "央视大型纪录片《故宫》The Palace Mus",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "故宫100 百集解说版｜第1–100集 每集原创解",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k144",
+        "label": "故宫为何600年屹立不倒？其内部到底隐藏了什么秘密",
+        "operation": "open_video",
+        "object_id": "obj_6",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "latency_ms": 940,
+  "error": null,
+  "model": "deepseek-flash",
+  "tokens": {
+    "input": 1847,
+    "output": 117
+  },
+  "audit": {
+    "input_hash": "82523886caa511bb8d951c9a8884598cee896ce916f5967169401fb9895f782b",
+    "tree_ms": 2277,
+    "node_count": 244,
+    "candidate_count": 18,
+    "tap_at": "2026-12-16T09:09:36.267Z",
+    "receipt_id": "66ad6e51a83f4cebae4014ee179c4220",
+    "execution_status": "succeeded",
+    "verified": true,
+    "verification": "仍在同一搜索结果，第一条视频变化",
+    "rank": null,
+    "predicted_before_tap": true,
+    "lead_ms": 1268
+  },
+  "scores": {
+    "task": true,
+    "intent": true,
+    "action": false,
+    "action_top3": false,
+    "on_time": false
+  }
+}

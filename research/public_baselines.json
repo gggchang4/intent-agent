@@ -1,0 +1,168 @@
+{
+  "fingertip": {
+    "file": "https://raw.githubusercontent.com/tsinghua-fib-lab/FingerTip-20K/e73a4dac3bd13ea32b7836525ff074a69cb047ea/total.csv",
+    "sha256": "8fd0dc2150087fa949bdbbc2d1ca1848ec7dd7b9de6d841757ef25bc8495bd7d",
+    "records": 20000,
+    "users": 83,
+    "app_values": 482,
+    "intent_classes": 42,
+    "evaluated_users": 83,
+    "n": 19585,
+    "hits": {
+      "frequency_1": 4405,
+      "frequency_3": 9388,
+      "transition_1": 4310,
+      "transition_3": 8833,
+      "last_1": 3186,
+      "new_to_user": 1439,
+      "no_transition_yet": 1484
+    },
+    "gap_diagnostics": {
+      "up_to_30min": {
+        "n": 12799,
+        "last_1": 2245,
+        "transition_1": 2963,
+        "frequency_1": 2813
+      },
+      "over_30min": {
+        "n": 6786,
+        "last_1": 941,
+        "transition_1": 1347,
+        "frequency_1": 1592
+      }
+    },
+    "micro_pct": {
+      "frequency_1": 22.49,
+      "frequency_3": 47.93,
+      "transition_1": 22.01,
+      "transition_3": 45.1,
+      "last_1": 16.27,
+      "new_to_user": 7.35,
+      "no_transition_yet": 7.58
+    },
+    "macro_pct": {
+      "frequency_1": 22.03,
+      "frequency_3": 47.07,
+      "transition_1": 20.91,
+      "transition_3": 43.72,
+      "last_1": 16.18,
+      "new_to_user": 9.16,
+      "no_transition_yet": 9.5
+    }
+  },
+  "act2_ood": {
+    "folder": "https://raw.githubusercontent.com/npuNancy/Act2Intention/a6cc115a3bc8b0a15a328a2a6d9f1be66b6a4e2f/data/trajectory/test/RR_test_ood/",
+    "sha256_sequence": "079d4ec1bd6204f584f35a7f9044deff52ef28d1cfe6006e0d4f97d871fa4941",
+    "files": 10,
+    "events": 1661,
+    "steps": 16725,
+    "event_labels": 23,
+    "tied_records_excluded": 0,
+    "evaluated_users": 10,
+    "n": 1611,
+    "hits": {
+      "frequency_1": 776,
+      "frequency_3": 1261,
+      "transition_1": 844,
+      "transition_3": 1284,
+      "last_1": 828,
+      "new_to_user": 59,
+      "no_transition_yet": 63
+    },
+    "gap_diagnostics": {
+      "up_to_30min": {
+        "n": 893,
+        "last_1": 536,
+        "transition_1": 556,
+        "frequency_1": 500
+      },
+      "over_30min": {
+        "n": 718,
+        "last_1": 292,
+        "transition_1": 288,
+        "frequency_1": 276
+      }
+    },
+    "micro_pct": {
+      "frequency_1": 48.17,
+      "frequency_3": 78.27,
+      "transition_1": 52.39,
+      "transition_3": 79.7,
+      "last_1": 51.4,
+      "new_to_user": 3.66,
+      "no_transition_yet": 3.91
+    },
+    "macro_pct": {
+      "frequency_1": 47.77,
+      "frequency_3": 76.77,
+      "transition_1": 53.26,
+      "transition_3": 78.39,
+      "last_1": 53.43,
+      "new_to_user": 4.11,
+      "no_transition_yet": 4.47
+    }
+  },
+  "task_boundaries": {
+    "file": "https://mobile-task-annotation.github.io/download_files/Logs_Info.csv",
+    "sha256": "9abb700e07fb560c3df311e23b022fe9b56ebe5f2e5cd9e761ab2b8a7efce4cf",
+    "n": 3558,
+    "users": 20,
+    "tasks": 1414,
+    "ambiguous_pairs_excluded": 1721,
+    "missing_pair_excluded": 48,
+    "pairs": 1769,
+    "table": {
+      "same_app_same_task": 461,
+      "new_app_new_task": 879,
+      "new_app_same_task": 390,
+      "same_app_new_task": 39
+    },
+    "minute_only_table": {
+      "same_app_same_task": 367,
+      "new_app_new_task": 655,
+      "new_app_same_task": 194,
+      "same_app_new_task": 32
+    }
+  },
+  "lsapp": {
+    "file": "https://raw.githubusercontent.com/aliannejadi/LSApp/master/lsapp.tsv.gz",
+    "sha256": "12a1d2f673df5ef6c016e4523eef66214c6bd43781ab69d2dfb58b0a8fc800b3",
+    "rows": 3658589,
+    "event_types": {
+      "Opened": 1673261,
+      "Closed": 1667014,
+      "User Interaction": 313829,
+      "Broken": 4485
+    },
+    "users": 291,
+    "ambiguous_seconds": 7497,
+    "retained": 225463,
+    "evaluated_users": 282,
+    "n": 156487,
+    "hits": {
+      "frequency_1": 58178,
+      "frequency_3": 103715,
+      "transition_1": 64523,
+      "transition_3": 108221,
+      "new_to_user": 2751,
+      "no_transition_yet": 3658
+    },
+    "gap_diagnostics": {},
+    "micro_pct": {
+      "frequency_1": 37.18,
+      "frequency_3": 66.28,
+      "transition_1": 41.23,
+      "transition_3": 69.16,
+      "new_to_user": 1.76,
+      "no_transition_yet": 2.34
+    },
+    "macro_pct": {
+      "frequency_1": 36.16,
+      "frequency_3": 64.23,
+      "transition_1": 40.29,
+      "transition_3": 66.65,
+      "new_to_user": 7.85,
+      "no_transition_yet": 11.11
+    }
+  }
+}

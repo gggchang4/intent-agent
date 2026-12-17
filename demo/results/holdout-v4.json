@@ -1,0 +1,1800 @@
+{
+  "model": "deepseek-flash",
+  "started_at": "2026-12-16T11:04:52.731Z",
+  "generated_at": "2026-12-16T11:04:57.440Z",
+  "prompt_version": "2",
+  "engine_version": 4,
+  "cases": [
+    {
+      "id": "cart-invoice",
+      "title": "购物车结算时补充发票信息",
+      "frames": [
+        {
+          "schema_version": 1,
+          "session": "s61",
+          "seq": 1,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:03.000+08:00",
+          "available_at": "2026-12-16T14:00:03.120+08:00",
+          "action": {
+            "app_id": "app_market",
+            "window": "w1",
+            "view": "v0",
+            "type": "tap",
+            "target_id": "cart0",
+            "label": "去结算",
+            "region": "购物车 · 已选 2 套素描本",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_market",
+            "app": "栖木文具",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "核对订单",
+            "entities": {
+              "o8": {
+                "type": "订单",
+                "name": "素描本套装",
+                "quantity": 2
+              }
+            },
+            "targets": {
+              "p11": {
+                "label": "发票信息",
+                "operation": "invoice_settings",
+                "entity_ref": "o8",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "p12": {
+                "label": "配送时间",
+                "operation": "edit_delivery_time",
+                "entity_ref": "o8",
+                "actions": [
+                  "tap"
+                ]
+              }
+            },
+            "id": "v1"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_market",
+            "location_type": null,
+            "ongoing": []
+          }
+        },
+        {
+          "schema_version": 1,
+          "session": "s61",
+          "seq": 2,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:06.000+08:00",
+          "available_at": "2026-12-16T14:00:06.120+08:00",
+          "action": {
+            "app_id": "app_market",
+            "window": "w1",
+            "view": "v1",
+            "type": "tap",
+            "target_id": "p11",
+            "label": "发票信息",
+            "region": "素描本套装 · 订单选项",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_market",
+            "app": "栖木文具",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "电子发票",
+            "entities": {
+              "o8": {
+                "type": "订单",
+                "name": "素描本套装",
+                "quantity": 2
+              }
+            },
+            "targets": {
+              "p21": {
+                "label": "保存个人抬头",
+                "operation": "save_invoice",
+                "entity_ref": "o8",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "p22": {
+                "label": "暂不开票",
+                "operation": "skip_invoice",
+                "entity_ref": "o8",
+                "actions": [
+                  "tap"
+                ]
+              }
+            },
+            "id": "v2"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_market",
+            "location_type": null,
+            "ongoing": []
+          }
+        },
+        {
+          "schema_version": 1,
+          "session": "s61",
+          "seq": 3,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:09.000+08:00",
+          "available_at": "2026-12-16T14:00:09.120+08:00",
+          "action": {
+            "app_id": "app_market",
+            "window": "w1",
+            "view": "v2",
+            "type": "tap",
+            "target_id": "p21",
+            "label": "保存个人抬头",
+            "region": "电子发票",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_market",
+            "app": "栖木文具",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "核对订单 · 配送与发票已确认",
+            "entities": {
+              "o8": {
+                "type": "订单",
+                "name": "素描本套装",
+                "quantity": 2
+              }
+            },
+            "targets": {
+              "p31": {
+                "label": "确认下单并去付款",
+                "operation": "submit_order",
+                "entity_ref": "o8",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "p32": {
+                "label": "添加备注",
+                "operation": "edit_remark",
+                "entity_ref": "o8",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "p33": {
+                "label": "更换配送时间",
+                "operation": "edit_delivery_time",
+                "entity_ref": "o8",
+                "actions": [
+                  "tap"
+                ]
+              }
+            },
+            "id": "v3"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_market",
+            "location_type": null,
+            "ongoing": []
+          }
+        }
+      ],
+      "memory": [],
+      "gold": {
+        "task_type": "product_purchase",
+        "stage": "checkout",
+        "intent": "purchase",
+        "action": {
+          "type": "tap",
+          "target_id": "p31"
+        },
+        "next_task_type": "payment",
+        "transition": "new",
+        "observed_delay_ms": 3400
+      },
+      "output": {
+        "schema_version": 1,
+        "session": "s61",
+        "through_seq": 3,
+        "revision": 0,
+        "as_of": "2026-12-16T14:00:09.120+08:00",
+        "prediction_status": "ranked",
+        "summary": "用户完成发票信息确认后，最可能点击确认下单并去付款，随后进入支付流程。",
+        "observed": {
+          "foreground_app_id": "app_market",
+          "location_type": null,
+          "ongoing": [],
+          "view": "w1:v3",
+          "page": "核对订单 · 配送与发票已确认",
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "app_market",
+              "kind": "tap",
+              "fact": "去结算 · 购物车 · 已选 2 套素描本 · 当前页面为核对订单"
+            },
+            {
+              "seq": 2,
+              "app_id": "app_market",
+              "kind": "tap",
+              "fact": "发票信息 · 素描本套装 · 订单选项 · 当前页面为电子发票"
+            },
+            {
+              "seq": 3,
+              "app_id": "app_market",
+              "kind": "tap",
+              "fact": "保存个人抬头 · 电子发票 · 当前页面为核对订单 · 配送与发票已确认"
+            }
+          ]
+        },
+        "scene": {
+          "macro_scene": null,
+          "micro_scene": "确认订单并进入付款",
+          "interaction": "tap",
+          "unresolved": []
+        },
+        "current_task": {
+          "id": "t1",
+          "task_type": "product_purchase",
+          "app_id": "app_market",
+          "app": "栖木文具",
+          "goal": "确认订单并进入付款",
+          "object": {
+            "type": "订单",
+            "name": "素描本套装",
+            "quantity": 2,
+            "id": "obj_1"
+          },
+          "stage": "checkout",
+          "status": "active",
+          "source_task_id": null,
+          "evidence": [
+            1,
+            2,
+            3
+          ]
+        },
+        "suspended_tasks": [],
+        "memory_version": null,
+        "memory_evidence": [],
+        "user_intents": [
+          {
+            "id": "i1",
+            "goal": "用户已核对购物车中的2套素描本并保存电子发票抬头，当前在核对订单页，下一步最可能提交订单进入付款。",
+            "object_id": "obj_1",
+            "evidence": [
+              1,
+              2,
+              3
+            ],
+            "memory_refs": [],
+            "unconfirmed": "用户尚未确认最终目的",
+            "success_event": "order_submitted",
+            "rank": 1,
+            "intent_type": "purchase"
+          }
+        ],
+        "next_actions": [
+          {
+            "id": "a1",
+            "type": "tap",
+            "target_id": "p31",
+            "label": "确认下单并去付款",
+            "operation": "submit_order",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [
+              "i1"
+            ],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 1,
+            "behavior_type": "checkout"
+          },
+          {
+            "id": "a2",
+            "type": "tap",
+            "target_id": "p32",
+            "label": "添加备注",
+            "operation": "edit_remark",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 2,
+            "behavior_type": "input"
+          },
+          {
+            "id": "a3",
+            "type": "tap",
+            "target_id": "p33",
+            "label": "更换配送时间",
+            "operation": "edit_delivery_time",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 3,
+            "behavior_type": "checkout"
+          }
+        ],
+        "next_tasks": [
+          {
+            "id": "b1",
+            "state": "candidate",
+            "intent_id": "i1",
+            "via_action_id": "a1",
+            "transition": "new",
+            "resume_task_id": null,
+            "task_type": "payment",
+            "goal": "选择支付方式并完成付款",
+            "object_id": "obj_1",
+            "app_id": null,
+            "app": null,
+            "foreground_change": null,
+            "evidence": [
+              1,
+              2,
+              3
+            ],
+            "memory_refs": [],
+            "rank": 1
+          }
+        ],
+        "conditional_tasks": [],
+        "basis": {
+          "action": "model",
+          "transition": "model"
+        },
+        "next_behavior": {
+          "type": "checkout",
+          "basis": "model",
+          "specificity": "ranked",
+          "label": "结算或支付",
+          "action_ids": [
+            "a1",
+            "a3"
+          ]
+        }
+      },
+      "latency_ms": 803,
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1189,
+        "output": 126
+      },
+      "error": null,
+      "engine_version": 4,
+      "scores": {
+        "task": true,
+        "stage": true,
+        "intent": true,
+        "action": true,
+        "action_top3": true,
+        "next_task": true,
+        "on_time": true
+      }
+    },
+    {
+      "id": "parcel-carrier-and-code",
+      "title": "从取件提醒进入同尾号包裹列表",
+      "frames": [
+        {
+          "schema_version": 1,
+          "session": "s62",
+          "seq": 1,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:03.000+08:00",
+          "available_at": "2026-12-16T14:00:03.120+08:00",
+          "action": {
+            "app_id": "app_ship",
+            "window": "w1",
+            "view": "v0",
+            "type": "tap",
+            "target_id": "k10",
+            "label": "北河快运运单 6142 有更新",
+            "region": "包裹动态",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_ship",
+            "app": "到件助手",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "取件提醒",
+            "entities": {
+              "k1": {
+                "type": "提醒",
+                "name": "北河快运 · 尾号 6142 · 已到中转站"
+              }
+            },
+            "targets": {
+              "k20": {
+                "label": "查看我的包裹",
+                "operation": "open_shipments",
+                "entity_ref": "k1",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "k21": {
+                "label": "关闭提醒",
+                "operation": "dismiss_notification",
+                "entity_ref": "k1",
+                "actions": [
+                  "tap"
+                ]
+              }
+            },
+            "id": "v1"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_ship",
+            "location_type": null,
+            "ongoing": []
+          }
+        },
+        {
+          "schema_version": 1,
+          "session": "s62",
+          "seq": 2,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:06.000+08:00",
+          "available_at": "2026-12-16T14:00:06.120+08:00",
+          "action": {
+            "app_id": "app_ship",
+            "window": "w1",
+            "view": "v1",
+            "type": "tap",
+            "target_id": "k20",
+            "label": "查看我的包裹",
+            "region": "北河快运 · 尾号 6142",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_ship",
+            "app": "到件助手",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "全部待收件包裹",
+            "entities": {
+              "a3": {
+                "type": "包裹",
+                "name": "云帆速运 · 尾号 6142"
+              },
+              "b5": {
+                "type": "包裹",
+                "name": "北河快运 · 尾号 6412"
+              },
+              "c8": {
+                "type": "包裹",
+                "name": "北河快运 · 尾号 6142"
+              }
+            },
+            "targets": {
+              "k30": {
+                "label": "追踪进度",
+                "operation": "view_tracking",
+                "entity_ref": "a3",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "k31": {
+                "label": "追踪进度",
+                "operation": "view_tracking",
+                "entity_ref": "b5",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "k32": {
+                "label": "追踪进度",
+                "operation": "view_tracking",
+                "entity_ref": "c8",
+                "actions": [
+                  "tap"
+                ]
+              }
+            },
+            "id": "v2"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_ship",
+            "location_type": null,
+            "ongoing": []
+          }
+        }
+      ],
+      "memory": [],
+      "gold": {
+        "task_type": "parcel_lookup",
+        "stage": "results",
+        "intent": "track_parcel",
+        "action": {
+          "type": "tap",
+          "target_id": "k32"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": 3700
+      },
+      "output": {
+        "schema_version": 1,
+        "session": "s62",
+        "through_seq": 2,
+        "revision": 0,
+        "as_of": "2026-12-16T14:00:06.120+08:00",
+        "prediction_status": "ranked",
+        "summary": "用户正在查看待收包裹列表，最可能点击北河快运尾号6142的追踪进度。",
+        "observed": {
+          "foreground_app_id": "app_ship",
+          "location_type": null,
+          "ongoing": [],
+          "view": "w1:v2",
+          "page": "全部待收件包裹",
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "app_ship",
+              "kind": "tap",
+              "fact": "北河快运运单 6142 有更新 · 包裹动态 · 当前页面为取件提醒"
+            },
+            {
+              "seq": 2,
+              "app_id": "app_ship",
+              "kind": "tap",
+              "fact": "查看我的包裹 · 北河快运 · 尾号 6142 · 当前页面为全部待收件包裹"
+            }
+          ]
+        },
+        "scene": {
+          "macro_scene": null,
+          "micro_scene": "查看北河快运尾号6142包裹的物流进度",
+          "interaction": "tap",
+          "unresolved": []
+        },
+        "current_task": {
+          "id": "t1",
+          "task_type": "parcel_lookup",
+          "app_id": "app_ship",
+          "app": "到件助手",
+          "goal": "查看北河快运尾号6142包裹的物流进度",
+          "object": {
+            "type": "包裹",
+            "name": "北河快运 · 尾号 6142",
+            "id": "obj_3"
+          },
+          "stage": "results",
+          "status": "active",
+          "source_task_id": null,
+          "evidence": [
+            1,
+            2
+          ]
+        },
+        "suspended_tasks": [],
+        "memory_version": null,
+        "memory_evidence": [],
+        "user_intents": [
+          {
+            "id": "i1",
+            "goal": "用户从取件提醒进入全部待收件包裹，目标包裹为北河快运尾号6142，当前列表中有对应包裹及追踪进度入口",
+            "object_id": "obj_3",
+            "evidence": [
+              1,
+              2
+            ],
+            "memory_refs": [],
+            "unconfirmed": "用户尚未确认最终目的",
+            "success_event": "tracking_shown",
+            "rank": 1,
+            "intent_type": "track_parcel"
+          }
+        ],
+        "next_actions": [
+          {
+            "id": "a1",
+            "type": "tap",
+            "target_id": "k32",
+            "label": "追踪进度",
+            "operation": "view_tracking",
+            "object_id": "obj_3",
+            "expected_foreground_app_id": null,
+            "intent_ids": [
+              "i1"
+            ],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 1,
+            "behavior_type": "tracking"
+          },
+          {
+            "id": "a2",
+            "type": "tap",
+            "target_id": "k30",
+            "label": "追踪进度",
+            "operation": "view_tracking",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 2,
+            "behavior_type": "tracking"
+          },
+          {
+            "id": "a3",
+            "type": "tap",
+            "target_id": "k31",
+            "label": "追踪进度",
+            "operation": "view_tracking",
+            "object_id": "obj_2",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 3,
+            "behavior_type": "tracking"
+          }
+        ],
+        "next_tasks": [],
+        "conditional_tasks": [],
+        "basis": {
+          "action": "model",
+          "transition": null
+        },
+        "next_behavior": {
+          "type": "tracking",
+          "basis": "page_options",
+          "specificity": "family_first",
+          "label": "查看物流",
+          "action_ids": [
+            "a1",
+            "a2",
+            "a3"
+          ]
+        }
+      },
+      "latency_ms": 868,
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1122,
+        "output": 138
+      },
+      "error": null,
+      "engine_version": 4,
+      "scores": {
+        "task": true,
+        "stage": true,
+        "intent": true,
+        "action": true,
+        "action_top3": true,
+        "next_task": true,
+        "on_time": true
+      }
+    },
+    {
+      "id": "reminder-call",
+      "title": "从会前提醒展开参会信息",
+      "frames": [
+        {
+          "schema_version": 1,
+          "session": "s63",
+          "seq": 1,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:03.000+08:00",
+          "available_at": "2026-12-16T14:00:03.120+08:00",
+          "action": {
+            "app_id": "app_agenda",
+            "window": "w1",
+            "view": "v0",
+            "type": "tap",
+            "target_id": "h01",
+            "label": "周三项目例会即将开始",
+            "region": "会议提醒",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_agenda",
+            "app": "方格日历",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "日程提醒",
+            "entities": {
+              "h3": {
+                "type": "视频会议",
+                "name": "周三项目例会",
+                "starts_at": "2026-12-16T14:00:15+08:00"
+              }
+            },
+            "targets": {
+              "h10": {
+                "label": "稍后提醒",
+                "operation": "snooze",
+                "entity_ref": "h3",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "h11": {
+                "label": "查看参会信息",
+                "operation": "open_meeting_details",
+                "entity_ref": "h3",
+                "actions": [
+                  "tap"
+                ]
+              }
+            },
+            "id": "v1"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_agenda",
+            "location_type": null,
+            "ongoing": []
+          }
+        },
+        {
+          "schema_version": 1,
+          "session": "s63",
+          "seq": 2,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:06.000+08:00",
+          "available_at": "2026-12-16T14:00:06.120+08:00",
+          "action": {
+            "app_id": "app_agenda",
+            "window": "w1",
+            "view": "v1",
+            "type": "tap",
+            "target_id": "h11",
+            "label": "查看参会信息",
+            "region": "周三项目例会",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_agenda",
+            "app": "方格日历",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "项目例会 · 线上参会信息",
+            "entities": {
+              "h3": {
+                "type": "视频会议",
+                "name": "周三项目例会",
+                "starts_at": "2026-12-16T14:00:15+08:00"
+              }
+            },
+            "targets": {
+              "h20": {
+                "label": "复制邀请",
+                "operation": "copy_invitation",
+                "entity_ref": "h3",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "h21": {
+                "label": "查看参会人",
+                "operation": "list_attendees",
+                "entity_ref": "h3",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "h22": {
+                "label": "进入视频会议室",
+                "operation": "join_conference",
+                "entity_ref": "h3",
+                "actions": [
+                  "tap"
+                ]
+              }
+            },
+            "id": "v2"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_agenda",
+            "location_type": null,
+            "ongoing": []
+          }
+        }
+      ],
+      "memory": [],
+      "gold": {
+        "task_type": "join_meeting",
+        "stage": "meeting_details",
+        "intent": "attend_meeting",
+        "action": {
+          "type": "tap",
+          "target_id": "h22"
+        },
+        "next_task_type": "video_call",
+        "transition": "new",
+        "observed_delay_ms": 2100
+      },
+      "output": {
+        "schema_version": 1,
+        "session": "s63",
+        "through_seq": 2,
+        "revision": 0,
+        "as_of": "2026-12-16T14:00:06.120+08:00",
+        "prediction_status": "ranked",
+        "summary": "用户已打开周三项目例会的线上参会信息，下一步可能进入视频会议室加入会议。",
+        "observed": {
+          "foreground_app_id": "app_agenda",
+          "location_type": null,
+          "ongoing": [],
+          "view": "w1:v2",
+          "page": "项目例会 · 线上参会信息",
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "app_agenda",
+              "kind": "tap",
+              "fact": "周三项目例会即将开始 · 会议提醒 · 当前页面为日程提醒"
+            },
+            {
+              "seq": 2,
+              "app_id": "app_agenda",
+              "kind": "tap",
+              "fact": "查看参会信息 · 周三项目例会 · 当前页面为项目例会 · 线上参会信息"
+            }
+          ]
+        },
+        "scene": {
+          "macro_scene": null,
+          "micro_scene": "查看周三项目例会的线上参会信息并准备加入会议",
+          "interaction": "tap",
+          "unresolved": []
+        },
+        "current_task": {
+          "id": "t1",
+          "task_type": "join_meeting",
+          "app_id": "app_agenda",
+          "app": "方格日历",
+          "goal": "查看周三项目例会的线上参会信息并准备加入会议",
+          "object": {
+            "type": "视频会议",
+            "name": "周三项目例会",
+            "starts_at": "2026-12-16T14:00:15+08:00",
+            "id": "obj_1"
+          },
+          "stage": "meeting_details",
+          "status": "active",
+          "source_task_id": null,
+          "evidence": [
+            1,
+            2
+          ]
+        },
+        "suspended_tasks": [],
+        "memory_version": null,
+        "memory_evidence": [],
+        "user_intents": [
+          {
+            "id": "i1",
+            "goal": "用户从会议提醒进入项目例会线上参会信息页，会议即将开始，最可能继续进入视频会议室参会",
+            "object_id": "obj_1",
+            "evidence": [
+              1,
+              2
+            ],
+            "memory_refs": [],
+            "unconfirmed": "用户尚未确认最终目的",
+            "success_event": "meeting_joined",
+            "rank": 1,
+            "intent_type": "attend_meeting"
+          }
+        ],
+        "next_actions": [
+          {
+            "id": "a1",
+            "type": "tap",
+            "target_id": "h22",
+            "label": "进入视频会议室",
+            "operation": "join_conference",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [
+              "i1"
+            ],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 1,
+            "behavior_type": "meeting"
+          },
+          {
+            "id": "a2",
+            "type": "tap",
+            "target_id": "h21",
+            "label": "查看参会人",
+            "operation": "list_attendees",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 2,
+            "behavior_type": "other"
+          },
+          {
+            "id": "a3",
+            "type": "tap",
+            "target_id": "h20",
+            "label": "复制邀请",
+            "operation": "copy_invitation",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 3,
+            "behavior_type": "other"
+          }
+        ],
+        "next_tasks": [
+          {
+            "id": "b1",
+            "state": "candidate",
+            "intent_id": "i1",
+            "via_action_id": "a1",
+            "transition": "new",
+            "resume_task_id": null,
+            "task_type": "video_call",
+            "goal": "进入会议并参加通话",
+            "object_id": "obj_1",
+            "app_id": null,
+            "app": null,
+            "foreground_change": null,
+            "evidence": [
+              1,
+              2
+            ],
+            "memory_refs": [],
+            "rank": 1
+          }
+        ],
+        "conditional_tasks": [],
+        "basis": {
+          "action": "model",
+          "transition": "model"
+        },
+        "next_behavior": {
+          "type": "meeting",
+          "basis": "model",
+          "specificity": "ranked",
+          "label": "加入会议",
+          "action_ids": [
+            "a1"
+          ]
+        }
+      },
+      "latency_ms": 1297,
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1123,
+        "output": 126
+      },
+      "error": null,
+      "engine_version": 4,
+      "scores": {
+        "task": true,
+        "stage": true,
+        "intent": true,
+        "action": true,
+        "action_top3": true,
+        "next_task": true,
+        "on_time": true
+      }
+    },
+    {
+      "id": "video-skip-intro",
+      "title": "纪录片播放时调出片头控制栏",
+      "frames": [
+        {
+          "schema_version": 1,
+          "session": "s64",
+          "seq": 1,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:03.000+08:00",
+          "available_at": "2026-12-16T14:00:03.120+08:00",
+          "action": {
+            "app_id": "app_cinema",
+            "window": "w1",
+            "view": "v0",
+            "type": "tap",
+            "target_id": "z01",
+            "label": "从头播放",
+            "region": "山海纪录片 · 潮汐篇",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_cinema",
+            "app": "林间放映室",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "横屏播放 · 片头",
+            "entities": {
+              "f7": {
+                "type": "视频",
+                "name": "山海纪录片 · 潮汐篇"
+              }
+            },
+            "targets": {
+              "z11": {
+                "label": "显示控制栏",
+                "operation": "show_player_controls",
+                "entity_ref": "f7",
+                "actions": [
+                  "tap"
+                ]
+              }
+            },
+            "id": "v1"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_cinema",
+            "location_type": null,
+            "ongoing": [
+              {
+                "app_id": "app_cinema",
+                "type": "video_playback",
+                "task_id": "t_documentary",
+                "status": "playing",
+                "evidence": [
+                  1
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "schema_version": 1,
+          "session": "s64",
+          "seq": 2,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:06.000+08:00",
+          "available_at": "2026-12-16T14:00:06.120+08:00",
+          "action": {
+            "app_id": "app_cinema",
+            "window": "w1",
+            "view": "v1",
+            "type": "tap",
+            "target_id": "z11",
+            "label": "显示控制栏",
+            "region": "横屏播放器",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_cinema",
+            "app": "林间放映室",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "正在播放片头 · 距正片还有 85 秒",
+            "entities": {
+              "f7": {
+                "type": "视频",
+                "name": "山海纪录片 · 潮汐篇"
+              }
+            },
+            "targets": {
+              "z31": {
+                "label": "跳过片头",
+                "operation": "skip_intro",
+                "entity_ref": "f7",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "z32": {
+                "label": "暂停播放",
+                "operation": "pause",
+                "entity_ref": "f7",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "z33": {
+                "label": "投屏",
+                "operation": "cast",
+                "entity_ref": "f7",
+                "actions": [
+                  "tap"
+                ]
+              }
+            },
+            "id": "v2"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_cinema",
+            "location_type": null,
+            "ongoing": [
+              {
+                "app_id": "app_cinema",
+                "type": "video_playback",
+                "task_id": "t_documentary",
+                "status": "playing",
+                "evidence": [
+                  1
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "memory": [],
+      "gold": {
+        "task_type": "video_watch",
+        "stage": "playing",
+        "intent": "watch_video",
+        "action": {
+          "type": "tap",
+          "target_id": "z31"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": 1250
+      },
+      "output": {
+        "schema_version": 1,
+        "session": "s64",
+        "through_seq": 2,
+        "revision": 0,
+        "as_of": "2026-12-16T14:00:06.120+08:00",
+        "prediction_status": "ranked",
+        "summary": "用户正在横屏观看《山海纪录片·潮汐篇》，片头播放中，最可能点击跳过片头进入正片。",
+        "observed": {
+          "foreground_app_id": "app_cinema",
+          "location_type": null,
+          "ongoing": [
+            {
+              "app_id": "app_cinema",
+              "type": "video_playback",
+              "task_id": "t_documentary",
+              "status": "playing",
+              "evidence": [
+                1
+              ]
+            }
+          ],
+          "view": "w1:v2",
+          "page": "正在播放片头 · 距正片还有 85 秒",
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "app_cinema",
+              "kind": "tap",
+              "fact": "从头播放 · 山海纪录片 · 潮汐篇 · 当前页面为横屏播放 · 片头"
+            },
+            {
+              "seq": 2,
+              "app_id": "app_cinema",
+              "kind": "tap",
+              "fact": "显示控制栏 · 横屏播放器 · 当前页面为正在播放片头 · 距正片还有 85 秒"
+            }
+          ]
+        },
+        "scene": {
+          "macro_scene": null,
+          "micro_scene": "观看《山海纪录片·潮汐篇》，跳过片头进入正片",
+          "interaction": "tap",
+          "unresolved": []
+        },
+        "current_task": {
+          "id": "t1",
+          "task_type": "video_watch",
+          "app_id": "app_cinema",
+          "app": "林间放映室",
+          "goal": "观看《山海纪录片·潮汐篇》，跳过片头进入正片",
+          "object": {
+            "type": "视频",
+            "name": "山海纪录片 · 潮汐篇",
+            "id": "obj_1"
+          },
+          "stage": "playing",
+          "status": "active",
+          "source_task_id": null,
+          "evidence": [
+            1,
+            2
+          ]
+        },
+        "suspended_tasks": [],
+        "memory_version": null,
+        "memory_evidence": [],
+        "user_intents": [
+          {
+            "id": "i1",
+            "goal": "用户已从头播放纪录片并调出控制栏，当前片头还剩85秒，候选中有跳过片头",
+            "object_id": "obj_1",
+            "evidence": [
+              1,
+              2
+            ],
+            "memory_refs": [],
+            "unconfirmed": "用户尚未确认最终目的",
+            "success_event": "playback_started",
+            "rank": 1,
+            "intent_type": "watch_video"
+          }
+        ],
+        "next_actions": [
+          {
+            "id": "a1",
+            "type": "tap",
+            "target_id": "z31",
+            "label": "跳过片头",
+            "operation": "skip_intro",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [
+              "i1"
+            ],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 1,
+            "behavior_type": "playback"
+          },
+          {
+            "id": "a2",
+            "type": "tap",
+            "target_id": "z32",
+            "label": "暂停播放",
+            "operation": "pause",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 2,
+            "behavior_type": "playback"
+          },
+          {
+            "id": "a3",
+            "type": "tap",
+            "target_id": "z33",
+            "label": "投屏",
+            "operation": "cast",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 3,
+            "behavior_type": "playback"
+          }
+        ],
+        "next_tasks": [],
+        "conditional_tasks": [],
+        "basis": {
+          "action": "model",
+          "transition": null
+        },
+        "next_behavior": {
+          "type": "playback",
+          "basis": "page_options",
+          "specificity": "family_first",
+          "label": "控制播放",
+          "action_ids": [
+            "a1",
+            "a2",
+            "a3"
+          ]
+        }
+      },
+      "latency_ms": 1037,
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1132,
+        "output": 133
+      },
+      "error": null,
+      "engine_version": 4,
+      "scores": {
+        "task": true,
+        "stage": true,
+        "intent": true,
+        "action": true,
+        "action_top3": true,
+        "next_task": true,
+        "on_time": true
+      }
+    },
+    {
+      "id": "direct-reply",
+      "title": "在单人会话中引用消息回复",
+      "frames": [
+        {
+          "schema_version": 1,
+          "session": "s65",
+          "seq": 1,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:03.000+08:00",
+          "available_at": "2026-12-16T14:00:03.120+08:00",
+          "action": {
+            "app_id": "app_im",
+            "window": "w1",
+            "view": "v0",
+            "type": "long_press",
+            "target_id": "x10",
+            "label": "收到的消息",
+            "region": "与小雨的聊天",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_im",
+            "app": "微光通讯",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "与小雨的聊天 · 消息菜单",
+            "entities": {
+              "u8": {
+                "type": "个人对话",
+                "name": "小雨",
+                "conversation_ref": "dm8"
+              }
+            },
+            "targets": {
+              "x20": {
+                "label": "引用回复",
+                "operation": "quote_message",
+                "entity_ref": "u8",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "x21": {
+                "label": "转发",
+                "operation": "forward",
+                "entity_ref": "u8",
+                "actions": [
+                  "tap"
+                ]
+              }
+            },
+            "id": "v1"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_im",
+            "location_type": null,
+            "ongoing": []
+          }
+        },
+        {
+          "schema_version": 1,
+          "session": "s65",
+          "seq": 2,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:06.000+08:00",
+          "available_at": "2026-12-16T14:00:06.120+08:00",
+          "action": {
+            "app_id": "app_im",
+            "window": "w1",
+            "view": "v1",
+            "type": "tap",
+            "target_id": "x20",
+            "label": "引用回复",
+            "region": "小雨发来的消息",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_im",
+            "app": "微光通讯",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "个人对话 · 正在引用消息",
+            "entities": {
+              "u8": {
+                "type": "个人对话",
+                "name": "小雨",
+                "conversation_ref": "dm8"
+              }
+            },
+            "targets": {
+              "x30": {
+                "label": "回复输入框",
+                "operation": "compose",
+                "entity_ref": "u8",
+                "actions": [
+                  "edit"
+                ]
+              }
+            },
+            "id": "v2"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_im",
+            "location_type": null,
+            "ongoing": []
+          }
+        },
+        {
+          "schema_version": 1,
+          "session": "s65",
+          "seq": 3,
+          "revision": 0,
+          "kind": "user_action",
+          "event_at": "2026-12-16T14:00:09.000+08:00",
+          "available_at": "2026-12-16T14:00:09.120+08:00",
+          "action": {
+            "app_id": "app_im",
+            "window": "w1",
+            "view": "v2",
+            "type": "edit",
+            "target_id": "x30",
+            "label": "回复输入框",
+            "region": "小雨 · 已输入文字",
+            "match": "event_source"
+          },
+          "current_view": {
+            "app_id": "app_im",
+            "app": "微光通讯",
+            "app_build": "demo-1",
+            "window": "w1",
+            "page": "个人对话 · 回复草稿已填写",
+            "entities": {
+              "u8": {
+                "type": "个人对话",
+                "name": "小雨",
+                "conversation_ref": "dm8"
+              }
+            },
+            "targets": {
+              "x40": {
+                "label": "取消引用",
+                "operation": "cancel_quote",
+                "entity_ref": "u8",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "x41": {
+                "label": "发出回复",
+                "operation": "send_message",
+                "entity_ref": "u8",
+                "actions": [
+                  "tap"
+                ]
+              },
+              "x42": {
+                "label": "添加图片",
+                "operation": "attach_image",
+                "entity_ref": "u8",
+                "actions": [
+                  "tap"
+                ]
+              }
+            },
+            "id": "v3"
+          },
+          "system_actions": [
+            "back",
+            "switch_app"
+          ],
+          "context": {
+            "foreground_app_id": "app_im",
+            "location_type": null,
+            "ongoing": []
+          }
+        }
+      ],
+      "memory": [],
+      "gold": {
+        "task_type": "chat",
+        "stage": "composing",
+        "intent": "send_message",
+        "action": {
+          "type": "tap",
+          "target_id": "x41"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": 820
+      },
+      "output": {
+        "schema_version": 1,
+        "session": "s65",
+        "through_seq": 3,
+        "revision": 0,
+        "as_of": "2026-12-16T14:00:09.120+08:00",
+        "prediction_status": "ranked",
+        "summary": "用户正在与小雨的个人对话中引用消息并填写回复，预测点击“发出回复”。",
+        "observed": {
+          "foreground_app_id": "app_im",
+          "location_type": null,
+          "ongoing": [],
+          "view": "w1:v3",
+          "page": "个人对话 · 回复草稿已填写",
+          "events": [
+            {
+              "seq": 1,
+              "app_id": "app_im",
+              "kind": "long_press",
+              "fact": "收到的消息 · 与小雨的聊天 · 当前页面为与小雨的聊天 · 消息菜单"
+            },
+            {
+              "seq": 2,
+              "app_id": "app_im",
+              "kind": "tap",
+              "fact": "引用回复 · 小雨发来的消息 · 当前页面为个人对话 · 正在引用消息"
+            },
+            {
+              "seq": 3,
+              "app_id": "app_im",
+              "kind": "edit",
+              "fact": "回复输入框 · 小雨 · 已输入文字 · 当前页面为个人对话 · 回复草稿已填写"
+            }
+          ]
+        },
+        "scene": {
+          "macro_scene": null,
+          "micro_scene": "向小雨发送引用回复",
+          "interaction": "edit",
+          "unresolved": []
+        },
+        "current_task": {
+          "id": "t1",
+          "task_type": "chat",
+          "app_id": "app_im",
+          "app": "微光通讯",
+          "goal": "向小雨发送引用回复",
+          "object": {
+            "type": "个人对话",
+            "name": "小雨",
+            "conversation_ref": "dm8",
+            "id": "obj_1"
+          },
+          "stage": "composing",
+          "status": "active",
+          "source_task_id": null,
+          "evidence": [
+            1,
+            2,
+            3
+          ]
+        },
+        "suspended_tasks": [],
+        "memory_version": null,
+        "memory_evidence": [],
+        "user_intents": [
+          {
+            "id": "i1",
+            "goal": "已长按小雨消息并选择引用回复，回复草稿已填写，下一步最可能是发出回复。",
+            "object_id": "obj_1",
+            "evidence": [
+              1,
+              2,
+              3
+            ],
+            "memory_refs": [],
+            "unconfirmed": "用户尚未确认最终目的",
+            "success_event": "message_sent",
+            "rank": 1,
+            "intent_type": "send_message"
+          }
+        ],
+        "next_actions": [
+          {
+            "id": "a1",
+            "type": "tap",
+            "target_id": "x41",
+            "label": "发出回复",
+            "operation": "send_message",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [
+              "i1"
+            ],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 1,
+            "behavior_type": "communicate"
+          },
+          {
+            "id": "a2",
+            "type": "tap",
+            "target_id": "x40",
+            "label": "取消引用",
+            "operation": "cancel_quote",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 2,
+            "behavior_type": "other"
+          },
+          {
+            "id": "a3",
+            "type": "tap",
+            "target_id": "x42",
+            "label": "添加图片",
+            "operation": "attach_image",
+            "object_id": "obj_1",
+            "expected_foreground_app_id": null,
+            "intent_ids": [],
+            "expected_result": null,
+            "memory_refs": [],
+            "rank": 3,
+            "behavior_type": "input"
+          }
+        ],
+        "next_tasks": [],
+        "conditional_tasks": [],
+        "basis": {
+          "action": "model",
+          "transition": null
+        },
+        "next_behavior": {
+          "type": "communicate",
+          "basis": "model",
+          "specificity": "ranked",
+          "label": "沟通",
+          "action_ids": [
+            "a1"
+          ]
+        }
+      },
+      "latency_ms": 702,
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1173,
+        "output": 113
+      },
+      "error": null,
+      "engine_version": 4,
+      "scores": {
+        "task": true,
+        "stage": true,
+        "intent": true,
+        "action": true,
+        "action_top3": true,
+        "next_task": true,
+        "on_time": true
+      }
+    }
+  ],
+  "labels": {
+    "place_lookup": "查找门店",
+    "route_planning": "路线规划",
+    "group_chat": "群聊沟通",
+    "chat": "聊天",
+    "product_purchase": "购买商品",
+    "payment": "支付",
+    "video_watch": "观看视频",
+    "parcel_lookup": "查询快递",
+    "address_selection": "选择地址",
+    "join_meeting": "查看入会信息",
+    "video_call": "线上通话",
+    "details": "查看详情",
+    "results": "选择结果",
+    "checkout": "确认订单",
+    "playing": "播放中",
+    "composing": "编辑消息",
+    "meeting_details": "查看会议详情",
+    "loading": "等待加载",
+    "other": "其他",
+    "share_location": "分享位置",
+    "check_route": "查询路线",
+    "call_store": "联系门店",
+    "select_address": "选择地址",
+    "purchase": "完成购买",
+    "watch_video": "观看视频",
+    "track_parcel": "追踪包裹",
+    "send_message": "发送消息",
+    "attend_meeting": "参加会议",
+    "new": "新建",
+    "resume": "恢复",
+    "tap": "点击",
+    "edit": "编辑",
+    "back": "返回",
+    "switch_app": "切换应用"
+  },
+  "metrics": {
+    "n": 5,
+    "failed": 0,
+    "task": [
+      5,
+      5
+    ],
+    "stage": [
+      5,
+      5
+    ],
+    "intent": [
+      5,
+      5
+    ],
+    "action": [
+      5,
+      5
+    ],
+    "action_top3": [
+      5,
+      5
+    ],
+    "abstention": [
+      0,
+      0
+    ],
+    "next_task": [
+      2,
+      2
+    ],
+    "next_task_abstention": [
+      3,
+      3
+    ],
+    "on_time": [
+      5,
+      5
+    ],
+    "p50_ms": 868,
+    "p95_ms": 1297,
+    "tokens": 6375
+  }
+}

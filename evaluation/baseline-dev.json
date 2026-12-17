@@ -1,0 +1,327 @@
+[
+  {
+    "id": "fingertip",
+    "split": {
+      "train": 50,
+      "dev": 16,
+      "test": 17
+    },
+    "splitHash": "67b7024c4f3ac8830122a0056d4f0734385285ed069a79f078e14f0342a04999",
+    "n": 4320,
+    "base": {
+      "top1": 811,
+      "top3": 1588,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.17266432639034676
+    },
+    "fixed": {
+      "top1": 817,
+      "top3": 1597,
+      "changed": 25,
+      "gain": 9,
+      "loss": 3,
+      "macro": 0.17392608758970968
+    },
+    "always": {
+      "top1": 1028,
+      "top3": 1784,
+      "changed": 2716,
+      "gain": 498,
+      "loss": 281,
+      "macro": 0.21776594294861995
+    },
+    "cold": 335,
+    "once": [
+      233,
+      27,
+      19
+    ],
+    "few": [
+      529,
+      55,
+      51
+    ],
+    "many": [
+      1954,
+      416,
+      211
+    ],
+    "weakPrior": [
+      1711,
+      312,
+      150
+    ],
+    "strongPrior": [
+      1005,
+      186,
+      131
+    ],
+    "fading": [
+      229,
+      40,
+      27
+    ]
+  },
+  {
+    "id": "act2",
+    "split": {
+      "train": 60,
+      "dev": 20,
+      "test": 10
+    },
+    "splitHash": "e63b829e7c8f89d0d569e96a19704016d79ad1cd43b55ee9be9f1b8b19b34380",
+    "n": 3163,
+    "base": {
+      "top1": 1680,
+      "top3": 1934,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.483457993118302
+    },
+    "fixed": {
+      "top1": 1719,
+      "top3": 1984,
+      "changed": 78,
+      "gain": 50,
+      "loss": 11,
+      "macro": 0.4948347969793578
+    },
+    "always": {
+      "top1": 1721,
+      "top3": 2122,
+      "changed": 744,
+      "gain": 226,
+      "loss": 185,
+      "macro": 0.4980296725409651
+    },
+    "cold": 181,
+    "once": [
+      94,
+      23,
+      18
+    ],
+    "few": [
+      252,
+      51,
+      59
+    ],
+    "many": [
+      398,
+      152,
+      108
+    ],
+    "weakPrior": [
+      103,
+      31,
+      6
+    ],
+    "strongPrior": [
+      641,
+      195,
+      179
+    ],
+    "fading": [
+      15,
+      4,
+      9
+    ]
+  },
+  {
+    "id": "androidintent",
+    "split": {
+      "train": 49,
+      "dev": 16,
+      "test": 17
+    },
+    "splitHash": "9d65be492cb80dac36d8bb59b601a65bb6de08ea18715084bc79cdfa827f33e8",
+    "n": 1792,
+    "base": {
+      "top1": 922,
+      "top3": 1509,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.529704545237125
+    },
+    "fixed": {
+      "top1": 923,
+      "top3": 1509,
+      "changed": 18,
+      "gain": 9,
+      "loss": 8,
+      "macro": 0.5292404931897824
+    },
+    "always": {
+      "top1": 886,
+      "top3": 1510,
+      "changed": 294,
+      "gain": 87,
+      "loss": 123,
+      "macro": 0.499214833626205
+    },
+    "cold": 90,
+    "once": [
+      32,
+      7,
+      16
+    ],
+    "few": [
+      67,
+      15,
+      29
+    ],
+    "many": [
+      195,
+      65,
+      78
+    ],
+    "weakPrior": [
+      29,
+      10,
+      19
+    ],
+    "strongPrior": [
+      265,
+      77,
+      104
+    ],
+    "fading": [
+      28,
+      10,
+      10
+    ]
+  },
+  {
+    "id": "lsapp",
+    "split": {
+      "train": 175,
+      "dev": 58,
+      "test": 58
+    },
+    "splitHash": "8d95206065f85fd7d44f0fc772bcd230b8d087ac89bc7055c8f3315873410870",
+    "n": 32933,
+    "base": {
+      "top1": 7702,
+      "top3": 12981,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.2411875998413307
+    },
+    "fixed": {
+      "top1": 8579,
+      "top3": 13306,
+      "changed": 1241,
+      "gain": 918,
+      "loss": 41,
+      "macro": 0.2956037795130266
+    },
+    "always": {
+      "top1": 12703,
+      "top3": 16543,
+      "changed": 20191,
+      "gain": 6748,
+      "loss": 1747,
+      "macro": 0.4227675964705461
+    },
+    "cold": 780,
+    "once": [
+      492,
+      165,
+      73
+    ],
+    "few": [
+      1086,
+      390,
+      130
+    ],
+    "many": [
+      18613,
+      6193,
+      1544
+    ],
+    "weakPrior": [
+      6676,
+      2484,
+      595
+    ],
+    "strongPrior": [
+      13515,
+      4264,
+      1152
+    ],
+    "fading": [
+      2848,
+      428,
+      582
+    ]
+  },
+  {
+    "id": "task",
+    "split": {
+      "train": 12,
+      "dev": 4,
+      "test": 4
+    },
+    "splitHash": "d857f16c61ffa80762ace7769e99902be8bdf2543a95090dfdca9a3490abbee3",
+    "n": 651,
+    "base": {
+      "top1": 559,
+      "top3": 651,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.8658929697933264
+    },
+    "fixed": {
+      "top1": 559,
+      "top3": 651,
+      "changed": 0,
+      "gain": 0,
+      "loss": 0,
+      "macro": 0.8658929697933264
+    },
+    "always": {
+      "top1": 553,
+      "top3": 651,
+      "changed": 12,
+      "gain": 3,
+      "loss": 9,
+      "macro": 0.8559128795493723
+    },
+    "cold": 18,
+    "once": [
+      5,
+      0,
+      5
+    ],
+    "few": [
+      3,
+      2,
+      1
+    ],
+    "many": [
+      4,
+      1,
+      3
+    ],
+    "weakPrior": [
+      0,
+      0,
+      0
+    ],
+    "strongPrior": [
+      12,
+      3,
+      9
+    ],
+    "fading": [
+      0,
+      0,
+      0
+    ]
+  }
+]

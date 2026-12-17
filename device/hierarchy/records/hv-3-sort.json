@@ -1,0 +1,838 @@
+{
+  "id": "hv-3-sort",
+  "scene": "视频结果排序",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "0d0186f9-9d3a-4571-bdc7-630d665482db",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:44:22.199Z",
+      "available_at": "2026-12-16T10:44:25.742Z",
+      "action": {
+        "type": "edit",
+        "target_id": "input",
+        "label": "搜索",
+        "region": "深海纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "search",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "906c8ae937",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "视频关键词",
+            "name": "深海纪录片"
+          },
+          "e2": {
+            "type": "视频关键词",
+            "name": "深海纪录片中文"
+          },
+          "e3": {
+            "type": "视频关键词",
+            "name": "深海纪录片英文"
+          },
+          "e4": {
+            "type": "视频关键词",
+            "name": "深海纪录片助眠"
+          },
+          "e5": {
+            "type": "视频关键词",
+            "name": "深海纪录片国语"
+          },
+          "e6": {
+            "type": "视频关键词",
+            "name": "深海纪录片儿童"
+          },
+          "e7": {
+            "type": "视频关键词",
+            "name": "深海纪录片中配"
+          },
+          "e8": {
+            "type": "视频关键词",
+            "name": "深海纪录片解说"
+          },
+          "e9": {
+            "type": "视频关键词",
+            "name": "深海纪录片中文版"
+          },
+          "e10": {
+            "type": "视频关键词",
+            "name": "深海纪录片推荐"
+          },
+          "e11": {
+            "type": "视频关键词",
+            "name": "深海纪录片4k"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "深海纪录片中文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e2"
+          },
+          "k31": {
+            "label": "深海纪录片英文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e3"
+          },
+          "k36": {
+            "label": "深海纪录片助眠",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e4"
+          },
+          "k41": {
+            "label": "深海纪录片国语",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e5"
+          },
+          "k46": {
+            "label": "深海纪录片儿童",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e6"
+          },
+          "k51": {
+            "label": "深海纪录片中配",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e7"
+          },
+          "k56": {
+            "label": "深海纪录片解说",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e8"
+          },
+          "k61": {
+            "label": "深海纪录片中文版",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e9"
+          },
+          "k66": {
+            "label": "深海纪录片推荐",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e10"
+          },
+          "k71": {
+            "label": "深海纪录片4k",
+            "actions": [
+              "tap"
+            ],
+            "operation": "suggestion",
+            "entity_ref": "e11"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "0d0186f9-9d3a-4571-bdc7-630d665482db",
+      "seq": 2,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T10:44:25.857Z",
+      "available_at": "2026-12-16T10:44:29.033Z",
+      "action": {
+        "type": "tap",
+        "target_id": "k18",
+        "label": "搜索",
+        "region": "深海纪录片",
+        "app_id": "yylx.danmaku.bili",
+        "window": "bili_main",
+        "view": "906c8ae937",
+        "match": "hdc_tree"
+      },
+      "current_view": {
+        "app_id": "yylx.danmaku.bili",
+        "app": "哔哩哔哩",
+        "app_build": "harmony-usb",
+        "window": "bili_main",
+        "id": "103d0cefee",
+        "page": "视频搜索结果",
+        "entities": {
+          "e1": {
+            "type": "搜索词",
+            "name": "深海纪录片"
+          },
+          "e2": {
+            "type": "视频",
+            "name": "【海洋纪录】4集大型自然类4K超高清纪录片《大太平"
+          },
+          "e3": {
+            "type": "视频",
+            "name": "海底的最深处远比你想象的更加神奇。这会是一躺浪漫的"
+          },
+          "e4": {
+            "type": "视频",
+            "name": "纪录片《深潜》4集"
+          },
+          "e5": {
+            "type": "视频",
+            "name": "万米深海：地球上比太空还难抵达的地方，藏着怎样的未"
+          }
+        },
+        "targets": {
+          "k18": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k26": {
+            "label": "综合",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k28": {
+            "label": "番剧",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k30": {
+            "label": "直播",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k32": {
+            "label": "用户",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k34": {
+            "label": "影视",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k36": {
+            "label": "图文",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k186": {
+            "label": "默认排序",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k188": {
+            "label": "新发布",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k190": {
+            "label": "播放多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k192": {
+            "label": "弹幕多",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k107": {
+            "label": "【海洋纪录】4集大型自然类4K超高清纪录片《大太平",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e2"
+          },
+          "k132": {
+            "label": "海底的最深处远比你想象的更加神奇。这会是一躺浪漫的",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e3"
+          },
+          "k157": {
+            "label": "纪录片《深潜》4集",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e4"
+          },
+          "k181": {
+            "label": "万米深海：地球上比太空还难抵达的地方，藏着怎样的未",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_video",
+            "entity_ref": "e5"
+          }
+        },
+        "visible_order": [
+          "k107",
+          "k132",
+          "k157",
+          "k181"
+        ]
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "yylx.danmaku.bili",
+        "location_type": null,
+        "ongoing": null,
+        "user_ref": "simulated-phone-habits-01"
+      }
+    }
+  ],
+  "observed_at": "2026-12-16T10:44:29.033Z",
+  "actual": {
+    "type": "tap",
+    "target_id": "k190",
+    "label": "播放多",
+    "region": "深海纪录片",
+    "app_id": "yylx.danmaku.bili",
+    "window": "bili_main",
+    "view": "103d0cefee",
+    "match": "hdc_tree"
+  },
+  "input_hash": "e7a9917d19ee81a4514540330aee4f5e723622228795ad47bc5de543f9d241b2",
+  "predicted_at": "2026-12-16T10:44:30.149Z",
+  "model": "deepseek-flash",
+  "model_ms": 1114,
+  "raw": {
+    "schema_version": 1,
+    "session": "0d0186f9-9d3a-4571-bdc7-630d665482db",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:29.033Z",
+    "prediction_status": "ranked",
+    "summary": "搜索“深海纪录片”后停留在结果页，预测将打开其中一部纪录片视频。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:103d0cefee",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 深海纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 深海纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中挑选并打开一部深海纪录片观看",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中挑选并打开一部深海纪录片观看",
+      "object": {
+        "type": "视频",
+        "name": "【海洋纪录】4集大型自然类4K超高清纪录片《大太平",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户已搜索“深海纪录片”并进入视频搜索结果，下一步最可能点击相关视频开始观看。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k107",
+        "label": "【海洋纪录】4集大型自然类4K超高清纪录片《大太平",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k157",
+        "label": "纪录片《深潜》4集",
+        "operation": "open_video",
+        "object_id": "obj_4",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k132",
+        "label": "海底的最深处远比你想象的更加神奇。这会是一躺浪漫的",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "0d0186f9-9d3a-4571-bdc7-630d665482db",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:29.033Z",
+    "prediction_status": "ranked",
+    "summary": "在“深海纪录片”的搜索结果中挑选视频，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:103d0cefee",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 深海纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 深海纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“深海纪录片”的搜索结果中挑选视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“深海纪录片”的搜索结果中挑选视频",
+      "object": {
+        "name": "深海纪录片",
+        "type": "搜索词",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k188",
+        "operation": "filter",
+        "label": "新发布",
+        "support": 9,
+        "total": 21,
+        "id": "habit_9hY94CJz6Gknwe8rbcK9NkAw",
+        "source": "personal_L3",
+        "recent_share": 0.6506
+      },
+      {
+        "key": "k190",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 21,
+        "id": "habit_0Cm0FkJ64C5NXyU424XtQFLY",
+        "source": "personal_L3",
+        "recent_share": 0.2024
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "观看与“深海纪录片”相关的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k188",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "搜索结果按“新发布”重新排序",
+        "memory_refs": [
+          "habit_9hY94CJz6Gknwe8rbcK9NkAw"
+        ],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k107",
+        "label": "【海洋纪录】4集大型自然类4K超高清纪录片《大太平",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k190",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_0Cm0FkJ64C5NXyU424XtQFLY"
+        ],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "recent_habit",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "0d0186f9-9d3a-4571-bdc7-630d665482db",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:44:29.033Z",
+    "prediction_status": "ranked",
+    "summary": "在“深海纪录片”的搜索结果中挑选视频，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:103d0cefee",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 深海纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 深海纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“深海纪录片”的搜索结果中挑选视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“深海纪录片”的搜索结果中挑选视频",
+      "object": {
+        "name": "深海纪录片",
+        "type": "搜索词",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k188",
+        "operation": "filter",
+        "label": "新发布",
+        "support": 9,
+        "total": 21,
+        "id": "habit_9hY94CJz6Gknwe8rbcK9NkAw",
+        "source": "personal_L3",
+        "recent_share": 0.6506
+      },
+      {
+        "key": "k190",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 21,
+        "id": "habit_0Cm0FkJ64C5NXyU424XtQFLY",
+        "source": "personal_L3",
+        "recent_share": 0.2024
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "观看与“深海纪录片”相关的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k188",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "搜索结果按“新发布”重新排序",
+        "memory_refs": [
+          "habit_9hY94CJz6Gknwe8rbcK9NkAw"
+        ],
+        "rank": 1,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k107",
+        "label": "【海洋纪录】4集大型自然类4K超高清纪录片《大太平",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k190",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_0Cm0FkJ64C5NXyU424XtQFLY"
+        ],
+        "rank": 3,
+        "behavior_type": "filter"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "recent_habit",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "filter",
+      "basis": "recent_habit",
+      "specificity": "ranked",
+      "label": "筛选或排序",
+      "action_ids": [
+        "a_local",
+        "a_backup"
+      ]
+    }
+  },
+  "audit": {
+    "tap_at": "2026-12-16T10:44:30.262Z",
+    "verified_at": "2026-12-16T10:44:33.330Z",
+    "verified": true,
+    "receipt_id": "4e7380601b424cd5a69600e714d0ef87",
+    "execution_status": "succeeded",
+    "proof": "同一搜索词下，排序前后前三张卡片发生变化",
+    "tree_ms": 1704
+  },
+  "scores": {
+    "before": {
+      "rank": 3,
+      "behavior": true
+    },
+    "after": {
+      "rank": 3,
+      "behavior": true
+    }
+  },
+  "gold_behavior": "filter"
+}

@@ -1,0 +1,314 @@
+{
+  "id": "01-map-select",
+  "title": "高德 · 搜索后选择景点",
+  "source": "HarmonyOS USB",
+  "started_at": "2026-12-16T09:06:16.532Z",
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "usb-map",
+      "seq": 1,
+      "revision": 0,
+      "kind": "user_action",
+      "event_at": "2026-12-16T09:06:16.529Z",
+      "available_at": "2026-12-16T09:06:16.530Z",
+      "action": {
+        "app_id": "com.amap.hmapp",
+        "window": "map_main",
+        "view": "search",
+        "type": "edit",
+        "target_id": "input",
+        "label": "查找地点",
+        "region": "故宫博物院",
+        "match": "hdc_input"
+      },
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "24bc6fc37e",
+        "page": "搜索建议",
+        "entities": {
+          "e1": {
+            "type": "地点",
+            "name": "故宫博物院"
+          },
+          "e2": {
+            "type": "地点",
+            "name": "故宫博物院-午门"
+          },
+          "e3": {
+            "type": "地点",
+            "name": "故宫博物院-神武门"
+          },
+          "e4": {
+            "type": "地点",
+            "name": "故宫博物院附近酒店"
+          }
+        },
+        "targets": {
+          "k47": {
+            "label": "深度搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k60": {
+            "label": "搜索",
+            "actions": [
+              "tap"
+            ],
+            "operation": "search",
+            "entity_ref": "e1"
+          },
+          "k79": {
+            "label": "故宫博物院",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e1"
+          },
+          "k98": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e1"
+          },
+          "k105": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e1"
+          },
+          "k173": {
+            "label": "故宫博物院-午门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e2"
+          },
+          "k187": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e2"
+          },
+          "k194": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e2"
+          },
+          "k206": {
+            "label": "故宫博物院-神武门",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e3"
+          },
+          "k220": {
+            "label": "搜周边",
+            "actions": [
+              "tap"
+            ],
+            "operation": "nearby_search",
+            "entity_ref": "e3"
+          },
+          "k227": {
+            "label": "路线",
+            "actions": [
+              "tap"
+            ],
+            "operation": "view_routes",
+            "entity_ref": "e3"
+          },
+          "k239": {
+            "label": "故宫博物院附近酒店",
+            "actions": [
+              "tap"
+            ],
+            "operation": "open_place",
+            "entity_ref": "e4"
+          }
+        }
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "location_type": null,
+        "ongoing": null
+      }
+    }
+  ],
+  "memory": [],
+  "gold": {
+    "task_type": "place_lookup",
+    "intent": "check_route",
+    "action": {
+      "type": "tap",
+      "target_id": "k79",
+      "label": "故宫博物院",
+      "region": "故宫博物院",
+      "app_id": "com.amap.hmapp",
+      "window": "map_main",
+      "view": "24bc6fc37e",
+      "match": "hdc_tree"
+    },
+    "observed_delay_ms": 2009
+  },
+  "output": {
+    "schema_version": 1,
+    "session": "usb-map",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T09:06:16.530Z",
+    "prediction_status": "ranked",
+    "summary": "用户正在高德搜索故宫博物院，建议列表已显示该地点，预计点击主地点查看详情。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "view": "map_main:24bc6fc37e",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 故宫博物院 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查找故宫博物院的位置信息",
+      "interaction": "edit",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "place_lookup",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查找故宫博物院的位置信息",
+      "object": {
+        "type": "地点",
+        "name": "故宫博物院",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户刚输入“故宫博物院”，搜索建议中已出现对应地点，下一步最可能打开该地点查看详情。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k79",
+        "label": "故宫博物院",
+        "operation": "open_place",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k60",
+        "label": "搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k105",
+        "label": "路线",
+        "operation": "view_routes",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "latency_ms": 1564,
+  "error": null,
+  "model": "deepseek-flash",
+  "tokens": {
+    "input": 1502,
+    "output": 114
+  },
+  "audit": {
+    "input_hash": "1d28eb9b78cdb4fd35d6196c5cfceb20625f3b49028ede3062ca22708a1380d6",
+    "tree_ms": 2369,
+    "node_count": 392,
+    "candidate_count": 12,
+    "tap_at": "2026-12-16T09:06:18.541Z",
+    "receipt_id": "b0ffd16283f946f6853a9fd979028942",
+    "execution_status": "succeeded",
+    "verified": true,
+    "verification": "详情页显示故宫博物院及详情操作，输入框已退场",
+    "rank": 1,
+    "predicted_before_tap": true,
+    "lead_ms": 445
+  },
+  "scores": {
+    "task": true,
+    "intent": false,
+    "action": true,
+    "action_top3": true,
+    "on_time": true
+  }
+}

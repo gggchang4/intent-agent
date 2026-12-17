@@ -1,0 +1,223 @@
+{
+  "schema_version": 1,
+  "session": "s7",
+  "through_seq": 42,
+  "revision": 1,
+  "as_of": "2026-12-16T18:05:08.420+08:00",
+  "prediction_status": "ranked",
+  "summary": "用户从微信群复制店名，在高德地图打开 A 餐厅东门店详情。最可能先在地图内打开分享面板，之后可能回到原群聊。另一种可能是直接在地图查看路线。",
+  "observed": {
+    "foreground_app_id": "app_map",
+    "view": "w2:v8",
+    "page": "门店详情",
+    "location_type": "办公区",
+    "ongoing": [],
+    "events": [
+      {
+        "seq": 40,
+        "app_id": "app_chat",
+        "kind": "place_name_copied",
+        "fact": "在微信群聊中复制 A 餐厅的店名",
+        "conversation_ref": "c7",
+        "name_ref": "name_1"
+      },
+      {
+        "seq": 41,
+        "app_id": "app_map",
+        "kind": "place_searched",
+        "fact": "在高德地图搜索同一店名",
+        "name_ref": "name_1"
+      },
+      {
+        "seq": 42,
+        "app_id": "app_map",
+        "kind": "place_details_opened",
+        "object_id": "place_1",
+        "fact": "点击东门店的详情按钮，页面显示分享、路线和电话入口"
+      }
+    ]
+  },
+  "scene": {
+    "macro_scene": null,
+    "micro_scene": "从群聊进入地图查找具体门店",
+    "interaction": "前台主动查询",
+    "unresolved": [
+      "是否计划到店",
+      "是否要把位置发回原群"
+    ]
+  },
+  "current_task": {
+    "id": "t2",
+    "task_type": "place_lookup",
+    "app_id": "app_map",
+    "app": "高德地图",
+    "goal": "在搜索结果中定位群聊提到的餐厅",
+    "object": {
+      "id": "place_1",
+      "type": "餐厅门店",
+      "name": "A 餐厅",
+      "branch": "东门店",
+      "name_ref": "name_1"
+    },
+    "stage": "查看门店详情",
+    "status": "active",
+    "source_task_id": "t1",
+    "evidence": [
+      41,
+      42
+    ]
+  },
+  "suspended_tasks": [
+    {
+      "id": "t1",
+      "task_type": "group_chat",
+      "app_id": "app_chat",
+      "app": "微信",
+      "goal": "在原群聊中沟通地点",
+      "stage": "已复制店名并切出",
+      "evidence": [
+        40
+      ],
+      "conversation_ref": "c7"
+    }
+  ],
+  "memory_version": "mem_7",
+  "memory_evidence": [
+    {
+      "id": "m1",
+      "source": "personal_L2",
+      "context": "从微信群复制店名后在地图查看门店",
+      "outcome": "下一项任务是恢复原群聊",
+      "matches": 12,
+      "opportunities": 18
+    },
+    {
+      "id": "m2",
+      "source": "personal_L3",
+      "context": "从微信群复制店名，在地图打开门店详情，页面有分享入口",
+      "outcome": "下一次操作直接点击分享",
+      "matches": 9,
+      "opportunities": 18
+    },
+    {
+      "id": "m3",
+      "source": "ui_transition",
+      "app_id": "app_map",
+      "app_build": "demo-1",
+      "page": "门店详情",
+      "operation": "open_share_panel",
+      "foreground_app_id": "app_map"
+    }
+  ],
+  "user_intents": [
+    {
+      "id": "i1",
+      "rank": 1,
+      "goal": "把东门店的准确位置分享给他人",
+      "object_id": "place_1",
+      "evidence": [
+        40,
+        41,
+        42
+      ],
+      "memory_refs": [
+        "m2"
+      ],
+      "unconfirmed": "是否会选择原群聊作为接收方",
+      "success_event": "location_sent"
+    },
+    {
+      "id": "i2",
+      "rank": 2,
+      "goal": "了解前往东门店的路线和预计耗时",
+      "object_id": "place_1",
+      "evidence": [
+        41,
+        42
+      ],
+      "memory_refs": [],
+      "unconfirmed": "是否实际出发、采用何种交通方式",
+      "success_event": "route_options_shown"
+    }
+  ],
+  "next_actions": [
+    {
+      "id": "a1",
+      "rank": 1,
+      "type": "tap",
+      "target_id": "s1",
+      "label": "分享",
+      "operation": "open_share_panel",
+      "object_id": "place_1",
+      "intent_ids": [
+        "i1"
+      ],
+      "memory_refs": [
+        "m2",
+        "m3"
+      ],
+      "expected_foreground_app_id": "app_map",
+      "expected_result": "在地图内打开分享面板，等待选择渠道"
+    },
+    {
+      "id": "a2",
+      "rank": 2,
+      "type": "tap",
+      "target_id": "r1",
+      "label": "路线",
+      "operation": "view_routes",
+      "object_id": "place_1",
+      "intent_ids": [
+        "i2"
+      ],
+      "memory_refs": [],
+      "expected_foreground_app_id": null,
+      "expected_result": "打开以东门店为终点的路线页"
+    }
+  ],
+  "next_tasks": [
+    {
+      "id": "b1",
+      "rank": 1,
+      "state": "candidate",
+      "intent_id": "i1",
+      "via_action_id": "a1",
+      "transition": "resume",
+      "resume_task_id": "t1",
+      "task_type": "group_chat",
+      "goal": "回到原群聊，继续讨论东门店的位置",
+      "object_id": "place_1",
+      "app_id": "app_chat",
+      "app": "微信",
+      "foreground_change": "return",
+      "evidence": [
+        40,
+        41,
+        42
+      ],
+      "memory_refs": [
+        "m1"
+      ]
+    },
+    {
+      "id": "b2",
+      "rank": 2,
+      "state": "candidate",
+      "intent_id": "i2",
+      "via_action_id": "a2",
+      "transition": "new",
+      "resume_task_id": null,
+      "task_type": "route_planning",
+      "goal": "比较前往东门店的出行方案",
+      "object_id": "place_1",
+      "app_id": "app_map",
+      "app": "高德地图",
+      "foreground_change": "stay",
+      "evidence": [
+        41,
+        42
+      ],
+      "memory_refs": []
+    }
+  ]
+}

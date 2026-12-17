@@ -1,0 +1,443 @@
+{
+  "input_hash": "e00ddc57a05813f5fd0d5235ac4741cdcdd292947dad9f037afd39bb5ad1104d",
+  "predicted_at": "2026-12-16T10:54:17.878Z",
+  "model": "deepseek-flash",
+  "model_ms": 865,
+  "raw": {
+    "schema_version": 1,
+    "session": "7e6d54b7-15a5-4ff3-b1f0-395439917ead",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:54:17.006Z",
+    "prediction_status": "ranked",
+    "summary": "已搜索冰川纪录片并到达结果页，预测将打开排名靠前的相关视频。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "view": "bili_main:9c05b4abdf",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 冰川纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 冰川纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在搜索结果中打开一部冰川纪录片观看",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在搜索结果中打开一部冰川纪录片观看",
+      "object": {
+        "type": "视频",
+        "name": "【4K】你未曾见过的中国冰川，还能存在多久？《山河",
+        "id": "obj_2"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索“冰川纪录片”并进入视频搜索结果，当前最可能点击相关纪录片视频。",
+        "object_id": "obj_2",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "【4K】你未曾见过的中国冰川，还能存在多久？《山河",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k83",
+        "label": "纪录片《冰川与苍穹 La glace et le ",
+        "operation": "open_video",
+        "object_id": "obj_3",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k169",
+        "label": "【BBC纪录片】-冰山",
+        "operation": "open_video",
+        "object_id": "obj_6",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "7e6d54b7-15a5-4ff3-b1f0-395439917ead",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:54:17.006Z",
+    "prediction_status": "ranked",
+    "summary": "在“冰川纪录片”的搜索结果中挑选视频，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:9c05b4abdf",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 冰川纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 冰川纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“冰川纪录片”的搜索结果中挑选视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“冰川纪录片”的搜索结果中挑选视频",
+      "object": {
+        "name": "冰川纪录片",
+        "type": "搜索词",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k190",
+        "operation": "filter",
+        "label": "新发布",
+        "support": 9,
+        "total": 21,
+        "id": "habit_dkTX462k6wnqaiBxM3i1L7k3",
+        "source": "personal_L3",
+        "recent_share": 0.6506
+      },
+      {
+        "key": "k192",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 21,
+        "id": "habit_jbKGHzK311ObWb8dtRcVjk48",
+        "source": "personal_L3",
+        "recent_share": 0.2024
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "观看与“冰川纪录片”相关的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k190",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "搜索结果按“新发布”重新排序",
+        "memory_refs": [
+          "habit_dkTX462k6wnqaiBxM3i1L7k3"
+        ],
+        "rank": 1
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "【4K】你未曾见过的中国冰川，还能存在多久？《山河",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k192",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_jbKGHzK311ObWb8dtRcVjk48"
+        ],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "recent_habit",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "7e6d54b7-15a5-4ff3-b1f0-395439917ead",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:54:17.006Z",
+    "prediction_status": "ranked",
+    "summary": "在“冰川纪录片”的搜索结果中挑选视频，预计点击“新发布”。",
+    "observed": {
+      "foreground_app_id": "yylx.danmaku.bili",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "bili_main:9c05b4abdf",
+      "page": "视频搜索结果",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "edit",
+          "fact": "搜索 · 冰川纪录片 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "yylx.danmaku.bili",
+          "kind": "tap",
+          "fact": "搜索 · 冰川纪录片 · 当前页面为视频搜索结果"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "在“冰川纪录片”的搜索结果中挑选视频",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "browsing_results",
+        "label": "浏览结果"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "video_watch",
+      "app_id": "yylx.danmaku.bili",
+      "app": "哔哩哔哩",
+      "goal": "在“冰川纪录片”的搜索结果中挑选视频",
+      "object": {
+        "name": "冰川纪录片",
+        "type": "搜索词",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": "adaptive_v1",
+    "memory_evidence": [
+      {
+        "key": "k190",
+        "operation": "filter",
+        "label": "新发布",
+        "support": 9,
+        "total": 21,
+        "id": "habit_dkTX462k6wnqaiBxM3i1L7k3",
+        "source": "personal_L3",
+        "recent_share": 0.6506
+      },
+      {
+        "key": "k192",
+        "operation": "filter",
+        "label": "播放多",
+        "support": 11,
+        "total": 21,
+        "id": "habit_jbKGHzK311ObWb8dtRcVjk48",
+        "source": "personal_L3",
+        "recent_share": 0.2024
+      }
+    ],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "观看与“冰川纪录片”相关的视频",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "playback_started",
+        "rank": 1,
+        "intent_type": "watch_video"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a_local",
+        "type": "tap",
+        "target_id": "k190",
+        "label": "新发布",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": "搜索结果按“新发布”重新排序",
+        "memory_refs": [
+          "habit_dkTX462k6wnqaiBxM3i1L7k3"
+        ],
+        "rank": 1,
+        "behavior_type": "filter"
+      },
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k58",
+        "label": "【4K】你未曾见过的中国冰川，还能存在多久？《山河",
+        "operation": "open_video",
+        "object_id": "obj_2",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "open_media"
+      },
+      {
+        "id": "a_backup",
+        "type": "tap",
+        "target_id": "k192",
+        "label": "播放多",
+        "operation": "filter",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [
+          "habit_jbKGHzK311ObWb8dtRcVjk48"
+        ],
+        "rank": 3,
+        "behavior_type": "filter"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "recent_habit",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "filter",
+      "basis": "recent_habit",
+      "specificity": "ranked",
+      "label": "筛选或排序",
+      "action_ids": [
+        "a_local",
+        "a_backup"
+      ]
+    }
+  }
+}

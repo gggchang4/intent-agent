@@ -1,0 +1,2461 @@
+[
+  {
+    "id": "fingertip",
+    "selected": {
+      "appStrength": 1,
+      "local": 12,
+      "width": 4,
+      "power": 0.55,
+      "confidence": 0,
+      "anchor": 0,
+      "strength": 6,
+      "decay": 1
+    },
+    "reference": {
+      "config": {
+        "appStrength": 1,
+        "local": 12,
+        "width": 4,
+        "power": 0.55,
+        "confidence": 0,
+        "anchor": 0,
+        "strength": 6,
+        "decay": 1
+      },
+      "n": 4320,
+      "current": 2277,
+      "current3": 3060,
+      "top1": 889,
+      "top3": 1738,
+      "discounted": 0,
+      "cv": {
+        "n": 11389,
+        "current": 5657,
+        "top1": 1916,
+        "top3": 4093,
+        "discounted": 0
+      }
+    },
+    "local": [
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 5,
+          "local": 12
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 15,
+          "local": 12
+        },
+        "n": 4320,
+        "current": 2198,
+        "current3": 3016,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 60
+        },
+        "n": 4320,
+        "current": 2160,
+        "current3": 3025,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 5,
+          "local": 60
+        },
+        "n": 4320,
+        "current": 2160,
+        "current3": 3024,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 0
+        },
+        "n": 4320,
+        "current": 2151,
+        "current3": 2985,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 5,
+          "local": 0
+        },
+        "n": 4320,
+        "current": 2151,
+        "current3": 2985,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 15,
+          "local": 60
+        },
+        "n": 4320,
+        "current": 2150,
+        "current3": 3018,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 15,
+          "local": 0
+        },
+        "n": 4320,
+        "current": 2141,
+        "current3": 2973,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      }
+    ],
+    "search": [
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2299,
+        "current3": 3016,
+        "top1": 877,
+        "top3": 1778,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2270,
+        "current3": 3052,
+        "top1": 895,
+        "top3": 1737,
+        "discounted": 21
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2278,
+        "current3": 3061,
+        "top1": 889,
+        "top3": 1740,
+        "discounted": 23,
+        "cv": {
+          "n": 11389,
+          "current": 5657,
+          "top1": 1915,
+          "top3": 4095,
+          "discounted": 35
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1
+        },
+        "n": 4320,
+        "current": 2277,
+        "current3": 3060,
+        "top1": 889,
+        "top3": 1738,
+        "discounted": 0,
+        "cv": {
+          "n": 11389,
+          "current": 5657,
+          "top1": 1916,
+          "top3": 4093,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2296,
+        "current3": 3024,
+        "top1": 876,
+        "top3": 1770,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2264,
+        "current3": 3053,
+        "top1": 892,
+        "top3": 1763,
+        "discounted": 952
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2296,
+        "current3": 3024,
+        "top1": 874,
+        "top3": 1771,
+        "discounted": 71
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2288,
+        "current3": 3002,
+        "top1": 879,
+        "top3": 1747,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2280,
+        "current3": 2998,
+        "top1": 881,
+        "top3": 1762,
+        "discounted": 29
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2279,
+        "current3": 2998,
+        "top1": 881,
+        "top3": 1762,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2272,
+        "current3": 3055,
+        "top1": 880,
+        "top3": 1790,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2272,
+        "current3": 3057,
+        "top1": 880,
+        "top3": 1790,
+        "discounted": 142
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2287,
+        "current3": 3010,
+        "top1": 876,
+        "top3": 1755,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2290,
+        "current3": 3017,
+        "top1": 870,
+        "top3": 1730,
+        "discounted": 11
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2292,
+        "current3": 3018,
+        "top1": 865,
+        "top3": 1749,
+        "discounted": 76
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2269,
+        "current3": 3062,
+        "top1": 876,
+        "top3": 1744,
+        "discounted": 967
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2264,
+        "current3": 3044,
+        "top1": 876,
+        "top3": 1765,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2291,
+        "current3": 3017,
+        "top1": 864,
+        "top3": 1748,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2290,
+        "current3": 3012,
+        "top1": 864,
+        "top3": 1739,
+        "discounted": 643
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2283,
+        "current3": 3000,
+        "top1": 867,
+        "top3": 1743,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2283,
+        "current3": 2999,
+        "top1": 867,
+        "top3": 1743,
+        "discounted": 32
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2263,
+        "current3": 3052,
+        "top1": 873,
+        "top3": 1775,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2272,
+        "current3": 2985,
+        "top1": 869,
+        "top3": 1757,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2279,
+        "current3": 2997,
+        "top1": 864,
+        "top3": 1745,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2285,
+        "current3": 3012,
+        "top1": 861,
+        "top3": 1721,
+        "discounted": 15
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2274,
+        "current3": 3051,
+        "top1": 859,
+        "top3": 1759,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2282,
+        "current3": 3008,
+        "top1": 858,
+        "top3": 1721,
+        "discounted": 679
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2274,
+        "current3": 3051,
+        "top1": 858,
+        "top3": 1760,
+        "discounted": 150
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2276,
+        "current3": 3010,
+        "top1": 859,
+        "top3": 1721,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2255,
+        "current3": 2971,
+        "top1": 866,
+        "top3": 1721,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2259,
+        "current3": 2975,
+        "top1": 855,
+        "top3": 1717,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2251,
+        "current3": 2980,
+        "top1": 859,
+        "top3": 1708,
+        "discounted": 3
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2271,
+        "current3": 3040,
+        "top1": 845,
+        "top3": 1736,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2262,
+        "current3": 3039,
+        "top1": 849,
+        "top3": 1727,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2254,
+        "current3": 2981,
+        "top1": 853,
+        "top3": 1712,
+        "discounted": 369
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2247,
+        "current3": 2964,
+        "top1": 847,
+        "top3": 1719,
+        "discounted": 337
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2247,
+        "current3": 2962,
+        "top1": 840,
+        "top3": 1713,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 842,
+        "top3": 1743,
+        "discounted": 112
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 841,
+        "top3": 1720,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 832,
+        "top3": 1741,
+        "discounted": 1121
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 834,
+        "top3": 1718,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 830,
+        "top3": 1737,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 3,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 827,
+        "top3": 1736,
+        "discounted": 275
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 816,
+        "top3": 1705,
+        "discounted": 112
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 816,
+        "top3": 1699,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 809,
+        "top3": 1699,
+        "discounted": 1121
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 807,
+        "top3": 1686,
+        "discounted": 4320
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 802,
+        "top3": 1710,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 6,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 4320,
+        "current": 2206,
+        "current3": 3018,
+        "top1": 802,
+        "top3": 1710,
+        "discounted": 275
+      }
+    ],
+    "modes": {
+      "oracle": {
+        "current": 4320,
+        "current3": 4320,
+        "top1": 1040,
+        "top3": 1756,
+        "macro": 0.220717136380578
+      },
+      "teacher": {
+        "current": 2206,
+        "current3": 3018,
+        "top1": 797,
+        "top3": 1506,
+        "macro": 0.16786693214232795
+      },
+      "hard": {
+        "current": 2206,
+        "current3": 3018,
+        "top1": 716,
+        "top3": 1478,
+        "macro": 0.15183726429712452
+      },
+      "jointOracle": {
+        "current": 4320,
+        "current3": 4320,
+        "top1": 1051,
+        "top3": 2116,
+        "macro": 0.22379616327900023
+      },
+      "jointTeacher": {
+        "current": 2401,
+        "current3": 3151,
+        "top1": 917,
+        "top3": 2010,
+        "macro": 0.1962075438641004
+      },
+      "joint": {
+        "current": 2277,
+        "current3": 3060,
+        "top1": 889,
+        "top3": 1738,
+        "macro": 0.19020602047718524
+      }
+    }
+  },
+  {
+    "id": "act2",
+    "selected": {
+      "appStrength": 1,
+      "local": 12,
+      "width": 4,
+      "power": 1.5,
+      "confidence": 0,
+      "anchor": 0,
+      "strength": 0.5,
+      "decay": 1,
+      "coverage": 0.25
+    },
+    "reference": {
+      "config": {
+        "appStrength": 1,
+        "local": 12,
+        "width": 4,
+        "power": 0.55,
+        "confidence": 0,
+        "anchor": 0,
+        "strength": 1,
+        "decay": 1
+      },
+      "n": 3163,
+      "current": 2540,
+      "current3": 3098,
+      "top1": 1568,
+      "top3": 2158,
+      "discounted": 0,
+      "cv": {
+        "n": 8522,
+        "current": 6625,
+        "top1": 4021,
+        "top3": 5839,
+        "discounted": 0
+      }
+    },
+    "local": [
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 5,
+          "local": 12
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 15,
+          "local": 12
+        },
+        "n": 3163,
+        "current": 2490,
+        "current3": 3072,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 15,
+          "local": 60
+        },
+        "n": 3163,
+        "current": 2474,
+        "current3": 3066,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 60
+        },
+        "n": 3163,
+        "current": 2473,
+        "current3": 3073,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 5,
+          "local": 60
+        },
+        "n": 3163,
+        "current": 2473,
+        "current3": 3073,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 0
+        },
+        "n": 3163,
+        "current": 2431,
+        "current3": 3067,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 5,
+          "local": 0
+        },
+        "n": 3163,
+        "current": 2431,
+        "current3": 3067,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 15,
+          "local": 0
+        },
+        "n": 3163,
+        "current": 2429,
+        "current3": 3060,
+        "top1": 0,
+        "top3": 0,
+        "discounted": 0
+      }
+    ],
+    "search": [
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2591,
+        "current3": 3096,
+        "top1": 1620,
+        "top3": 2164,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6770,
+          "top1": 4016,
+          "top3": 5963,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2591,
+        "current3": 3096,
+        "top1": 1620,
+        "top3": 2164,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6770,
+          "top1": 4016,
+          "top3": 5963,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2589,
+        "current3": 3095,
+        "top1": 1620,
+        "top3": 2169,
+        "discounted": 3163,
+        "cv": {
+          "n": 8522,
+          "current": 6773,
+          "top1": 4020,
+          "top3": 5958,
+          "discounted": 8522
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2591,
+        "current3": 3096,
+        "top1": 1619,
+        "top3": 2163,
+        "discounted": 3163,
+        "cv": {
+          "n": 8522,
+          "current": 6770,
+          "top1": 4017,
+          "top3": 5960,
+          "discounted": 8522
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2587,
+        "current3": 3095,
+        "top1": 1620,
+        "top3": 2172,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6774,
+          "top1": 4018,
+          "top3": 5957,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2587,
+        "current3": 3095,
+        "top1": 1620,
+        "top3": 2172,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6774,
+          "top1": 4018,
+          "top3": 5957,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2591,
+        "current3": 3095,
+        "top1": 1619,
+        "top3": 2157,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6772,
+          "top1": 4021,
+          "top3": 5962,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2591,
+        "current3": 3095,
+        "top1": 1619,
+        "top3": 2157,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6772,
+          "top1": 4021,
+          "top3": 5962,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2591,
+        "current3": 3095,
+        "top1": 1619,
+        "top3": 2157,
+        "discounted": 3163,
+        "cv": {
+          "n": 8522,
+          "current": 6770,
+          "top1": 4019,
+          "top3": 5962,
+          "discounted": 8522
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2588,
+        "current3": 3092,
+        "top1": 1619,
+        "top3": 2164,
+        "discounted": 3163,
+        "cv": {
+          "n": 8522,
+          "current": 6774,
+          "top1": 4017,
+          "top3": 5957,
+          "discounted": 8522
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2587,
+        "current3": 3092,
+        "top1": 1618,
+        "top3": 2162,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6772,
+          "top1": 4022,
+          "top3": 5957,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1.5,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2587,
+        "current3": 3092,
+        "top1": 1618,
+        "top3": 2162,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6772,
+          "top1": 4022,
+          "top3": 5957,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2574,
+        "current3": 3110,
+        "top1": 1613,
+        "top3": 2168,
+        "discounted": 3163,
+        "cv": {
+          "n": 8522,
+          "current": 6726,
+          "top1": 4009,
+          "top3": 5912,
+          "discounted": 8522
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2572,
+        "current3": 3100,
+        "top1": 1612,
+        "top3": 2167,
+        "discounted": 3163,
+        "cv": {
+          "n": 8522,
+          "current": 6731,
+          "top1": 4002,
+          "top3": 5926,
+          "discounted": 8522
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2574,
+        "current3": 3110,
+        "top1": 1611,
+        "top3": 2166,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6727,
+          "top1": 4008,
+          "top3": 5912,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2574,
+        "current3": 3110,
+        "top1": 1611,
+        "top3": 2166,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6727,
+          "top1": 4008,
+          "top3": 5912,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2572,
+        "current3": 3100,
+        "top1": 1611,
+        "top3": 2164,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6732,
+          "top1": 3999,
+          "top3": 5923,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2572,
+        "current3": 3100,
+        "top1": 1611,
+        "top3": 2164,
+        "discounted": 4,
+        "cv": {
+          "n": 8522,
+          "current": 6732,
+          "top1": 3999,
+          "top3": 5923,
+          "discounted": 1
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2572,
+        "current3": 3110,
+        "top1": 1609,
+        "top3": 2169,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6726,
+          "top1": 4020,
+          "top3": 5915,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2572,
+        "current3": 3110,
+        "top1": 1609,
+        "top3": 2169,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6726,
+          "top1": 4020,
+          "top3": 5915,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2571,
+        "current3": 3110,
+        "top1": 1609,
+        "top3": 2168,
+        "discounted": 3163,
+        "cv": {
+          "n": 8522,
+          "current": 6725,
+          "top1": 4021,
+          "top3": 5915,
+          "discounted": 8522
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2570,
+        "current3": 3101,
+        "top1": 1609,
+        "top3": 2169,
+        "discounted": 4,
+        "cv": {
+          "n": 8522,
+          "current": 6731,
+          "top1": 4019,
+          "top3": 5921,
+          "discounted": 1
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2570,
+        "current3": 3101,
+        "top1": 1608,
+        "top3": 2169,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6731,
+          "top1": 4019,
+          "top3": 5921,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 1,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2569,
+        "current3": 3101,
+        "top1": 1608,
+        "top3": 2168,
+        "discounted": 3163,
+        "cv": {
+          "n": 8522,
+          "current": 6733,
+          "top1": 4020,
+          "top3": 5922,
+          "discounted": 8522
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2538,
+        "current3": 3098,
+        "top1": 1583,
+        "top3": 2156,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2538,
+        "current3": 3098,
+        "top1": 1583,
+        "top3": 2156,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2537,
+        "current3": 3098,
+        "top1": 1583,
+        "top3": 2156,
+        "discounted": 3163
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2539,
+        "current3": 3099,
+        "top1": 1579,
+        "top3": 2161,
+        "discounted": 3163
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2539,
+        "current3": 3097,
+        "top1": 1577,
+        "top3": 2154,
+        "discounted": 3163
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2540,
+        "current3": 3099,
+        "top1": 1575,
+        "top3": 2160,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6629,
+          "top1": 4010,
+          "top3": 5844,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2540,
+        "current3": 3099,
+        "top1": 1575,
+        "top3": 2160,
+        "discounted": 6,
+        "cv": {
+          "n": 8522,
+          "current": 6629,
+          "top1": 4010,
+          "top3": 5844,
+          "discounted": 4
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2535,
+        "current3": 3097,
+        "top1": 1576,
+        "top3": 2158,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2535,
+        "current3": 3097,
+        "top1": 1576,
+        "top3": 2158,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2535,
+        "current3": 3097,
+        "top1": 1576,
+        "top3": 2157,
+        "discounted": 3163
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1
+        },
+        "n": 3163,
+        "current": 2540,
+        "current3": 3098,
+        "top1": 1568,
+        "top3": 2158,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6625,
+          "top1": 4021,
+          "top3": 5839,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2540,
+        "current3": 3098,
+        "top1": 1568,
+        "top3": 2158,
+        "discounted": 0,
+        "cv": {
+          "n": 8522,
+          "current": 6625,
+          "top1": 4021,
+          "top3": 5839,
+          "discounted": 0
+        }
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0.55,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2539,
+        "current3": 3098,
+        "top1": 1568,
+        "top3": 2158,
+        "discounted": 6
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1534,
+        "top3": 2135,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1534,
+        "top3": 2135,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1531,
+        "top3": 2135,
+        "discounted": 3163
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1528,
+        "top3": 2135,
+        "discounted": 3163
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1527,
+        "top3": 2131,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 0.5,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1527,
+        "top3": 2131,
+        "discounted": 6
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1524,
+        "top3": 2129,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1524,
+        "top3": 2129,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.25
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1524,
+        "top3": 2128,
+        "discounted": 0
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 0.5
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1524,
+        "top3": 2128,
+        "discounted": 6
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 4,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1522,
+        "top3": 2131,
+        "discounted": 3163
+      },
+      {
+        "config": {
+          "appStrength": 1,
+          "local": 12,
+          "width": 8,
+          "power": 0,
+          "confidence": 0,
+          "anchor": 0,
+          "strength": 1,
+          "decay": 1,
+          "coverage": 1
+        },
+        "n": 3163,
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1521,
+        "top3": 2129,
+        "discounted": 3163
+      }
+    ],
+    "modes": {
+      "oracle": {
+        "current": 3163,
+        "current3": 3163,
+        "top1": 1747,
+        "top3": 2011,
+        "macro": 0.5085971939177967
+      },
+      "teacher": {
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1448,
+        "top3": 1728,
+        "macro": 0.41806354767833176
+      },
+      "hard": {
+        "current": 2492,
+        "current3": 3077,
+        "top1": 1473,
+        "top3": 1752,
+        "macro": 0.42335136620946656
+      },
+      "jointOracle": {
+        "current": 3163,
+        "current3": 3163,
+        "top1": 1734,
+        "top3": 2380,
+        "macro": 0.5053400692735961
+      },
+      "jointTeacher": {
+        "current": 2852,
+        "current3": 3137,
+        "top1": 1661,
+        "top3": 2313,
+        "macro": 0.48287123733459963
+      },
+      "joint": {
+        "current": 2587,
+        "current3": 3092,
+        "top1": 1618,
+        "top3": 2162,
+        "macro": 0.4648747404146647
+      }
+    }
+  }
+]

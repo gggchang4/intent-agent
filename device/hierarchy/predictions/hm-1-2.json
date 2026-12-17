@@ -1,0 +1,455 @@
+{
+  "input_hash": "3a68d3e8288aae1983688501aa7ece191d19ff44b737d0ee8d2a40bf4820830a",
+  "predicted_at": "2026-12-16T10:45:33.778Z",
+  "model": "deepseek-flash",
+  "model_ms": 812,
+  "raw": {
+    "schema_version": 1,
+    "session": "41c2ad7f-aa21-40a8-9d34-861b4609398d",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:45:32.962Z",
+    "prediction_status": "ranked",
+    "summary": "用户已进入奥林匹克森林公园景点详情，预测将点击路线查看出行方案。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "view": "map_main:3cda59f889",
+      "page": "景点详情",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 奥林匹克森林公园 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "奥林匹克森林公园 · 奥林匹克森林公园 · 当前页面为景点详情"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看奥林匹克森林公园详情并准备前往",
+      "interaction": "tap",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "place_lookup",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查看奥林匹克森林公园详情并准备前往",
+      "object": {
+        "type": "景点",
+        "name": "奥林匹克森林公园",
+        "id": "obj_1"
+      },
+      "stage": "details",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索并打开奥林匹克森林公园详情，下一步最可能查看路线以规划前往方式",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k380",
+        "label": "路线",
+        "operation": "view_routes",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k374",
+        "label": "导航",
+        "operation": "start_navigation",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k350",
+        "label": "搜周边",
+        "operation": "nearby_search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [
+      {
+        "id": "b2",
+        "state": "candidate",
+        "intent_id": "i1",
+        "via_action_id": "a1",
+        "transition": "new",
+        "resume_task_id": null,
+        "task_type": "route_planning",
+        "goal": "比较路线和出行方式",
+        "object_id": "obj_1",
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "foreground_change": "stay",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "rank": 1
+      }
+    ]
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "41c2ad7f-aa21-40a8-9d34-861b4609398d",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:45:32.962Z",
+    "prediction_status": "ranked",
+    "summary": "用户已进入奥林匹克森林公园景点详情，预测将点击路线查看出行方案。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:3cda59f889",
+      "page": "景点详情",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 奥林匹克森林公园 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "奥林匹克森林公园 · 奥林匹克森林公园 · 当前页面为景点详情"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看奥林匹克森林公园详情并准备前往",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "reviewing_details",
+        "label": "查看详情"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "place_lookup",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查看奥林匹克森林公园详情并准备前往",
+      "object": {
+        "type": "景点",
+        "name": "奥林匹克森林公园",
+        "id": "obj_1"
+      },
+      "stage": "details",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索并打开奥林匹克森林公园详情，下一步最可能查看路线以规划前往方式",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k380",
+        "label": "路线",
+        "operation": "view_routes",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k374",
+        "label": "导航",
+        "operation": "start_navigation",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k350",
+        "label": "搜周边",
+        "operation": "nearby_search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [
+      {
+        "id": "b2",
+        "state": "candidate",
+        "intent_id": "i1",
+        "via_action_id": "a1",
+        "transition": "new",
+        "resume_task_id": null,
+        "task_type": "route_planning",
+        "goal": "比较路线和出行方式",
+        "object_id": "obj_1",
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "foreground_change": "stay",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "rank": 1
+      }
+    ],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": "model"
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "41c2ad7f-aa21-40a8-9d34-861b4609398d",
+    "through_seq": 2,
+    "revision": 0,
+    "as_of": "2026-12-16T10:45:32.962Z",
+    "prediction_status": "ranked",
+    "summary": "用户已进入奥林匹克森林公园景点详情，预测将点击路线查看出行方案。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:3cda59f889",
+      "page": "景点详情",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 奥林匹克森林公园 · 当前页面为搜索建议"
+        },
+        {
+          "seq": 2,
+          "app_id": "com.amap.hmapp",
+          "kind": "tap",
+          "fact": "奥林匹克森林公园 · 奥林匹克森林公园 · 当前页面为景点详情"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查看奥林匹克森林公园详情并准备前往",
+      "interaction": "tap",
+      "unresolved": [],
+      "phase": {
+        "type": "reviewing_details",
+        "label": "查看详情"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "place_lookup",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查看奥林匹克森林公园详情并准备前往",
+      "object": {
+        "type": "景点",
+        "name": "奥林匹克森林公园",
+        "id": "obj_1"
+      },
+      "stage": "details",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1,
+        2
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户搜索并打开奥林匹克森林公园详情，下一步最可能查看路线以规划前往方式",
+        "object_id": "obj_1",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": "route_options_shown",
+        "rank": 1,
+        "intent_type": "check_route"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k380",
+        "label": "路线",
+        "operation": "view_routes",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "plan_route"
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k374",
+        "label": "导航",
+        "operation": "start_navigation",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "other"
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k350",
+        "label": "搜周边",
+        "operation": "nearby_search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3,
+        "behavior_type": "search"
+      }
+    ],
+    "next_tasks": [
+      {
+        "id": "b2",
+        "state": "candidate",
+        "intent_id": "i1",
+        "via_action_id": "a1",
+        "transition": "new",
+        "resume_task_id": null,
+        "task_type": "route_planning",
+        "goal": "比较路线和出行方式",
+        "object_id": "obj_1",
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "foreground_change": "stay",
+        "evidence": [
+          1,
+          2
+        ],
+        "memory_refs": [],
+        "rank": 1
+      }
+    ],
+    "conditional_tasks": [],
+    "basis": {
+      "action": "model",
+      "transition": "model"
+    },
+    "next_behavior": {
+      "type": "plan_route",
+      "basis": "model",
+      "specificity": "ranked",
+      "label": "查看路线",
+      "action_ids": [
+        "a1"
+      ]
+    }
+  }
+}

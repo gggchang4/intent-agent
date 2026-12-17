@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Agent 1 · 意图识别工作台</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+    <symbol id="i-prev" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+    <symbol id="i-reload" viewBox="0 0 24 24"><path d="M21 10a9 9 0 1 0-2 8m2-14v6h-6"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L21 7l-4-4zm10-10 4 4"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5 19 19M5 19 19 5"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><path d="M15 8V3H3v12h5M8 8h13v13H8z"/></symbol>
+    <symbol id="i-run" viewBox="0 0 24 24"><path d="m6 4 14 8-14 8z"/></symbol>
+  </svg>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><rect x="0" y="0" width="40" height="40" rx="11" fill="#2358D9"/><path d="M7 29 18 9h5L12 29z" fill="white"/><path d="M21 20l3-5 9 14h-6z" fill="#BCE7FF"/><circle cx="19.5" cy="27" r="2.6" fill="#fff"/></svg>
+        <strong>Agent 1</strong><h1>意图识别工作台</h1>
+      </div>
+      <div class="model"><a href="/joint" id="jointLink" target="_blank" rel="noopener" hidden>联合推理 ↗</a><a href="/evaluation" id="evaluationLink" target="_blank" rel="noopener" hidden>公开评测 ↗</a><a href="/hierarchy" id="hierarchyLink" target="_blank" rel="noopener" hidden>分层预测 ↗</a><a href="/feedback" id="feedbackLink" target="_blank" rel="noopener" hidden>记忆实验 ↗</a><span id="model"></span><button class="square" id="refresh" title="重新读取本地报告" aria-label="重新读取本地报告"><svg><use href="#i-reload"/></svg></button></div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="message" role="status">正在读取本地报告…</div>
+    <section id="dashboard" hidden>
+      <div class="section-head"><h2>预测评测</h2>
+        <div class="sets" role="group" aria-label="选择测试集">
+          <button data-set="usb" aria-pressed="true">真机回放</button>
+          <button data-set="live" aria-pressed="false">新增实测</button>
+          <button data-set="report" aria-pressed="false">合成测试</button>
+          <button data-set="holdout" aria-pressed="false">留出验证</button>
+          <button data-set="first" aria-pressed="false">初版对照</button>
+        </div>
+        <span id="reportInfo"></span></div>
+      <div id="metrics"></div>
+      <div id="secondary"></div>
+      <div class="workspace">
+        <aside class="panel">
+          <div class="aside-head"><h2>测试场景</h2><span id="caseCount"></span></div>
+          <div id="caseList"></div>
+          <select id="mobileList" aria-label="切换场景"></select>
+        </aside>
+        <article class="panel">
+          <div class="case-head">
+            <div class="case-title"><span id="position"></span><h2 id="title"></h2></div>
+            <div class="toolbar">
+              <button id="edit"><svg><use href="#i-edit"/></svg>编辑输入</button>
+              <button id="prev" class="square" title="上一场景（←）" aria-label="上一场景"><svg><use href="#i-prev"/></svg></button>
+              <button id="next" class="square" title="下一场景（→）" aria-label="下一场景"><svg><use href="#i-next"/></svg></button>
+            </div>
+          </div>
+          <div id="customBar" hidden><span>自定义预测 · 未计入原报告</span><button id="reset">恢复原案例</button></div>
+          <div class="tabs">
+            <button class="view is-active" data-target="results" aria-pressed="true">预测结果</button>
+            <button class="view" data-target="inputJson" aria-pressed="false">输入 JSON</button>
+            <button class="view" data-target="outputJson" aria-pressed="false">输出 JSON</button>
+            <span id="timing"></span>
+          </div>
+          <section id="results">
+            <p id="summary"></p>
+            <div class="columns">
+              <div class="trace">
+                <h3>交互轨迹</h3><ol id="events"></ol>
+                <h3>当前控件</h3><div id="controls"></div>
+              </div>
+              <section class="predictions">
+                <h3>首选预测</h3>
+                <table><thead><tr><th>判断项</th><th>模型结果</th><th id="goldHead">预期</th></tr></thead><tbody id="rows"></tbody></table>
+              </section>
+            </div>
+            <section id="evidencePanel"><h3>预测依据</h3><ul id="evidence"></ul></section>
+          </section>
+          <section class="json-panel" id="jsonPanel" hidden>
+            <div class="json-tools"><span id="jsonHint"></span><button id="copy"><svg><use href="#i-copy"/></svg><span id="copyLabel">复制 JSON</span></button></div>
+            <pre id="json" tabindex="0"></pre>
+          </section>
+        </article>
+      </div>
+      <footer>主测试用于调试。留出验证使用另外的合成案例，初版对照保留优化前的原始结果。下一操作与下一任务只统计有对应预期的场景，空答单独计分。按时命中要求首选操作正确，且响应耗时小于模拟操作间隔。</footer>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <div class="editor-head"><h2 id="editorTitle">编辑输入轨迹</h2><button id="close" class="square" aria-label="关闭编辑器"><svg><use href="#i-close"/></svg></button></div>
+    <p>编辑轨迹后，当前版本会把语义信息与匹配的记忆发送给 DeepSeek。请只使用模拟数据。</p>
+    <textarea id="raw" spellcheck="false" aria-label="输入轨迹 JSON 数组"></textarea>
+    <p id="editError" role="alert" hidden></p>
+    <div class="editor-controls"><button id="restore">还原案例输入</button><button id="run"><svg><use href="#i-run"/></svg><span id="runText">运行预测</span></button></div>
+  </dialog>
+</body>
+</html>

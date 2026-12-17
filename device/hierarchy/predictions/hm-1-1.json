@@ -1,0 +1,408 @@
+{
+  "input_hash": "1eeffc4ec81e99adcc937f09a0cf17b8eae83d80f2d952f09e3e229a092f45ae",
+  "predicted_at": "2026-12-16T10:45:29.479Z",
+  "model": "deepseek-flash",
+  "model_ms": 1434,
+  "raw": {
+    "schema_version": 1,
+    "session": "41c2ad7f-aa21-40a8-9d34-861b4609398d",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:45:28.039Z",
+    "prediction_status": "ranked",
+    "summary": "用户在搜索建议页输入奥林匹克森林公园，预测点击该地点条目查看信息。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "view": "map_main:73b1e06642",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 奥林匹克森林公园 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查找奥林匹克森林公园并查看其地点信息",
+      "interaction": "edit",
+      "unresolved": []
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "place_lookup",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查找奥林匹克森林公园并查看其地点信息",
+      "object": {
+        "type": "地点",
+        "name": "奥林匹克森林公园",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户刚输入地点名，当前搜索建议中已出现该地点，最可能点击地点条目查看详情。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k86",
+        "label": "奥林匹克森林公园",
+        "operation": "open_place",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k60",
+        "label": "搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k112",
+        "label": "路线",
+        "operation": "view_routes",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": []
+  },
+  "before": {
+    "schema_version": 1,
+    "session": "41c2ad7f-aa21-40a8-9d34-861b4609398d",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:45:28.039Z",
+    "prediction_status": "ranked",
+    "summary": "用户在搜索建议页输入奥林匹克森林公园，预测点击该地点条目查看信息。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:73b1e06642",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 奥林匹克森林公园 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查找奥林匹克森林公园并查看其地点信息",
+      "interaction": "edit",
+      "unresolved": [],
+      "phase": {
+        "type": "search_suggestions",
+        "label": "搜索建议"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "place_lookup",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查找奥林匹克森林公园并查看其地点信息",
+      "object": {
+        "type": "地点",
+        "name": "奥林匹克森林公园",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户刚输入地点名，当前搜索建议中已出现该地点，最可能点击地点条目查看详情。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k86",
+        "label": "奥林匹克森林公园",
+        "operation": "open_place",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k60",
+        "label": "搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k112",
+        "label": "路线",
+        "operation": "view_routes",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [
+      {
+        "id": "b1",
+        "state": "candidate",
+        "intent_id": null,
+        "via_action_id": "a3",
+        "transition": "new",
+        "resume_task_id": null,
+        "task_type": "route_planning",
+        "goal": "比较路线和出行方式",
+        "object_id": "obj_1",
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "foreground_change": "stay",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "rank": 1
+      }
+    ],
+    "basis": {
+      "action": "model",
+      "transition": null
+    }
+  },
+  "after": {
+    "schema_version": 1,
+    "session": "41c2ad7f-aa21-40a8-9d34-861b4609398d",
+    "through_seq": 1,
+    "revision": 0,
+    "as_of": "2026-12-16T10:45:28.039Z",
+    "prediction_status": "ranked",
+    "summary": "用户在搜索建议页输入奥林匹克森林公园，预测点击该地点条目查看信息。",
+    "observed": {
+      "foreground_app_id": "com.amap.hmapp",
+      "location_type": null,
+      "ongoing": null,
+      "user_ref": "simulated-phone-habits-01",
+      "view": "map_main:73b1e06642",
+      "page": "搜索建议",
+      "events": [
+        {
+          "seq": 1,
+          "app_id": "com.amap.hmapp",
+          "kind": "edit",
+          "fact": "查找地点 · 奥林匹克森林公园 · 当前页面为搜索建议"
+        }
+      ]
+    },
+    "scene": {
+      "macro_scene": null,
+      "micro_scene": "查找奥林匹克森林公园并查看其地点信息",
+      "interaction": "edit",
+      "unresolved": [],
+      "phase": {
+        "type": "search_suggestions",
+        "label": "搜索建议"
+      }
+    },
+    "current_task": {
+      "id": "t1",
+      "task_type": "place_lookup",
+      "app_id": "com.amap.hmapp",
+      "app": "高德地图",
+      "goal": "查找奥林匹克森林公园并查看其地点信息",
+      "object": {
+        "type": "地点",
+        "name": "奥林匹克森林公园",
+        "id": "obj_1"
+      },
+      "stage": "results",
+      "status": "active",
+      "source_task_id": null,
+      "evidence": [
+        1
+      ]
+    },
+    "suspended_tasks": [],
+    "memory_version": null,
+    "memory_evidence": [],
+    "user_intents": [
+      {
+        "id": "i1",
+        "goal": "用户刚输入地点名，当前搜索建议中已出现该地点，最可能点击地点条目查看详情。",
+        "object_id": "obj_1",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "unconfirmed": "用户尚未确认最终目的",
+        "success_event": null,
+        "rank": 1,
+        "intent_type": "other"
+      }
+    ],
+    "next_actions": [
+      {
+        "id": "a1",
+        "type": "tap",
+        "target_id": "k86",
+        "label": "奥林匹克森林公园",
+        "operation": "open_place",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [
+          "i1"
+        ],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 1,
+        "behavior_type": "browse"
+      },
+      {
+        "id": "a2",
+        "type": "tap",
+        "target_id": "k60",
+        "label": "搜索",
+        "operation": "search",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 2,
+        "behavior_type": "search"
+      },
+      {
+        "id": "a3",
+        "type": "tap",
+        "target_id": "k112",
+        "label": "路线",
+        "operation": "view_routes",
+        "object_id": "obj_1",
+        "expected_foreground_app_id": null,
+        "intent_ids": [],
+        "expected_result": null,
+        "memory_refs": [],
+        "rank": 3,
+        "behavior_type": "plan_route"
+      }
+    ],
+    "next_tasks": [],
+    "conditional_tasks": [
+      {
+        "id": "b1",
+        "state": "candidate",
+        "intent_id": null,
+        "via_action_id": "a3",
+        "transition": "new",
+        "resume_task_id": null,
+        "task_type": "route_planning",
+        "goal": "比较路线和出行方式",
+        "object_id": "obj_1",
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "foreground_change": "stay",
+        "evidence": [
+          1
+        ],
+        "memory_refs": [],
+        "rank": 1
+      }
+    ],
+    "basis": {
+      "action": "model",
+      "transition": null
+    },
+    "next_behavior": {
+      "type": "browse",
+      "basis": "model",
+      "specificity": "ranked",
+      "label": "浏览详情",
+      "action_ids": [
+        "a1"
+      ]
+    }
+  }
+}

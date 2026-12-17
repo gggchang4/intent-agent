@@ -1,0 +1,322 @@
+{
+  "planned": 16,
+  "records": 16,
+  "initial": 14,
+  "final": 30,
+  "unverified": 0,
+  "tested": 16,
+  "base": {
+    "top1": 3,
+    "top3": 6,
+    "task": 16,
+    "intent": 16
+  },
+  "personal": {
+    "top1": 6,
+    "top3": 8,
+    "task": 16,
+    "intent": 16
+  },
+  "adaptive": {
+    "top1": 11,
+    "top3": 15,
+    "task": 16,
+    "intent": 16
+  },
+  "adaptive_empty": {
+    "top1": 5,
+    "top3": 8,
+    "task": 16,
+    "intent": 16
+  },
+  "adaptive_frozen": {
+    "top1": 7,
+    "top3": 16,
+    "task": 16,
+    "intent": 16
+  },
+  "frequency": {
+    "n": 16,
+    "top1": 6,
+    "same_as_adaptive": 8,
+    "abstained": 0
+  },
+  "improved": 5,
+  "regressed": 0,
+  "controls": {
+    "f-video-1": {
+      "adaptive_empty": {
+        "rank": null,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": true,
+        "abstained": false,
+        "same": true
+      }
+    },
+    "f-video-2": {
+      "adaptive_empty": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": false,
+        "abstained": false,
+        "same": false
+      }
+    },
+    "f-video-3": {
+      "adaptive_empty": {
+        "rank": null,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": true,
+        "abstained": false,
+        "same": true
+      }
+    },
+    "f-video-4": {
+      "adaptive_empty": {
+        "rank": null,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 3,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": false,
+        "abstained": false,
+        "same": true
+      }
+    },
+    "f-video-5": {
+      "adaptive_empty": {
+        "rank": null,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 3,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": false,
+        "abstained": false,
+        "same": false
+      }
+    },
+    "f-video-6": {
+      "adaptive_empty": {
+        "rank": null,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 3,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": false,
+        "abstained": false,
+        "same": false
+      }
+    },
+    "f-video-7": {
+      "adaptive_empty": {
+        "rank": null,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 3,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": false,
+        "abstained": false,
+        "same": false
+      }
+    },
+    "f-video-8": {
+      "adaptive_empty": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": true,
+        "abstained": false,
+        "same": true
+      }
+    },
+    "f-map-1": {
+      "adaptive_empty": {
+        "rank": null,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": true,
+        "abstained": false,
+        "same": true
+      }
+    },
+    "f-map-2": {
+      "adaptive_empty": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 2,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": false,
+        "abstained": false,
+        "same": true
+      }
+    },
+    "f-map-3": {
+      "adaptive_empty": {
+        "rank": 3,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": true,
+        "abstained": false,
+        "same": true
+      }
+    },
+    "f-map-4": {
+      "adaptive_empty": {
+        "rank": 3,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 3,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": false,
+        "abstained": false,
+        "same": true
+      }
+    },
+    "f-map-5": {
+      "adaptive_empty": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 2,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": false,
+        "abstained": false,
+        "same": false
+      }
+    },
+    "f-map-6": {
+      "adaptive_empty": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 2,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": false,
+        "abstained": false,
+        "same": false
+      }
+    },
+    "f-map-7": {
+      "adaptive_empty": {
+        "rank": 2,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 3,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": false,
+        "abstained": false,
+        "same": false
+      }
+    },
+    "f-map-8": {
+      "adaptive_empty": {
+        "rank": null,
+        "task": true,
+        "intent": true
+      },
+      "adaptive_frozen": {
+        "rank": 1,
+        "task": true,
+        "intent": true
+      },
+      "frequency": {
+        "top1": true,
+        "abstained": false,
+        "same": false
+      }
+    }
+  },
+  "matched_receipts": 16,
+  "saved_before_tap": 16
+}

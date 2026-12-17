@@ -1,0 +1,1837 @@
+[
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "24bc6fc37e",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 392,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "TextInput",
+              "bounds": [
+                193,
+                175,
+                1222,
+                287
+              ]
+            },
+            {
+              "ref": "k79",
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                151,
+                508,
+                419,
+                578
+              ]
+            },
+            {
+              "text": "路线",
+              "role": "Text",
+              "bounds": [
+                1164,
+                584,
+                1235,
+                633
+              ]
+            },
+            {
+              "text": "路线",
+              "role": "Text",
+              "bounds": [
+                1164,
+                1186,
+                1235,
+                1235
+              ]
+            },
+            {
+              "text": "路线",
+              "role": "Text",
+              "bounds": [
+                1164,
+                1396,
+                1235,
+                1445
+              ]
+            },
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                174,
+                1801,
+                1138,
+                1893
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797411978.5431583,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k79"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797411978.9520714,
+      "data": {
+        "receipt": {
+          "id": "b0ffd16283f946f6853a9fd979028942",
+          "observation_id": "24bc6fc37e",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797411982.4071805,
+      "data": {
+        "observation": {
+          "id": "f1d0c1e6fc",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 761,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                154,
+                137,
+                1155,
+                304
+              ]
+            },
+            {
+              "text": "门票",
+              "role": "Text",
+              "bounds": [
+                59,
+                2154,
+                206,
+                2207
+              ]
+            },
+            {
+              "text": "门票",
+              "role": "Text",
+              "bounds": [
+                59,
+                349,
+                206,
+                402
+              ]
+            },
+            {
+              "text": "分享",
+              "role": "Text",
+              "bounds": [
+                513,
+                2591,
+                593,
+                2637
+              ]
+            },
+            {
+              "text": "路线",
+              "role": "Text",
+              "bounds": [
+                1044,
+                2540,
+                1160,
+                2610
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "7742983c04",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 780,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                154,
+                137,
+                1155,
+                304
+              ]
+            },
+            {
+              "text": "门票",
+              "role": "Text",
+              "bounds": [
+                59,
+                2154,
+                206,
+                2207
+              ]
+            },
+            {
+              "text": "门票",
+              "role": "Text",
+              "bounds": [
+                59,
+                349,
+                206,
+                402
+              ]
+            },
+            {
+              "text": "分享",
+              "role": "Text",
+              "bounds": [
+                399,
+                2591,
+                479,
+                2637
+              ]
+            },
+            {
+              "ref": "k707",
+              "text": "路线",
+              "role": "Text",
+              "bounds": [
+                1044,
+                2540,
+                1160,
+                2610
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797412013.6714463,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k707"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797412014.0367157,
+      "data": {
+        "receipt": {
+          "id": "7e362f132fa449a3862a75056082e16f",
+          "observation_id": "7742983c04",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797412016.6995077,
+      "data": {
+        "observation": {
+          "id": "d12286e8aa",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 333,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                238,
+                266,
+                994,
+                374
+              ]
+            },
+            {
+              "text": "驾车",
+              "role": "Text",
+              "bounds": [
+                172,
+                416,
+                274,
+                486
+              ]
+            },
+            {
+              "text": "公共交通",
+              "role": "Text",
+              "bounds": [
+                1069,
+                416,
+                1271,
+                486
+              ]
+            },
+            {
+              "text": "开始导航",
+              "role": "Text",
+              "bounds": [
+                893,
+                2560,
+                1123,
+                2627
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "fc92a66871",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 450,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                238,
+                266,
+                994,
+                374
+              ]
+            },
+            {
+              "text": "驾车",
+              "role": "Text",
+              "bounds": [
+                172,
+                416,
+                274,
+                486
+              ]
+            },
+            {
+              "ref": "k140",
+              "text": "公共交通",
+              "role": "Text",
+              "bounds": [
+                1069,
+                416,
+                1271,
+                486
+              ]
+            },
+            {
+              "text": "开始导航",
+              "role": "Text",
+              "bounds": [
+                893,
+                2560,
+                1123,
+                2627
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797412051.5737708,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k140"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797412052.0009577,
+      "data": {
+        "receipt": {
+          "id": "598020aab9f74bd6b6e0ffc20fb08bc1",
+          "observation_id": "fc92a66871",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797412054.7490153,
+      "data": {
+        "observation": {
+          "id": "ce355b9b07",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 533,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                238,
+                266,
+                994,
+                374
+              ]
+            },
+            {
+              "text": "公共交通",
+              "role": "Text",
+              "bounds": [
+                593,
+                416,
+                795,
+                486
+              ]
+            },
+            {
+              "text": "火车",
+              "role": "Text",
+              "bounds": [
+                979,
+                416,
+                1081,
+                486
+              ]
+            },
+            {
+              "text": "现在出发",
+              "role": "Text",
+              "bounds": [
+                125,
+                600,
+                312,
+                653
+              ]
+            },
+            {
+              "text": "高德推荐",
+              "role": "Text",
+              "bounds": [
+                815,
+                600,
+                1002,
+                653
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                348,
+                919,
+                434,
+                968
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                348,
+                1227,
+                434,
+                1276
+              ]
+            },
+            {
+              "text": "火车",
+              "role": "Text",
+              "bounds": [
+                179,
+                1550,
+                300,
+                1620
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                394,
+                1829,
+                480,
+                1878
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                348,
+                2137,
+                434,
+                2186
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                394,
+                2438,
+                480,
+                2487
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "c60301349f",
+          "focused_bundles": [
+            "yylx.danmaku.bili"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 186,
+          "elements": [
+            {
+              "text": "故宫纪录片",
+              "role": "TextInput",
+              "bounds": [
+                254,
+                144,
+                985,
+                284
+              ]
+            },
+            {
+              "ref": "k18",
+              "text": "搜索",
+              "role": "Text",
+              "bounds": [
+                1092,
+                180,
+                1316,
+                246
+              ]
+            },
+            {
+              "text": "故宫纪录片",
+              "role": "Text",
+              "bounds": [
+                42,
+                291,
+                253,
+                431
+              ]
+            },
+            {
+              "text": "故宫纪录片",
+              "role": "Text",
+              "bounds": [
+                174,
+                1801,
+                1138,
+                1893
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797412127.0903804,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k18"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797412127.5423765,
+      "data": {
+        "receipt": {
+          "id": "be8f94d8acc14dca953b228b036e56f8",
+          "observation_id": "c60301349f",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797412130.4419515,
+      "data": {
+        "observation": {
+          "id": "75c4dc11ce",
+          "focused_bundles": [
+            "yylx.danmaku.bili"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 244,
+          "elements": [
+            {
+              "text": "故宫纪录片",
+              "role": "Text",
+              "bounds": [
+                254,
+                187,
+                985,
+                240
+              ]
+            },
+            {
+              "text": "综合",
+              "role": "Text",
+              "bounds": [
+                49,
+                290,
+                148,
+                413
+              ]
+            },
+            {
+              "text": "影视",
+              "role": "Text",
+              "bounds": [
+                865,
+                290,
+                964,
+                413
+              ]
+            },
+            {
+              "text": "央视大型纪录片《故宫》The Palace Mus",
+              "role": "Text",
+              "bounds": [
+                672,
+                612,
+                1212,
+                752
+              ]
+            },
+            {
+              "text": "播放多",
+              "role": "Text",
+              "bounds": [
+                502,
+                430,
+                639,
+                569
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "a516127293",
+          "focused_bundles": [
+            "yylx.danmaku.bili"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 244,
+          "elements": [
+            {
+              "text": "故宫纪录片",
+              "role": "Text",
+              "bounds": [
+                254,
+                187,
+                985,
+                240
+              ]
+            },
+            {
+              "text": "综合",
+              "role": "Text",
+              "bounds": [
+                49,
+                290,
+                148,
+                413
+              ]
+            },
+            {
+              "text": "影视",
+              "role": "Text",
+              "bounds": [
+                865,
+                290,
+                964,
+                413
+              ]
+            },
+            {
+              "text": "央视大型纪录片《故宫》The Palace Mus",
+              "role": "Text",
+              "bounds": [
+                672,
+                612,
+                1212,
+                752
+              ]
+            },
+            {
+              "ref": "k192",
+              "text": "播放多",
+              "role": "Text",
+              "bounds": [
+                502,
+                430,
+                639,
+                569
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797412176.2697074,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k192"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797412176.7320788,
+      "data": {
+        "receipt": {
+          "id": "66ad6e51a83f4cebae4014ee179c4220",
+          "observation_id": "a516127293",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797412179.3408008,
+      "data": {
+        "observation": {
+          "id": "2c4fe5b5de",
+          "focused_bundles": [
+            "yylx.danmaku.bili"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 243,
+          "elements": [
+            {
+              "text": "故宫纪录片",
+              "role": "Text",
+              "bounds": [
+                254,
+                187,
+                985,
+                240
+              ]
+            },
+            {
+              "text": "综合",
+              "role": "Text",
+              "bounds": [
+                49,
+                290,
+                148,
+                413
+              ]
+            },
+            {
+              "text": "影视",
+              "role": "Text",
+              "bounds": [
+                865,
+                290,
+                964,
+                413
+              ]
+            },
+            {
+              "text": "多年后溥仪买票回故宫，面对导游和专家讲解，溥仪生气",
+              "role": "Text",
+              "bounds": [
+                672,
+                612,
+                1261,
+                752
+              ]
+            },
+            {
+              "text": "播放多",
+              "role": "Text",
+              "bounds": [
+                502,
+                430,
+                639,
+                569
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "c65129988d",
+          "focused_bundles": [
+            "yylx.danmaku.bili"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 243,
+          "elements": [
+            {
+              "text": "故宫纪录片",
+              "role": "Text",
+              "bounds": [
+                254,
+                187,
+                985,
+                240
+              ]
+            },
+            {
+              "text": "综合",
+              "role": "Text",
+              "bounds": [
+                49,
+                290,
+                148,
+                413
+              ]
+            },
+            {
+              "text": "影视",
+              "role": "Text",
+              "bounds": [
+                865,
+                290,
+                964,
+                413
+              ]
+            },
+            {
+              "ref": "k58",
+              "text": "多年后溥仪买票回故宫，面对导游和专家讲解，溥仪生气",
+              "role": "Text",
+              "bounds": [
+                672,
+                612,
+                1261,
+                752
+              ]
+            },
+            {
+              "text": "播放多",
+              "role": "Text",
+              "bounds": [
+                502,
+                430,
+                639,
+                569
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797412182.5987606,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k58"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797412183.0548117,
+      "data": {
+        "receipt": {
+          "id": "ce77be26282546258c59671fa00e4587",
+          "observation_id": "c65129988d",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797412185.5262153,
+      "data": {
+        "observation": {
+          "id": "073ec5d6b8",
+          "focused_bundles": [
+            "yylx.danmaku.bili"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 335,
+          "elements": [
+            {
+              "text": "多年后溥仪买票回故宫，面对导游和专家讲解，溥仪生气"
+            },
+            {
+              "text": "简介",
+              "role": "Text",
+              "bounds": [
+                84,
+                1201,
+                196,
+                1267
+              ]
+            },
+            {
+              "text": "评论",
+              "role": "Text",
+              "bounds": [
+                280,
+                1201,
+                392,
+                1267
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "c1928c81ab",
+          "focused_bundles": [
+            "com.huawei.hmos.clock"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 166,
+          "elements": [
+            {
+              "node_id": "alarmWatch"
+            },
+            {
+              "ref": "k106",
+              "text": "世界时钟",
+              "role": "Column",
+              "bounds": [
+                392,
+                2552,
+                658,
+                2720
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797412407.6935987,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k106"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797412408.0727782,
+      "data": {
+        "receipt": {
+          "id": "a9e99f1488e24895b53c36ac4027dca7",
+          "observation_id": "c1928c81ab",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797412409.9792824,
+      "data": {
+        "observation": {
+          "id": "e4bf8e0326",
+          "focused_bundles": [
+            "com.huawei.hmos.clock"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 172,
+          "elements": [
+            {
+              "node_id": "worldWatch"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "cc9e071b34",
+          "focused_bundles": [
+            "com.huawei.hmos.clock"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 172,
+          "elements": [
+            {
+              "node_id": "worldWatch"
+            },
+            {
+              "ref": "k115",
+              "text": "秒表",
+              "role": "Column",
+              "bounds": [
+                658,
+                2552,
+                924,
+                2720
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797412412.437098,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k115"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797412412.833844,
+      "data": {
+        "receipt": {
+          "id": "281c0ff7297049888a849c0a069cafd3",
+          "observation_id": "cc9e071b34",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797412414.716676,
+      "data": {
+        "observation": {
+          "id": "394036e472",
+          "focused_bundles": [
+            "com.huawei.hmos.clock"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 103,
+          "elements": [
+            {
+              "node_id": "id_stopwatch"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "4cc4a16bf9",
+          "focused_bundles": [
+            "com.huawei.hmos.clock"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 103,
+          "elements": [
+            {
+              "node_id": "id_stopwatch"
+            },
+            {
+              "ref": "k50",
+              "text": "计时器",
+              "role": "Column",
+              "bounds": [
+                924,
+                2552,
+                1190,
+                2720
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797412416.9176333,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k50"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797412417.2955859,
+      "data": {
+        "receipt": {
+          "id": "55446c888a794ac289ac9dff1842c671",
+          "observation_id": "4cc4a16bf9",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797412419.2121632,
+      "data": {
+        "observation": {
+          "id": "d81e51b6fd",
+          "focused_bundles": [
+            "com.huawei.hmos.clock"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 251,
+          "elements": [
+            {
+              "node_id": "id_timer"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "38914775d1",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 388,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "TextInput",
+              "bounds": [
+                193,
+                175,
+                1222,
+                287
+              ]
+            },
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                151,
+                617,
+                419,
+                687
+              ]
+            },
+            {
+              "ref": "k116",
+              "text": "路线",
+              "role": "Text",
+              "bounds": [
+                1164,
+                693,
+                1235,
+                742
+              ]
+            },
+            {
+              "text": "路线",
+              "role": "Text",
+              "bounds": [
+                1164,
+                1295,
+                1235,
+                1344
+              ]
+            },
+            {
+              "text": "路线",
+              "role": "Text",
+              "bounds": [
+                1164,
+                1505,
+                1235,
+                1554
+              ]
+            },
+            {
+              "text": "故宫纪录片",
+              "role": "Text",
+              "bounds": [
+                174,
+                1801,
+                1138,
+                1893
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797412541.8848617,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k116"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797412542.2973633,
+      "data": {
+        "receipt": {
+          "id": "9aa5d85cbfab4d79a1f4422868e86ee4",
+          "observation_id": "38914775d1",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797412545.1839094,
+      "data": {
+        "observation": {
+          "id": "5ba2e2f08e",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 529,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                238,
+                266,
+                994,
+                374
+              ]
+            },
+            {
+              "text": "公共交通",
+              "role": "Text",
+              "bounds": [
+                592,
+                416,
+                794,
+                486
+              ]
+            },
+            {
+              "text": "火车",
+              "role": "Text",
+              "bounds": [
+                979,
+                416,
+                1081,
+                486
+              ]
+            },
+            {
+              "text": "现在出发",
+              "role": "Text",
+              "bounds": [
+                125,
+                600,
+                312,
+                653
+              ]
+            },
+            {
+              "text": "高德推荐",
+              "role": "Text",
+              "bounds": [
+                815,
+                600,
+                1002,
+                653
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                348,
+                919,
+                434,
+                968
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                348,
+                1227,
+                434,
+                1276
+              ]
+            },
+            {
+              "text": "火车",
+              "role": "Text",
+              "bounds": [
+                179,
+                1550,
+                300,
+                1620
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                394,
+                1829,
+                480,
+                1878
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                348,
+                2137,
+                434,
+                2186
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                394,
+                2438,
+                480,
+                2487
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "ee41deba72",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 529,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                238,
+                266,
+                994,
+                374
+              ]
+            },
+            {
+              "text": "公共交通",
+              "role": "Text",
+              "bounds": [
+                592,
+                416,
+                794,
+                486
+              ]
+            },
+            {
+              "ref": "k87",
+              "text": "火车",
+              "role": "Text",
+              "bounds": [
+                979,
+                416,
+                1081,
+                486
+              ]
+            },
+            {
+              "text": "现在出发",
+              "role": "Text",
+              "bounds": [
+                125,
+                600,
+                312,
+                653
+              ]
+            },
+            {
+              "text": "高德推荐",
+              "role": "Text",
+              "bounds": [
+                815,
+                600,
+                1002,
+                653
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                348,
+                919,
+                434,
+                968
+              ]
+            },
+            {
+              "text": "1小时41分"
+            },
+            {
+              "text": "1小时55分"
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                348,
+                1227,
+                434,
+                1276
+              ]
+            },
+            {
+              "text": "1小时43分"
+            },
+            {
+              "text": "火车",
+              "role": "Text",
+              "bounds": [
+                179,
+                1550,
+                300,
+                1620
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                394,
+                1829,
+                480,
+                1878
+              ]
+            },
+            {
+              "text": "5小时25分"
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                348,
+                2137,
+                434,
+                2186
+              ]
+            },
+            {
+              "text": "公交",
+              "role": "Text",
+              "bounds": [
+                394,
+                2438,
+                480,
+                2487
+              ]
+            },
+            {
+              "text": "4小时52分"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797412591.6707318,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k87"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797412592.065101,
+      "data": {
+        "receipt": {
+          "id": "574c0f2cd8a543e5b4f9b2980a8c5eb4",
+          "observation_id": "ee41deba72",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797412595.019587,
+      "data": {
+        "observation": {
+          "id": "e79c3fc872",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 652,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                217,
+                319,
+                924,
+                429
+              ]
+            },
+            {
+              "text": "火车",
+              "role": "Text",
+              "bounds": [
+                167,
+                479,
+                266,
+                536
+              ]
+            },
+            {
+              "text": "4时12分"
+            },
+            {
+              "text": "5时21分"
+            },
+            {
+              "text": "4时5分"
+            },
+            {
+              "text": "耗时最短",
+              "role": "Text",
+              "bounds": [
+                731,
+                2649,
+                932,
+                2707
+              ]
+            },
+            {
+              "text": "价格最低",
+              "role": "Text",
+              "bounds": [
+                1060,
+                2649,
+                1261,
+                2707
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ],
+  [
+    {
+      "kind": "observation",
+      "data": {
+        "observation": {
+          "id": "7974d252ae",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 619,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                217,
+                319,
+                924,
+                429
+              ]
+            },
+            {
+              "text": "火车",
+              "role": "Text",
+              "bounds": [
+                167,
+                479,
+                266,
+                536
+              ]
+            },
+            {
+              "text": "4时12分"
+            },
+            {
+              "text": "5时21分"
+            },
+            {
+              "text": "4时5分"
+            },
+            {
+              "ref": "k476",
+              "text": "耗时最短",
+              "role": "Text",
+              "bounds": [
+                731,
+                2649,
+                932,
+                2707
+              ]
+            },
+            {
+              "text": "价格最低",
+              "role": "Text",
+              "bounds": [
+                1060,
+                2649,
+                1261,
+                2707
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "kind": "action_start",
+      "utc": 1797412647.47698,
+      "data": {
+        "tool": "tap",
+        "arguments": {
+          "target": "k476"
+        }
+      }
+    },
+    {
+      "kind": "action_end",
+      "utc": 1797412647.888036,
+      "data": {
+        "receipt": {
+          "id": "476916c03ce143f98b7d2c2315d4ecac",
+          "observation_id": "7974d252ae",
+          "execution_status": "succeeded"
+        }
+      }
+    },
+    {
+      "kind": "observation",
+      "utc": 1797412650.7886446,
+      "data": {
+        "observation": {
+          "id": "35bbbeeb22",
+          "focused_bundles": [
+            "com.amap.hmapp"
+          ],
+          "viewport": [
+            1316,
+            2832
+          ],
+          "source_node_count": 622,
+          "elements": [
+            {
+              "text": "故宫博物院",
+              "role": "Text",
+              "bounds": [
+                217,
+                319,
+                924,
+                429
+              ]
+            },
+            {
+              "text": "火车",
+              "role": "Text",
+              "bounds": [
+                167,
+                479,
+                266,
+                536
+              ]
+            },
+            {
+              "text": "4时5分"
+            },
+            {
+              "text": "4时5分"
+            },
+            {
+              "text": "4时12分"
+            },
+            {
+              "text": "耗时最短",
+              "role": "Text",
+              "bounds": [
+                731,
+                2649,
+                932,
+                2707
+              ]
+            },
+            {
+              "text": "价格最低",
+              "role": "Text",
+              "bounds": [
+                1060,
+                2649,
+                1261,
+                2707
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+]
