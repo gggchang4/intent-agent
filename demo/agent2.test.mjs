@@ -139,6 +139,27 @@ test('验收在消费时重新检查会话、页面、前台、修订、版本�
   assert.throws(() => toAgent2({frames}),/快照/);
 });
 
+test('应用排序来源与权重类型仅进入传输元数据，既有语义和时限校验不变',()=>{
+  const input=read('../doc/agent1-forecast.example');
+  const packet=forecast(input.frames,input), f=packet.foreground_forecast;
+  const baseline=toAgent2(packet), latest=input.frames.at(-1);
+  assert.ok(!('app_rank_source' in baseline.meta) && !('app_weight_kind' in baseline.meta));
+  for(const [source,kind] of [['model','ordinal'],['fallback','statistical'],['single','statistical']]){
+    Object.assign(f,{rank_source:source,weight_kind:kind,reason:'internal',prior:[{secret:true}]});
+    const projected=toAgent2(packet);
+    assert.deepEqual(projected,{meta:{...baseline.meta,app_rank_source:source,app_weight_kind:kind},
+      semantic:baseline.semantic});
+    assert.deepEqual(readAgent2(projected,latest,gate),baseline.semantic);
+    assert.equal(readAgent2(projected,latest,{...gate,nowMs:100}),null);
+    assert.equal(readAgent2(projected,{...latest,revision:latest.revision+1},gate),null);
+  }
+  for(const [source,kind] of [['internal','ordinal'],['model','private'],[{},'statistical'],
+    ['fallback','ordinal'],['model','statistical'],['none','statistical']]){
+    Object.assign(f,{rank_source:source,weight_kind:kind});
+    assert.deepEqual(toAgent2(packet),baseline);
+  }
+});
+
 test('桌面可作即时动作结果，不能作独立应用预测起点、候选或集合外提名',()=>{
   const {output,frames}=row('group-share');
   const last=frames.at(-1);

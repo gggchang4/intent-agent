@@ -115,6 +115,13 @@ export function toAgent2(packet) {
     next_actions:actions.items, next_tasks:next,
     conditional_tasks:conditional, app_forecast:appForecast(packet)
   };
+  // Model ranks use ordinal weights. Keep provenance out of the model input.
+  const f = packet.foreground_forecast, source = f?.rank_source;
+  if ((semantic.app_forecast ? ['model','fallback','single'].includes(source) : source === 'none') &&
+      f.weight_kind === (source === 'model' ? 'ordinal' : 'statistical')) {
+    meta.app_rank_source = source;
+    meta.app_weight_kind = f.weight_kind;
+  }
   return {meta, semantic};
 }
 

@@ -127,6 +127,49 @@ test('应用目录通过两条 API 传入，任务推理不暴露先验或额外
   assert.deepEqual(b.agent2.semantic.app_forecast.destinations,b.output.foreground_forecast.destinations);
 });
 
+test('llm_final 仅影响完整预测，精简包使用最终顺序，失败时标明统计回退',async t=>{
+  let order;
+  const call=t.mock.fn(async()=>({model:'fixture',proposal:{task:null,intent:null,actions:[],
+    destination:{order}}}));
+  const {origin,headers}=await start(t,(f,h,_,opts)=>predict(f,h,call,opts));
+  const input=await (await fetch(origin+'/api/dependency-example')).json();
+  const request=async (route,semanticFusion='llm_final')=>{
+    const res=await fetch(origin+'/api/'+route+'?include=agent2',{method:'POST',headers,
+      body:JSON.stringify({...input,semanticFusion})});
+    assert.equal(res.status,200);
+    return res.json();
+  };
+  const quick=await request('forecast');
+  assert.equal(call.mock.callCount(),0);
+  assert.equal(quick.agent2.meta.app_rank_source,undefined);
+  const prior=quick.foreground_forecast.destinations;
+  order=prior.map(r=>r.app_id).reverse();
+  const result=await request('predict');
+  assert.equal(call.mock.callCount(),1);
+  assert.equal(result.ranking.source,'model');
+  assert.deepEqual(result.ranking.prior,prior);
+  assert.equal(result.agent2.meta.app_rank_source,'model');
+  assert.equal(result.agent2.meta.app_weight_kind,'ordinal');
+  assert.deepEqual(result.agent2.semantic.app_forecast.destinations,
+    order.map((app_id,i)=>({app_id,rank_weight:(3-i)/6})));
+  assert.deepEqual(result.agent2,toAgent2(result.output));
+  assert.doesNotMatch(JSON.stringify(result.agent2.semantic),/app_prior|app_choices|rank_source|weight_kind/);
+  order=['home',...order.slice(1)];
+  const invalid=await request('predict');
+  assert.equal(invalid.agent2.meta.app_rank_source,'fallback');
+  assert.equal(invalid.agent2.meta.app_weight_kind,'statistical');
+  assert.deepEqual(invalid.agent2.semantic.app_forecast,quick.agent2.semantic.app_forecast);
+  call.mock.mockImplementationOnce(async()=>{throw new DOMException('late','TimeoutError');});
+  const late=await request('predict');
+  assert.equal(late.ranking.reason,'timeout');
+  assert.equal(late.agent2.meta.app_rank_source,'fallback');
+  assert.deepEqual(late.agent2.semantic.app_forecast,quick.agent2.semantic.app_forecast);
+  const disabled=await request('predict',false);
+  assert.equal(disabled.ranking,undefined);
+  assert.equal(disabled.agent2.meta.app_rank_source,undefined);
+  assert.equal(call.mock.callCount(),4);
+});
+
 test('只有 include=agent2 才在原响应上附加最终快照的投影，不增加推理次数', async t => {
   const archive = JSON.parse(await readFile(new URL('./results/report-v7.json', import.meta.url), 'utf8'));
   const {frames, memory, output, latency_ms, model, tokens, error, engine_version} =

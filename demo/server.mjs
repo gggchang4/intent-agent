@@ -109,7 +109,7 @@ export function createDemoServer(runPrediction = predict) {
         ? {...result, agent2:toAgent2(local ? result : result.output)}
         : result);
       if (local) return respond(forecast(body.frames, options));
-      if ([false,'dependency','shadow'].includes(body.semanticFusion))options.semanticFusion=body.semanticFusion;
+      if ([false,'dependency','shadow','llm_final'].includes(body.semanticFusion))options.semanticFusion=body.semanticFusion;
       if(body.appProfiles!==undefined)options.appProfiles=body.appProfiles;
       // 上传期间不占推理名额，读完后重新检查，只有占用者能释放。
       if (busy) return rejectBusy();

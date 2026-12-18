@@ -183,6 +183,17 @@ function predictions(item, targets) {
     }
     el('rows').append(row);
   });
+  if(custom && item.ranking?.mode==='llm_final'){
+    const {source,reason}=item.ranking;
+    const first=out.foreground_forecast?.destinations?.[0]?.app_id;
+    const reasons={timeout:'模型超时',unavailable:'模型不可用',malformed:'模型回复格式错误',
+      abstained:'模型未给出排序',invalid_count:'候选数不符',duplicate:'候选重复',invalid_candidate:'候选越界'};
+    const sources={model:'模型决定顺序',fallback:'沿用统计排序',single:'只有一个候选',none:'无可选应用'};
+    const row=make('tr'), value=make('td','',first ? item.appProfiles?.[first]?.name || appName(item.frames,first) : '—');
+    value.append(make('small','',[sources[source],reasons[reason]].filter(Boolean).join(' · ')));
+    row.append(make('td','','下一应用'),value);
+    el('rows').append(row);
+  }
 }
 
 function appName(frames,id) {
@@ -191,11 +202,11 @@ function appName(frames,id) {
     (Object.hasOwn(known,id)?known[id]:id);
 }
 
-function transitionReason(f,frames){
+function transitionReason(f,frames,prior){
   const e=f?.transition_evidence;
   if(!e)return '';
   const kind=e.source==='request'?'请求':'控件';
-  const app=appName(frames,f.destinations[0].app_id);
+  const app=appName(frames,prior?.[0]?.app_id ?? f.destinations[0].app_id);
   return '仅按应用路径首选'+appName(frames,e.prior_app_id)+'。同一'+kind+'下 '+e.support+'/'+e.matched+
     ' 次去往'+app+'，其他'+kind+'下为 '+e.comparison_support+'/'+e.comparison+' 次。';
 }
@@ -219,6 +230,10 @@ function evidence(out) {
     row('下一款应用',forecast.destinations.map(x=>name(x.app_id)).join(' · ')+
       (forecast.candidate_scope==='installed_apps'?'（设备目录）':
         forecast.candidate_scope==='prefix_only'?'（当前会话）':'（历史与当前会话）'));
+    const ranking=current().ranking;
+    if(ranking?.source==='model'&&ranking.prior?.length)row('统计首选',name(ranking.prior[0].app_id));
+    if(forecast.weight_kind==='ordinal')row('名次权重',
+      forecast.destinations.map(x=>x.rank_weight.toFixed(3)).join(' · ')+'（仅反映顺序）');
     const dep=current().dependency;
     if(dep){
       row('未完成步骤',dep.remaining);
@@ -230,10 +245,10 @@ function evidence(out) {
         unverified_route:'缺少前往该应用的依据',abstained:'模型未给出应用排序',timeout:'模型超时',no_alternative:'缺少可选去向'};
       row('任务推理',desc[dep.reason]||'保留原排序');
     }
-    row('转移依据',transitionReason(forecast,current().frames));
+    row('转移依据',transitionReason(forecast,current().frames,ranking?.prior));
     const fusion=current().fusion;
     if(fusion?.reason==='applied'){
-      const first=list=>name(list[0].app_id)+' '+(100*list[0].rank_weight).toFixed(1)+'%';
+      const first=list=>name(list[0].app_id)+' '+list[0].rank_weight.toFixed(3);
       row('首选与权重',first(fusion.prior)+' → '+first(forecast.destinations));
       const scope=fusion.stage_backoff?'任务和意图相同，页面及控件一致':'任务、阶段和意图一致';
       row('语义匹配','同路径下，'+scope+' '+fusion.matched+' 次，对照 '+fusion.comparison+' 次。');
@@ -358,8 +373,28 @@ function clearPreview(){
   el('editError').hidden=true;
 }
 
-function editorInput({frames,memory=[],foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly}){
-  return {frames,memory,foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly};
+function editorInput({frames,memory=[],foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly,asOf}){
+  return {frames,memory,foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly,asOf};
+}
+
+// The JSON is the only source of truth. A pasted mode always wins.
+function syncRankMode(){
+  const select=el('rankMode');
+  try{
+    const data=JSON.parse(el('raw').value);
+    const value=data?.semanticFusion;
+    select.value=value===false?'false':['llm_final','dependency','shadow'].includes(value)?value:'';
+    select.disabled=!data || typeof data!=='object';
+  }catch{
+    select.selectedIndex=-1;
+    select.disabled=true;
+  }
+}
+
+function setInput(data){
+  el('raw').value=JSON.stringify(data,null,2);
+  syncRankMode();
+  clearPreview();
 }
 
 function preview(packet,frames,profiles){
@@ -378,7 +413,7 @@ async function predict(modeName) {
   if (pending) return;
   clearPreview();
   const local=modeName!=='full';
-  const controls=['run','restore','close','raw','example','fusion','dependency','quick'];
+  const controls=['run','restore','close','raw','rankMode','example','fusion','dependency','quick'];
   try {
     pending=true;
     for(const id of controls)el(id).disabled=true;
@@ -400,8 +435,11 @@ async function predict(modeName) {
     });
     const result = await response.json();
     if(local&&response.ok)return preview(result,frames,data.appProfiles);
-    if (!response.ok || result.error || !result.output) throw Error(result.error || '模型没有返回有效结果。');
-    custom = { ...input, output:result.output, fusion:result.fusion, dependency:result.dependency, latency_ms:result.latency_ms };
+    const fallback=result.ranking?.mode==='llm_final'&&result.ranking.source==='fallback';
+    if (!response.ok || !result.output || (result.error && !fallback))
+      throw Error(result.error || '模型没有返回有效结果。');
+    custom = { ...input, output:result.output, fusion:result.fusion, dependency:result.dependency,
+      ranking:result.ranking, latency_ms:result.latency_ms };
     mode = 'results';
     renderCase();
     el('editor').close();
@@ -411,6 +449,7 @@ async function predict(modeName) {
   } finally {
     pending = false;
     for (const id of controls) el(id).disabled = false;
+    syncRankMode();
     el('runText').textContent = '运行预测';
   }
 }
@@ -433,14 +472,19 @@ document.addEventListener('keydown', e => {
 });
 for (const button of document.querySelectorAll('.view')) button.onclick = () => setView(button.dataset.target);
 el('edit').onclick = () => {
-  el('raw').value = JSON.stringify(custom?editorInput(current()):current().frames,null,2);
-  clearPreview();
+  setInput(custom?editorInput(current()):current().frames);
   el('editor').showModal();
 };
 el('close').onclick = () => el('editor').close();
 el('editor').oncancel = e => { if (pending) e.preventDefault(); };
-el('raw').oninput=clearPreview;
-el('restore').onclick = () => { el('raw').value = JSON.stringify(original().frames,null,2); clearPreview(); };
+el('raw').oninput=()=>{syncRankMode();clearPreview();};
+el('rankMode').onchange=({target:{value}})=>{
+  const data=JSON.parse(el('raw').value);
+  const input=Array.isArray(data)?{frames:data}:data;
+  input.semanticFusion=value==='false'?false:value||undefined;
+  setInput(input);
+};
+el('restore').onclick = () => setInput(original().frames);
 el('example').onclick = () => predict('example');
 el('fusion').onclick = () => predict('fusion');
 el('dependency').onclick = () => predict('dependency');

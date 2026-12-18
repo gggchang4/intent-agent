@@ -123,12 +123,15 @@ pre{max-height:60vh}
 dialog{width:min(810px,95vw);border:none;border-radius:16px;box-shadow:0 20px 80px #041b4333;padding:23px;color:inherit}
 dialog::backdrop{background:#192d4f68}
 dialog p{margin:10px 0 15px;font-size:13px;color:var(--muted)}
-textarea{width:100%;height:55vh;display:block;resize:vertical}
+.rank-mode{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:13px;margin-bottom:12px}
+.rank-mode select{padding:5px 8px}
+.rank-mode small{font-size:12px;color:var(--muted)}
+textarea{width:100%;height:clamp(180px,100dvh - 360px,55vh);display:block;resize:vertical}
 .editor-controls{margin-top:16px;flex-wrap:wrap;gap:8px}
 #quick{margin-left:auto;color:var(--blue)}
 #preview{margin-top:12px;background:#edf5ff;border-radius:9px;padding:12px 16px;font-size:14px;color:#163572;overflow-wrap:anywhere}
 #preview small{display:block;margin-top:5px;color:#3f597e;font-size:13px}
-@media(max-width:560px){.editor-controls button{flex:1 1 40%}textarea{height:37vh}}
+@media(max-width:560px){.editor-controls button{flex:1 1 40%}textarea{height:clamp(140px,100dvh - 504px,37vh)}}
 #run{background:var(--blue);border-color:var(--blue);color:white;padding:8px 18px}
 #editError{overflow-wrap:anywhere;padding:10px;max-height:85px;overflow:auto;border-radius:6px}
 @media(max-width:1100px){

@@ -12,6 +12,8 @@ import { localProposal } from './refine.mjs';
 import { filterResumes } from './task-context.mjs';
 import { transitionRecord } from './transition-evidence.mjs';
 import { withChoices, decision } from './destination.mjs';
+import { withPrior } from './llm-prior.mjs';
+import { applyFinalOrder } from './llm-ranking.mjs';
 import { gated } from './dependency-rank.mjs';
 import dependencyPolicy from './dependency-policy.json' with {type:'json'};
 
@@ -100,7 +102,13 @@ function projectDependency(ctx,output,proposal,options){
 
 export async function predict(frames, history = [], call = invoke, options = {}) {
   const start = performance.now();
-  const ctx = prepare(frames, history, options);
+  const finalOrder=options.semanticFusion==='llm_final';
+  // Freeze references before yielding to an asynchronous model. Profiles,
+  // catalog and historical foreground events are projected synchronously.
+  const ctx = finalOrder ? prepare(structuredClone(frames),structuredClone(history),options)
+    : prepare(frames, history, options);
+  if(finalOrder&&ctx.foreground?.candidate_count>=2)
+    return modelRanking(ctx,call,options.appProfiles,start);
   // An injected caller must see every request, even if a local rule would resolve it.
   const request = call === invoke && options.resolveRequests !== false && ctx.request;
   const fast = request || (call === invoke && localProposal(ctx));
@@ -127,7 +135,7 @@ export async function predict(frames, history = [], call = invoke, options = {})
   }
   const output = finalize(ctx, raw, request);
   if (!request && fast?.actions?.length) output.basis.action = 'local_search';
-  const mode=options.semanticFusion===false?'off':experimental?'adaptive':options.semanticFusion;
+  const mode=finalOrder||options.semanticFusion===false?'off':experimental?'adaptive':options.semanticFusion;
   const fusion = fuseForeground(ctx, raw, output, {model:response.model,local:!!fast,mode});
   let dependency;
   if(experimental){
@@ -136,7 +144,43 @@ export async function predict(frames, history = [], call = invoke, options = {})
     dependency=query&&!protectedPrior?projectDependency(ctx,output,response.proposal,options):
       {mode:options.semanticFusion,reason:protectedPrior?'prior_evidence':'no_alternative'};
   }
-  return {output, latency_ms:Math.round(performance.now()-start), model:response.model,
+  const ranking=finalOrder?applyFinalOrder(output,ctx.foregroundState):undefined;
+  return {output, latency_ms:Math.round(performance.now()-start), model:response.model, ...(ranking&&{ranking}),
     tokens:response.tokens, error:null, engine_version:engineVersion, ...(fusion && {fusion}),
     ...(dependency&&{dependency})};
+}
+
+// This branch has no local shortcut or post-model ranker. Task/action
+// validation is independent of destination validation.
+async function modelRanking(ctx,call,profiles,start){
+  const payload=withPrior(ctx,profiles);
+  let response;
+  try{
+    response=await call(payload);
+  }catch(error){
+    const failure=['TimeoutError','AbortError'].includes(error.name)?'timeout':'unavailable';
+    const output=localForecast(ctx);
+    const ranking=applyFinalOrder(output,ctx.foregroundState,null,failure);
+    return {output,ranking,model:null,latency_ms:Math.round(performance.now()-start),
+      error:failure,engine_version:engineVersion};
+  }
+  const proposal=response?.proposal;
+  let raw,invalidSemantic=false;
+  try{
+    raw=assembleBase(ctx,proposal);
+  }catch(error){
+    if(!/字段不完整|候选集合外/.test(error.message))throw error;
+    invalidSemantic=true;
+    raw=assembleBase(ctx,{task:null,intent:null,actions:[]});
+  }
+  const output=finalize(ctx,raw,false);
+  const model=response?.model;
+  // A binding may still be verified after the switch. No history vote is
+  // permitted to replace the model's decision on the current observation.
+  const fusion=fuseForeground(ctx,raw,output,{model,mode:'off'});
+  const failed=!model||model==='local'||!proposal?'malformed':undefined;
+  const ranking=applyFinalOrder(output,ctx.foregroundState,proposal?.destination,failed);
+  if(invalidSemantic)ranking.semantic_invalid=true;
+  return {output,ranking,model,tokens:response?.tokens,error:null,engine_version:engineVersion,
+    latency_ms:Math.round(performance.now()-start),...(fusion&&{fusion})};
 }
