@@ -1,0 +1,104 @@
+{
+  "model": "deepseek-flash",
+  "templates": {
+    "066fb384e48a26524f4eb8cc58e49f048059eb12c3e295287b3614793e56d144": {
+      "task": "place_lookup",
+      "stage": "details",
+      "intent": "share_location",
+      "actions": [
+        "k0",
+        "k1",
+        "k2"
+      ],
+      "branch": "b2"
+    },
+    "56256b54dbafb260dc018fdc0e4e6dab5fcba316a4ca96b6d4ceacb8184b65d1": {
+      "task": "place_lookup",
+      "stage": "details",
+      "intent": "check_route",
+      "actions": [
+        "k1",
+        "k0",
+        "k2"
+      ],
+      "branch": "b3"
+    },
+    "3e611b4cf2c49379dfbcfa76e3b584797994ef05bc77b7d605d50ffc947eaf9c": {
+      "task": "place_lookup",
+      "stage": "details",
+      "intent": "check_route",
+      "actions": [
+        "k4",
+        "k3",
+        "k0"
+      ],
+      "branch": "b2"
+    },
+    "7a594b343a01656391a8ef3a3b14ba6e4df0ba7a10632350af9801195af25654": {
+      "task": "place_lookup",
+      "stage": "details",
+      "intent": "call_store",
+      "actions": [
+        "k2",
+        "k1",
+        "k0"
+      ],
+      "branch": null
+    },
+    "3a88186c44472e70024693a7b7f539028462fd447b25b643cf040e3830764340": {
+      "task": "route_planning",
+      "stage": "results",
+      "intent": "check_route",
+      "actions": [
+        "k0",
+        "k3",
+        "k2"
+      ],
+      "branch": null
+    },
+    "cde8c911089e55266e938d8d2dfcff94f5c4c632d8c684c457f028feb5072697": {
+      "task": "route_planning",
+      "stage": "results",
+      "intent": "check_route",
+      "actions": [
+        "k0",
+        "k3",
+        "k2"
+      ],
+      "branch": null
+    },
+    "5030df6bcdad79184f8065e64fc8234c8aa23c533ffdb045d9f7e94b466ccc39": {
+      "task": "place_lookup",
+      "stage": "results",
+      "intent": "other",
+      "actions": [
+        "k1",
+        "k0",
+        "k3"
+      ],
+      "branch": null
+    },
+    "5491569cdd1a289e58f0a2a72ce5c0b001d9779d6f8bcfc7d5cccfdf550ee08d": {
+      "task": "place_lookup",
+      "stage": "results",
+      "intent": "other",
+      "actions": [
+        "k1",
+        "k3",
+        "k0"
+      ],
+      "branch": null
+    },
+    "47685ec6a52c73c06d3c8001099e2f0a1dcdf45eb3e4adda52c197cd51f47cfe": {
+      "task": "parcel_lookup",
+      "stage": "results",
+      "intent": "track_parcel",
+      "actions": [
+        "k2",
+        "k0",
+        "k1"
+      ],
+      "branch": null
+    }
+  }
+}

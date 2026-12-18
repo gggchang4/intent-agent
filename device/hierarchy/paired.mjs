@@ -29,8 +29,10 @@ function observed(f){
 
 export function learnRow({frames,next,audit}){
   const row=learnForegroundTransition(frames,next,audit);
-  assert.ok(row,'未通过学习核验');
-  return [observed(frames[0]),observed(frames[1]),row];
+  // A desktop → clock trial has no source application. Keep the verified
+  // observations even when it cannot produce a path-specific receipt.
+  assert.ok(audit.verified&&audit.receipt_id&&next.session===frames[0].session,'未通过学习核验');
+  return [observed(frames[0]),observed(frames[1]),row??observed(next)];
 }
 
 export function predictPair(frames,history){

@@ -1,0 +1,70 @@
+{
+  "source": "authored_plans",
+  "n": 27,
+  "users": 1,
+  "sessions": 9,
+  "home": 5,
+  "apps": 22,
+  "baseline": "v7",
+  "methods": {
+    "v7": {
+      "top1": 7,
+      "top3": 7,
+      "gain": 0,
+      "loss": 0,
+      "appPicks": 27,
+      "appHits": 7,
+      "falseApp": 5,
+      "falseHome": 0,
+      "firstAppHits": 7,
+      "macroTop1": 25.93,
+      "macroTop3": 25.93
+    },
+    "direct": {
+      "top1": 27,
+      "top3": 27,
+      "gain": 20,
+      "loss": 0,
+      "appPicks": 22,
+      "appHits": 22,
+      "falseApp": 0,
+      "falseHome": 0,
+      "firstAppHits": 22,
+      "macroTop1": 100,
+      "macroTop3": 100
+    },
+    "reasoning": {
+      "top1": 27,
+      "top3": 27,
+      "gain": 20,
+      "loss": 0,
+      "appPicks": 22,
+      "appHits": 22,
+      "falseApp": 0,
+      "falseHome": 0,
+      "firstAppHits": 22,
+      "macroTop1": 100,
+      "macroTop3": 100
+    },
+    "fusion": {
+      "top1": 7,
+      "top3": 23,
+      "gain": 0,
+      "loss": 0,
+      "appPicks": 27,
+      "appHits": 7,
+      "falseApp": 5,
+      "falseHome": 0,
+      "firstAppHits": 7,
+      "macroTop1": 25.93,
+      "macroTop3": 85.19
+    }
+  },
+  "complete": {
+    "v7": 0,
+    "direct": 9,
+    "reasoning": 9,
+    "fusion": 0
+  },
+  "applied": 23
+}

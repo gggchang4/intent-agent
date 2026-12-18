@@ -99,7 +99,8 @@ test('无具体动作时仍保留前台分布和时长，独立提名不与前�
   const input = read('../doc/agent1-forecast.example');
   const packet = forecast(input.frames,input);
   const f = packet.foreground_forecast;
-  const {semantic:s} = toAgent2(packet);
+  const {semantic:s,meta} = toAgent2(packet);
+  assert.equal(meta.as_of,input.frames.at(-1).available_at);
   assert.deepEqual(s.next_actions,[]);
   assert.equal(s.next_behavior,null);
   assert.equal(s.app_forecast.candidate_count,4);
@@ -136,4 +137,32 @@ test('验收在消费时重新检查会话、页面、前台、修订、版本�
   assert.equal(readAgent2(envelope,last,gate),null);
   assert.throws(() => toAgent2({...output,schema_version:2}),/快照/);
   assert.throws(() => toAgent2({frames}),/快照/);
+});
+
+test('桌面可作即时动作结果，不能作独立应用预测起点、候选或集合外提名',()=>{
+  const {output,frames}=row('group-share');
+  const last=frames.at(-1);
+  output.next_actions[0].expected_foreground_app_id='home';
+  const envelope=toAgent2(output);
+  assert.equal(envelope.semantic.next_actions[0].expected_foreground_app_id,'home');
+  assert.ok(envelope.semantic.app_forecast);
+  for(const id of ['home','com.ohos.sceneboard','system_overlay','locked','app_map']){
+    for(const key of ['outside','destinations']){
+      const bad=structuredClone(output);
+      const entry={app_id:id,rank_weight:1};
+      bad.foreground_forecast[key]=key==='outside'?entry:[entry];
+      assert.equal(canUseForeground(bad,last,gate),false);
+      assert.equal(toAgent2(bad).semantic.app_forecast,null);
+      const legacy=structuredClone(envelope);
+      legacy.semantic.app_forecast[key]=bad.foreground_forecast[key];
+      const accepted=readAgent2(legacy,last,gate);
+      assert.equal(accepted.app_forecast,null);
+      assert.deepEqual(accepted.next_actions,envelope.semantic.next_actions);
+    }
+  }
+  output.foreground_forecast.recent_app_ids.push('home');
+  assert.equal(toAgent2(output).semantic.app_forecast,null);
+  output.foreground_forecast.recent_app_ids.pop();
+  output.observed.foreground_app_id=output.foreground_forecast.current_app_id='home';
+  assert.equal(toAgent2(output).semantic.app_forecast,null);
 });

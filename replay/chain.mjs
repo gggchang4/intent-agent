@@ -1,3 +1,5 @@
+import {isApp} from '../demo/app-visits.mjs';
+
 // 在 Runtime 已完成事件对齐、任务跟踪器已生成上下文后，校验排序结果并组装快照。
 // 首版只绑定已确认的前台可交互窗口。前台未知或不一致时跳过具体控件。
 function activeView(input) {
@@ -182,14 +184,22 @@ export function canUseForeground(packet,input,gate){
 
 export function hasForeground(packet) {
   const f=packet?.foreground_forecast;
-  if(f?.given_next_in_session!==true ||
-    f.current_app_id!==packet.observed?.foreground_app_id || !Array.isArray(f.destinations) ||
+  return hasAppDestinations(f,packet?.observed?.foreground_app_id) &&
+    f.current_app_id===packet.observed.foreground_app_id &&
+    (!Array.isArray(f.recent_app_ids) || f.recent_app_ids.every(isApp)) &&
+    (!f.outside || (Array.isArray(f.recent_app_ids) && !f.recent_app_ids.includes(f.outside.app_id)));
+}
+
+// Agent 2 omits the private recent-app list. Its public destination check
+// still applies to both the main ranking and the independent outside choice.
+export function hasAppDestinations(f,current) {
+  if(f?.given_next_in_session!==true || !isApp(current) || !Array.isArray(f.destinations) ||
     !f.destinations.length || f.destinations.length>3)return false;
-  const valid=x=>typeof x?.app_id==='string' && !!x.app_id.trim() && x.app_id!==f.current_app_id &&
+  const valid=x=>isApp(x?.app_id) && x.app_id.trim()!==current.trim() &&
     Number.isFinite(x.rank_weight) && x.rank_weight>=0 && x.rank_weight<=1;
   return f.destinations.every(valid) &&
     new Set(f.destinations.map(x=>x.app_id)).size===f.destinations.length &&
-    (!f.outside || (valid(f.outside)&&Array.isArray(f.recent_app_ids)&&!f.recent_app_ids.includes(f.outside.app_id)));
+    (!f.outside || valid(f.outside));
 }
 
 export function canUsePrediction(packet, input, gate) {

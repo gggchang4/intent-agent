@@ -1,5 +1,6 @@
 import {observe} from './recognizer.mjs';
 import {compareDestinations,mapStream,openingClock} from './app-stream.mjs';
+import {isApp} from './app-visits.mjs';
 
 // Frozen on LSApp training and development users. Refit in memory with
 // node evaluation/app-forecast.mjs --fit. Index order follows features() below.
@@ -46,10 +47,11 @@ function recordOpenings(state){
   let last;
   return input=>{
     const event=observe(input??{});
-    const {app,s}=event;
+    const {s}=event;
     if(!(typeof s==='string'?s.trim():Number.isSafeInteger(s)))throw Error('Invalid app observation');
     const visit=opening(event);
     if(!visit)return null;
+    const app=event.app.trim();
     const {from,gap}=visit;
     if(from!==null){
       record(bucket(state.moves,from),app);
@@ -62,7 +64,7 @@ function recordOpenings(state){
       }
     }
     record(state.all,app);
-    last={...event,from,path:path(from,app),gap};
+    last={...event,app,segment:visit.segment,from,path:path(from,app),gap};
     return last;
   };
 }
@@ -89,7 +91,7 @@ function features(app,pop,user,current,seen,mru,byHour){
     share(userMoves,user.moves,4),share(userPaths,user.paths,3),
     // Return and other recent candidates compete in the same ranking.
     Number(returning),Number(returning)*Math.log1p(current.gap/1000)/5,
-    Number(mru[1]===app),Number(mru[2]===app),Number(visit?.s===current.s),
+    Number(mru[1]===app),Number(mru[2]===app),Number(visit?.segment===current.segment),
     visit?Math.log1p((current.t-visit.t)/1000)/10:0,Number(!!visit),
     visit?Math.log1p(distance)/4:0,
     visit?Math.log1p(visit.heat*2**(-distance/12)):0,
@@ -112,7 +114,7 @@ export function appFeatures(train=[]){
     openUser({installedApps}={},onOpening){
       if(installedApps!==undefined && (!Array.isArray(installedApps) ||
         installedApps.some(a=>typeof a!=='string'||!a.trim())))throw Error('Invalid installed app IDs');
-      const catalog=new Set(installedApps??aggregate.all.counts.keys());
+      const catalog=new Set(installedApps?.map(a=>a.trim()).filter(isApp)??aggregate.all.counts.keys());
       const state=counts(),append=recordOpenings(state);
       const seen=new Map(),hours=new Map();
       let current,mru=[];
@@ -120,12 +122,12 @@ export function appFeatures(train=[]){
         const visit=append(input);
         if(!visit)return;
         current=visit;
-        const {app,t,s}=current;
+        const {app,t,segment}=current;
         if(installedApps===undefined)catalog.add(app);
         mru=[app,...mru.filter(x=>x!==app)].slice(0,3);
         const old=seen.get(app),at=state.all.n;
         const heat=1+(old?old.heat*2**((old.at-at)/12):0);
-        seen.set(app,{at,t,s,heat});
+        seen.set(app,{at,t,segment,heat});
         record(bucket(hours,period(t)),app);
         // Optional path model observes exactly the validated, deduplicated prefix.
         onOpening?.({...current});
@@ -143,13 +145,13 @@ export function appFeatures(train=[]){
       return {
         advance(input){
           remember(input);
-          return snapshot();
+          return isApp(input.app)?snapshot():null;
         },
         // History only depends on observations. Build candidates once at the final cutoff.
         prime(events){
           if(!Array.isArray(events))throw Error('Expected an array of app observations');
           for(const input of events)remember(input);
-          return events.length?snapshot():null;
+          return isApp(events.at(-1)?.app)?snapshot():null;
         }
       };
     }

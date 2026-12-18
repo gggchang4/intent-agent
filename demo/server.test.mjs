@@ -4,7 +4,7 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { request } from 'node:http';
 import { createDemoServer } from './server.mjs';
-import { forecast } from './engine.mjs';
+import { forecast, predict } from './engine.mjs';
 import { toAgent2 } from './agent2.mjs';
 import { primaryCases } from './cases.mjs';
 
@@ -62,19 +62,69 @@ test('静态页面和存档路由可读，报告禁止脚本，未知路径不�
   assert.equal(run.mock.callCount(),0);
 });
 
-test('切换示例经本地预判返回历史证据，不调用完整模型',async t=>{
+test('旧切换示例中的真机桌面不再参与候选或控件记忆，不调用完整模型',async t=>{
   const {origin,headers,run}=await start(t);
   const sample=await fetch(origin+'/api/transition-example');
   assert.equal(sample.status,200);
   const response=await fetch(origin+'/api/forecast',{method:'POST',headers,body:await sample.text()});
   const result=await response.json();
   assert.equal(response.status,200);
-  assert.equal(result.engine_version,7);
+  assert.equal(result.engine_version,8);
   const f=result.foreground_forecast;
-  assert.equal(f.transition_evidence.support,3);
-  assert.equal(f.transition_evidence.comparison_support,0);
-  assert.notEqual(f.destinations[0].app_id,f.transition_evidence.prior_app_id);
+  assert.equal(f.transition_evidence,undefined);
+  assert.deepEqual(f.destinations,[{app_id:'com.huawei.hmos.calculator',rank_weight:1}]);
+  assert.equal(f.outside,null);
   assert.equal(run.mock.callCount(),0);
+});
+
+test('旧融合示例只剩一个应用可选，精简包不沿用旧版桌面语义票', async t=>{
+  const call=t.mock.fn(async()=>({model:'stub',proposal:{
+    task:'route_planning',stage:'details',intent:'check_route',actions:[]
+  }}));
+  const {origin,headers}=await start(t,(frames,memory,_,opts)=>predict(frames,memory,call,opts));
+  const input=await (await fetch(origin+'/api/fusion-example')).json();
+  const request=async (path,overrides={})=>{
+    const r=await fetch(origin+'/api/'+path+'?include=agent2',{
+      method:'POST',headers,body:JSON.stringify({...input,...overrides})});
+    assert.equal(r.status,200);
+    return r.json();
+  };
+  const quick=await request('forecast');
+  assert.equal(call.mock.callCount(),0);
+  const result=await request('predict');
+  assert.equal(call.mock.callCount(),1);
+  assert.equal(result.fusion,undefined);
+  assert.deepEqual(quick.foreground_forecast.destinations,
+    [{app_id:'com.huawei.hmos.calculator',rank_weight:1}]);
+  assert.deepEqual(result.agent2.semantic.app_forecast.destinations,result.output.foreground_forecast.destinations);
+  assert.doesNotMatch(JSON.stringify(result.agent2),/binding|receipt|intent_usable|foregroundHistory/);
+  const old=await request('predict',{semanticFusion:false});
+  assert.deepEqual(old.output.foreground_forecast,quick.foreground_forecast);
+  assert.deepEqual(old.output,result.output);
+});
+
+test('应用目录通过两条 API 传入，任务推理不暴露先验或额外调用',async t=>{
+  const {cases}=await import('../evaluation/dependency-cases.mjs');
+  const {frames,installedApps,appProfiles,expected}=cases()[0];
+  const call=t.mock.fn(async()=>({model:'fixture',proposal:{actions:[],task:null,intent:null,
+    destination:{order:[expected],route:'direct',need:'handoff',capability:'navigation',
+      target:expected,evidence_seq:[1],cue:'request'}}}));
+  const {origin,headers}=await start(t,(f,h,_,options)=>predict(f,h,call,options));
+  const run=async(path,overrides={})=>{
+    const res=await fetch(origin+'/api/'+path+'?include=agent2',{method:'POST',headers,
+      body:JSON.stringify({frames,installedApps:[...installedApps,'home','com.ohos.sceneboard'],
+        appProfiles,semanticFusion:'dependency',...overrides})});
+    assert.equal(res.status,200);
+    return res.json();
+  };
+  const a=await run('forecast');
+  assert.equal(a.foreground_forecast.candidate_count,installedApps.length-1);
+  assert.equal(call.mock.callCount(),0);
+  const b=await run('predict');
+  assert.equal(call.mock.callCount(),1);
+  assert.ok(b.dependency.decision.supported);
+  assert.deepEqual(b.dependency.prior,a.foreground_forecast.destinations);
+  assert.deepEqual(b.agent2.semantic.app_forecast.destinations,b.output.foreground_forecast.destinations);
 });
 
 test('只有 include=agent2 才在原响应上附加最终快照的投影，不增加推理次数', async t => {

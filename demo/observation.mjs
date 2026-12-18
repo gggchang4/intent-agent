@@ -1,4 +1,5 @@
 import { candidates, isNewer, lookupPlaceMemory, placeEvent } from '../replay/chain.mjs';
+import { currentSession } from './app-visits.mjs';
 import { linkedRequest, openSources, taskContext } from './task-context.mjs';
 
 function requireValue(condition, reason) { if (!condition) throw new Error(reason); }
@@ -50,7 +51,7 @@ export function normalize(frames, asOf) {
       Object.values(v.targets).every(t=>record(t) && Array.isArray(t.actions) && t.actions.every(x=>typeof x==='string'))),
       '控件树缺少版本、实体或动作能力');
   }
-  return prefix;
+  return currentSession(prefix);
 }
 
 // Keep existing keys for unambiguous controls. A control named "back" must

@@ -1,14 +1,15 @@
 import {appFeatures,appForecast,rankDestinations} from '../demo/app-forecast.mjs';
+import {appVisits} from '../demo/app-visits.mjs';
 import {sequenceEngine} from '../demo/sequence-engine.mjs';
 import {metrics,pairedChanges} from './benchmark.mjs';
 
-// LSApp has one observation per distinct visit. Predict on every visit, including
-// session ends, but score the previous prediction only inside the same session.
+// Project raw events in order. Open the prediction once at first observation,
+// including session ends, but score it only after a different app arrives.
 export function* appSwitches(users,openUser) {
   for (const {user,events} of users) {
     const advance = openUser();
     let previous;
-    for (const {app,t,s} of events) {
+    for (const {app,t,s} of appVisits(events)) {
       const same = previous && previous.s === s;
       if (same) {
         const {from,context} = previous;
@@ -23,9 +24,10 @@ export function* appSwitches(users,openUser) {
 
 function* transitions(train) {
   for (const {events} of train) {
-    for (let i = 1; i < events.length; i++) {
-      const a = events[i-1], b = events[i];
-      if (a.s === b.s) yield {key:a.app,y:b.app};
+    let previous;
+    for (const visit of appVisits(events)) {
+      if (previous?.s === visit.s) yield {key:previous.app,y:visit.app};
+      previous = visit;
     }
   }
 }

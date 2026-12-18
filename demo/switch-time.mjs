@@ -1,7 +1,9 @@
 import {openingClock} from './app-stream.mjs';
+import {isApp} from './app-visits.mjs';
 
 // Only completed intervals between different apps in the same session.
-// Polls of the current app do not reset the clock. Session ends have no label.
+// Desktop time counts towards the gap. Polls and returns over the desktop
+// do not reset the clock. Session ends have no label.
 export function* switchGaps(events) {
   const opening = openingClock();
   for (const event of events) {
@@ -80,7 +82,8 @@ export function fitSwitchTime(trainUsers, {horizonsSec = [5,15,30,60], priorStre
     predict(options) {
       const app = options?.app;
       if (typeof app !== 'string' || !app.trim()) throw Error('Invalid app ID');
-      return estimate(byApp.get(app) ?? [], options);
+      if (!isApp(app)) return null;
+      return estimate(byApp.get(app.trim()) ?? [], options);
     },
     predictGlobal:options => estimate([], options)
   };

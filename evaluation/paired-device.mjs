@@ -67,13 +67,14 @@ export function review(rows=JSON.parse(readFileSync(fixture,'utf8'))){
     trials.push({tab:row.selected,actual:row.after,live:row.live,replay:top,
       prior:names.get(before.foreground_forecast.destinations[0].app_id),matched:semantic.evidence?.matched});
   }
-  const count=fn=>trials.filter(fn).length;
+  const labelled=trials.filter(t=>t.actual!=='home');
+  const count=fn=>labelled.filter(fn).length;
   const scores=field=>({
     path:count(t=>t[field][0]===t.actual),semantic:count(t=>t[field][1]===t.actual),
     gain:count(t=>t[field][0]!==t.actual&&t[field][1]===t.actual),
     loss:count(t=>t[field][0]===t.actual&&t[field][1]!==t.actual)
   });
-  return {training:6,n:trials.length,live:scores('live'),replay:scores('replay'),
+  return {training:6,n:labelled.length,unscorable:trials.length-labelled.length,replay:scores('replay'),
     beforeTap:count(t=>t.prior===t.actual),trials};
 }
 

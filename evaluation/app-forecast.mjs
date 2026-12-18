@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {forecastData} from './forecast-data.mjs';
 import {appFeatures,destinationPolicy,utility} from '../demo/app-forecast.mjs';
+import {appVisits} from '../demo/app-visits.mjs';
 import {hash,metrics} from './benchmark.mjs';
 import {v6Switches,modeScores,rankingChange} from './forecast-replay.mjs';
 
@@ -9,7 +10,7 @@ import {v6Switches,modeScores,rankingChange} from './forecast-replay.mjs';
 function* examples(train){
   const ordered=train.toSorted((a,b)=>hash('destination/'+a.user).localeCompare(hash('destination/'+b.user)));
   const folds=Array.from({length:5},(_,f)=>appFeatures(ordered.filter((_,i)=>i%5!==f)));
-  const active=ordered.map(({events},i)=>({events,stream:folds[i%5].openUser()}));
+  const active=ordered.map(({events},i)=>({events:[...appVisits(events)],stream:folds[i%5].openUser()}));
   for(let i=0;active.length;i++){
     for(let k=active.length-1;k>=0;k--){
       const {events,stream}=active[k];
@@ -86,7 +87,7 @@ function replay(train,users,policy,local=false){
     const eligible=x=>!mru.includes(x);
     const extra={base:base.find(eligible),direct:direct.find(eligible),forecast:outside?.app_id};
     extra.frequency=frequency??extra.base;
-    const row={user,y,returning:group==='returning',base,direct,forecast:ids(output),mru,extra};
+    const row={user,y,group,base,direct,forecast:ids(output),mru,extra};
     if(context.local){
       row.local=ids(context.local);
       extra.local=context.local.outside?.app_id;
@@ -111,7 +112,8 @@ function summarize(rows){
   const segment=group=>({n:group.length,modes:modeScores(group,['base','direct','forecast'])});
   return {
     users:new Set(rows.map(r=>r.user)).size,...segment(rows),
-    returning:segment(rows.filter(r=>r.returning)),other:segment(rows.filter(r=>!r.returning)),
+    returning:segment(rows.filter(r=>r.group==='returning')),other:segment(rows.filter(r=>r.group!=='returning')),
+    nonReturn:segment(rows.filter(r=>r.group==='third')),
     vsBase:change('base'),vsDirect:change('direct'),
     outside:{n:outside.length,modes:extraModes,vsBase:change('base',extra),vsFrequency:change('frequency',extra)}
   };
@@ -119,18 +121,19 @@ function summarize(rows){
 
 // Keep the destination and the one extra nomination independent. Balance all
 // switches against non-return switches so the previous app is never mandatory.
-function verifyFit(){
+export function verifyFit(){
   const {train,users}=forecastData('lsapp','dev');
   const results=fit(train).map(policy=>{
     const s=summarize(replay(train,users,policy));
-    const top1=s.modes.forecast.top1,other=s.other.modes.forecast.top1;
+    const top1=s.modes.forecast.top1,nonReturn=s.nonReturn.modes.forecast.top1;
     const extra=s.outside.modes.forecast.hits;
-    return {policy,top1,other,extra,score:(top1/s.n+other/s.other.n)/2};
+    return {policy,n:s.n,top1,nonReturnN:s.nonReturn.n,nonReturn,extra,score:(top1/s.n+nonReturn/s.nonReturn.n)/2};
   });
   const destination=results.toSorted((a,b)=>b.score-a.score)[0];
   const nomination=results.toSorted((a,b)=>b.extra-a.extra)[0];
   assert.deepEqual({all:destination.policy.all,outside:nomination.policy.outside},destinationPolicy);
-  console.table(results.map(({policy,...result})=>result));
+  return {destination:results.indexOf(destination),nomination:results.indexOf(nomination),
+    dev:results.map(({policy,...result})=>result)};
 }
 
 export function destinationReport(split='test'){
@@ -149,6 +152,6 @@ export function destinationReport(split='test'){
 }
 
 if(import.meta.main){
-  if(process.argv.includes('--fit'))verifyFit();
+  if(process.argv.includes('--fit'))console.log(JSON.stringify(verifyFit(),null,2));
   else console.log(JSON.stringify(destinationReport(process.argv.includes('--test')?'test':'dev'),null,2));
 }

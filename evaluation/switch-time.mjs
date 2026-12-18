@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {fitSwitchTime, switchGaps} from '../demo/switch-time.mjs';
+import {openingClock} from '../demo/app-visits.mjs';
 import {divide, hash} from './benchmark.mjs';
 
 function loadLSApp() {
@@ -76,11 +77,19 @@ function evaluatePersonal(users, options) {
       const session = events[start];
       end = start + 1;
       while (end < events.length && events[end].s === session.s) end++;
-      let model, baseline, first = true;
-      for (const {app,gapMs} of switchGaps(events.slice(start,end))) {
+      let model, baseline, known = false;
+      const opening = openingClock();
+      for (let i = start; i < end; i++) {
+        const visit = opening(events[i]);
+        if (!visit) continue;
+        const {from:app,gap:gapMs} = visit;
+        if (app === null) {
+          known = false;
+          continue;
+        }
         n++;
-        if (first) {
-          first = false;
+        if (!known) {
+          known = true;
           continue;
         }
         knownAge++;

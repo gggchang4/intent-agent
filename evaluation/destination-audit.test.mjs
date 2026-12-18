@@ -17,7 +17,7 @@ const train = [trace('train','ABCDE')];
 test('跨会话保留 MRU，首个切换不归为直接返回或第三款应用',() => {
   const result = auditDestinations(train,[trace('u','ABA','CAD','BAZ')]);
   assert.equal(result.all.n,6);
-  assert.equal(result.nonReturn.n,5);
+  assert.equal(result.nonReturn.n,2);
   assert.equal(result.first.n,3);
   assert.equal(result.first.mru.second,1);
   assert.equal(result.first.mru.third,1);
@@ -74,8 +74,10 @@ test('条件首选在原 Top3 内，条件第三名增量按已有候选去重�
   assert.equal(conditional.full.beyondTop3.added,conditional.full.rankedATop3);
 });
 
-test('重复用户、未合并访问和未知划分在审计入口被拒绝',() => {
+test('审计合并重复访问，拒绝重复用户和未知划分',() => {
   assert.throws(() => auditDestinations(train,train),/duplicate user/);
-  assert.throws(() => auditDestinations(train,[trace('bad','AA')]),/merged visits/);
+  const repeated=trace('u',['A','home','A','A','B','C']);
+  assert.equal(auditDestinations(train,[repeated]).all.n,2);
+  assert.equal(auditDestinations(train,[trace('u','AA')]).all.n,0);
   assert.throws(() => destinationAudit('train'),/split/);
 });

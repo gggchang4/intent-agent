@@ -1,3 +1,5 @@
+import {appPrefix} from './app-visits.mjs';
+
 // Only stable, typed references can link two visits. Window-local IDs are reused.
 const refs=['conversation_ref','order_ref','media_ref','object_ref','name_ref'];
 const closed=new Set(['cancel','task_cancelled','task_completed','order_cancelled','order_completed']);
@@ -21,17 +23,8 @@ function anchor(frame){
 }
 
 function visits(prefix){
-  const result=[];
   const owners=new Set(prefix.map(f=>f.context.user_ref).filter(text));
-  if(owners.size>1)return [];
-  for(const f of prefix){
-    const app=foreground(f);
-    if(!text(app))return [];
-    const prev=result.at(-1);
-    if(!prev || prev.app!==app)result.push({app,frames:[]});
-    result.at(-1).frames.push(f);
-  }
-  return result;
+  return owners.size>1?[]:appPrefix(prefix);
 }
 
 // The returned object describes observations only, never a probability of task resumption.

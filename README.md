@@ -1,6 +1,12 @@
-# Agent 1 · 模型回放 Demo
+# Agent 1 · V8
 
-[V7 技术说明](doc/Agent%201%20V7%20技术说明.md) · [离线图文版与输入输出示例](doc/Agent%201%20V7%20技术说明.html)
+**下一应用只预测同一会话内下一款不同的前台应用。** 桌面保留在原始轨迹里。地图 → 桌面 → 地图 → 聊天只计一次从地图到聊天的切换。真人 394 次配对回放的 Hit@1 从 46.19% 升至 49.24%，语义重排没有额外改变首选。
+
+[配对评测与复现](evaluation/下一应用配对评测.md) · [评测设计](doc/Agent%201%20评测设计.md) · [任务推理示例](doc/agent1-dependency.example.json)
+
+在工作台选择「编辑输入 → 任务推理示例 → 运行预测」，查看同一截点的统计首选、模型提案与联合排序。任务推理用 `semanticFusion: "dependency"` 显式开启，默认保留有足够个人历史证据时的语义重排。`shadow` 只显示任务推理结果，不据此改写首选。
+
+[未见场景评测与真人回放](evaluation/未见场景评测.md) · [两阶段应用预测与实测](evaluation/两阶段应用预测.md) · [V7 技术说明](doc/Agent%201%20V7%20技术说明.md) · [离线图文版与输入输出示例](doc/Agent%201%20V7%20技术说明.html)
 
 Agent 2 可在 `/api/predict` 或 `/api/forecast` 后加 `?include=agent2`，同时获取原结果与[精简包](doc/agent2-semantic.example.json)。用 [readAgent2](demo/agent2.mjs) 校验最新帧和本地时限，仅将返回的语义正文交给模型。[接口与体积对照](doc/Agent%201%20V7%20技术说明.md#agent-2-精简语义接口)
 
@@ -10,7 +16,7 @@ Agent 2 可在 `/api/predict` 或 `/api/forecast` 后加 `?include=agent2`，同
 
 ## 体验
 
-[V7 下一应用与控件语义](evaluation/下一应用与控件语义.md) 将会话首次切换、直接返回、转向第三款应用分开评估。工作台「编辑输入 → 切换示例」可以在本地查看相同应用路径下，控件线索如何改变首选。
+「时钟归档」与「地图归档」保存了 V7 的真机轨迹。两个例子均从桌面进入应用，V8 没有上一应用可供返回，剩下的候选只有计算器。[V7 控件语义实验](evaluation/下一应用与控件语义.md)和[稀疏历史实验](evaluation/稀疏历史与任务推理实测.md)采用旧口径，数据留作历史记录。
 
 [V6 跨应用预测](evaluation/跨应用预测.md) 对比下一应用、切换时间与任务恢复，附真机异步采集结果。在工作台选择「合成测试」并打开「编辑输入」，粘贴[模拟用户轨迹](doc/agent1-forecast.example.json)即可本地试跑，查看回到群聊的证据与近期三款应用之外的候选。
 
@@ -47,6 +53,13 @@ node.exe --env-file=".env" demo/server.mjs
 ```
 
 用浏览器访问 http://127.0.0.1:8766/ 。服务仅监听本机地址。终端中按 Ctrl+C 停止。若旧版 8765 工作台已配置模型并仍在运行，新进程可设置 `$env:AGENT1_REUSE_V1='1'` 后运行 `node.exe demo/server.mjs` 复用其模型。
+
+## 应用访问与预测
+
+- 原始帧保留桌面、交互和时间。[应用访问序列](demo/app-visits.mjs)按会话切分，跳过 `home`、`com.ohos.sceneboard` 和不超过 5 秒的连续系统浮层，合并相邻同应用。锁屏、熄屏、长浮层和会话结束断开路径。桌面上可继续识别场景，应用预测为空。
+- `foregroundHistory` 可直接传同一用户已完成会话的原始前台记录。`learnForegroundTransition(frames, next, audit, options)` 的 `next` 可为单帧，或从截点后到首个不同应用的连续帧数组，例如 `[home, A, B]`。核验通过后用返回记录替换 B 的原始观测。旧控件与语义标签不参与新版投票。
+- `foreground_forecast` 和 Agent 2 的 `semantic.app_forecast` 均排除当前应用、桌面及系统状态。`rank_weight` 表示继续切换这一条件下的排序权重。`outside` 独立提名近期三款应用之外的候选。切换时间包含经过桌面的等待。`via_home` 描述途径，目标仍是应用。
+- `installedApps` 可限制可选应用，`appProfiles` 可为候选提供名称和能力。`prefixOnly: true` 只用当前会话，不能同时提供历史记忆或目录。
 
 ## 推理链路
 

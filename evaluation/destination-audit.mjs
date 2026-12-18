@@ -1,5 +1,6 @@
 import {forecastData} from './forecast-data.mjs';
 import {v6Switches} from './forecast-replay.mjs';
+import {appVisits} from '../demo/app-visits.mjs';
 
 function ranking({destinations,outside}, from) {
   // Conditional ranking must filter before truncation. It does not know whether
@@ -11,7 +12,7 @@ function ranking({destinations,outside}, from) {
 
 function replay(train,users) {
   const catalog = new Set();
-  for (const {events} of train) for (const event of events) catalog.add(event.app);
+  for (const {events} of train) for (const event of appVisits(events)) catalog.add(event.app);
   const rows = [];
   for (const {user,y,from,group,context} of v6Switches(train,users)) {
     const {output,local,mru,sequence,direct} = context;
@@ -100,10 +101,10 @@ export function auditDestinations(train,users) {
   }
   const rows = replay(train,users);
   const group = kind => rows.filter(r => r.group === kind);
-  const third = group('third'), known = rows.filter(r => r.from !== null);
+  const third = group('third'), nonReturn = segment(third), known = rows.filter(r => r.from !== null);
   return {
-    all:segment(rows), nonReturn:segment(rows.filter(r => r.group !== 'returning')),
-    first:segment(group('start')), returning:segment(group('returning')), third:segment(third),
+    all:segment(rows), nonReturn,
+    first:segment(group('start')), returning:segment(group('returning')), third:nonReturn,
     thirdSeen:segment(third.filter(r => r.mruRank > 0)),
     conditional:{full:conditionalAudit(known,'full'),local:conditionalAudit(known,'local')}
   };

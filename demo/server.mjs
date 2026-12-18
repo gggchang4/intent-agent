@@ -21,9 +21,11 @@ const files = new Map([
   ['/joint', report('../evaluation/joint.html')],
   ['/joint.html', report('../evaluation/joint.html')],
   ['/next.html', report('../evaluation/next.html')],
-  ['/api/report', {file:'results/report-v'+engineVersion+'.json', fallback:'results/report-v6.json'}],
-  ['/api/holdout', {file:'results/holdout-v'+engineVersion+'.json', fallback:'results/holdout-v6.json'}],
+  ['/api/report', {file:'results/report-v'+engineVersion+'.json', fallback:'results/report-v7.json'}],
+  ['/api/holdout', {file:'results/holdout-v'+engineVersion+'.json', fallback:'results/holdout-v7.json'}],
   ['/api/transition-example', {file:'../doc/agent1-transition.example.json'}],
+  ['/api/fusion-example', {file:'../doc/agent1-fusion.example.json'}],
+  ['/api/dependency-example', {file:'../doc/agent1-dependency.example.json'}],
   ['/api/first', {file:'results/first-run.json'}]
 ]);
 
@@ -100,11 +102,15 @@ export function createDemoServer(runPrediction = predict) {
       const body = JSON.parse(text);
       const options={asOf:body.asOf};
       if(body.foregroundHistory!==undefined)options.foregroundHistory=body.foregroundHistory;
+      if(body.installedApps!==undefined)options.installedApps=body.installedApps;
+      if(body.prefixOnly!==undefined)options.prefixOnly=body.prefixOnly;
       const includeAgent2 = new URLSearchParams(req.url.slice(path.length)).has('include', 'agent2');
       const respond = result => send(200, includeAgent2
         ? {...result, agent2:toAgent2(local ? result : result.output)}
         : result);
       if (local) return respond(forecast(body.frames, options));
+      if ([false,'dependency','shadow'].includes(body.semanticFusion))options.semanticFusion=body.semanticFusion;
+      if(body.appProfiles!==undefined)options.appProfiles=body.appProfiles;
       // 上传期间不占推理名额，读完后重新检查，只有占用者能释放。
       if (busy) return rejectBusy();
       busy = true;

@@ -1,0 +1,6711 @@
+{
+  "model": "deepseek-flash",
+  "engine": "6a0c0718ca5ea16c71be522c15bed9afe77ab3f3cb6a0ee5f366d71b0dd59668",
+  "requests": 2422,
+  "original": {
+    "all": {
+      "n": 405,
+      "users": 3,
+      "sessions": 150,
+      "home": 290,
+      "apps": 115,
+      "baseline": "old",
+      "methods": {
+        "old": {
+          "top1": 275,
+          "top3": 375,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 40,
+          "appHits": 12,
+          "falseApp": 27,
+          "falseHome": 102,
+          "firstAppHits": 64,
+          "macroTop1": 43.98,
+          "macroTop3": 94.12
+        },
+        "nearest": {
+          "top1": 269,
+          "top3": 364,
+          "gain": 3,
+          "loss": 9,
+          "appPicks": 52,
+          "appHits": 12,
+          "falseApp": 33,
+          "falseHome": 96,
+          "firstAppHits": 53,
+          "macroTop1": 44.21,
+          "macroTop3": 92.33
+        },
+        "fusion": {
+          "top1": 275,
+          "top3": 375,
+          "gain": 5,
+          "loss": 5,
+          "appPicks": 32,
+          "appHits": 8,
+          "falseApp": 23,
+          "falseHome": 106,
+          "firstAppHits": 63,
+          "macroTop1": 62.12,
+          "macroTop3": 93.33
+        },
+        "direct": {
+          "top1": 209,
+          "top3": 373,
+          "gain": 36,
+          "loss": 102,
+          "appPicks": 168,
+          "appHits": 36,
+          "falseApp": 117,
+          "falseHome": 64,
+          "firstAppHits": 63,
+          "macroTop1": 46.66,
+          "macroTop3": 96.29
+        },
+        "reasoning": {
+          "top1": 177,
+          "top3": 350,
+          "gain": 38,
+          "loss": 136,
+          "appPicks": 214,
+          "appHits": 35,
+          "falseApp": 147,
+          "falseHome": 48,
+          "firstAppHits": 56,
+          "macroTop1": 39.81,
+          "macroTop3": 93.41
+        }
+      }
+    },
+    "newPath": {
+      "n": 79,
+      "users": 3,
+      "sessions": 45,
+      "home": 51,
+      "apps": 28,
+      "baseline": "old",
+      "methods": {
+        "old": {
+          "top1": 42,
+          "top3": 74,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 22,
+          "appHits": 6,
+          "falseApp": 15,
+          "falseHome": 21,
+          "firstAppHits": 19,
+          "macroTop1": 41.43,
+          "macroTop3": 97.62
+        },
+        "nearest": {
+          "top1": 42,
+          "top3": 74,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 22,
+          "appHits": 6,
+          "falseApp": 15,
+          "falseHome": 21,
+          "firstAppHits": 19,
+          "macroTop1": 41.43,
+          "macroTop3": 97.62
+        },
+        "fusion": {
+          "top1": 44,
+          "top3": 72,
+          "gain": 4,
+          "loss": 2,
+          "appPicks": 18,
+          "appHits": 5,
+          "falseApp": 12,
+          "falseHome": 22,
+          "firstAppHits": 17,
+          "macroTop1": 62.86,
+          "macroTop3": 96.67
+        },
+        "direct": {
+          "top1": 29,
+          "top3": 70,
+          "gain": 7,
+          "loss": 20,
+          "appPicks": 39,
+          "appHits": 7,
+          "falseApp": 29,
+          "falseHome": 18,
+          "firstAppHits": 11,
+          "macroTop1": 38.57,
+          "macroTop3": 95.71
+        },
+        "reasoning": {
+          "top1": 33,
+          "top3": 69,
+          "gain": 10,
+          "loss": 19,
+          "appPicks": 38,
+          "appHits": 6,
+          "falseApp": 24,
+          "falseHome": 14,
+          "firstAppHits": 9,
+          "macroTop1": 40.48,
+          "macroTop3": 95.24
+        }
+      }
+    },
+    "sparse": {
+      "n": 129,
+      "users": 3,
+      "sessions": 75,
+      "home": 83,
+      "apps": 46,
+      "baseline": "old",
+      "methods": {
+        "old": {
+          "top1": 72,
+          "top3": 121,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 34,
+          "appHits": 11,
+          "falseApp": 22,
+          "falseHome": 34,
+          "firstAppHits": 33,
+          "macroTop1": 38.13,
+          "macroTop3": 94.64
+        },
+        "nearest": {
+          "top1": 69,
+          "top3": 121,
+          "gain": 1,
+          "loss": 4,
+          "appPicks": 35,
+          "appHits": 10,
+          "falseApp": 24,
+          "falseHome": 35,
+          "firstAppHits": 33,
+          "macroTop1": 38.65,
+          "macroTop3": 94.64
+        },
+        "fusion": {
+          "top1": 72,
+          "top3": 119,
+          "gain": 5,
+          "loss": 5,
+          "appPicks": 26,
+          "appHits": 7,
+          "falseApp": 18,
+          "falseHome": 38,
+          "firstAppHits": 31,
+          "macroTop1": 57.37,
+          "macroTop3": 94.02
+        },
+        "direct": {
+          "top1": 46,
+          "top3": 116,
+          "gain": 13,
+          "loss": 39,
+          "appPicks": 78,
+          "appHits": 17,
+          "falseApp": 54,
+          "falseHome": 22,
+          "firstAppHits": 23,
+          "macroTop1": 37.78,
+          "macroTop3": 95.99
+        },
+        "reasoning": {
+          "top1": 50,
+          "top3": 112,
+          "gain": 16,
+          "loss": 38,
+          "appPicks": 77,
+          "appHits": 16,
+          "falseApp": 49,
+          "falseHome": 18,
+          "firstAppHits": 20,
+          "macroTop1": 37.57,
+          "macroTop3": 93.31
+        }
+      }
+    },
+    "novel": {
+      "n": 24,
+      "users": 2,
+      "sessions": 21,
+      "home": 16,
+      "apps": 8,
+      "baseline": "old",
+      "methods": {
+        "old": {
+          "top1": 17,
+          "top3": 21,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 3,
+          "appHits": 2,
+          "falseApp": 1,
+          "falseHome": 6,
+          "firstAppHits": 4,
+          "macroTop1": 75,
+          "macroTop3": 90.63
+        },
+        "nearest": {
+          "top1": 17,
+          "top3": 20,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 3,
+          "appHits": 2,
+          "falseApp": 1,
+          "falseHome": 6,
+          "firstAppHits": 4,
+          "macroTop1": 75,
+          "macroTop3": 87.5
+        },
+        "fusion": {
+          "top1": 16,
+          "top3": 20,
+          "gain": 0,
+          "loss": 1,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 1,
+          "falseHome": 7,
+          "firstAppHits": 4,
+          "macroTop1": 68.75,
+          "macroTop3": 87.5
+        },
+        "direct": {
+          "top1": 11,
+          "top3": 21,
+          "gain": 1,
+          "loss": 7,
+          "appPicks": 11,
+          "appHits": 2,
+          "falseApp": 7,
+          "falseHome": 4,
+          "firstAppHits": 4,
+          "macroTop1": 50,
+          "macroTop3": 84.38
+        },
+        "reasoning": {
+          "top1": 5,
+          "top3": 19,
+          "gain": 0,
+          "loss": 12,
+          "appPicks": 15,
+          "appHits": 1,
+          "falseApp": 11,
+          "falseHome": 4,
+          "firstAppHits": 3,
+          "macroTop1": 21.88,
+          "macroTop3": 71.88
+        }
+      }
+    }
+  },
+  "personal": {
+    "placebo": {
+      "n": 338,
+      "draws": 200,
+      "v7": 234,
+      "top1": 233,
+      "shuffled": 235.06,
+      "appHits": 5,
+      "shuffledApp": 5.16
+    },
+    "learning": 307,
+    "eligible": 301,
+    "all": {
+      "n": 405,
+      "users": 3,
+      "sessions": 150,
+      "home": 290,
+      "apps": 115,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 275,
+          "top3": 375,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 40,
+          "appHits": 12,
+          "falseApp": 27,
+          "falseHome": 102,
+          "firstAppHits": 64,
+          "macroTop1": 43.98,
+          "macroTop3": 94.12
+        },
+        "roles": {
+          "top1": 289,
+          "top3": 375,
+          "gain": 20,
+          "loss": 6,
+          "appPicks": 13,
+          "appHits": 6,
+          "falseApp": 7,
+          "falseHome": 109,
+          "firstAppHits": 64,
+          "macroTop1": 48.4,
+          "macroTop3": 94.12
+        },
+        "gateControl": {
+          "top1": 277,
+          "top3": 375,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 31,
+          "appHits": 9,
+          "falseApp": 22,
+          "falseHome": 106,
+          "firstAppHits": 64,
+          "macroTop1": 45.73,
+          "macroTop3": 94.12
+        },
+        "directFit": {
+          "top1": 280,
+          "top3": 377,
+          "gain": 16,
+          "loss": 11,
+          "appPicks": 15,
+          "appHits": 2,
+          "falseApp": 12,
+          "falseHome": 112,
+          "firstAppHits": 64,
+          "macroTop1": 45.22,
+          "macroTop3": 94.3
+        },
+        "orderFit": {
+          "top1": 285,
+          "top3": 377,
+          "gain": 20,
+          "loss": 10,
+          "appPicks": 14,
+          "appHits": 4,
+          "falseApp": 9,
+          "falseHome": 110,
+          "firstAppHits": 62,
+          "macroTop1": 45.67,
+          "macroTop3": 94.3
+        },
+        "fullFit": {
+          "top1": 288,
+          "top3": 377,
+          "gain": 22,
+          "loss": 9,
+          "appPicks": 17,
+          "appHits": 7,
+          "falseApp": 9,
+          "falseHome": 107,
+          "firstAppHits": 63,
+          "macroTop1": 64.1,
+          "macroTop3": 94.3
+        },
+        "fusion": {
+          "top1": 275,
+          "top3": 375,
+          "gain": 5,
+          "loss": 5,
+          "appPicks": 32,
+          "appHits": 8,
+          "falseApp": 23,
+          "falseHome": 106,
+          "firstAppHits": 63,
+          "macroTop1": 62.12,
+          "macroTop3": 93.33
+        },
+        "home": {
+          "top1": 290,
+          "top3": 290,
+          "gain": 27,
+          "loss": 12,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0,
+          "falseHome": 115,
+          "firstAppHits": 0,
+          "macroTop1": 65.06,
+          "macroTop3": 65.06
+        },
+        "direct": {
+          "top1": 209,
+          "top3": 373,
+          "gain": 36,
+          "loss": 102,
+          "appPicks": 168,
+          "appHits": 36,
+          "falseApp": 117,
+          "falseHome": 64,
+          "firstAppHits": 63,
+          "macroTop1": 46.66,
+          "macroTop3": 96.29
+        },
+        "reasoning": {
+          "top1": 177,
+          "top3": 350,
+          "gain": 38,
+          "loss": 136,
+          "appPicks": 214,
+          "appHits": 35,
+          "falseApp": 147,
+          "falseHome": 48,
+          "firstAppHits": 56,
+          "macroTop1": 39.81,
+          "macroTop3": 93.41
+        },
+        "timed": {
+          "top1": 274,
+          "top3": 375,
+          "gain": 3,
+          "loss": 4,
+          "appPicks": 33,
+          "appHits": 8,
+          "falseApp": 24,
+          "falseHome": 106,
+          "firstAppHits": 63,
+          "macroTop1": 44.67,
+          "macroTop3": 93.33
+        }
+      },
+      "reachable": 404,
+      "single": 0,
+      "applied": 188,
+      "changed": 10,
+      "vsGate": {
+        "gain": 2,
+        "loss": 4
+      },
+      "vsDirect": {
+        "gain": 30,
+        "loss": 62
+      },
+      "vsOrder": {
+        "gain": 4,
+        "loss": 1
+      }
+    },
+    "budget": {
+      "k": 40,
+      "methods": {
+        "v7": {
+          "attempts": 40,
+          "hits": 12,
+          "falseApp": 27
+        },
+        "roles": {
+          "attempts": 40,
+          "hits": 14,
+          "falseApp": 25
+        },
+        "gateControl": {
+          "attempts": 40,
+          "hits": 10,
+          "falseApp": 30
+        },
+        "directFit": {
+          "attempts": 40,
+          "hits": 13,
+          "falseApp": 26
+        },
+        "orderFit": {
+          "attempts": 40,
+          "hits": 12,
+          "falseApp": 27
+        },
+        "fullFit": {
+          "attempts": 40,
+          "hits": 12,
+          "falseApp": 26
+        },
+        "fusion": {
+          "attempts": 40,
+          "hits": 9,
+          "falseApp": 30
+        }
+      }
+    },
+    "coverage": {
+      "tried": 405,
+      "answered": 404,
+      "onTime": 361,
+      "proposals": {
+        "invalid_candidate": 1,
+        "valid": 404
+      },
+      "need": {
+        "handoff": 1,
+        "invalid": 1,
+        "local": 283,
+        "resume": 1,
+        "unknown": 119
+      },
+      "route": {
+        "direct": 2,
+        "invalid": 1,
+        "unknown": 402
+      },
+      "gate": {
+        "applied": 188,
+        "invalid_candidate": 1,
+        "no_cue": 213,
+        "unverified_route": 3
+      },
+      "p50": 1184,
+      "p95": 1808
+    },
+    "alternatives": {
+      "n": 405,
+      "users": 3,
+      "sessions": 150,
+      "home": 290,
+      "apps": 115,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 275,
+          "top3": 375,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 40,
+          "appHits": 12,
+          "falseApp": 27
+        },
+        "roles": {
+          "top1": 289,
+          "top3": 375,
+          "gain": 20,
+          "loss": 6,
+          "appPicks": 13,
+          "appHits": 6,
+          "falseApp": 7
+        },
+        "gateControl": {
+          "top1": 277,
+          "top3": 375,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 31,
+          "appHits": 9,
+          "falseApp": 22
+        },
+        "directFit": {
+          "top1": 280,
+          "top3": 377,
+          "gain": 16,
+          "loss": 11,
+          "appPicks": 15,
+          "appHits": 2,
+          "falseApp": 12
+        },
+        "orderFit": {
+          "top1": 285,
+          "top3": 377,
+          "gain": 20,
+          "loss": 10,
+          "appPicks": 14,
+          "appHits": 4,
+          "falseApp": 9
+        },
+        "fullFit": {
+          "top1": 288,
+          "top3": 377,
+          "gain": 22,
+          "loss": 9,
+          "appPicks": 17,
+          "appHits": 7,
+          "falseApp": 9
+        },
+        "fusion": {
+          "top1": 275,
+          "top3": 375,
+          "gain": 5,
+          "loss": 5,
+          "appPicks": 32,
+          "appHits": 8,
+          "falseApp": 23
+        },
+        "home": {
+          "top1": 290,
+          "top3": 290,
+          "gain": 27,
+          "loss": 12,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 209,
+          "top3": 373,
+          "gain": 36,
+          "loss": 102,
+          "appPicks": 168,
+          "appHits": 36,
+          "falseApp": 117
+        },
+        "reasoning": {
+          "top1": 177,
+          "top3": 350,
+          "gain": 38,
+          "loss": 136,
+          "appPicks": 214,
+          "appHits": 35,
+          "falseApp": 147
+        },
+        "timed": {
+          "top1": 274,
+          "top3": 375,
+          "gain": 3,
+          "loss": 4,
+          "appPicks": 33,
+          "appHits": 8,
+          "falseApp": 24
+        }
+      },
+      "reachable": 404,
+      "single": 0,
+      "applied": 188,
+      "changed": 10,
+      "vsGate": {
+        "gain": 2,
+        "loss": 4
+      },
+      "vsDirect": {
+        "gain": 30,
+        "loss": 62
+      },
+      "vsOrder": {
+        "gain": 4,
+        "loss": 1
+      }
+    },
+    "sparse": {
+      "n": 129,
+      "users": 3,
+      "sessions": 75,
+      "home": 83,
+      "apps": 46,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 72,
+          "top3": 121,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 34,
+          "appHits": 11,
+          "falseApp": 22
+        },
+        "roles": {
+          "top1": 82,
+          "top3": 121,
+          "gain": 15,
+          "loss": 5,
+          "appPicks": 13,
+          "appHits": 6,
+          "falseApp": 7
+        },
+        "gateControl": {
+          "top1": 75,
+          "top3": 121,
+          "gain": 5,
+          "loss": 2,
+          "appPicks": 26,
+          "appHits": 9,
+          "falseApp": 17
+        },
+        "directFit": {
+          "top1": 74,
+          "top3": 120,
+          "gain": 13,
+          "loss": 11,
+          "appPicks": 12,
+          "appHits": 1,
+          "falseApp": 10
+        },
+        "orderFit": {
+          "top1": 77,
+          "top3": 119,
+          "gain": 14,
+          "loss": 9,
+          "appPicks": 13,
+          "appHits": 3,
+          "falseApp": 9
+        },
+        "fullFit": {
+          "top1": 80,
+          "top3": 119,
+          "gain": 16,
+          "loss": 8,
+          "appPicks": 14,
+          "appHits": 5,
+          "falseApp": 8
+        },
+        "fusion": {
+          "top1": 72,
+          "top3": 119,
+          "gain": 5,
+          "loss": 5,
+          "appPicks": 26,
+          "appHits": 7,
+          "falseApp": 18
+        },
+        "home": {
+          "top1": 83,
+          "top3": 83,
+          "gain": 22,
+          "loss": 11,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 46,
+          "top3": 116,
+          "gain": 13,
+          "loss": 39,
+          "appPicks": 78,
+          "appHits": 17,
+          "falseApp": 54
+        },
+        "reasoning": {
+          "top1": 50,
+          "top3": 112,
+          "gain": 16,
+          "loss": 38,
+          "appPicks": 77,
+          "appHits": 16,
+          "falseApp": 49
+        },
+        "timed": {
+          "top1": 71,
+          "top3": 119,
+          "gain": 3,
+          "loss": 4,
+          "appPicks": 27,
+          "appHits": 7,
+          "falseApp": 19
+        }
+      },
+      "reachable": 129,
+      "single": 0,
+      "applied": 65,
+      "changed": 10,
+      "vsGate": {
+        "gain": 1,
+        "loss": 4
+      },
+      "vsDirect": {
+        "gain": 11,
+        "loss": 7
+      },
+      "vsOrder": {
+        "gain": 3,
+        "loss": 0
+      }
+    },
+    "newPath": {
+      "n": 79,
+      "users": 3,
+      "sessions": 45,
+      "home": 51,
+      "apps": 28,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 42,
+          "top3": 74,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 22,
+          "appHits": 6,
+          "falseApp": 15
+        },
+        "roles": {
+          "top1": 50,
+          "top3": 74,
+          "gain": 9,
+          "loss": 1,
+          "appPicks": 11,
+          "appHits": 5,
+          "falseApp": 6
+        },
+        "gateControl": {
+          "top1": 46,
+          "top3": 74,
+          "gain": 4,
+          "loss": 0,
+          "appPicks": 17,
+          "appHits": 6,
+          "falseApp": 11
+        },
+        "directFit": {
+          "top1": 45,
+          "top3": 73,
+          "gain": 9,
+          "loss": 6,
+          "appPicks": 9,
+          "appHits": 1,
+          "falseApp": 7
+        },
+        "orderFit": {
+          "top1": 47,
+          "top3": 72,
+          "gain": 9,
+          "loss": 4,
+          "appPicks": 9,
+          "appHits": 2,
+          "falseApp": 6
+        },
+        "fullFit": {
+          "top1": 49,
+          "top3": 72,
+          "gain": 11,
+          "loss": 4,
+          "appPicks": 9,
+          "appHits": 3,
+          "falseApp": 5
+        },
+        "fusion": {
+          "top1": 44,
+          "top3": 72,
+          "gain": 4,
+          "loss": 2,
+          "appPicks": 18,
+          "appHits": 5,
+          "falseApp": 12
+        },
+        "home": {
+          "top1": 51,
+          "top3": 51,
+          "gain": 15,
+          "loss": 6,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 29,
+          "top3": 70,
+          "gain": 7,
+          "loss": 20,
+          "appPicks": 39,
+          "appHits": 7,
+          "falseApp": 29
+        },
+        "reasoning": {
+          "top1": 33,
+          "top3": 69,
+          "gain": 10,
+          "loss": 19,
+          "appPicks": 38,
+          "appHits": 6,
+          "falseApp": 24
+        },
+        "timed": {
+          "top1": 43,
+          "top3": 72,
+          "gain": 3,
+          "loss": 2,
+          "appPicks": 17,
+          "appHits": 4,
+          "falseApp": 12
+        }
+      },
+      "reachable": 79,
+      "single": 0,
+      "applied": 41,
+      "changed": 6,
+      "vsGate": {
+        "gain": 1,
+        "loss": 3
+      },
+      "vsDirect": {
+        "gain": 8,
+        "loss": 4
+      },
+      "vsOrder": {
+        "gain": 2,
+        "loss": 0
+      }
+    },
+    "few": {
+      "n": 50,
+      "users": 2,
+      "sessions": 39,
+      "home": 32,
+      "apps": 18,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 30,
+          "top3": 47,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 12,
+          "appHits": 5,
+          "falseApp": 7
+        },
+        "roles": {
+          "top1": 32,
+          "top3": 47,
+          "gain": 6,
+          "loss": 4,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 1
+        },
+        "gateControl": {
+          "top1": 29,
+          "top3": 47,
+          "gain": 1,
+          "loss": 2,
+          "appPicks": 9,
+          "appHits": 3,
+          "falseApp": 6
+        },
+        "directFit": {
+          "top1": 29,
+          "top3": 47,
+          "gain": 4,
+          "loss": 5,
+          "appPicks": 3,
+          "appHits": 0,
+          "falseApp": 3
+        },
+        "orderFit": {
+          "top1": 30,
+          "top3": 47,
+          "gain": 5,
+          "loss": 5,
+          "appPicks": 4,
+          "appHits": 1,
+          "falseApp": 3
+        },
+        "fullFit": {
+          "top1": 31,
+          "top3": 47,
+          "gain": 5,
+          "loss": 4,
+          "appPicks": 5,
+          "appHits": 2,
+          "falseApp": 3
+        },
+        "fusion": {
+          "top1": 28,
+          "top3": 47,
+          "gain": 1,
+          "loss": 3,
+          "appPicks": 8,
+          "appHits": 2,
+          "falseApp": 6
+        },
+        "home": {
+          "top1": 32,
+          "top3": 32,
+          "gain": 7,
+          "loss": 5,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 17,
+          "top3": 46,
+          "gain": 6,
+          "loss": 19,
+          "appPicks": 39,
+          "appHits": 10,
+          "falseApp": 25
+        },
+        "reasoning": {
+          "top1": 17,
+          "top3": 43,
+          "gain": 6,
+          "loss": 19,
+          "appPicks": 39,
+          "appHits": 10,
+          "falseApp": 25
+        },
+        "timed": {
+          "top1": 28,
+          "top3": 47,
+          "gain": 0,
+          "loss": 2,
+          "appPicks": 10,
+          "appHits": 3,
+          "falseApp": 7
+        }
+      },
+      "reachable": 50,
+      "single": 0,
+      "applied": 24,
+      "changed": 4,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 3,
+        "loss": 3
+      },
+      "vsOrder": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "some": {
+      "n": 25,
+      "users": 1,
+      "sessions": 21,
+      "home": 13,
+      "apps": 12,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 13,
+          "top3": 24,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "roles": {
+          "top1": 13,
+          "top3": 24,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 13,
+          "top3": 24,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "directFit": {
+          "top1": 13,
+          "top3": 24,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 14,
+          "top3": 24,
+          "gain": 1,
+          "loss": 0,
+          "appPicks": 1,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 13,
+          "top3": 24,
+          "gain": 1,
+          "loss": 1,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 1
+        },
+        "fusion": {
+          "top1": 13,
+          "top3": 24,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "home": {
+          "top1": 13,
+          "top3": 13,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 11,
+          "top3": 22,
+          "gain": 5,
+          "loss": 7,
+          "appPicks": 14,
+          "appHits": 5,
+          "falseApp": 7
+        },
+        "reasoning": {
+          "top1": 8,
+          "top3": 21,
+          "gain": 3,
+          "loss": 8,
+          "appPicks": 16,
+          "appHits": 3,
+          "falseApp": 8
+        },
+        "timed": {
+          "top1": 13,
+          "top3": 24,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        }
+      },
+      "reachable": 25,
+      "single": 0,
+      "applied": 16,
+      "changed": 0,
+      "vsGate": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 2,
+        "loss": 5
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "many": {
+      "n": 251,
+      "users": 2,
+      "sessions": 123,
+      "home": 194,
+      "apps": 57,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 190,
+          "top3": 230,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 6,
+          "appHits": 1,
+          "falseApp": 5
+        },
+        "roles": {
+          "top1": 194,
+          "top3": 230,
+          "gain": 5,
+          "loss": 1,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 189,
+          "top3": 230,
+          "gain": 0,
+          "loss": 1,
+          "appPicks": 5,
+          "appHits": 0,
+          "falseApp": 5
+        },
+        "directFit": {
+          "top1": 193,
+          "top3": 233,
+          "gain": 3,
+          "loss": 0,
+          "appPicks": 3,
+          "appHits": 1,
+          "falseApp": 2
+        },
+        "orderFit": {
+          "top1": 194,
+          "top3": 234,
+          "gain": 5,
+          "loss": 1,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 195,
+          "top3": 234,
+          "gain": 5,
+          "loss": 0,
+          "appPicks": 1,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 190,
+          "top3": 232,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 6,
+          "appHits": 1,
+          "falseApp": 5
+        },
+        "home": {
+          "top1": 194,
+          "top3": 194,
+          "gain": 5,
+          "loss": 1,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 152,
+          "top3": 235,
+          "gain": 18,
+          "loss": 56,
+          "appPicks": 76,
+          "appHits": 14,
+          "falseApp": 56
+        },
+        "reasoning": {
+          "top1": 119,
+          "top3": 217,
+          "gain": 19,
+          "loss": 90,
+          "appPicks": 121,
+          "appHits": 16,
+          "falseApp": 90
+        },
+        "timed": {
+          "top1": 190,
+          "top3": 232,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 6,
+          "appHits": 1,
+          "falseApp": 5
+        }
+      },
+      "reachable": 250,
+      "single": 0,
+      "applied": 107,
+      "changed": 0,
+      "vsGate": {
+        "gain": 1,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 17,
+        "loss": 50
+      },
+      "vsOrder": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "newStructure": {
+      "n": 24,
+      "users": 2,
+      "sessions": 21,
+      "home": 16,
+      "apps": 8,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 17,
+          "top3": 21,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 3,
+          "appHits": 2,
+          "falseApp": 1
+        },
+        "roles": {
+          "top1": 17,
+          "top3": 21,
+          "gain": 1,
+          "loss": 1,
+          "appPicks": 1,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 17,
+          "top3": 21,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 3,
+          "appHits": 2,
+          "falseApp": 1
+        },
+        "directFit": {
+          "top1": 15,
+          "top3": 21,
+          "gain": 0,
+          "loss": 2,
+          "appPicks": 1,
+          "appHits": 0,
+          "falseApp": 1
+        },
+        "orderFit": {
+          "top1": 15,
+          "top3": 21,
+          "gain": 0,
+          "loss": 2,
+          "appPicks": 1,
+          "appHits": 0,
+          "falseApp": 1
+        },
+        "fullFit": {
+          "top1": 16,
+          "top3": 21,
+          "gain": 0,
+          "loss": 1,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 1
+        },
+        "fusion": {
+          "top1": 16,
+          "top3": 20,
+          "gain": 0,
+          "loss": 1,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 1
+        },
+        "home": {
+          "top1": 16,
+          "top3": 16,
+          "gain": 1,
+          "loss": 2,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 11,
+          "top3": 21,
+          "gain": 1,
+          "loss": 7,
+          "appPicks": 11,
+          "appHits": 2,
+          "falseApp": 7
+        },
+        "reasoning": {
+          "top1": 5,
+          "top3": 19,
+          "gain": 0,
+          "loss": 12,
+          "appPicks": 15,
+          "appHits": 1,
+          "falseApp": 11
+        },
+        "timed": {
+          "top1": 17,
+          "top3": 20,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 3,
+          "appHits": 2,
+          "falseApp": 1
+        }
+      },
+      "reachable": 24,
+      "single": 0,
+      "applied": 12,
+      "changed": 1,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 1,
+        "loss": 7
+      },
+      "vsOrder": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "toHome": {
+      "n": 290,
+      "users": 3,
+      "sessions": 141,
+      "home": 290,
+      "apps": 0,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 263,
+          "top3": 290,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 27,
+          "appHits": 0,
+          "falseApp": 27
+        },
+        "roles": {
+          "top1": 283,
+          "top3": 290,
+          "gain": 20,
+          "loss": 0,
+          "appPicks": 7,
+          "appHits": 0,
+          "falseApp": 7
+        },
+        "gateControl": {
+          "top1": 268,
+          "top3": 290,
+          "gain": 5,
+          "loss": 0,
+          "appPicks": 22,
+          "appHits": 0,
+          "falseApp": 22
+        },
+        "directFit": {
+          "top1": 278,
+          "top3": 290,
+          "gain": 16,
+          "loss": 1,
+          "appPicks": 12,
+          "appHits": 0,
+          "falseApp": 12
+        },
+        "orderFit": {
+          "top1": 281,
+          "top3": 290,
+          "gain": 18,
+          "loss": 0,
+          "appPicks": 9,
+          "appHits": 0,
+          "falseApp": 9
+        },
+        "fullFit": {
+          "top1": 281,
+          "top3": 290,
+          "gain": 19,
+          "loss": 1,
+          "appPicks": 9,
+          "appHits": 0,
+          "falseApp": 9
+        },
+        "fusion": {
+          "top1": 267,
+          "top3": 290,
+          "gain": 4,
+          "loss": 0,
+          "appPicks": 23,
+          "appHits": 0,
+          "falseApp": 23
+        },
+        "home": {
+          "top1": 290,
+          "top3": 290,
+          "gain": 27,
+          "loss": 0,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 173,
+          "top3": 288,
+          "gain": 8,
+          "loss": 98,
+          "appPicks": 117,
+          "appHits": 0,
+          "falseApp": 117
+        },
+        "reasoning": {
+          "top1": 142,
+          "top3": 269,
+          "gain": 11,
+          "loss": 132,
+          "appPicks": 147,
+          "appHits": 0,
+          "falseApp": 147
+        },
+        "timed": {
+          "top1": 266,
+          "top3": 290,
+          "gain": 3,
+          "loss": 0,
+          "appPicks": 24,
+          "appHits": 0,
+          "falseApp": 24
+        }
+      },
+      "reachable": 290,
+      "single": 0,
+      "applied": 124,
+      "changed": 4,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 23,
+        "loss": 54
+      },
+      "vsOrder": {
+        "gain": 1,
+        "loss": 1
+      }
+    },
+    "toApp": {
+      "n": 115,
+      "users": 3,
+      "sessions": 71,
+      "home": 0,
+      "apps": 115,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 12,
+          "top3": 85,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 13,
+          "appHits": 12,
+          "falseApp": 0
+        },
+        "roles": {
+          "top1": 6,
+          "top3": 85,
+          "gain": 0,
+          "loss": 6,
+          "appPicks": 6,
+          "appHits": 6,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 9,
+          "top3": 85,
+          "gain": 0,
+          "loss": 3,
+          "appPicks": 9,
+          "appHits": 9,
+          "falseApp": 0
+        },
+        "directFit": {
+          "top1": 2,
+          "top3": 87,
+          "gain": 0,
+          "loss": 10,
+          "appPicks": 3,
+          "appHits": 2,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 4,
+          "top3": 87,
+          "gain": 2,
+          "loss": 10,
+          "appPicks": 5,
+          "appHits": 4,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 7,
+          "top3": 87,
+          "gain": 3,
+          "loss": 8,
+          "appPicks": 8,
+          "appHits": 7,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 8,
+          "top3": 85,
+          "gain": 1,
+          "loss": 5,
+          "appPicks": 9,
+          "appHits": 8,
+          "falseApp": 0
+        },
+        "home": {
+          "top1": 0,
+          "top3": 0,
+          "gain": 0,
+          "loss": 12,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 36,
+          "top3": 85,
+          "gain": 28,
+          "loss": 4,
+          "appPicks": 51,
+          "appHits": 36,
+          "falseApp": 0
+        },
+        "reasoning": {
+          "top1": 35,
+          "top3": 81,
+          "gain": 27,
+          "loss": 4,
+          "appPicks": 67,
+          "appHits": 35,
+          "falseApp": 0
+        },
+        "timed": {
+          "top1": 8,
+          "top3": 85,
+          "gain": 0,
+          "loss": 4,
+          "appPicks": 9,
+          "appHits": 8,
+          "falseApp": 0
+        }
+      },
+      "reachable": 114,
+      "single": 0,
+      "applied": 64,
+      "changed": 6,
+      "vsGate": {
+        "gain": 2,
+        "loss": 3
+      },
+      "vsDirect": {
+        "gain": 7,
+        "loss": 8
+      },
+      "vsOrder": {
+        "gain": 3,
+        "loss": 0
+      }
+    },
+    "source": {
+      "n": 34,
+      "users": 3,
+      "sessions": 26,
+      "home": 0,
+      "apps": 34,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 11,
+          "top3": 34,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 11,
+          "appHits": 11,
+          "falseApp": 0
+        },
+        "roles": {
+          "top1": 6,
+          "top3": 34,
+          "gain": 0,
+          "loss": 5,
+          "appPicks": 6,
+          "appHits": 6,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 9,
+          "top3": 34,
+          "gain": 0,
+          "loss": 2,
+          "appPicks": 9,
+          "appHits": 9,
+          "falseApp": 0
+        },
+        "directFit": {
+          "top1": 1,
+          "top3": 34,
+          "gain": 0,
+          "loss": 10,
+          "appPicks": 1,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 3,
+          "top3": 34,
+          "gain": 1,
+          "loss": 9,
+          "appPicks": 3,
+          "appHits": 3,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 5,
+          "top3": 34,
+          "gain": 2,
+          "loss": 8,
+          "appPicks": 5,
+          "appHits": 5,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 7,
+          "top3": 34,
+          "gain": 1,
+          "loss": 5,
+          "appPicks": 7,
+          "appHits": 7,
+          "falseApp": 0
+        },
+        "home": {
+          "top1": 0,
+          "top3": 0,
+          "gain": 0,
+          "loss": 11,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 19,
+          "top3": 29,
+          "gain": 11,
+          "loss": 3,
+          "appPicks": 22,
+          "appHits": 19,
+          "falseApp": 0
+        },
+        "reasoning": {
+          "top1": 18,
+          "top3": 28,
+          "gain": 11,
+          "loss": 4,
+          "appPicks": 24,
+          "appHits": 18,
+          "falseApp": 0
+        },
+        "timed": {
+          "top1": 7,
+          "top3": 34,
+          "gain": 0,
+          "loss": 4,
+          "appPicks": 7,
+          "appHits": 7,
+          "falseApp": 0
+        }
+      },
+      "reachable": 34,
+      "single": 0,
+      "applied": 17,
+      "changed": 6,
+      "vsGate": {
+        "gain": 1,
+        "loss": 3
+      },
+      "vsDirect": {
+        "gain": 2,
+        "loss": 3
+      },
+      "vsOrder": {
+        "gain": 2,
+        "loss": 0
+      }
+    },
+    "third": {
+      "n": 81,
+      "users": 2,
+      "sessions": 59,
+      "home": 0,
+      "apps": 81,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 1,
+          "top3": 51,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "roles": {
+          "top1": 0,
+          "top3": 51,
+          "gain": 0,
+          "loss": 1,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 0,
+          "top3": 51,
+          "gain": 0,
+          "loss": 1,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "directFit": {
+          "top1": 1,
+          "top3": 53,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 1,
+          "top3": 53,
+          "gain": 1,
+          "loss": 1,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 2,
+          "top3": 53,
+          "gain": 1,
+          "loss": 0,
+          "appPicks": 3,
+          "appHits": 2,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 1,
+          "top3": 51,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "home": {
+          "top1": 0,
+          "top3": 0,
+          "gain": 0,
+          "loss": 1,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 17,
+          "top3": 56,
+          "gain": 17,
+          "loss": 1,
+          "appPicks": 29,
+          "appHits": 17,
+          "falseApp": 0
+        },
+        "reasoning": {
+          "top1": 17,
+          "top3": 53,
+          "gain": 16,
+          "loss": 0,
+          "appPicks": 43,
+          "appHits": 17,
+          "falseApp": 0
+        },
+        "timed": {
+          "top1": 1,
+          "top3": 51,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 0
+        }
+      },
+      "reachable": 80,
+      "single": 0,
+      "applied": 47,
+      "changed": 0,
+      "vsGate": {
+        "gain": 1,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 5,
+        "loss": 5
+      },
+      "vsOrder": {
+        "gain": 1,
+        "loss": 0
+      }
+    },
+    "byUser": [
+      {
+        "n": 365,
+        "users": 1,
+        "sessions": 127,
+        "home": 261,
+        "apps": 104,
+        "baseline": "v7",
+        "methods": {
+          "v7": {
+            "top1": 251,
+            "top3": 339,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 33,
+            "appHits": 11,
+            "falseApp": 21,
+            "falseHome": 92,
+            "firstAppHits": 59,
+            "macroTop1": 68.77,
+            "macroTop3": 92.88
+          },
+          "roles": {
+            "top1": 261,
+            "top3": 339,
+            "gain": 15,
+            "loss": 5,
+            "appPicks": 12,
+            "appHits": 6,
+            "falseApp": 6,
+            "falseHome": 98,
+            "firstAppHits": 59,
+            "macroTop1": 71.51,
+            "macroTop3": 92.88
+          },
+          "gateControl": {
+            "top1": 251,
+            "top3": 339,
+            "gain": 3,
+            "loss": 3,
+            "appPicks": 26,
+            "appHits": 8,
+            "falseApp": 18,
+            "falseHome": 96,
+            "firstAppHits": 59,
+            "macroTop1": 68.77,
+            "macroTop3": 92.88
+          },
+          "directFit": {
+            "top1": 255,
+            "top3": 341,
+            "gain": 14,
+            "loss": 10,
+            "appPicks": 11,
+            "appHits": 2,
+            "falseApp": 8,
+            "falseHome": 101,
+            "firstAppHits": 59,
+            "macroTop1": 69.86,
+            "macroTop3": 93.42
+          },
+          "orderFit": {
+            "top1": 260,
+            "top3": 341,
+            "gain": 18,
+            "loss": 9,
+            "appPicks": 10,
+            "appHits": 4,
+            "falseApp": 5,
+            "falseHome": 99,
+            "firstAppHits": 57,
+            "macroTop1": 71.23,
+            "macroTop3": 93.42
+          },
+          "fullFit": {
+            "top1": 260,
+            "top3": 341,
+            "gain": 18,
+            "loss": 9,
+            "appPicks": 12,
+            "appHits": 5,
+            "falseApp": 6,
+            "falseHome": 98,
+            "firstAppHits": 58,
+            "macroTop1": 71.23,
+            "macroTop3": 93.42
+          },
+          "fusion": {
+            "top1": 248,
+            "top3": 340,
+            "gain": 2,
+            "loss": 5,
+            "appPicks": 26,
+            "appHits": 6,
+            "falseApp": 19,
+            "falseHome": 97,
+            "firstAppHits": 58,
+            "macroTop1": 67.95,
+            "macroTop3": 93.15
+          },
+          "home": {
+            "top1": 261,
+            "top3": 261,
+            "gain": 21,
+            "loss": 11,
+            "appPicks": 0,
+            "appHits": 0,
+            "falseApp": 0,
+            "falseHome": 104,
+            "firstAppHits": 0,
+            "macroTop1": 71.51,
+            "macroTop3": 71.51
+          },
+          "direct": {
+            "top1": 194,
+            "top3": 334,
+            "gain": 31,
+            "loss": 88,
+            "appPicks": 142,
+            "appHits": 31,
+            "falseApp": 98,
+            "falseHome": 60,
+            "firstAppHits": 56,
+            "macroTop1": 53.15,
+            "macroTop3": 91.51
+          },
+          "reasoning": {
+            "top1": 167,
+            "top3": 312,
+            "gain": 34,
+            "loss": 118,
+            "appPicks": 183,
+            "appHits": 31,
+            "falseApp": 124,
+            "falseHome": 45,
+            "firstAppHits": 50,
+            "macroTop1": 45.75,
+            "macroTop3": 85.48
+          },
+          "timed": {
+            "top1": 249,
+            "top3": 340,
+            "gain": 2,
+            "loss": 4,
+            "appPicks": 27,
+            "appHits": 7,
+            "falseApp": 19,
+            "falseHome": 96,
+            "firstAppHits": 58,
+            "macroTop1": 68.22,
+            "macroTop3": 93.15
+          }
+        },
+        "reachable": 364,
+        "single": 0,
+        "applied": 162,
+        "changed": 7,
+        "vsGate": {
+          "gain": 1,
+          "loss": 4
+        },
+        "vsDirect": {
+          "gain": 29,
+          "loss": 56
+        },
+        "vsOrder": {
+          "gain": 1,
+          "loss": 1
+        }
+      },
+      {
+        "n": 38,
+        "users": 1,
+        "sessions": 22,
+        "home": 28,
+        "apps": 10,
+        "baseline": "v7",
+        "methods": {
+          "v7": {
+            "top1": 24,
+            "top3": 34,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 6,
+            "appHits": 1,
+            "falseApp": 5,
+            "falseHome": 9,
+            "firstAppHits": 4,
+            "macroTop1": 63.16,
+            "macroTop3": 89.47
+          },
+          "roles": {
+            "top1": 28,
+            "top3": 34,
+            "gain": 5,
+            "loss": 1,
+            "appPicks": 0,
+            "appHits": 0,
+            "falseApp": 0,
+            "falseHome": 10,
+            "firstAppHits": 4,
+            "macroTop1": 73.68,
+            "macroTop3": 89.47
+          },
+          "gateControl": {
+            "top1": 26,
+            "top3": 34,
+            "gain": 2,
+            "loss": 0,
+            "appPicks": 4,
+            "appHits": 1,
+            "falseApp": 3,
+            "falseHome": 9,
+            "firstAppHits": 4,
+            "macroTop1": 68.42,
+            "macroTop3": 89.47
+          },
+          "directFit": {
+            "top1": 25,
+            "top3": 34,
+            "gain": 2,
+            "loss": 1,
+            "appPicks": 3,
+            "appHits": 0,
+            "falseApp": 3,
+            "falseHome": 10,
+            "firstAppHits": 4,
+            "macroTop1": 65.79,
+            "macroTop3": 89.47
+          },
+          "orderFit": {
+            "top1": 25,
+            "top3": 34,
+            "gain": 2,
+            "loss": 1,
+            "appPicks": 3,
+            "appHits": 0,
+            "falseApp": 3,
+            "falseHome": 10,
+            "firstAppHits": 4,
+            "macroTop1": 65.79,
+            "macroTop3": 89.47
+          },
+          "fullFit": {
+            "top1": 27,
+            "top3": 34,
+            "gain": 3,
+            "loss": 0,
+            "appPicks": 3,
+            "appHits": 1,
+            "falseApp": 2,
+            "falseHome": 9,
+            "firstAppHits": 4,
+            "macroTop1": 71.05,
+            "macroTop3": 89.47
+          },
+          "fusion": {
+            "top1": 26,
+            "top3": 33,
+            "gain": 2,
+            "loss": 0,
+            "appPicks": 4,
+            "appHits": 1,
+            "falseApp": 3,
+            "falseHome": 9,
+            "firstAppHits": 4,
+            "macroTop1": 68.42,
+            "macroTop3": 86.84
+          },
+          "home": {
+            "top1": 28,
+            "top3": 28,
+            "gain": 5,
+            "loss": 1,
+            "appPicks": 0,
+            "appHits": 0,
+            "falseApp": 0,
+            "falseHome": 10,
+            "firstAppHits": 0,
+            "macroTop1": 73.68,
+            "macroTop3": 73.68
+          },
+          "direct": {
+            "top1": 14,
+            "top3": 37,
+            "gain": 4,
+            "loss": 14,
+            "appPicks": 24,
+            "appHits": 4,
+            "falseApp": 18,
+            "falseHome": 4,
+            "firstAppHits": 6,
+            "macroTop1": 36.84,
+            "macroTop3": 97.37
+          },
+          "reasoning": {
+            "top1": 9,
+            "top3": 36,
+            "gain": 3,
+            "loss": 18,
+            "appPicks": 29,
+            "appHits": 3,
+            "falseApp": 22,
+            "falseHome": 3,
+            "firstAppHits": 5,
+            "macroTop1": 23.68,
+            "macroTop3": 94.74
+          },
+          "timed": {
+            "top1": 25,
+            "top3": 33,
+            "gain": 1,
+            "loss": 0,
+            "appPicks": 5,
+            "appHits": 1,
+            "falseApp": 4,
+            "falseHome": 9,
+            "firstAppHits": 4,
+            "macroTop1": 65.79,
+            "macroTop3": 86.84
+          }
+        },
+        "reachable": 38,
+        "single": 0,
+        "applied": 24,
+        "changed": 2,
+        "vsGate": {
+          "gain": 0,
+          "loss": 0
+        },
+        "vsDirect": {
+          "gain": 1,
+          "loss": 6
+        },
+        "vsOrder": {
+          "gain": 2,
+          "loss": 0
+        }
+      },
+      {
+        "n": 2,
+        "users": 1,
+        "sessions": 1,
+        "home": 1,
+        "apps": 1,
+        "baseline": "v7",
+        "methods": {
+          "v7": {
+            "top1": 0,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 1,
+            "appHits": 0,
+            "falseApp": 1,
+            "falseHome": 1,
+            "firstAppHits": 1,
+            "macroTop1": 0,
+            "macroTop3": 100
+          },
+          "roles": {
+            "top1": 0,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 1,
+            "appHits": 0,
+            "falseApp": 1,
+            "falseHome": 1,
+            "firstAppHits": 1,
+            "macroTop1": 0,
+            "macroTop3": 100
+          },
+          "gateControl": {
+            "top1": 0,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 1,
+            "appHits": 0,
+            "falseApp": 1,
+            "falseHome": 1,
+            "firstAppHits": 1,
+            "macroTop1": 0,
+            "macroTop3": 100
+          },
+          "directFit": {
+            "top1": 0,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 1,
+            "appHits": 0,
+            "falseApp": 1,
+            "falseHome": 1,
+            "firstAppHits": 1,
+            "macroTop1": 0,
+            "macroTop3": 100
+          },
+          "orderFit": {
+            "top1": 0,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 1,
+            "appHits": 0,
+            "falseApp": 1,
+            "falseHome": 1,
+            "firstAppHits": 1,
+            "macroTop1": 0,
+            "macroTop3": 100
+          },
+          "fullFit": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 1,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "fusion": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 1,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "home": {
+            "top1": 1,
+            "top3": 1,
+            "gain": 1,
+            "loss": 0,
+            "appPicks": 0,
+            "appHits": 0,
+            "falseApp": 0,
+            "falseHome": 1,
+            "firstAppHits": 0,
+            "macroTop1": 50,
+            "macroTop3": 50
+          },
+          "direct": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 1,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "reasoning": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 1,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "timed": {
+            "top1": 0,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 1,
+            "appHits": 0,
+            "falseApp": 1,
+            "falseHome": 1,
+            "firstAppHits": 1,
+            "macroTop1": 0,
+            "macroTop3": 100
+          }
+        },
+        "reachable": 2,
+        "single": 0,
+        "applied": 2,
+        "changed": 1,
+        "vsGate": {
+          "gain": 1,
+          "loss": 0
+        },
+        "vsDirect": {
+          "gain": 0,
+          "loss": 0
+        },
+        "vsOrder": {
+          "gain": 1,
+          "loss": 0
+        }
+      }
+    ]
+  },
+  "directory": {
+    "placebo": {
+      "n": 338,
+      "draws": 200,
+      "v7": 205,
+      "top1": 215,
+      "shuffled": 214.72,
+      "appHits": 13,
+      "shuffledApp": 16.02
+    },
+    "learning": 307,
+    "eligible": 301,
+    "all": {
+      "n": 405,
+      "users": 3,
+      "sessions": 150,
+      "home": 290,
+      "apps": 115,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 235,
+          "top3": 349,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 143,
+          "appHits": 37,
+          "falseApp": 92,
+          "falseHome": 64,
+          "firstAppHits": 72,
+          "macroTop1": 53.75,
+          "macroTop3": 71.24
+        },
+        "roles": {
+          "top1": 280,
+          "top3": 369,
+          "gain": 71,
+          "loss": 26,
+          "appPicks": 33,
+          "appHits": 11,
+          "falseApp": 21,
+          "falseHome": 103,
+          "firstAppHits": 72,
+          "macroTop1": 61.01,
+          "macroTop3": 93.57
+        },
+        "gateControl": {
+          "top1": 251,
+          "top3": 358,
+          "gain": 35,
+          "loss": 19,
+          "appPicks": 78,
+          "appHits": 18,
+          "falseApp": 57,
+          "falseHome": 94,
+          "firstAppHits": 72,
+          "macroTop1": 58.36,
+          "macroTop3": 90.99
+        },
+        "directFit": {
+          "top1": 281,
+          "top3": 373,
+          "gain": 71,
+          "loss": 25,
+          "appPicks": 34,
+          "appHits": 12,
+          "falseApp": 21,
+          "falseHome": 102,
+          "firstAppHits": 74,
+          "macroTop1": 61.1,
+          "macroTop3": 94.72
+        },
+        "orderFit": {
+          "top1": 280,
+          "top3": 376,
+          "gain": 70,
+          "loss": 25,
+          "appPicks": 35,
+          "appHits": 12,
+          "falseApp": 22,
+          "falseHome": 102,
+          "firstAppHits": 70,
+          "macroTop1": 61.01,
+          "macroTop3": 95.78
+        },
+        "fullFit": {
+          "top1": 279,
+          "top3": 375,
+          "gain": 70,
+          "loss": 26,
+          "appPicks": 34,
+          "appHits": 11,
+          "falseApp": 22,
+          "falseHome": 103,
+          "firstAppHits": 69,
+          "macroTop1": 60.92,
+          "macroTop3": 95.69
+        },
+        "fusion": {
+          "top1": 251,
+          "top3": 358,
+          "gain": 35,
+          "loss": 19,
+          "appPicks": 78,
+          "appHits": 18,
+          "falseApp": 57,
+          "falseHome": 94,
+          "firstAppHits": 66,
+          "macroTop1": 58.36,
+          "macroTop3": 90.99
+        },
+        "home": {
+          "top1": 290,
+          "top3": 290,
+          "gain": 92,
+          "loss": 37,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0,
+          "falseHome": 115,
+          "firstAppHits": 0,
+          "macroTop1": 65.06,
+          "macroTop3": 65.06
+        },
+        "direct": {
+          "top1": 209,
+          "top3": 373,
+          "gain": 55,
+          "loss": 81,
+          "appPicks": 168,
+          "appHits": 36,
+          "falseApp": 117,
+          "falseHome": 64,
+          "firstAppHits": 63,
+          "macroTop1": 46.66,
+          "macroTop3": 96.29
+        },
+        "reasoning": {
+          "top1": 177,
+          "top3": 350,
+          "gain": 50,
+          "loss": 108,
+          "appPicks": 214,
+          "appHits": 35,
+          "falseApp": 147,
+          "falseHome": 48,
+          "firstAppHits": 56,
+          "macroTop1": 39.81,
+          "macroTop3": 93.41
+        },
+        "timed": {
+          "top1": 248,
+          "top3": 356,
+          "gain": 30,
+          "loss": 17,
+          "appPicks": 89,
+          "appHits": 20,
+          "falseApp": 62,
+          "falseHome": 88,
+          "firstAppHits": 68,
+          "macroTop1": 58.08,
+          "macroTop3": 90.02
+        }
+      },
+      "reachable": 404,
+      "single": 0,
+      "applied": 191,
+      "changed": 65,
+      "vsGate": {
+        "gain": 1,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 30,
+        "loss": 62
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "budget": {
+      "k": 143,
+      "methods": {
+        "v7": {
+          "attempts": 143,
+          "hits": 37,
+          "falseApp": 92
+        },
+        "roles": {
+          "attempts": 143,
+          "hits": 36,
+          "falseApp": 94
+        },
+        "gateControl": {
+          "attempts": 143,
+          "hits": 34,
+          "falseApp": 100
+        },
+        "directFit": {
+          "attempts": 143,
+          "hits": 36,
+          "falseApp": 94
+        },
+        "orderFit": {
+          "attempts": 143,
+          "hits": 31,
+          "falseApp": 97
+        },
+        "fullFit": {
+          "attempts": 143,
+          "hits": 29,
+          "falseApp": 99
+        },
+        "fusion": {
+          "attempts": 143,
+          "hits": 35,
+          "falseApp": 99
+        }
+      }
+    },
+    "coverage": {
+      "tried": 405,
+      "answered": 404,
+      "onTime": 361,
+      "proposals": {
+        "invalid_candidate": 1,
+        "valid": 404
+      },
+      "need": {
+        "handoff": 1,
+        "invalid": 1,
+        "local": 283,
+        "resume": 1,
+        "unknown": 119
+      },
+      "route": {
+        "direct": 2,
+        "invalid": 1,
+        "unknown": 402
+      },
+      "gate": {
+        "applied": 191,
+        "invalid_candidate": 1,
+        "no_cue": 213
+      },
+      "p50": 1184,
+      "p95": 1808
+    },
+    "alternatives": {
+      "n": 405,
+      "users": 3,
+      "sessions": 150,
+      "home": 290,
+      "apps": 115,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 235,
+          "top3": 349,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 143,
+          "appHits": 37,
+          "falseApp": 92
+        },
+        "roles": {
+          "top1": 280,
+          "top3": 369,
+          "gain": 71,
+          "loss": 26,
+          "appPicks": 33,
+          "appHits": 11,
+          "falseApp": 21
+        },
+        "gateControl": {
+          "top1": 251,
+          "top3": 358,
+          "gain": 35,
+          "loss": 19,
+          "appPicks": 78,
+          "appHits": 18,
+          "falseApp": 57
+        },
+        "directFit": {
+          "top1": 281,
+          "top3": 373,
+          "gain": 71,
+          "loss": 25,
+          "appPicks": 34,
+          "appHits": 12,
+          "falseApp": 21
+        },
+        "orderFit": {
+          "top1": 280,
+          "top3": 376,
+          "gain": 70,
+          "loss": 25,
+          "appPicks": 35,
+          "appHits": 12,
+          "falseApp": 22
+        },
+        "fullFit": {
+          "top1": 279,
+          "top3": 375,
+          "gain": 70,
+          "loss": 26,
+          "appPicks": 34,
+          "appHits": 11,
+          "falseApp": 22
+        },
+        "fusion": {
+          "top1": 251,
+          "top3": 358,
+          "gain": 35,
+          "loss": 19,
+          "appPicks": 78,
+          "appHits": 18,
+          "falseApp": 57
+        },
+        "home": {
+          "top1": 290,
+          "top3": 290,
+          "gain": 92,
+          "loss": 37,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 209,
+          "top3": 373,
+          "gain": 55,
+          "loss": 81,
+          "appPicks": 168,
+          "appHits": 36,
+          "falseApp": 117
+        },
+        "reasoning": {
+          "top1": 177,
+          "top3": 350,
+          "gain": 50,
+          "loss": 108,
+          "appPicks": 214,
+          "appHits": 35,
+          "falseApp": 147
+        },
+        "timed": {
+          "top1": 248,
+          "top3": 356,
+          "gain": 30,
+          "loss": 17,
+          "appPicks": 89,
+          "appHits": 20,
+          "falseApp": 62
+        }
+      },
+      "reachable": 404,
+      "single": 0,
+      "applied": 191,
+      "changed": 65,
+      "vsGate": {
+        "gain": 1,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 30,
+        "loss": 62
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "sparse": {
+      "n": 129,
+      "users": 3,
+      "sessions": 75,
+      "home": 83,
+      "apps": 46,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 58,
+          "top3": 102,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 71,
+          "appHits": 20,
+          "falseApp": 45
+        },
+        "roles": {
+          "top1": 75,
+          "top3": 120,
+          "gain": 26,
+          "loss": 9,
+          "appPicks": 31,
+          "appHits": 11,
+          "falseApp": 19
+        },
+        "gateControl": {
+          "top1": 65,
+          "top3": 110,
+          "gain": 13,
+          "loss": 6,
+          "appPicks": 47,
+          "appHits": 14,
+          "falseApp": 32
+        },
+        "directFit": {
+          "top1": 75,
+          "top3": 120,
+          "gain": 26,
+          "loss": 9,
+          "appPicks": 31,
+          "appHits": 11,
+          "falseApp": 19
+        },
+        "orderFit": {
+          "top1": 75,
+          "top3": 120,
+          "gain": 26,
+          "loss": 9,
+          "appPicks": 31,
+          "appHits": 11,
+          "falseApp": 19
+        },
+        "fullFit": {
+          "top1": 74,
+          "top3": 119,
+          "gain": 26,
+          "loss": 10,
+          "appPicks": 30,
+          "appHits": 10,
+          "falseApp": 19
+        },
+        "fusion": {
+          "top1": 64,
+          "top3": 109,
+          "gain": 13,
+          "loss": 7,
+          "appPicks": 46,
+          "appHits": 13,
+          "falseApp": 32
+        },
+        "home": {
+          "top1": 83,
+          "top3": 83,
+          "gain": 45,
+          "loss": 20,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 46,
+          "top3": 116,
+          "gain": 22,
+          "loss": 34,
+          "appPicks": 78,
+          "appHits": 17,
+          "falseApp": 54
+        },
+        "reasoning": {
+          "top1": 50,
+          "top3": 112,
+          "gain": 22,
+          "loss": 30,
+          "appPicks": 77,
+          "appHits": 16,
+          "falseApp": 49
+        },
+        "timed": {
+          "top1": 63,
+          "top3": 107,
+          "gain": 11,
+          "loss": 6,
+          "appPicks": 50,
+          "appHits": 14,
+          "falseApp": 34
+        }
+      },
+      "reachable": 129,
+      "single": 0,
+      "applied": 66,
+      "changed": 25,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 11,
+        "loss": 7
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "newPath": {
+      "n": 79,
+      "users": 3,
+      "sessions": 45,
+      "home": 51,
+      "apps": 28,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 33,
+          "top3": 62,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 43,
+          "appHits": 11,
+          "falseApp": 29
+        },
+        "roles": {
+          "top1": 46,
+          "top3": 73,
+          "gain": 17,
+          "loss": 4,
+          "appPicks": 19,
+          "appHits": 7,
+          "falseApp": 12
+        },
+        "gateControl": {
+          "top1": 38,
+          "top3": 68,
+          "gain": 8,
+          "loss": 3,
+          "appPicks": 29,
+          "appHits": 8,
+          "falseApp": 21
+        },
+        "directFit": {
+          "top1": 46,
+          "top3": 73,
+          "gain": 17,
+          "loss": 4,
+          "appPicks": 19,
+          "appHits": 7,
+          "falseApp": 12
+        },
+        "orderFit": {
+          "top1": 46,
+          "top3": 73,
+          "gain": 17,
+          "loss": 4,
+          "appPicks": 19,
+          "appHits": 7,
+          "falseApp": 12
+        },
+        "fullFit": {
+          "top1": 45,
+          "top3": 72,
+          "gain": 17,
+          "loss": 5,
+          "appPicks": 18,
+          "appHits": 6,
+          "falseApp": 12
+        },
+        "fusion": {
+          "top1": 37,
+          "top3": 67,
+          "gain": 8,
+          "loss": 4,
+          "appPicks": 28,
+          "appHits": 7,
+          "falseApp": 21
+        },
+        "home": {
+          "top1": 51,
+          "top3": 51,
+          "gain": 29,
+          "loss": 11,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 29,
+          "top3": 70,
+          "gain": 15,
+          "loss": 19,
+          "appPicks": 39,
+          "appHits": 7,
+          "falseApp": 29
+        },
+        "reasoning": {
+          "top1": 33,
+          "top3": 69,
+          "gain": 17,
+          "loss": 17,
+          "appPicks": 38,
+          "appHits": 6,
+          "falseApp": 24
+        },
+        "timed": {
+          "top1": 37,
+          "top3": 67,
+          "gain": 8,
+          "loss": 4,
+          "appPicks": 28,
+          "appHits": 7,
+          "falseApp": 21
+        }
+      },
+      "reachable": 79,
+      "single": 0,
+      "applied": 42,
+      "changed": 15,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 8,
+        "loss": 4
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "few": {
+      "n": 50,
+      "users": 2,
+      "sessions": 39,
+      "home": 32,
+      "apps": 18,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 25,
+          "top3": 40,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 28,
+          "appHits": 9,
+          "falseApp": 16
+        },
+        "roles": {
+          "top1": 29,
+          "top3": 47,
+          "gain": 9,
+          "loss": 5,
+          "appPicks": 12,
+          "appHits": 4,
+          "falseApp": 7
+        },
+        "gateControl": {
+          "top1": 27,
+          "top3": 42,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 18,
+          "appHits": 6,
+          "falseApp": 11
+        },
+        "directFit": {
+          "top1": 29,
+          "top3": 47,
+          "gain": 9,
+          "loss": 5,
+          "appPicks": 12,
+          "appHits": 4,
+          "falseApp": 7
+        },
+        "orderFit": {
+          "top1": 29,
+          "top3": 47,
+          "gain": 9,
+          "loss": 5,
+          "appPicks": 12,
+          "appHits": 4,
+          "falseApp": 7
+        },
+        "fullFit": {
+          "top1": 29,
+          "top3": 47,
+          "gain": 9,
+          "loss": 5,
+          "appPicks": 12,
+          "appHits": 4,
+          "falseApp": 7
+        },
+        "fusion": {
+          "top1": 27,
+          "top3": 42,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 18,
+          "appHits": 6,
+          "falseApp": 11
+        },
+        "home": {
+          "top1": 32,
+          "top3": 32,
+          "gain": 16,
+          "loss": 9,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 17,
+          "top3": 46,
+          "gain": 7,
+          "loss": 15,
+          "appPicks": 39,
+          "appHits": 10,
+          "falseApp": 25
+        },
+        "reasoning": {
+          "top1": 17,
+          "top3": 43,
+          "gain": 5,
+          "loss": 13,
+          "appPicks": 39,
+          "appHits": 10,
+          "falseApp": 25
+        },
+        "timed": {
+          "top1": 26,
+          "top3": 40,
+          "gain": 3,
+          "loss": 2,
+          "appPicks": 22,
+          "appHits": 7,
+          "falseApp": 13
+        }
+      },
+      "reachable": 50,
+      "single": 0,
+      "applied": 24,
+      "changed": 10,
+      "vsGate": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 3,
+        "loss": 3
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "some": {
+      "n": 25,
+      "users": 1,
+      "sessions": 21,
+      "home": 13,
+      "apps": 12,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 11,
+          "top3": 19,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 10,
+          "appHits": 3,
+          "falseApp": 5
+        },
+        "roles": {
+          "top1": 13,
+          "top3": 19,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 10,
+          "top3": 19,
+          "gain": 2,
+          "loss": 3,
+          "appPicks": 3,
+          "appHits": 0,
+          "falseApp": 3
+        },
+        "directFit": {
+          "top1": 13,
+          "top3": 19,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 13,
+          "top3": 21,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 13,
+          "top3": 21,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 10,
+          "top3": 20,
+          "gain": 2,
+          "loss": 3,
+          "appPicks": 3,
+          "appHits": 0,
+          "falseApp": 3
+        },
+        "home": {
+          "top1": 13,
+          "top3": 13,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 11,
+          "top3": 22,
+          "gain": 7,
+          "loss": 7,
+          "appPicks": 14,
+          "appHits": 5,
+          "falseApp": 7
+        },
+        "reasoning": {
+          "top1": 8,
+          "top3": 21,
+          "gain": 5,
+          "loss": 8,
+          "appPicks": 16,
+          "appHits": 3,
+          "falseApp": 8
+        },
+        "timed": {
+          "top1": 11,
+          "top3": 20,
+          "gain": 2,
+          "loss": 2,
+          "appPicks": 5,
+          "appHits": 1,
+          "falseApp": 3
+        }
+      },
+      "reachable": 25,
+      "single": 0,
+      "applied": 18,
+      "changed": 7,
+      "vsGate": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 2,
+        "loss": 5
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "many": {
+      "n": 251,
+      "users": 2,
+      "sessions": 123,
+      "home": 194,
+      "apps": 57,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 166,
+          "top3": 228,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 62,
+          "appHits": 14,
+          "falseApp": 42
+        },
+        "roles": {
+          "top1": 192,
+          "top3": 230,
+          "gain": 40,
+          "loss": 14,
+          "appPicks": 2,
+          "appHits": 0,
+          "falseApp": 2
+        },
+        "gateControl": {
+          "top1": 176,
+          "top3": 229,
+          "gain": 20,
+          "loss": 10,
+          "appPicks": 28,
+          "appHits": 4,
+          "falseApp": 22
+        },
+        "directFit": {
+          "top1": 193,
+          "top3": 234,
+          "gain": 40,
+          "loss": 13,
+          "appPicks": 3,
+          "appHits": 1,
+          "falseApp": 2
+        },
+        "orderFit": {
+          "top1": 192,
+          "top3": 235,
+          "gain": 39,
+          "loss": 13,
+          "appPicks": 4,
+          "appHits": 1,
+          "falseApp": 3
+        },
+        "fullFit": {
+          "top1": 192,
+          "top3": 235,
+          "gain": 39,
+          "loss": 13,
+          "appPicks": 4,
+          "appHits": 1,
+          "falseApp": 3
+        },
+        "fusion": {
+          "top1": 177,
+          "top3": 229,
+          "gain": 20,
+          "loss": 9,
+          "appPicks": 29,
+          "appHits": 5,
+          "falseApp": 22
+        },
+        "home": {
+          "top1": 194,
+          "top3": 194,
+          "gain": 42,
+          "loss": 14,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 152,
+          "top3": 235,
+          "gain": 26,
+          "loss": 40,
+          "appPicks": 76,
+          "appHits": 14,
+          "falseApp": 56
+        },
+        "reasoning": {
+          "top1": 119,
+          "top3": 217,
+          "gain": 23,
+          "loss": 70,
+          "appPicks": 121,
+          "appHits": 16,
+          "falseApp": 90
+        },
+        "timed": {
+          "top1": 174,
+          "top3": 229,
+          "gain": 17,
+          "loss": 9,
+          "appPicks": 34,
+          "appHits": 5,
+          "falseApp": 25
+        }
+      },
+      "reachable": 250,
+      "single": 0,
+      "applied": 107,
+      "changed": 33,
+      "vsGate": {
+        "gain": 1,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 17,
+        "loss": 50
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "newStructure": {
+      "n": 24,
+      "users": 2,
+      "sessions": 21,
+      "home": 16,
+      "apps": 8,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 14,
+          "top3": 20,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 11,
+          "appHits": 4,
+          "falseApp": 6
+        },
+        "roles": {
+          "top1": 16,
+          "top3": 22,
+          "gain": 4,
+          "loss": 2,
+          "appPicks": 4,
+          "appHits": 2,
+          "falseApp": 2
+        },
+        "gateControl": {
+          "top1": 16,
+          "top3": 20,
+          "gain": 3,
+          "loss": 1,
+          "appPicks": 6,
+          "appHits": 3,
+          "falseApp": 3
+        },
+        "directFit": {
+          "top1": 16,
+          "top3": 22,
+          "gain": 4,
+          "loss": 2,
+          "appPicks": 4,
+          "appHits": 2,
+          "falseApp": 2
+        },
+        "orderFit": {
+          "top1": 16,
+          "top3": 23,
+          "gain": 4,
+          "loss": 2,
+          "appPicks": 4,
+          "appHits": 2,
+          "falseApp": 2
+        },
+        "fullFit": {
+          "top1": 16,
+          "top3": 23,
+          "gain": 4,
+          "loss": 2,
+          "appPicks": 4,
+          "appHits": 2,
+          "falseApp": 2
+        },
+        "fusion": {
+          "top1": 16,
+          "top3": 20,
+          "gain": 3,
+          "loss": 1,
+          "appPicks": 6,
+          "appHits": 3,
+          "falseApp": 3
+        },
+        "home": {
+          "top1": 16,
+          "top3": 16,
+          "gain": 6,
+          "loss": 4,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 11,
+          "top3": 21,
+          "gain": 3,
+          "loss": 6,
+          "appPicks": 11,
+          "appHits": 2,
+          "falseApp": 7
+        },
+        "reasoning": {
+          "top1": 5,
+          "top3": 19,
+          "gain": 0,
+          "loss": 9,
+          "appPicks": 15,
+          "appHits": 1,
+          "falseApp": 11
+        },
+        "timed": {
+          "top1": 17,
+          "top3": 20,
+          "gain": 3,
+          "loss": 0,
+          "appPicks": 8,
+          "appHits": 4,
+          "falseApp": 3
+        }
+      },
+      "reachable": 24,
+      "single": 0,
+      "applied": 12,
+      "changed": 5,
+      "vsGate": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 1,
+        "loss": 7
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "toHome": {
+      "n": 290,
+      "users": 3,
+      "sessions": 141,
+      "home": 290,
+      "apps": 0,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 198,
+          "top3": 270,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 92,
+          "appHits": 0,
+          "falseApp": 92
+        },
+        "roles": {
+          "top1": 269,
+          "top3": 290,
+          "gain": 71,
+          "loss": 0,
+          "appPicks": 21,
+          "appHits": 0,
+          "falseApp": 21
+        },
+        "gateControl": {
+          "top1": 233,
+          "top3": 279,
+          "gain": 35,
+          "loss": 0,
+          "appPicks": 57,
+          "appHits": 0,
+          "falseApp": 57
+        },
+        "directFit": {
+          "top1": 269,
+          "top3": 290,
+          "gain": 71,
+          "loss": 0,
+          "appPicks": 21,
+          "appHits": 0,
+          "falseApp": 21
+        },
+        "orderFit": {
+          "top1": 268,
+          "top3": 290,
+          "gain": 70,
+          "loss": 0,
+          "appPicks": 22,
+          "appHits": 0,
+          "falseApp": 22
+        },
+        "fullFit": {
+          "top1": 268,
+          "top3": 290,
+          "gain": 70,
+          "loss": 0,
+          "appPicks": 22,
+          "appHits": 0,
+          "falseApp": 22
+        },
+        "fusion": {
+          "top1": 233,
+          "top3": 279,
+          "gain": 35,
+          "loss": 0,
+          "appPicks": 57,
+          "appHits": 0,
+          "falseApp": 57
+        },
+        "home": {
+          "top1": 290,
+          "top3": 290,
+          "gain": 92,
+          "loss": 0,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 173,
+          "top3": 288,
+          "gain": 38,
+          "loss": 63,
+          "appPicks": 117,
+          "appHits": 0,
+          "falseApp": 117
+        },
+        "reasoning": {
+          "top1": 142,
+          "top3": 269,
+          "gain": 35,
+          "loss": 91,
+          "appPicks": 147,
+          "appHits": 0,
+          "falseApp": 147
+        },
+        "timed": {
+          "top1": 228,
+          "top3": 277,
+          "gain": 30,
+          "loss": 0,
+          "appPicks": 62,
+          "appHits": 0,
+          "falseApp": 62
+        }
+      },
+      "reachable": 290,
+      "single": 0,
+      "applied": 126,
+      "changed": 35,
+      "vsGate": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 23,
+        "loss": 54
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "toApp": {
+      "n": 115,
+      "users": 3,
+      "sessions": 71,
+      "home": 0,
+      "apps": 115,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 37,
+          "top3": 79,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 51,
+          "appHits": 37,
+          "falseApp": 0
+        },
+        "roles": {
+          "top1": 11,
+          "top3": 79,
+          "gain": 0,
+          "loss": 26,
+          "appPicks": 12,
+          "appHits": 11,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 18,
+          "top3": 79,
+          "gain": 0,
+          "loss": 19,
+          "appPicks": 21,
+          "appHits": 18,
+          "falseApp": 0
+        },
+        "directFit": {
+          "top1": 12,
+          "top3": 83,
+          "gain": 0,
+          "loss": 25,
+          "appPicks": 13,
+          "appHits": 12,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 12,
+          "top3": 86,
+          "gain": 0,
+          "loss": 25,
+          "appPicks": 13,
+          "appHits": 12,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 11,
+          "top3": 85,
+          "gain": 0,
+          "loss": 26,
+          "appPicks": 12,
+          "appHits": 11,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 18,
+          "top3": 79,
+          "gain": 0,
+          "loss": 19,
+          "appPicks": 21,
+          "appHits": 18,
+          "falseApp": 0
+        },
+        "home": {
+          "top1": 0,
+          "top3": 0,
+          "gain": 0,
+          "loss": 37,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 36,
+          "top3": 85,
+          "gain": 17,
+          "loss": 18,
+          "appPicks": 51,
+          "appHits": 36,
+          "falseApp": 0
+        },
+        "reasoning": {
+          "top1": 35,
+          "top3": 81,
+          "gain": 15,
+          "loss": 17,
+          "appPicks": 67,
+          "appHits": 35,
+          "falseApp": 0
+        },
+        "timed": {
+          "top1": 20,
+          "top3": 79,
+          "gain": 0,
+          "loss": 17,
+          "appPicks": 27,
+          "appHits": 20,
+          "falseApp": 0
+        }
+      },
+      "reachable": 114,
+      "single": 0,
+      "applied": 65,
+      "changed": 30,
+      "vsGate": {
+        "gain": 1,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 7,
+        "loss": 8
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "source": {
+      "n": 34,
+      "users": 3,
+      "sessions": 26,
+      "home": 0,
+      "apps": 34,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 20,
+          "top3": 34,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 21,
+          "appHits": 20,
+          "falseApp": 0
+        },
+        "roles": {
+          "top1": 11,
+          "top3": 34,
+          "gain": 0,
+          "loss": 9,
+          "appPicks": 11,
+          "appHits": 11,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 14,
+          "top3": 34,
+          "gain": 0,
+          "loss": 6,
+          "appPicks": 14,
+          "appHits": 14,
+          "falseApp": 0
+        },
+        "directFit": {
+          "top1": 11,
+          "top3": 34,
+          "gain": 0,
+          "loss": 9,
+          "appPicks": 11,
+          "appHits": 11,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 11,
+          "top3": 34,
+          "gain": 0,
+          "loss": 9,
+          "appPicks": 11,
+          "appHits": 11,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 10,
+          "top3": 34,
+          "gain": 0,
+          "loss": 10,
+          "appPicks": 10,
+          "appHits": 10,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 13,
+          "top3": 34,
+          "gain": 0,
+          "loss": 7,
+          "appPicks": 13,
+          "appHits": 13,
+          "falseApp": 0
+        },
+        "home": {
+          "top1": 0,
+          "top3": 0,
+          "gain": 0,
+          "loss": 20,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 19,
+          "top3": 29,
+          "gain": 8,
+          "loss": 9,
+          "appPicks": 22,
+          "appHits": 19,
+          "falseApp": 0
+        },
+        "reasoning": {
+          "top1": 18,
+          "top3": 28,
+          "gain": 8,
+          "loss": 10,
+          "appPicks": 24,
+          "appHits": 18,
+          "falseApp": 0
+        },
+        "timed": {
+          "top1": 14,
+          "top3": 34,
+          "gain": 0,
+          "loss": 6,
+          "appPicks": 14,
+          "appHits": 14,
+          "falseApp": 0
+        }
+      },
+      "reachable": 34,
+      "single": 0,
+      "applied": 17,
+      "changed": 8,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 2,
+        "loss": 3
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "third": {
+      "n": 81,
+      "users": 2,
+      "sessions": 59,
+      "home": 0,
+      "apps": 81,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 17,
+          "top3": 45,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 30,
+          "appHits": 17,
+          "falseApp": 0
+        },
+        "roles": {
+          "top1": 0,
+          "top3": 45,
+          "gain": 0,
+          "loss": 17,
+          "appPicks": 1,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 4,
+          "top3": 45,
+          "gain": 0,
+          "loss": 13,
+          "appPicks": 7,
+          "appHits": 4,
+          "falseApp": 0
+        },
+        "directFit": {
+          "top1": 1,
+          "top3": 49,
+          "gain": 0,
+          "loss": 16,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 1,
+          "top3": 52,
+          "gain": 0,
+          "loss": 16,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 1,
+          "top3": 51,
+          "gain": 0,
+          "loss": 16,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 5,
+          "top3": 45,
+          "gain": 0,
+          "loss": 12,
+          "appPicks": 8,
+          "appHits": 5,
+          "falseApp": 0
+        },
+        "home": {
+          "top1": 0,
+          "top3": 0,
+          "gain": 0,
+          "loss": 17,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 17,
+          "top3": 56,
+          "gain": 9,
+          "loss": 9,
+          "appPicks": 29,
+          "appHits": 17,
+          "falseApp": 0
+        },
+        "reasoning": {
+          "top1": 17,
+          "top3": 53,
+          "gain": 7,
+          "loss": 7,
+          "appPicks": 43,
+          "appHits": 17,
+          "falseApp": 0
+        },
+        "timed": {
+          "top1": 6,
+          "top3": 45,
+          "gain": 0,
+          "loss": 11,
+          "appPicks": 13,
+          "appHits": 6,
+          "falseApp": 0
+        }
+      },
+      "reachable": 80,
+      "single": 0,
+      "applied": 48,
+      "changed": 22,
+      "vsGate": {
+        "gain": 1,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 5,
+        "loss": 5
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "byUser": [
+      {
+        "n": 365,
+        "users": 1,
+        "sessions": 127,
+        "home": 261,
+        "apps": 104,
+        "baseline": "v7",
+        "methods": {
+          "v7": {
+            "top1": 214,
+            "top3": 319,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 125,
+            "appHits": 33,
+            "falseApp": 80,
+            "falseHome": 59,
+            "firstAppHits": 66,
+            "macroTop1": 58.63,
+            "macroTop3": 87.4
+          },
+          "roles": {
+            "top1": 255,
+            "top3": 333,
+            "gain": 65,
+            "loss": 24,
+            "appPicks": 24,
+            "appHits": 9,
+            "falseApp": 15,
+            "falseHome": 95,
+            "firstAppHits": 66,
+            "macroTop1": 69.86,
+            "macroTop3": 91.23
+          },
+          "gateControl": {
+            "top1": 226,
+            "top3": 324,
+            "gain": 30,
+            "loss": 18,
+            "appPicks": 67,
+            "appHits": 15,
+            "falseApp": 50,
+            "falseHome": 87,
+            "firstAppHits": 66,
+            "macroTop1": 61.92,
+            "macroTop3": 88.77
+          },
+          "directFit": {
+            "top1": 256,
+            "top3": 336,
+            "gain": 65,
+            "loss": 23,
+            "appPicks": 25,
+            "appHits": 10,
+            "falseApp": 15,
+            "falseHome": 94,
+            "firstAppHits": 68,
+            "macroTop1": 70.14,
+            "macroTop3": 92.05
+          },
+          "orderFit": {
+            "top1": 255,
+            "top3": 338,
+            "gain": 64,
+            "loss": 23,
+            "appPicks": 26,
+            "appHits": 10,
+            "falseApp": 16,
+            "falseHome": 94,
+            "firstAppHits": 64,
+            "macroTop1": 69.86,
+            "macroTop3": 92.6
+          },
+          "fullFit": {
+            "top1": 254,
+            "top3": 337,
+            "gain": 64,
+            "loss": 24,
+            "appPicks": 25,
+            "appHits": 9,
+            "falseApp": 16,
+            "falseHome": 95,
+            "firstAppHits": 63,
+            "macroTop1": 69.59,
+            "macroTop3": 92.33
+          },
+          "fusion": {
+            "top1": 226,
+            "top3": 324,
+            "gain": 30,
+            "loss": 18,
+            "appPicks": 67,
+            "appHits": 15,
+            "falseApp": 50,
+            "falseHome": 87,
+            "firstAppHits": 62,
+            "macroTop1": 61.92,
+            "macroTop3": 88.77
+          },
+          "home": {
+            "top1": 261,
+            "top3": 261,
+            "gain": 80,
+            "loss": 33,
+            "appPicks": 0,
+            "appHits": 0,
+            "falseApp": 0,
+            "falseHome": 104,
+            "firstAppHits": 0,
+            "macroTop1": 71.51,
+            "macroTop3": 71.51
+          },
+          "direct": {
+            "top1": 194,
+            "top3": 334,
+            "gain": 52,
+            "loss": 72,
+            "appPicks": 142,
+            "appHits": 31,
+            "falseApp": 98,
+            "falseHome": 60,
+            "firstAppHits": 56,
+            "macroTop1": 53.15,
+            "macroTop3": 91.51
+          },
+          "reasoning": {
+            "top1": 167,
+            "top3": 312,
+            "gain": 49,
+            "loss": 96,
+            "appPicks": 183,
+            "appHits": 31,
+            "falseApp": 124,
+            "falseHome": 45,
+            "firstAppHits": 50,
+            "macroTop1": 45.75,
+            "macroTop3": 85.48
+          },
+          "timed": {
+            "top1": 223,
+            "top3": 323,
+            "gain": 25,
+            "loss": 16,
+            "appPicks": 77,
+            "appHits": 17,
+            "falseApp": 55,
+            "falseHome": 82,
+            "firstAppHits": 63,
+            "macroTop1": 61.1,
+            "macroTop3": 88.49
+          }
+        },
+        "reachable": 364,
+        "single": 0,
+        "applied": 165,
+        "changed": 58,
+        "vsGate": {
+          "gain": 1,
+          "loss": 1
+        },
+        "vsDirect": {
+          "gain": 29,
+          "loss": 56
+        },
+        "vsOrder": {
+          "gain": 0,
+          "loss": 1
+        }
+      },
+      {
+        "n": 38,
+        "users": 1,
+        "sessions": 22,
+        "home": 28,
+        "apps": 10,
+        "baseline": "v7",
+        "methods": {
+          "v7": {
+            "top1": 20,
+            "top3": 29,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 16,
+            "appHits": 3,
+            "falseApp": 11,
+            "falseHome": 5,
+            "firstAppHits": 5,
+            "macroTop1": 52.63,
+            "macroTop3": 76.32
+          },
+          "roles": {
+            "top1": 24,
+            "top3": 34,
+            "gain": 6,
+            "loss": 2,
+            "appPicks": 7,
+            "appHits": 1,
+            "falseApp": 5,
+            "falseHome": 8,
+            "firstAppHits": 5,
+            "macroTop1": 63.16,
+            "macroTop3": 89.47
+          },
+          "gateControl": {
+            "top1": 24,
+            "top3": 32,
+            "gain": 5,
+            "loss": 1,
+            "appPicks": 9,
+            "appHits": 2,
+            "falseApp": 6,
+            "falseHome": 7,
+            "firstAppHits": 5,
+            "macroTop1": 63.16,
+            "macroTop3": 84.21
+          },
+          "directFit": {
+            "top1": 24,
+            "top3": 35,
+            "gain": 6,
+            "loss": 2,
+            "appPicks": 7,
+            "appHits": 1,
+            "falseApp": 5,
+            "falseHome": 8,
+            "firstAppHits": 5,
+            "macroTop1": 63.16,
+            "macroTop3": 92.11
+          },
+          "orderFit": {
+            "top1": 24,
+            "top3": 36,
+            "gain": 6,
+            "loss": 2,
+            "appPicks": 7,
+            "appHits": 1,
+            "falseApp": 5,
+            "falseHome": 8,
+            "firstAppHits": 5,
+            "macroTop1": 63.16,
+            "macroTop3": 94.74
+          },
+          "fullFit": {
+            "top1": 24,
+            "top3": 36,
+            "gain": 6,
+            "loss": 2,
+            "appPicks": 7,
+            "appHits": 1,
+            "falseApp": 5,
+            "falseHome": 8,
+            "firstAppHits": 5,
+            "macroTop1": 63.16,
+            "macroTop3": 94.74
+          },
+          "fusion": {
+            "top1": 24,
+            "top3": 32,
+            "gain": 5,
+            "loss": 1,
+            "appPicks": 9,
+            "appHits": 2,
+            "falseApp": 6,
+            "falseHome": 7,
+            "firstAppHits": 3,
+            "macroTop1": 63.16,
+            "macroTop3": 84.21
+          },
+          "home": {
+            "top1": 28,
+            "top3": 28,
+            "gain": 11,
+            "loss": 3,
+            "appPicks": 0,
+            "appHits": 0,
+            "falseApp": 0,
+            "falseHome": 10,
+            "firstAppHits": 0,
+            "macroTop1": 73.68,
+            "macroTop3": 73.68
+          },
+          "direct": {
+            "top1": 14,
+            "top3": 37,
+            "gain": 3,
+            "loss": 9,
+            "appPicks": 24,
+            "appHits": 4,
+            "falseApp": 18,
+            "falseHome": 4,
+            "firstAppHits": 6,
+            "macroTop1": 36.84,
+            "macroTop3": 97.37
+          },
+          "reasoning": {
+            "top1": 9,
+            "top3": 36,
+            "gain": 1,
+            "loss": 12,
+            "appPicks": 29,
+            "appHits": 3,
+            "falseApp": 22,
+            "falseHome": 3,
+            "firstAppHits": 5,
+            "macroTop1": 23.68,
+            "macroTop3": 94.74
+          },
+          "timed": {
+            "top1": 24,
+            "top3": 31,
+            "gain": 5,
+            "loss": 1,
+            "appPicks": 10,
+            "appHits": 2,
+            "falseApp": 6,
+            "falseHome": 6,
+            "firstAppHits": 4,
+            "macroTop1": 63.16,
+            "macroTop3": 81.58
+          }
+        },
+        "reachable": 38,
+        "single": 0,
+        "applied": 24,
+        "changed": 7,
+        "vsGate": {
+          "gain": 0,
+          "loss": 0
+        },
+        "vsDirect": {
+          "gain": 1,
+          "loss": 6
+        },
+        "vsOrder": {
+          "gain": 0,
+          "loss": 0
+        }
+      },
+      {
+        "n": 2,
+        "users": 1,
+        "sessions": 1,
+        "home": 1,
+        "apps": 1,
+        "baseline": "v7",
+        "methods": {
+          "v7": {
+            "top1": 1,
+            "top3": 1,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 50
+          },
+          "roles": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "gateControl": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "directFit": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "orderFit": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "fullFit": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "fusion": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "home": {
+            "top1": 1,
+            "top3": 1,
+            "gain": 1,
+            "loss": 1,
+            "appPicks": 0,
+            "appHits": 0,
+            "falseApp": 0,
+            "falseHome": 1,
+            "firstAppHits": 0,
+            "macroTop1": 50,
+            "macroTop3": 50
+          },
+          "direct": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "reasoning": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "timed": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          }
+        },
+        "reachable": 2,
+        "single": 0,
+        "applied": 2,
+        "changed": 0,
+        "vsGate": {
+          "gain": 0,
+          "loss": 0
+        },
+        "vsDirect": {
+          "gain": 0,
+          "loss": 0
+        },
+        "vsOrder": {
+          "gain": 0,
+          "loss": 0
+        }
+      }
+    ]
+  },
+  "prefix": {
+    "placebo": {
+      "n": 102,
+      "draws": 200,
+      "v7": 52,
+      "top1": 53,
+      "shuffled": 53.7,
+      "appHits": 10,
+      "shuffledApp": 11.18
+    },
+    "learning": 307,
+    "eligible": 206,
+    "all": {
+      "n": 405,
+      "users": 3,
+      "sessions": 150,
+      "home": 290,
+      "apps": 115,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 238,
+          "top3": 367,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 140,
+          "appHits": 37,
+          "falseApp": 89,
+          "falseHome": 64,
+          "firstAppHits": 72,
+          "macroTop1": 54.03,
+          "macroTop3": 92.6
+        },
+        "roles": {
+          "top1": 280,
+          "top3": 367,
+          "gain": 68,
+          "loss": 26,
+          "appPicks": 33,
+          "appHits": 11,
+          "falseApp": 21,
+          "falseHome": 103,
+          "firstAppHits": 72,
+          "macroTop1": 61.01,
+          "macroTop3": 92.6
+        },
+        "gateControl": {
+          "top1": 254,
+          "top3": 367,
+          "gain": 36,
+          "loss": 20,
+          "appPicks": 73,
+          "appHits": 17,
+          "falseApp": 53,
+          "falseHome": 95,
+          "firstAppHits": 72,
+          "macroTop1": 57.85,
+          "macroTop3": 92.6
+        },
+        "directFit": {
+          "top1": 280,
+          "top3": 367,
+          "gain": 68,
+          "loss": 26,
+          "appPicks": 33,
+          "appHits": 11,
+          "falseApp": 21,
+          "falseHome": 103,
+          "firstAppHits": 71,
+          "macroTop1": 61.01,
+          "macroTop3": 92.6
+        },
+        "orderFit": {
+          "top1": 280,
+          "top3": 367,
+          "gain": 68,
+          "loss": 26,
+          "appPicks": 33,
+          "appHits": 11,
+          "falseApp": 21,
+          "falseHome": 103,
+          "firstAppHits": 70,
+          "macroTop1": 61.01,
+          "macroTop3": 92.6
+        },
+        "fullFit": {
+          "top1": 278,
+          "top3": 367,
+          "gain": 67,
+          "loss": 27,
+          "appPicks": 33,
+          "appHits": 10,
+          "falseApp": 22,
+          "falseHome": 104,
+          "firstAppHits": 70,
+          "macroTop1": 60.82,
+          "macroTop3": 92.6
+        },
+        "fusion": {
+          "top1": 253,
+          "top3": 367,
+          "gain": 36,
+          "loss": 21,
+          "appPicks": 72,
+          "appHits": 16,
+          "falseApp": 53,
+          "falseHome": 96,
+          "firstAppHits": 70,
+          "macroTop1": 57.76,
+          "macroTop3": 92.6
+        },
+        "home": {
+          "top1": 290,
+          "top3": 290,
+          "gain": 89,
+          "loss": 37,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0,
+          "falseHome": 115,
+          "firstAppHits": 0,
+          "macroTop1": 65.06,
+          "macroTop3": 65.06
+        },
+        "direct": {
+          "top1": 236,
+          "top3": 362,
+          "gain": 52,
+          "loss": 54,
+          "appPicks": 147,
+          "appHits": 41,
+          "falseApp": 95,
+          "falseHome": 63,
+          "firstAppHits": 59,
+          "macroTop1": 50.7,
+          "macroTop3": 92.14
+        },
+        "reasoning": {
+          "top1": 232,
+          "top3": 358,
+          "gain": 64,
+          "loss": 70,
+          "appPicks": 153,
+          "appHits": 41,
+          "falseApp": 99,
+          "falseHome": 61,
+          "firstAppHits": 59,
+          "macroTop1": 49.55,
+          "macroTop3": 91.78
+        },
+        "timed": {
+          "top1": 252,
+          "top3": 367,
+          "gain": 32,
+          "loss": 18,
+          "appPicks": 81,
+          "appHits": 19,
+          "falseApp": 57,
+          "falseHome": 91,
+          "firstAppHits": 71,
+          "macroTop1": 57.66,
+          "macroTop3": 92.6
+        }
+      },
+      "reachable": 369,
+      "single": 121,
+      "applied": 153,
+      "changed": 68,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 18,
+        "loss": 22
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 2
+      }
+    },
+    "budget": {
+      "k": 140,
+      "methods": {
+        "v7": {
+          "attempts": 140,
+          "hits": 37,
+          "falseApp": 89
+        },
+        "roles": {
+          "attempts": 140,
+          "hits": 35,
+          "falseApp": 93
+        },
+        "gateControl": {
+          "attempts": 140,
+          "hits": 32,
+          "falseApp": 98
+        },
+        "directFit": {
+          "attempts": 140,
+          "hits": 33,
+          "falseApp": 93
+        },
+        "orderFit": {
+          "attempts": 140,
+          "hits": 32,
+          "falseApp": 93
+        },
+        "fullFit": {
+          "attempts": 140,
+          "hits": 33,
+          "falseApp": 94
+        },
+        "fusion": {
+          "attempts": 140,
+          "hits": 33,
+          "falseApp": 99
+        }
+      }
+    },
+    "coverage": {
+      "tried": 284,
+      "answered": 284,
+      "onTime": 253,
+      "proposals": {
+        "valid": 284
+      },
+      "need": {
+        "local": 174,
+        "resume": 2,
+        "unknown": 108
+      },
+      "route": {
+        "direct": 1,
+        "unknown": 283
+      },
+      "gate": {
+        "applied": 153,
+        "no_alternative": 121,
+        "no_cue": 131
+      },
+      "p50": 1171,
+      "p95": 1929
+    },
+    "alternatives": {
+      "n": 284,
+      "users": 3,
+      "sessions": 99,
+      "home": 187,
+      "apps": 97,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 135,
+          "top3": 264,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 140,
+          "appHits": 37,
+          "falseApp": 89
+        },
+        "roles": {
+          "top1": 177,
+          "top3": 264,
+          "gain": 68,
+          "loss": 26,
+          "appPicks": 33,
+          "appHits": 11,
+          "falseApp": 21
+        },
+        "gateControl": {
+          "top1": 151,
+          "top3": 264,
+          "gain": 36,
+          "loss": 20,
+          "appPicks": 73,
+          "appHits": 17,
+          "falseApp": 53
+        },
+        "directFit": {
+          "top1": 177,
+          "top3": 264,
+          "gain": 68,
+          "loss": 26,
+          "appPicks": 33,
+          "appHits": 11,
+          "falseApp": 21
+        },
+        "orderFit": {
+          "top1": 177,
+          "top3": 264,
+          "gain": 68,
+          "loss": 26,
+          "appPicks": 33,
+          "appHits": 11,
+          "falseApp": 21
+        },
+        "fullFit": {
+          "top1": 175,
+          "top3": 264,
+          "gain": 67,
+          "loss": 27,
+          "appPicks": 33,
+          "appHits": 10,
+          "falseApp": 22
+        },
+        "fusion": {
+          "top1": 150,
+          "top3": 264,
+          "gain": 36,
+          "loss": 21,
+          "appPicks": 72,
+          "appHits": 16,
+          "falseApp": 53
+        },
+        "home": {
+          "top1": 187,
+          "top3": 187,
+          "gain": 89,
+          "loss": 37,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 133,
+          "top3": 259,
+          "gain": 52,
+          "loss": 54,
+          "appPicks": 147,
+          "appHits": 41,
+          "falseApp": 95
+        },
+        "reasoning": {
+          "top1": 129,
+          "top3": 255,
+          "gain": 64,
+          "loss": 70,
+          "appPicks": 153,
+          "appHits": 41,
+          "falseApp": 99
+        },
+        "timed": {
+          "top1": 149,
+          "top3": 264,
+          "gain": 32,
+          "loss": 18,
+          "appPicks": 81,
+          "appHits": 19,
+          "falseApp": 57
+        }
+      },
+      "reachable": 266,
+      "single": 0,
+      "applied": 153,
+      "changed": 68,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 18,
+        "loss": 22
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 2
+      }
+    },
+    "sparse": {
+      "n": 129,
+      "users": 3,
+      "sessions": 75,
+      "home": 83,
+      "apps": 46,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 60,
+          "top3": 119,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 69,
+          "appHits": 20,
+          "falseApp": 43
+        },
+        "roles": {
+          "top1": 75,
+          "top3": 119,
+          "gain": 24,
+          "loss": 9,
+          "appPicks": 31,
+          "appHits": 11,
+          "falseApp": 19
+        },
+        "gateControl": {
+          "top1": 66,
+          "top3": 119,
+          "gain": 12,
+          "loss": 6,
+          "appPicks": 46,
+          "appHits": 14,
+          "falseApp": 31
+        },
+        "directFit": {
+          "top1": 75,
+          "top3": 119,
+          "gain": 24,
+          "loss": 9,
+          "appPicks": 31,
+          "appHits": 11,
+          "falseApp": 19
+        },
+        "orderFit": {
+          "top1": 74,
+          "top3": 119,
+          "gain": 24,
+          "loss": 10,
+          "appPicks": 30,
+          "appHits": 10,
+          "falseApp": 19
+        },
+        "fullFit": {
+          "top1": 73,
+          "top3": 119,
+          "gain": 23,
+          "loss": 10,
+          "appPicks": 31,
+          "appHits": 10,
+          "falseApp": 20
+        },
+        "fusion": {
+          "top1": 65,
+          "top3": 119,
+          "gain": 12,
+          "loss": 7,
+          "appPicks": 45,
+          "appHits": 13,
+          "falseApp": 31
+        },
+        "home": {
+          "top1": 83,
+          "top3": 83,
+          "gain": 43,
+          "loss": 20,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 62,
+          "top3": 116,
+          "gain": 28,
+          "loss": 26,
+          "appPicks": 70,
+          "appHits": 22,
+          "falseApp": 43
+        },
+        "reasoning": {
+          "top1": 62,
+          "top3": 116,
+          "gain": 32,
+          "loss": 30,
+          "appPicks": 74,
+          "appHits": 22,
+          "falseApp": 43
+        },
+        "timed": {
+          "top1": 63,
+          "top3": 119,
+          "gain": 9,
+          "loss": 6,
+          "appPicks": 49,
+          "appHits": 14,
+          "falseApp": 34
+        }
+      },
+      "reachable": 121,
+      "single": 9,
+      "applied": 61,
+      "changed": 24,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 6,
+        "loss": 6
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "newPath": {
+      "n": 79,
+      "users": 3,
+      "sessions": 45,
+      "home": 51,
+      "apps": 28,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 35,
+          "top3": 73,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 41,
+          "appHits": 11,
+          "falseApp": 27
+        },
+        "roles": {
+          "top1": 46,
+          "top3": 73,
+          "gain": 15,
+          "loss": 4,
+          "appPicks": 19,
+          "appHits": 7,
+          "falseApp": 12
+        },
+        "gateControl": {
+          "top1": 40,
+          "top3": 73,
+          "gain": 8,
+          "loss": 3,
+          "appPicks": 27,
+          "appHits": 8,
+          "falseApp": 19
+        },
+        "directFit": {
+          "top1": 46,
+          "top3": 73,
+          "gain": 15,
+          "loss": 4,
+          "appPicks": 19,
+          "appHits": 7,
+          "falseApp": 12
+        },
+        "orderFit": {
+          "top1": 45,
+          "top3": 73,
+          "gain": 15,
+          "loss": 5,
+          "appPicks": 18,
+          "appHits": 6,
+          "falseApp": 12
+        },
+        "fullFit": {
+          "top1": 44,
+          "top3": 73,
+          "gain": 14,
+          "loss": 5,
+          "appPicks": 19,
+          "appHits": 6,
+          "falseApp": 13
+        },
+        "fusion": {
+          "top1": 39,
+          "top3": 73,
+          "gain": 8,
+          "loss": 4,
+          "appPicks": 26,
+          "appHits": 7,
+          "falseApp": 19
+        },
+        "home": {
+          "top1": 51,
+          "top3": 51,
+          "gain": 27,
+          "loss": 11,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 41,
+          "top3": 71,
+          "gain": 20,
+          "loss": 14,
+          "appPicks": 32,
+          "appHits": 10,
+          "falseApp": 20
+        },
+        "reasoning": {
+          "top1": 39,
+          "top3": 71,
+          "gain": 21,
+          "loss": 17,
+          "appPicks": 41,
+          "appHits": 11,
+          "falseApp": 23
+        },
+        "timed": {
+          "top1": 38,
+          "top3": 73,
+          "gain": 7,
+          "loss": 4,
+          "appPicks": 27,
+          "appHits": 7,
+          "falseApp": 20
+        }
+      },
+      "reachable": 75,
+      "single": 4,
+      "applied": 38,
+      "changed": 15,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 3,
+        "loss": 5
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "few": {
+      "n": 50,
+      "users": 2,
+      "sessions": 39,
+      "home": 32,
+      "apps": 18,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 25,
+          "top3": 46,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 28,
+          "appHits": 9,
+          "falseApp": 16
+        },
+        "roles": {
+          "top1": 29,
+          "top3": 46,
+          "gain": 9,
+          "loss": 5,
+          "appPicks": 12,
+          "appHits": 4,
+          "falseApp": 7
+        },
+        "gateControl": {
+          "top1": 26,
+          "top3": 46,
+          "gain": 4,
+          "loss": 3,
+          "appPicks": 19,
+          "appHits": 6,
+          "falseApp": 12
+        },
+        "directFit": {
+          "top1": 29,
+          "top3": 46,
+          "gain": 9,
+          "loss": 5,
+          "appPicks": 12,
+          "appHits": 4,
+          "falseApp": 7
+        },
+        "orderFit": {
+          "top1": 29,
+          "top3": 46,
+          "gain": 9,
+          "loss": 5,
+          "appPicks": 12,
+          "appHits": 4,
+          "falseApp": 7
+        },
+        "fullFit": {
+          "top1": 29,
+          "top3": 46,
+          "gain": 9,
+          "loss": 5,
+          "appPicks": 12,
+          "appHits": 4,
+          "falseApp": 7
+        },
+        "fusion": {
+          "top1": 26,
+          "top3": 46,
+          "gain": 4,
+          "loss": 3,
+          "appPicks": 19,
+          "appHits": 6,
+          "falseApp": 12
+        },
+        "home": {
+          "top1": 32,
+          "top3": 32,
+          "gain": 16,
+          "loss": 9,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 21,
+          "top3": 45,
+          "gain": 8,
+          "loss": 12,
+          "appPicks": 38,
+          "appHits": 12,
+          "falseApp": 23
+        },
+        "reasoning": {
+          "top1": 23,
+          "top3": 45,
+          "gain": 11,
+          "loss": 13,
+          "appPicks": 33,
+          "appHits": 11,
+          "falseApp": 20
+        },
+        "timed": {
+          "top1": 25,
+          "top3": 46,
+          "gain": 2,
+          "loss": 2,
+          "appPicks": 22,
+          "appHits": 7,
+          "falseApp": 14
+        }
+      },
+      "reachable": 46,
+      "single": 5,
+      "applied": 23,
+      "changed": 9,
+      "vsGate": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 3,
+        "loss": 1
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "some": {
+      "n": 25,
+      "users": 1,
+      "sessions": 21,
+      "home": 13,
+      "apps": 12,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 11,
+          "top3": 19,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 10,
+          "appHits": 3,
+          "falseApp": 5
+        },
+        "roles": {
+          "top1": 13,
+          "top3": 19,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 10,
+          "top3": 19,
+          "gain": 2,
+          "loss": 3,
+          "appPicks": 3,
+          "appHits": 0,
+          "falseApp": 3
+        },
+        "directFit": {
+          "top1": 13,
+          "top3": 19,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 13,
+          "top3": 19,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 13,
+          "top3": 19,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 10,
+          "top3": 19,
+          "gain": 2,
+          "loss": 3,
+          "appPicks": 3,
+          "appHits": 0,
+          "falseApp": 3
+        },
+        "home": {
+          "top1": 13,
+          "top3": 13,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 13,
+          "top3": 19,
+          "gain": 5,
+          "loss": 3,
+          "appPicks": 10,
+          "appHits": 4,
+          "falseApp": 4
+        },
+        "reasoning": {
+          "top1": 12,
+          "top3": 19,
+          "gain": 5,
+          "loss": 4,
+          "appPicks": 10,
+          "appHits": 4,
+          "falseApp": 5
+        },
+        "timed": {
+          "top1": 11,
+          "top3": 19,
+          "gain": 2,
+          "loss": 2,
+          "appPicks": 5,
+          "appHits": 1,
+          "falseApp": 3
+        }
+      },
+      "reachable": 19,
+      "single": 7,
+      "applied": 12,
+      "changed": 7,
+      "vsGate": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "many": {
+      "n": 251,
+      "users": 2,
+      "sessions": 123,
+      "home": 194,
+      "apps": 57,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 167,
+          "top3": 229,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 61,
+          "appHits": 14,
+          "falseApp": 41
+        },
+        "roles": {
+          "top1": 192,
+          "top3": 229,
+          "gain": 39,
+          "loss": 14,
+          "appPicks": 2,
+          "appHits": 0,
+          "falseApp": 2
+        },
+        "gateControl": {
+          "top1": 178,
+          "top3": 229,
+          "gain": 22,
+          "loss": 11,
+          "appPicks": 24,
+          "appHits": 3,
+          "falseApp": 19
+        },
+        "directFit": {
+          "top1": 192,
+          "top3": 229,
+          "gain": 39,
+          "loss": 14,
+          "appPicks": 2,
+          "appHits": 0,
+          "falseApp": 2
+        },
+        "orderFit": {
+          "top1": 193,
+          "top3": 229,
+          "gain": 39,
+          "loss": 13,
+          "appPicks": 3,
+          "appHits": 1,
+          "falseApp": 2
+        },
+        "fullFit": {
+          "top1": 192,
+          "top3": 229,
+          "gain": 39,
+          "loss": 14,
+          "appPicks": 2,
+          "appHits": 0,
+          "falseApp": 2
+        },
+        "fusion": {
+          "top1": 178,
+          "top3": 229,
+          "gain": 22,
+          "loss": 11,
+          "appPicks": 24,
+          "appHits": 3,
+          "falseApp": 19
+        },
+        "home": {
+          "top1": 194,
+          "top3": 194,
+          "gain": 41,
+          "loss": 14,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 161,
+          "top3": 227,
+          "gain": 19,
+          "loss": 25,
+          "appPicks": 67,
+          "appHits": 15,
+          "falseApp": 48
+        },
+        "reasoning": {
+          "top1": 158,
+          "top3": 223,
+          "gain": 27,
+          "loss": 36,
+          "appPicks": 69,
+          "appHits": 15,
+          "falseApp": 51
+        },
+        "timed": {
+          "top1": 178,
+          "top3": 229,
+          "gain": 21,
+          "loss": 10,
+          "appPicks": 27,
+          "appHits": 4,
+          "falseApp": 20
+        }
+      },
+      "reachable": 229,
+      "single": 105,
+      "applied": 80,
+      "changed": 37,
+      "vsGate": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 12,
+        "loss": 15
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "newStructure": {
+      "n": 24,
+      "users": 2,
+      "sessions": 21,
+      "home": 16,
+      "apps": 8,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 14,
+          "top3": 21,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 11,
+          "appHits": 4,
+          "falseApp": 6
+        },
+        "roles": {
+          "top1": 16,
+          "top3": 21,
+          "gain": 4,
+          "loss": 2,
+          "appPicks": 4,
+          "appHits": 2,
+          "falseApp": 2
+        },
+        "gateControl": {
+          "top1": 15,
+          "top3": 21,
+          "gain": 2,
+          "loss": 1,
+          "appPicks": 7,
+          "appHits": 3,
+          "falseApp": 4
+        },
+        "directFit": {
+          "top1": 16,
+          "top3": 21,
+          "gain": 4,
+          "loss": 2,
+          "appPicks": 4,
+          "appHits": 2,
+          "falseApp": 2
+        },
+        "orderFit": {
+          "top1": 16,
+          "top3": 21,
+          "gain": 4,
+          "loss": 2,
+          "appPicks": 4,
+          "appHits": 2,
+          "falseApp": 2
+        },
+        "fullFit": {
+          "top1": 16,
+          "top3": 21,
+          "gain": 4,
+          "loss": 2,
+          "appPicks": 4,
+          "appHits": 2,
+          "falseApp": 2
+        },
+        "fusion": {
+          "top1": 15,
+          "top3": 21,
+          "gain": 2,
+          "loss": 1,
+          "appPicks": 7,
+          "appHits": 3,
+          "falseApp": 4
+        },
+        "home": {
+          "top1": 16,
+          "top3": 16,
+          "gain": 6,
+          "loss": 4,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 13,
+          "top3": 20,
+          "gain": 1,
+          "loss": 2,
+          "appPicks": 10,
+          "appHits": 3,
+          "falseApp": 6
+        },
+        "reasoning": {
+          "top1": 13,
+          "top3": 19,
+          "gain": 3,
+          "loss": 4,
+          "appPicks": 7,
+          "appHits": 2,
+          "falseApp": 5
+        },
+        "timed": {
+          "top1": 16,
+          "top3": 21,
+          "gain": 2,
+          "loss": 0,
+          "appPicks": 8,
+          "appHits": 4,
+          "falseApp": 4
+        }
+      },
+      "reachable": 21,
+      "single": 7,
+      "applied": 10,
+      "changed": 4,
+      "vsGate": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 2,
+        "loss": 2
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "toHome": {
+      "n": 290,
+      "users": 3,
+      "sessions": 141,
+      "home": 290,
+      "apps": 0,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 201,
+          "top3": 290,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 89,
+          "appHits": 0,
+          "falseApp": 89
+        },
+        "roles": {
+          "top1": 269,
+          "top3": 290,
+          "gain": 68,
+          "loss": 0,
+          "appPicks": 21,
+          "appHits": 0,
+          "falseApp": 21
+        },
+        "gateControl": {
+          "top1": 237,
+          "top3": 290,
+          "gain": 36,
+          "loss": 0,
+          "appPicks": 53,
+          "appHits": 0,
+          "falseApp": 53
+        },
+        "directFit": {
+          "top1": 269,
+          "top3": 290,
+          "gain": 68,
+          "loss": 0,
+          "appPicks": 21,
+          "appHits": 0,
+          "falseApp": 21
+        },
+        "orderFit": {
+          "top1": 269,
+          "top3": 290,
+          "gain": 68,
+          "loss": 0,
+          "appPicks": 21,
+          "appHits": 0,
+          "falseApp": 21
+        },
+        "fullFit": {
+          "top1": 268,
+          "top3": 290,
+          "gain": 67,
+          "loss": 0,
+          "appPicks": 22,
+          "appHits": 0,
+          "falseApp": 22
+        },
+        "fusion": {
+          "top1": 237,
+          "top3": 290,
+          "gain": 36,
+          "loss": 0,
+          "appPicks": 53,
+          "appHits": 0,
+          "falseApp": 53
+        },
+        "home": {
+          "top1": 290,
+          "top3": 290,
+          "gain": 89,
+          "loss": 0,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 195,
+          "top3": 290,
+          "gain": 37,
+          "loss": 43,
+          "appPicks": 95,
+          "appHits": 0,
+          "falseApp": 95
+        },
+        "reasoning": {
+          "top1": 191,
+          "top3": 286,
+          "gain": 46,
+          "loss": 56,
+          "appPicks": 99,
+          "appHits": 0,
+          "falseApp": 99
+        },
+        "timed": {
+          "top1": 233,
+          "top3": 290,
+          "gain": 32,
+          "loss": 0,
+          "appPicks": 57,
+          "appHits": 0,
+          "falseApp": 57
+        }
+      },
+      "reachable": 290,
+      "single": 103,
+      "applied": 94,
+      "changed": 36,
+      "vsGate": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 14,
+        "loss": 18
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "toApp": {
+      "n": 115,
+      "users": 3,
+      "sessions": 71,
+      "home": 0,
+      "apps": 115,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 37,
+          "top3": 77,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 51,
+          "appHits": 37,
+          "falseApp": 0
+        },
+        "roles": {
+          "top1": 11,
+          "top3": 77,
+          "gain": 0,
+          "loss": 26,
+          "appPicks": 12,
+          "appHits": 11,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 17,
+          "top3": 77,
+          "gain": 0,
+          "loss": 20,
+          "appPicks": 20,
+          "appHits": 17,
+          "falseApp": 0
+        },
+        "directFit": {
+          "top1": 11,
+          "top3": 77,
+          "gain": 0,
+          "loss": 26,
+          "appPicks": 12,
+          "appHits": 11,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 11,
+          "top3": 77,
+          "gain": 0,
+          "loss": 26,
+          "appPicks": 12,
+          "appHits": 11,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 10,
+          "top3": 77,
+          "gain": 0,
+          "loss": 27,
+          "appPicks": 11,
+          "appHits": 10,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 16,
+          "top3": 77,
+          "gain": 0,
+          "loss": 21,
+          "appPicks": 19,
+          "appHits": 16,
+          "falseApp": 0
+        },
+        "home": {
+          "top1": 0,
+          "top3": 0,
+          "gain": 0,
+          "loss": 37,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 41,
+          "top3": 72,
+          "gain": 15,
+          "loss": 11,
+          "appPicks": 52,
+          "appHits": 41,
+          "falseApp": 0
+        },
+        "reasoning": {
+          "top1": 41,
+          "top3": 72,
+          "gain": 18,
+          "loss": 14,
+          "appPicks": 54,
+          "appHits": 41,
+          "falseApp": 0
+        },
+        "timed": {
+          "top1": 19,
+          "top3": 77,
+          "gain": 0,
+          "loss": 18,
+          "appPicks": 24,
+          "appHits": 19,
+          "falseApp": 0
+        }
+      },
+      "reachable": 79,
+      "single": 18,
+      "applied": 59,
+      "changed": 32,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 4,
+        "loss": 4
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "source": {
+      "n": 34,
+      "users": 3,
+      "sessions": 26,
+      "home": 0,
+      "apps": 34,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 20,
+          "top3": 34,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 21,
+          "appHits": 20,
+          "falseApp": 0
+        },
+        "roles": {
+          "top1": 11,
+          "top3": 34,
+          "gain": 0,
+          "loss": 9,
+          "appPicks": 11,
+          "appHits": 11,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 14,
+          "top3": 34,
+          "gain": 0,
+          "loss": 6,
+          "appPicks": 14,
+          "appHits": 14,
+          "falseApp": 0
+        },
+        "directFit": {
+          "top1": 11,
+          "top3": 34,
+          "gain": 0,
+          "loss": 9,
+          "appPicks": 11,
+          "appHits": 11,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 10,
+          "top3": 34,
+          "gain": 0,
+          "loss": 10,
+          "appPicks": 10,
+          "appHits": 10,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 10,
+          "top3": 34,
+          "gain": 0,
+          "loss": 10,
+          "appPicks": 10,
+          "appHits": 10,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 13,
+          "top3": 34,
+          "gain": 0,
+          "loss": 7,
+          "appPicks": 13,
+          "appHits": 13,
+          "falseApp": 0
+        },
+        "home": {
+          "top1": 0,
+          "top3": 0,
+          "gain": 0,
+          "loss": 20,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 23,
+          "top3": 30,
+          "gain": 10,
+          "loss": 7,
+          "appPicks": 25,
+          "appHits": 23,
+          "falseApp": 0
+        },
+        "reasoning": {
+          "top1": 23,
+          "top3": 30,
+          "gain": 10,
+          "loss": 7,
+          "appPicks": 26,
+          "appHits": 23,
+          "falseApp": 0
+        },
+        "timed": {
+          "top1": 14,
+          "top3": 34,
+          "gain": 0,
+          "loss": 6,
+          "appPicks": 14,
+          "appHits": 14,
+          "falseApp": 0
+        }
+      },
+      "reachable": 34,
+      "single": 0,
+      "applied": 18,
+      "changed": 8,
+      "vsGate": {
+        "gain": 0,
+        "loss": 1
+      },
+      "vsDirect": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 0
+      }
+    },
+    "third": {
+      "n": 81,
+      "users": 2,
+      "sessions": 59,
+      "home": 0,
+      "apps": 81,
+      "baseline": "v7",
+      "methods": {
+        "v7": {
+          "top1": 17,
+          "top3": 43,
+          "gain": 0,
+          "loss": 0,
+          "appPicks": 30,
+          "appHits": 17,
+          "falseApp": 0
+        },
+        "roles": {
+          "top1": 0,
+          "top3": 43,
+          "gain": 0,
+          "loss": 17,
+          "appPicks": 1,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "gateControl": {
+          "top1": 3,
+          "top3": 43,
+          "gain": 0,
+          "loss": 14,
+          "appPicks": 6,
+          "appHits": 3,
+          "falseApp": 0
+        },
+        "directFit": {
+          "top1": 0,
+          "top3": 43,
+          "gain": 0,
+          "loss": 17,
+          "appPicks": 1,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "orderFit": {
+          "top1": 1,
+          "top3": 43,
+          "gain": 0,
+          "loss": 16,
+          "appPicks": 2,
+          "appHits": 1,
+          "falseApp": 0
+        },
+        "fullFit": {
+          "top1": 0,
+          "top3": 43,
+          "gain": 0,
+          "loss": 17,
+          "appPicks": 1,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "fusion": {
+          "top1": 3,
+          "top3": 43,
+          "gain": 0,
+          "loss": 14,
+          "appPicks": 6,
+          "appHits": 3,
+          "falseApp": 0
+        },
+        "home": {
+          "top1": 0,
+          "top3": 0,
+          "gain": 0,
+          "loss": 17,
+          "appPicks": 0,
+          "appHits": 0,
+          "falseApp": 0
+        },
+        "direct": {
+          "top1": 18,
+          "top3": 42,
+          "gain": 5,
+          "loss": 4,
+          "appPicks": 27,
+          "appHits": 18,
+          "falseApp": 0
+        },
+        "reasoning": {
+          "top1": 18,
+          "top3": 42,
+          "gain": 8,
+          "loss": 7,
+          "appPicks": 28,
+          "appHits": 18,
+          "falseApp": 0
+        },
+        "timed": {
+          "top1": 5,
+          "top3": 43,
+          "gain": 0,
+          "loss": 12,
+          "appPicks": 10,
+          "appHits": 5,
+          "falseApp": 0
+        }
+      },
+      "reachable": 45,
+      "single": 18,
+      "applied": 41,
+      "changed": 24,
+      "vsGate": {
+        "gain": 0,
+        "loss": 0
+      },
+      "vsDirect": {
+        "gain": 4,
+        "loss": 4
+      },
+      "vsOrder": {
+        "gain": 0,
+        "loss": 1
+      }
+    },
+    "byUser": [
+      {
+        "n": 365,
+        "users": 1,
+        "sessions": 127,
+        "home": 261,
+        "apps": 104,
+        "baseline": "v7",
+        "methods": {
+          "v7": {
+            "top1": 217,
+            "top3": 332,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 122,
+            "appHits": 33,
+            "falseApp": 77,
+            "falseHome": 59,
+            "firstAppHits": 66,
+            "macroTop1": 59.45,
+            "macroTop3": 90.96
+          },
+          "roles": {
+            "top1": 255,
+            "top3": 332,
+            "gain": 62,
+            "loss": 24,
+            "appPicks": 24,
+            "appHits": 9,
+            "falseApp": 15,
+            "falseHome": 95,
+            "firstAppHits": 66,
+            "macroTop1": 69.86,
+            "macroTop3": 90.96
+          },
+          "gateControl": {
+            "top1": 230,
+            "top3": 332,
+            "gain": 32,
+            "loss": 19,
+            "appPicks": 61,
+            "appHits": 14,
+            "falseApp": 45,
+            "falseHome": 88,
+            "firstAppHits": 66,
+            "macroTop1": 63.01,
+            "macroTop3": 90.96
+          },
+          "directFit": {
+            "top1": 255,
+            "top3": 332,
+            "gain": 62,
+            "loss": 24,
+            "appPicks": 24,
+            "appHits": 9,
+            "falseApp": 15,
+            "falseHome": 95,
+            "firstAppHits": 66,
+            "macroTop1": 69.86,
+            "macroTop3": 90.96
+          },
+          "orderFit": {
+            "top1": 255,
+            "top3": 332,
+            "gain": 62,
+            "loss": 24,
+            "appPicks": 24,
+            "appHits": 9,
+            "falseApp": 15,
+            "falseHome": 95,
+            "firstAppHits": 66,
+            "macroTop1": 69.86,
+            "macroTop3": 90.96
+          },
+          "fullFit": {
+            "top1": 253,
+            "top3": 332,
+            "gain": 61,
+            "loss": 25,
+            "appPicks": 24,
+            "appHits": 8,
+            "falseApp": 16,
+            "falseHome": 96,
+            "firstAppHits": 66,
+            "macroTop1": 69.32,
+            "macroTop3": 90.96
+          },
+          "fusion": {
+            "top1": 229,
+            "top3": 332,
+            "gain": 32,
+            "loss": 20,
+            "appPicks": 60,
+            "appHits": 13,
+            "falseApp": 45,
+            "falseHome": 89,
+            "firstAppHits": 66,
+            "macroTop1": 62.74,
+            "macroTop3": 90.96
+          },
+          "home": {
+            "top1": 261,
+            "top3": 261,
+            "gain": 77,
+            "loss": 33,
+            "appPicks": 0,
+            "appHits": 0,
+            "falseApp": 0,
+            "falseHome": 104,
+            "firstAppHits": 0,
+            "macroTop1": 71.51,
+            "macroTop3": 71.51
+          },
+          "direct": {
+            "top1": 219,
+            "top3": 327,
+            "gain": 51,
+            "loss": 49,
+            "appPicks": 126,
+            "appHits": 37,
+            "falseApp": 79,
+            "falseHome": 57,
+            "firstAppHits": 54,
+            "macroTop1": 60,
+            "macroTop3": 89.59
+          },
+          "reasoning": {
+            "top1": 216,
+            "top3": 323,
+            "gain": 61,
+            "loss": 62,
+            "appPicks": 134,
+            "appHits": 39,
+            "falseApp": 84,
+            "falseHome": 54,
+            "firstAppHits": 55,
+            "macroTop1": 59.18,
+            "macroTop3": 88.49
+          },
+          "timed": {
+            "top1": 228,
+            "top3": 332,
+            "gain": 28,
+            "loss": 17,
+            "appPicks": 69,
+            "appHits": 16,
+            "falseApp": 49,
+            "falseHome": 84,
+            "firstAppHits": 66,
+            "macroTop1": 62.47,
+            "macroTop3": 90.96
+          }
+        },
+        "reachable": 334,
+        "single": 109,
+        "applied": 133,
+        "changed": 62,
+        "vsGate": {
+          "gain": 0,
+          "loss": 1
+        },
+        "vsDirect": {
+          "gain": 15,
+          "loss": 18
+        },
+        "vsOrder": {
+          "gain": 0,
+          "loss": 2
+        }
+      },
+      {
+        "n": 38,
+        "users": 1,
+        "sessions": 22,
+        "home": 28,
+        "apps": 10,
+        "baseline": "v7",
+        "methods": {
+          "v7": {
+            "top1": 20,
+            "top3": 33,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 16,
+            "appHits": 3,
+            "falseApp": 11,
+            "falseHome": 5,
+            "firstAppHits": 5,
+            "macroTop1": 52.63,
+            "macroTop3": 86.84
+          },
+          "roles": {
+            "top1": 24,
+            "top3": 33,
+            "gain": 6,
+            "loss": 2,
+            "appPicks": 7,
+            "appHits": 1,
+            "falseApp": 5,
+            "falseHome": 8,
+            "firstAppHits": 5,
+            "macroTop1": 63.16,
+            "macroTop3": 86.84
+          },
+          "gateControl": {
+            "top1": 23,
+            "top3": 33,
+            "gain": 4,
+            "loss": 1,
+            "appPicks": 10,
+            "appHits": 2,
+            "falseApp": 7,
+            "falseHome": 7,
+            "firstAppHits": 5,
+            "macroTop1": 60.53,
+            "macroTop3": 86.84
+          },
+          "directFit": {
+            "top1": 24,
+            "top3": 33,
+            "gain": 6,
+            "loss": 2,
+            "appPicks": 7,
+            "appHits": 1,
+            "falseApp": 5,
+            "falseHome": 8,
+            "firstAppHits": 4,
+            "macroTop1": 63.16,
+            "macroTop3": 86.84
+          },
+          "orderFit": {
+            "top1": 24,
+            "top3": 33,
+            "gain": 6,
+            "loss": 2,
+            "appPicks": 7,
+            "appHits": 1,
+            "falseApp": 5,
+            "falseHome": 8,
+            "firstAppHits": 3,
+            "macroTop1": 63.16,
+            "macroTop3": 86.84
+          },
+          "fullFit": {
+            "top1": 24,
+            "top3": 33,
+            "gain": 6,
+            "loss": 2,
+            "appPicks": 7,
+            "appHits": 1,
+            "falseApp": 5,
+            "falseHome": 8,
+            "firstAppHits": 3,
+            "macroTop1": 63.16,
+            "macroTop3": 86.84
+          },
+          "fusion": {
+            "top1": 23,
+            "top3": 33,
+            "gain": 4,
+            "loss": 1,
+            "appPicks": 10,
+            "appHits": 2,
+            "falseApp": 7,
+            "falseHome": 7,
+            "firstAppHits": 3,
+            "macroTop1": 60.53,
+            "macroTop3": 86.84
+          },
+          "home": {
+            "top1": 28,
+            "top3": 28,
+            "gain": 11,
+            "loss": 3,
+            "appPicks": 0,
+            "appHits": 0,
+            "falseApp": 0,
+            "falseHome": 10,
+            "firstAppHits": 0,
+            "macroTop1": 73.68,
+            "macroTop3": 73.68
+          },
+          "direct": {
+            "top1": 16,
+            "top3": 33,
+            "gain": 1,
+            "loss": 5,
+            "appPicks": 19,
+            "appHits": 3,
+            "falseApp": 15,
+            "falseHome": 6,
+            "firstAppHits": 4,
+            "macroTop1": 42.11,
+            "macroTop3": 86.84
+          },
+          "reasoning": {
+            "top1": 15,
+            "top3": 33,
+            "gain": 3,
+            "loss": 8,
+            "appPicks": 17,
+            "appHits": 1,
+            "falseApp": 14,
+            "falseHome": 7,
+            "firstAppHits": 3,
+            "macroTop1": 39.47,
+            "macroTop3": 86.84
+          },
+          "timed": {
+            "top1": 23,
+            "top3": 33,
+            "gain": 4,
+            "loss": 1,
+            "appPicks": 10,
+            "appHits": 2,
+            "falseApp": 7,
+            "falseHome": 7,
+            "firstAppHits": 4,
+            "macroTop1": 60.53,
+            "macroTop3": 86.84
+          }
+        },
+        "reachable": 33,
+        "single": 12,
+        "applied": 18,
+        "changed": 6,
+        "vsGate": {
+          "gain": 0,
+          "loss": 0
+        },
+        "vsDirect": {
+          "gain": 3,
+          "loss": 4
+        },
+        "vsOrder": {
+          "gain": 0,
+          "loss": 0
+        }
+      },
+      {
+        "n": 2,
+        "users": 1,
+        "sessions": 1,
+        "home": 1,
+        "apps": 1,
+        "baseline": "v7",
+        "methods": {
+          "v7": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "roles": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "gateControl": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "directFit": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "orderFit": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "fullFit": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "fusion": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "home": {
+            "top1": 1,
+            "top3": 1,
+            "gain": 1,
+            "loss": 1,
+            "appPicks": 0,
+            "appHits": 0,
+            "falseApp": 0,
+            "falseHome": 1,
+            "firstAppHits": 0,
+            "macroTop1": 50,
+            "macroTop3": 50
+          },
+          "direct": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "reasoning": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          },
+          "timed": {
+            "top1": 1,
+            "top3": 2,
+            "gain": 0,
+            "loss": 0,
+            "appPicks": 2,
+            "appHits": 1,
+            "falseApp": 1,
+            "falseHome": 0,
+            "firstAppHits": 1,
+            "macroTop1": 50,
+            "macroTop3": 100
+          }
+        },
+        "reachable": 2,
+        "single": 0,
+        "applied": 2,
+        "changed": 0,
+        "vsGate": {
+          "gain": 0,
+          "loss": 0
+        },
+        "vsDirect": {
+          "gain": 0,
+          "loss": 0
+        },
+        "vsOrder": {
+          "gain": 0,
+          "loss": 0
+        }
+      }
+    ]
+  },
+  "responseCount": {
+    "dependency": 1211,
+    "direct": 1211
+  },
+  "source": "natural_offline_first_screen"
+}

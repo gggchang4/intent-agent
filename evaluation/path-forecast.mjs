@@ -89,7 +89,7 @@ function search(users,population,policies){
   });
 }
 
-function verifyFit(){
+export function verifyFit(){
   const {train,users}=forecastData('lsapp','dev');
   const weights=fit(train);
   const policies=[];
@@ -103,7 +103,7 @@ function verifyFit(){
   const best=scores.indexOf(Math.max(...scores));
   assert.ok(Number.isFinite(scores[best]),'No policy meets development criteria');
   assert.deepEqual(policies[best],pathPolicy);
-  console.log(JSON.stringify({policy:policies[best],local:local[best],population:population[best]},null,2));
+  return {trials:policies.length,policy:policies[best],local:local[best],population:population[best]};
 }
 
 function summary(rows){
@@ -139,6 +139,6 @@ export function pathReport(split='dev'){
 }
 
 if(import.meta.main){
-  if(process.argv.includes('--fit'))verifyFit();
+  if(process.argv.includes('--fit'))console.log(JSON.stringify(verifyFit(),null,2));
   else console.log(JSON.stringify(pathReport(process.argv.includes('--test')?'test':'dev'),null,2));
 }

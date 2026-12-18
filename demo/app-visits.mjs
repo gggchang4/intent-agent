@@ -1,0 +1,86 @@
+import {validObservation} from './recognizer.mjs';
+
+// Reserved log states and the actual HarmonyOS desktop used by the bridge.
+const homes=new Set(['home','com.ohos.sceneboard']);
+const overlays=new Set(['system','system_overlay','overlay']);
+const boundaries=new Set(['locked','screen_off','unknown','unavailable','session_end']);
+const bridgeMs=5000;
+
+export function isApp(id){
+  if(typeof id!=='string')return false;
+  id=id.trim();
+  return !!id && !homes.has(id) && !overlays.has(id) && !boundaries.has(id);
+}
+
+// End a run of system overlays at the first non-overlay event. A change
+// of overlay type cannot reset its duration. Desktop time is unbounded.
+function sessionBoundary(){
+  let session,overlayAt;
+  return (app,s,t)=>{
+    const split=s!==session || boundaries.has(app) || t-overlayAt>bridgeMs;
+    session=s;
+    if(!overlays.has(app))overlayAt=undefined;
+    else if(split||overlayAt===undefined)overlayAt=t;
+    return split;
+  };
+}
+
+// Validate *every* observation, including boundaries. Each user has one
+// monotone clock. No future event is needed to open a visit or score it.
+export function openingClock(){
+  const boundary=sessionBoundary();
+  let previous, start, segment=0;
+  return event=>{
+    if(!validObservation(event))throw Error('Invalid app observation');
+    const {s,t}=event;
+    const app=event.app.trim();
+    if(t<previous?.t || t===previous?.t && (s!==previous.s || app!==previous.app))
+      throw Error('Unordered app observations');
+    if(boundary(app,s,t))start=undefined;
+    previous={app,s,t};
+    if(!isApp(app) || start?.app===app)return null;
+    if(!start)segment++;
+    const from=start?.app??null,gap=start?t-start.t:0;
+    start=previous;
+    return {from,gap,segment};
+  };
+}
+
+export function* appVisits(events){
+  const opening=openingClock();
+  for(const event of events){
+    const visit=opening(event);
+    if(visit)yield {app:event.app.trim(),t:event.t,s:visit.segment};
+  }
+}
+
+// Keep the raw desktop and short overlays in the model's visible trajectory.
+// A lock or prolonged system screen can end a session even if its id is reused.
+export function currentSession(prefix){
+  const boundary=sessionBoundary();
+  let first=0;
+  for(const [i,f] of prefix.entries()){
+    const app=f.context.foreground_app_id;
+    if(boundary(typeof app==='string'?app.trim():app,f.session,Date.parse(f.event_at)))first=i;
+  }
+  return first?prefix.slice(first):prefix;
+}
+
+// One opening per app visit, including its original entry time. Keep the
+// actual app frames for task references without treating the desktop as a source.
+export function appPrefix(prefix){
+  const visits=[],opening=openingClock();
+  if(!isApp(prefix.at(-1)?.context.foreground_app_id))return visits;
+  for(const f of prefix){
+    const event={app:f.context.foreground_app_id,t:Date.parse(f.event_at),s:f.session};
+    let visit;
+    try{visit=opening(event);}catch{return [];}
+    if(!isApp(event.app))continue;
+    if(visit){
+      if(visit.from===null)visits.length=0;
+      visits.push({...event,frames:[]});
+    }
+    visits.at(-1).frames.push(f);
+  }
+  return visits;
+}

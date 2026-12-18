@@ -118,3 +118,27 @@ test('批量回填和单步使用相同的时序校验，非法帧之后的记�
   const next=event('D',40);
   assert.deepEqual(batch.advance(next),live.advance(next));
 });
+
+test('桌面、短浮层不计候选、历史、外部提名和独立起点，跨桌面重复访问保留首次时间',()=>{
+  const raw=['home','A','system_overlay','home','A','B','home','C','A'];
+  const events=raw.map((id,i)=>event(id,i*1000));
+  const projected=[1,5,7,8].map(i=>events[i]);
+  const catalog=['home','com.ohos.sceneboard','system_overlay','locked',' A ','B','C','D'];
+  const model=appForecast([{events}]),online=model.openUser({installedApps:catalog});
+  const reference=appForecast([{events:projected}]).openUser({installedApps:['A','B','C','D']});
+  assert.equal(online.advance(events[0]),null);
+  const first=online.advance(events[1]);
+  assert.equal(online.prime(events.slice(2,4)),null);
+  assert.deepEqual(online.advance(events[4]),first);
+  const actual=online.prime(events.slice(5));
+  assert.deepEqual(actual,reference.prime(projected));
+  assert.deepEqual(actual.outside,{app_id:'D',score:1});
+  assert.deepEqual(model.openUser().prime(events),appForecast([{events:projected}]).openUser().prime(projected));
+});
+
+test('锁屏后重用会话 ID 也应切断路径和同会话特征',()=>{
+  const user=appFeatures().openUser();
+  const output=user.prime([event('A',1),event('locked',2),event('B',3)]);
+  const reference=appFeatures().openUser().prime([event('A',1),event('B',3,'new')]);
+  assert.deepEqual(output,reference);
+});

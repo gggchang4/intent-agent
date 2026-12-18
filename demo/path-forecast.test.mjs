@@ -65,3 +65,12 @@ test('重复观测不计入路径，分批回填和逐次输入共享时序校�
   assert.deepEqual(batch.advance(b),single.advance(b));
   assert.deepEqual(batch.advance(c),single.advance(c));
 });
+
+test('路径估计保留桌面等待、不生成桌面转移，纯桌面前缀返回空',()=>{
+  const raw=['A','home','A','B','system','C','A','home','B'].map((app,t)=>({app,t,s:0}));
+  const model=pathContexts(),stream=model.openUser();
+  assert.equal(model.openUser().prime([{app:'home',t:0,s:0}]),null);
+  assert.equal(stream.prime(raw.slice(0,2)),null);
+  assert.deepEqual(stream.prime(raw.slice(2)),model.openUser().prime([0,3,5,6,8].map(i=>raw[i])));
+  assert.equal(pathForecast().openUser().prime(raw.slice(0,-1)),null);
+});

@@ -30,3 +30,16 @@ test('V6 频率提名在最近三款之外按首次出现顺序打破平局，�
   assert.deepEqual(rows.at(-1).context.mru,['Y']);
   assert.deepEqual(rows.at(-1).context.local.destinations,[]);
 });
+
+test('训练与回放按首次访问给目标，先断会话，保留未命中和首次访问',()=>{
+  const apps=['A','home','A','system','B','home','C','screen_off','A','home','B','home','A'];
+  const events=apps.map((app,t)=>({app,t,s:t<10?1:2,get y(){throw Error('label leak')}}));
+  const opened=[];
+  const rows=[...appSwitches([{user:'u',events}],()=>({app,t})=>{opened.push(t);return app;})];
+  assert.deepEqual(opened,[0,4,6,8,10,12]);
+  assert.deepEqual(rows.map(r=>[r.context,r.y,r.group]),[
+    ['A','B','start'],['B','C','third'],['B','A','start']]);
+  const projected=opened.map(t=>({app:apps[t],t,s:t<8?1:t<10?2:3}));
+  const run=events=>[...v6Switches([{events}],[{user:'u',events}])];
+  assert.deepEqual(run(events),run(projected));
+});

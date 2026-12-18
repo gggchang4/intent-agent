@@ -1,0 +1,504 @@
+{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "map-13",
+      "seq": 1,
+      "revision": 0,
+      "event_at": "2026-12-17T00:03:14.003Z",
+      "available_at": "2026-12-17T00:03:14.003Z",
+      "kind": "state_change",
+      "action": null,
+      "current_view": null,
+      "context": {
+        "foreground_app_id": "com.ohos.sceneboard",
+        "user_ref": "map-phone"
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ]
+    },
+    {
+      "schema_version": 1,
+      "session": "map-13",
+      "seq": 2,
+      "revision": 0,
+      "event_at": "2026-12-17T00:03:14.158Z",
+      "available_at": "2026-12-17T00:03:17.531Z",
+      "kind": "state_change",
+      "action": null,
+      "current_view": {
+        "app_id": "com.amap.hmapp",
+        "app": "高德地图",
+        "app_build": "harmony-usb",
+        "window": "map_main",
+        "id": "visit12",
+        "page": "路线规划",
+        "entities": {
+          "e1": {
+            "name": "公开测试地点",
+            "type": "路线目的地"
+          }
+        },
+        "targets": {
+          "k0": {
+            "label": "火车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k1": {
+            "label": "客车",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k2": {
+            "label": "飞机",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k3": {
+            "label": "骑行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k4": {
+            "label": "步行",
+            "actions": [
+              "tap"
+            ],
+            "operation": "route_option",
+            "entity_ref": "e1"
+          },
+          "k5": {
+            "label": "高级筛选",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k6": {
+            "label": "出发最早",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k7": {
+            "label": "耗时最短",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          },
+          "k8": {
+            "label": "价格最低",
+            "actions": [
+              "tap"
+            ],
+            "operation": "filter",
+            "entity_ref": "e1"
+          }
+        }
+      },
+      "context": {
+        "foreground_app_id": "com.amap.hmapp",
+        "user_ref": "map-phone"
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ]
+    }
+  ],
+  "memory": [],
+  "foregroundHistory": [
+    {
+      "user_ref": "map-phone",
+      "s": "map-1",
+      "t": 1797465600000,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:00:00.001Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-1",
+      "t": 1797465600155,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:00:03.454Z"
+    },
+    {
+      "app": "com.ohos.sceneboard",
+      "t": 1797465604579,
+      "s": "map-1",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:00:07.385Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "7XQncdgQdU-uVfbTYmisXf1h",
+        "screen": "chhG1yW8cAN3W21wHAU6Y3Ry",
+        "intent": null,
+        "predicted_at": "2026-12-17T00:00:04.399Z",
+        "receipt": "-_M7INtSGzjg8Hs_OR2hJpTT",
+        "observed_at": "2026-12-17T00:00:03.454Z",
+        "verified_at": "2026-12-17T00:00:07.385Z"
+      }
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-2",
+      "t": 1797465617028,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:00:17.028Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-2",
+      "t": 1797465617182,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:00:20.446Z"
+    },
+    {
+      "app": "com.huawei.hmos.calculator",
+      "t": 1797465621700,
+      "s": "map-2",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:00:24.142Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "NjvnlznETQuLVorSmcDzD4KR",
+        "screen": "mPWvEYtHRwetcu1f5G7Nb5h_",
+        "intent": "PkdaGKq2WAL8q1qBbmLy59tp",
+        "predicted_at": "2026-12-17T00:00:21.520Z",
+        "receipt": "ipI-Dh5mg2rg-nGVFylw604m",
+        "observed_at": "2026-12-17T00:00:20.446Z",
+        "verified_at": "2026-12-17T00:00:24.142Z"
+      }
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-3",
+      "t": 1797465626765,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:00:26.765Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-3",
+      "t": 1797465626906,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:00:30.317Z"
+    },
+    {
+      "app": "com.huawei.hmos.calculator",
+      "t": 1797465632014,
+      "s": "map-3",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:00:34.564Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "NjvnlznETQuLVorSmcDzD4KR",
+        "screen": "mPWvEYtHRwetcu1f5G7Nb5h_",
+        "intent": "PkdaGKq2WAL8q1qBbmLy59tp",
+        "predicted_at": "2026-12-17T00:00:31.830Z",
+        "receipt": "1TDy_K_k86yePa_aHCpkdNOM",
+        "observed_at": "2026-12-17T00:00:30.317Z",
+        "verified_at": "2026-12-17T00:00:34.564Z"
+      }
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-4",
+      "t": 1797465646846,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:00:46.846Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-4",
+      "t": 1797465647000,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:00:50.341Z"
+    },
+    {
+      "app": "com.ohos.sceneboard",
+      "t": 1797465651926,
+      "s": "map-4",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:00:54.774Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "7XQncdgQdU-uVfbTYmisXf1h",
+        "screen": "chhG1yW8cAN3W21wHAU6Y3Ry",
+        "intent": null,
+        "predicted_at": "2026-12-17T00:00:51.750Z",
+        "receipt": "PVd4cdyIT16idnl7ZQxC--yn",
+        "observed_at": "2026-12-17T00:00:50.341Z",
+        "verified_at": "2026-12-17T00:00:54.774Z"
+      }
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-5",
+      "t": 1797465664334,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:01:04.334Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-5",
+      "t": 1797465664489,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:01:07.700Z"
+    },
+    {
+      "app": "com.huawei.hmos.calculator",
+      "t": 1797465669364,
+      "s": "map-5",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:01:11.870Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "NjvnlznETQuLVorSmcDzD4KR",
+        "screen": "mPWvEYtHRwetcu1f5G7Nb5h_",
+        "intent": "PkdaGKq2WAL8q1qBbmLy59tp",
+        "predicted_at": "2026-12-17T00:01:09.173Z",
+        "receipt": "7Q35b_oYiWQ85DrjYwc84f7w",
+        "observed_at": "2026-12-17T00:01:07.700Z",
+        "verified_at": "2026-12-17T00:01:11.870Z"
+      }
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-6",
+      "t": 1797465684043,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:01:24.043Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-6",
+      "t": 1797465684184,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:01:27.502Z"
+    },
+    {
+      "app": "com.ohos.sceneboard",
+      "t": 1797465689032,
+      "s": "map-6",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:01:31.768Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "7XQncdgQdU-uVfbTYmisXf1h",
+        "screen": "chhG1yW8cAN3W21wHAU6Y3Ry",
+        "intent": null,
+        "predicted_at": "2026-12-17T00:01:28.850Z",
+        "receipt": "92NOk3wyGIfoHrSa8roDYs_A",
+        "observed_at": "2026-12-17T00:01:27.502Z",
+        "verified_at": "2026-12-17T00:01:31.768Z"
+      }
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-7",
+      "t": 1797465691920,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:01:31.920Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-7",
+      "t": 1797465692072,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:01:35.403Z"
+    },
+    {
+      "app": "com.ohos.sceneboard",
+      "t": 1797465696858,
+      "s": "map-7",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:01:39.652Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "7XQncdgQdU-uVfbTYmisXf1h",
+        "screen": "chhG1yW8cAN3W21wHAU6Y3Ry",
+        "intent": null,
+        "predicted_at": "2026-12-17T00:01:36.668Z",
+        "receipt": "I0KaSP6KjQvfrdtob_qgDdM0",
+        "observed_at": "2026-12-17T00:01:35.403Z",
+        "verified_at": "2026-12-17T00:01:39.652Z"
+      }
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-8",
+      "t": 1797465709277,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:01:49.277Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-8",
+      "t": 1797465709431,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:01:52.724Z"
+    },
+    {
+      "app": "com.huawei.hmos.calculator",
+      "t": 1797465714833,
+      "s": "map-8",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:01:57.270Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "NjvnlznETQuLVorSmcDzD4KR",
+        "screen": "mPWvEYtHRwetcu1f5G7Nb5h_",
+        "intent": "PkdaGKq2WAL8q1qBbmLy59tp",
+        "predicted_at": "2026-12-17T00:01:54.650Z",
+        "receipt": "UYiWctB6IEtDV6xylmQBdDjs",
+        "observed_at": "2026-12-17T00:01:52.724Z",
+        "verified_at": "2026-12-17T00:01:57.270Z"
+      }
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-9",
+      "t": 1797465729486,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:02:09.486Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-9",
+      "t": 1797465729628,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:02:12.877Z"
+    },
+    {
+      "app": "com.ohos.sceneboard",
+      "t": 1797465734851,
+      "s": "map-9",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:02:17.605Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "7XQncdgQdU-uVfbTYmisXf1h",
+        "screen": "chhG1yW8cAN3W21wHAU6Y3Ry",
+        "intent": null,
+        "predicted_at": "2026-12-17T00:02:14.663Z",
+        "receipt": "JzUJSkbxJN1SeipqKAlHI8Pk",
+        "observed_at": "2026-12-17T00:02:12.877Z",
+        "verified_at": "2026-12-17T00:02:17.605Z"
+      }
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-10",
+      "t": 1797465747240,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:02:27.240Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-10",
+      "t": 1797465747380,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:02:30.708Z"
+    },
+    {
+      "app": "com.huawei.hmos.calculator",
+      "t": 1797465752298,
+      "s": "map-10",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:02:34.814Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "NjvnlznETQuLVorSmcDzD4KR",
+        "screen": "mPWvEYtHRwetcu1f5G7Nb5h_",
+        "intent": "PkdaGKq2WAL8q1qBbmLy59tp",
+        "predicted_at": "2026-12-17T00:02:32.123Z",
+        "receipt": "BjDWOqzuVD0WTNkGpuIt4NQN",
+        "observed_at": "2026-12-17T00:02:30.708Z",
+        "verified_at": "2026-12-17T00:02:34.814Z"
+      }
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-11",
+      "t": 1797465757461,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:02:37.461Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-11",
+      "t": 1797465757614,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:02:40.970Z"
+    },
+    {
+      "app": "com.huawei.hmos.calculator",
+      "t": 1797465762488,
+      "s": "map-11",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:02:44.924Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "NjvnlznETQuLVorSmcDzD4KR",
+        "screen": "mPWvEYtHRwetcu1f5G7Nb5h_",
+        "intent": "PkdaGKq2WAL8q1qBbmLy59tp",
+        "predicted_at": "2026-12-17T00:02:42.302Z",
+        "receipt": "8p5t8E-LXEmpNWPi3VQkoQdT",
+        "observed_at": "2026-12-17T00:02:40.970Z",
+        "verified_at": "2026-12-17T00:02:44.924Z"
+      }
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-12",
+      "t": 1797465776987,
+      "app": "com.ohos.sceneboard",
+      "available_at": "2026-12-17T00:02:56.987Z"
+    },
+    {
+      "user_ref": "map-phone",
+      "s": "map-12",
+      "t": 1797465777141,
+      "app": "com.amap.hmapp",
+      "available_at": "2026-12-17T00:03:00.544Z"
+    },
+    {
+      "app": "com.ohos.sceneboard",
+      "t": 1797465781675,
+      "s": "map-12",
+      "user_ref": "map-phone",
+      "available_at": "2026-12-17T00:03:04.399Z",
+      "semantic": {
+        "path": "Ny1r3yJDfpC4XRYoGbxZpLYK",
+        "task": "7XQncdgQdU-uVfbTYmisXf1h",
+        "screen": "chhG1yW8cAN3W21wHAU6Y3Ry",
+        "intent": null,
+        "predicted_at": "2026-12-17T00:03:01.496Z",
+        "receipt": "eK29Gf-ldawvtdJ5cYC-YCyq",
+        "observed_at": "2026-12-17T00:03:00.544Z",
+        "verified_at": "2026-12-17T00:03:04.399Z"
+      }
+    }
+  ]
+}

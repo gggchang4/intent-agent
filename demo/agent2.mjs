@@ -1,4 +1,4 @@
-import { hasBehavior, hasForeground, withinWindow } from '../replay/chain.mjs';
+import { hasAppDestinations, hasBehavior, hasForeground, withinWindow } from '../replay/chain.mjs';
 import { intents, labels, stages, tasks } from './vocabulary.mjs';
 
 const text = v => typeof v === 'string' && v.trim() ? v : null;
@@ -123,5 +123,9 @@ export function readAgent2(envelope, latest, gate) {
   const {meta, semantic} = envelope ?? {};
   if (meta?.version !== 1 || !semantic?.scene) return null;
   const observed = {view:meta.view, foreground_app_id:semantic.scene.foreground_app_id};
-  return withinWindow({...meta, observed}, latest, gate) ? semantic : null;
+  if (!withinWindow({...meta, observed}, latest, gate)) return null;
+  // Suppress a stale desktop forecast independently of valid task/action data.
+  if (semantic.app_forecast && !hasAppDestinations(semantic.app_forecast, observed.foreground_app_id))
+    return {...semantic, app_forecast:null};
+  return semantic;
 }

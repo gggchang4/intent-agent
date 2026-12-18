@@ -186,7 +186,7 @@ function predictions(item, targets) {
 }
 
 function appName(frames,id) {
-  const known={'com.ohos.sceneboard':'桌面','com.huawei.hmos.clock':'时钟','com.huawei.hmos.calculator':'计算器'};
+  const known={home:'桌面','com.ohos.sceneboard':'桌面','com.huawei.hmos.clock':'时钟','com.huawei.hmos.calculator':'计算器'};
   return frames.findLast(f=>f.current_view?.app_id===id)?.current_view?.app ||
     (Object.hasOwn(known,id)?known[id]:id);
 }
@@ -215,10 +215,29 @@ function evidence(out) {
   row('返回线索',states[out?.task_context?.return_state]);
   const forecast=out?.foreground_forecast;
   if(forecast?.destinations?.length){
-    const name=id=>appName(current().frames,id);
-    row('若继续切换',forecast.destinations.map(x=>name(x.app_id)).join(' · ')+
-      (forecast.candidate_scope==='prefix_only'?'（仅本段已见应用）':'（仅历史已见应用）'));
+    const name=id=>current().appProfiles?.[id]?.name||appName(current().frames,id);
+    row('下一款应用',forecast.destinations.map(x=>name(x.app_id)).join(' · ')+
+      (forecast.candidate_scope==='installed_apps'?'（设备目录）':
+        forecast.candidate_scope==='prefix_only'?'（当前会话）':'（历史与当前会话）'));
+    const dep=current().dependency;
+    if(dep){
+      row('未完成步骤',dep.remaining);
+      row('模型候选',dep.decision?.order.map(name).join(' · '));
+      if(dep.decision?.route==='via_home')row('切换方式','经桌面打开目标应用');
+      if(dep.prior?.length)row('统计首选',name(dep.prior[0].app_id));
+      if(dep.mode==='shadow')row('实验首选',dep.destinations?.length?name(dep.destinations[0].app_id):'沿用先验');
+      const desc={applied:'已计算联合排序',no_cue:'证据不足',prior_evidence:'保留已验证依据',
+        unverified_route:'缺少前往该应用的依据',abstained:'模型未给出应用排序',timeout:'模型超时',no_alternative:'缺少可选去向'};
+      row('任务推理',desc[dep.reason]||'保留原排序');
+    }
     row('转移依据',transitionReason(forecast,current().frames));
+    const fusion=current().fusion;
+    if(fusion?.reason==='applied'){
+      const first=list=>name(list[0].app_id)+' '+(100*list[0].rank_weight).toFixed(1)+'%';
+      row('首选与权重',first(fusion.prior)+' → '+first(forecast.destinations));
+      const scope=fusion.stage_backoff?'任务和意图相同，页面及控件一致':'任务、阶段和意图一致';
+      row('语义匹配','同路径下，'+scope+' '+fusion.matched+' 次，对照 '+fusion.comparison+' 次。');
+    }
     if(forecast.outside)row('近期三款之外',name(forecast.outside.app_id));
     if(forecast.timing)row('预计距切换',fmt(forecast.timing.median_remaining_ms)+'（有后续切换时的中位数）');
   }
@@ -298,7 +317,7 @@ function setView(target) {
   const item = current();
   const input = mode === 'inputJson';
   el('jsonHint').textContent = input ? 'Runtime 轨迹与记忆' : 'Agent 1 语义快照';
-  el('json').textContent = JSON.stringify(input ? {frames:item.frames, memory:item.memory || [],foregroundHistory:item.foregroundHistory} :
+  el('json').textContent = JSON.stringify(input ? editorInput(item) :
     item.output || {error:item.error || '无结果'}, null, 2);
   el('json').scrollTop = 0;
   el('copyLabel').textContent = '复制 JSON';
@@ -339,10 +358,14 @@ function clearPreview(){
   el('editError').hidden=true;
 }
 
-function preview(packet,frames){
+function editorInput({frames,memory=[],foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly}){
+  return {frames,memory,foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly};
+}
+
+function preview(packet,frames,profiles){
   const f=packet.foreground_forecast;
-  const choices=f?.destinations.map(x=>appName(frames,x.app_id));
-  const lead=choices?.length?'若继续切换，候选依次为'+choices.join('、'):'尚无其他已见应用';
+  const choices=f?.destinations.map(x=>profiles?.[x.app_id]?.name||appName(frames,x.app_id));
+  const lead=choices?.length?'下一款不同应用（跳过桌面） · '+choices.join('、'):f?'尚无其他可选应用':'当前截点无应用预测';
   const box=el('preview');
   box.replaceChildren(make('strong','',lead));
   const why=transitionReason(f,frames);
@@ -355,13 +378,13 @@ async function predict(modeName) {
   if (pending) return;
   clearPreview();
   const local=modeName!=='full';
-  const controls=['run','restore','close','raw','example','quick'];
+  const controls=['run','restore','close','raw','example','fusion','dependency','quick'];
   try {
     pending=true;
     for(const id of controls)el(id).disabled=true;
-    if(modeName==='example'){
-      const sample=await fetch('/api/transition-example');
-      if(!sample.ok)throw Error('切换示例暂不可用');
+    if(['example','fusion','dependency'].includes(modeName)){
+      const sample=await fetch('/api/'+(modeName==='example'?'transition':modeName)+'-example');
+      if(!sample.ok)throw Error('示例暂不可用');
       el('raw').value=JSON.stringify(await sample.json(),null,2);
     }
     const data = JSON.parse(el('raw').value);
@@ -369,16 +392,16 @@ async function predict(modeName) {
     if (!Array.isArray(frames) || !frames.length || !frames.every(f => f && typeof f === 'object' && !Array.isArray(f))) {
       throw Error('请提供非空轨迹数组，或含 frames 的 JSON 对象。');
     }
-    const memory = data.memory ?? original().memory ?? [];
-    const foregroundHistory=data.foregroundHistory;
+    const memory = data.memory ?? (data.prefixOnly?[]:original().memory) ?? [];
+    const input=editorInput({...data,frames,memory});
     if(!local)el('runText').textContent = '正在推理…';
     const response = await fetch(local?'/api/forecast':'/api/predict', {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({frames,memory:local?undefined:memory,foregroundHistory})
+      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...input,memory:local?undefined:memory})
     });
     const result = await response.json();
-    if(local&&response.ok)return preview(result,frames);
+    if(local&&response.ok)return preview(result,frames,data.appProfiles);
     if (!response.ok || result.error || !result.output) throw Error(result.error || '模型没有返回有效结果。');
-    custom = { frames, memory, foregroundHistory,output:result.output, latency_ms:result.latency_ms };
+    custom = { ...input, output:result.output, fusion:result.fusion, dependency:result.dependency, latency_ms:result.latency_ms };
     mode = 'results';
     renderCase();
     el('editor').close();
@@ -410,8 +433,7 @@ document.addEventListener('keydown', e => {
 });
 for (const button of document.querySelectorAll('.view')) button.onclick = () => setView(button.dataset.target);
 el('edit').onclick = () => {
-  const {frames,memory,foregroundHistory}=current();
-  el('raw').value = JSON.stringify(custom?{frames,memory,foregroundHistory}:frames,null,2);
+  el('raw').value = JSON.stringify(custom?editorInput(current()):current().frames,null,2);
   clearPreview();
   el('editor').showModal();
 };
@@ -420,6 +442,8 @@ el('editor').oncancel = e => { if (pending) e.preventDefault(); };
 el('raw').oninput=clearPreview;
 el('restore').onclick = () => { el('raw').value = JSON.stringify(original().frames,null,2); clearPreview(); };
 el('example').onclick = () => predict('example');
+el('fusion').onclick = () => predict('fusion');
+el('dependency').onclick = () => predict('dependency');
 el('quick').onclick = () => predict('local');
 el('run').onclick = () => predict('full');
 el('reset').onclick = () => { custom = null; renderCase(); };

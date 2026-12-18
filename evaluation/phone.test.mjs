@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {phoneHistory,phoneScores} from './phone.mjs';
 import {records} from '../device/hierarchy/audit.mjs';
-import {prepare,predict,forecast,learnVerifiedMemory} from '../demo/engine.mjs';
+import {engineVersion,prepare,predict,forecast,learnVerifiedMemory} from '../demo/engine.mjs';
 import {category} from '../demo/hierarchy.mjs';
 import {focus,contextualPrediction} from '../demo/contextual.mjs';
 import {phasePrediction} from '../demo/hierarchy.mjs';
@@ -43,7 +43,7 @@ test('旧版记忆可复用，公开评测不替换 GUI 模型候选，传给模
       assert.deepEqual(payload,prepare(r.frames).payload);
       return {output:r.raw,model:'archived'};
     });
-    assert.equal(response.engine_version,7);
+    assert.equal(response.engine_version,engineVersion);
     assert.deepEqual(response.output,contextualPrediction(ctx,r.raw));
     if(response.output.basis.memory_gate){
       const guard={enabled:true,nowMs:12,deadlineMs:15};

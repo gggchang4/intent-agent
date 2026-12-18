@@ -28,6 +28,17 @@ test('switch intervals use the first opening and never bridge a user or session 
   }
 });
 
+test('切换时间包含桌面等待，锁屏、熄屏、长浮层与会话末尾没有跨段真值',()=>{
+  const events=[open('home',0),open('A',1),open('home',2),open('A',4000),open('B',7000),
+    open('system_overlay',8000),open('C',13000),open('home',13001),open('locked',13002),
+    open('D',13003),open('screen_off',13004),open('E',13005),open('system',13006),
+    open('system_overlay',17000),open('F',18007),open('home',18008),open('G',18009,2)];
+  assert.deepEqual([...switchGaps(events)],[{app:'A',gapMs:6999},{app:'B',gapMs:6000}]);
+  const model=fitSwitchTime([{events}]);
+  assert.equal(model.predict({app:'home'}),null);
+  assert.equal(model.predict({app:'A',ageMs:6000}).median_remaining_ms,999);
+});
+
 test('conditional CDF excludes completed gaps, includes the right endpoint, and conditions the same smoothed distribution', () => {
   const model = fitSwitchTime([user('train',['x',5],['x',15],['y',10],['y',30])], {priorStrength:2});
   const start = model.predict({app:'x'});

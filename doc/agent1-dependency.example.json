@@ -1,0 +1,216 @@
+{
+  "frames": [
+    {
+      "schema_version": 1,
+      "session": "sample",
+      "seq": 1,
+      "revision": 0,
+      "kind": "state_change",
+      "action": null,
+      "event_at": "2026-01-12T08:00:00.000Z",
+      "available_at": "2026-01-12T08:00:00.100Z",
+      "context": {
+        "foreground_app_id": "a2"
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "current_view": {
+        "app_id": "a2",
+        "app": "邮件收件箱",
+        "app_build": "fixture-1",
+        "window": "w",
+        "id": "v1",
+        "page": "研讨会往来邮件 · 我的回复「我不点邀请链接，看到编号后先回主屏，再从快捷图标手动入会。」",
+        "entities": {},
+        "targets": {}
+      }
+    },
+    {
+      "schema_version": 1,
+      "session": "sample",
+      "seq": 2,
+      "revision": 0,
+      "kind": "state_change",
+      "action": null,
+      "event_at": "2026-01-12T08:00:03.000Z",
+      "available_at": "2026-01-12T08:00:03.000Z",
+      "context": {
+        "foreground_app_id": "home"
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "current_view": null
+    },
+    {
+      "schema_version": 1,
+      "session": "sample",
+      "seq": 3,
+      "revision": 0,
+      "kind": "state_change",
+      "action": null,
+      "event_at": "2026-01-12T08:00:05.000Z",
+      "available_at": "2026-01-12T08:00:05.100Z",
+      "context": {
+        "foreground_app_id": "a4"
+      },
+      "system_actions": [
+        "back",
+        "switch_app"
+      ],
+      "current_view": {
+        "app_id": "a4",
+        "app": "网页浏览器",
+        "app_build": "fixture-1",
+        "window": "w",
+        "id": "v2",
+        "page": "研讨会邀请 · 线上会场仅支持外部客户端",
+        "entities": {},
+        "targets": {
+          "k0": {
+            "label": "从链接入会",
+            "actions": [
+              "tap"
+            ]
+          },
+          "k1": {
+            "label": "复制邀请编号",
+            "actions": [
+              "tap"
+            ]
+          },
+          "k2": {
+            "label": "查看议题",
+            "actions": [
+              "tap"
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "installedApps": [
+    "a1",
+    "a2",
+    "a3",
+    "a4",
+    "a5",
+    "a6",
+    "a7",
+    "a8",
+    "a9",
+    "b1",
+    "b2",
+    "b3",
+    "b4",
+    "b5",
+    "b6",
+    "b7"
+  ],
+  "appProfiles": {
+    "a1": {
+      "name": "群聊与私信",
+      "capabilities": [
+        "message",
+        "share"
+      ]
+    },
+    "a2": {
+      "name": "邮件收件箱",
+      "capabilities": [
+        "message",
+        "share"
+      ]
+    },
+    "a3": {
+      "name": "清单笔记",
+      "capabilities": [
+        "edit"
+      ]
+    },
+    "a4": {
+      "name": "网页浏览器",
+      "capabilities": [
+        "search"
+      ]
+    },
+    "a5": {
+      "name": "系统图库",
+      "capabilities": [
+        "media",
+        "share"
+      ]
+    },
+    "a6": {
+      "name": "快递助手",
+      "capabilities": [
+        "search"
+      ]
+    },
+    "a7": {
+      "name": "文件预览",
+      "capabilities": [
+        "other"
+      ]
+    },
+    "a8": {
+      "name": "商城",
+      "capabilities": [
+        "search"
+      ]
+    },
+    "a9": {
+      "name": "路线导航",
+      "capabilities": [
+        "navigation"
+      ]
+    },
+    "b1": {
+      "name": "系统拨号",
+      "capabilities": [
+        "call"
+      ]
+    },
+    "b2": {
+      "name": "钱包收银台",
+      "capabilities": [
+        "payment"
+      ]
+    },
+    "b3": {
+      "name": "视频会议客户端",
+      "capabilities": [
+        "meeting"
+      ]
+    },
+    "b4": {
+      "name": "专业修图工具",
+      "capabilities": [
+        "edit"
+      ]
+    },
+    "b5": {
+      "name": "影音播放器",
+      "capabilities": [
+        "media"
+      ]
+    },
+    "b6": {
+      "name": "文档编辑器",
+      "capabilities": [
+        "edit"
+      ]
+    },
+    "b7": {
+      "name": "录音机",
+      "capabilities": [
+        "media"
+      ]
+    }
+  },
+  "memory": [],
+  "semanticFusion": "dependency"
+}
