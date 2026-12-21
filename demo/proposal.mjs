@@ -1,5 +1,6 @@
 import { expanded } from './semantic-options.mjs';
-import { snapshot } from './snapshot.mjs';
+import { accountScope, snapshot } from './snapshot.mjs';
+import { publicContext, publicEntity } from './model-input.mjs';
 import { intents, labels, stages, success, tasks } from './vocabulary.mjs';
 
 const safeText = s => typeof s === 'string' ? s.trim().slice(0,180) : '';
@@ -12,14 +13,30 @@ export function draftAction(id, {type, target_id, operation, object_id}, memory_
   return {id, type, target_id, operation, object_id, intent_ids:[], memory_refs, expected_result:null};
 }
 
+// Keep the existing local V8 envelope for opted-in callers. A closed or
+// ambiguous scope must not echo personal history, even in the full packet.
+function snapshotFrame({last, allowHistory}) {
+  const {user_ref,personalization} = last.context;
+  const context = publicContext(last.context, allowHistory);
+  if (allowHistory) {
+    if (user_ref != null) context.user_ref = user_ref;
+    if (personalization !== undefined) context.personalization = personalization;
+  } else if (user_ref != null) {
+    context.account_scope = accountScope(last.session, user_ref);
+  }
+  return {...last, context};
+}
+
 // Both the initial proposal and the re-ranked packet must pass the same reference checks.
 export function packPrediction(ctx, memory, packet, conditional = []) {
   const {last, events, objects} = ctx;
   const version = {session:last.session, seq:last.seq, revision:last.revision};
-  const state = {...version, current:packet.current_task, suspended:packet.suspended_tasks, events, objects};
+  const task = packet.current_task;
+  const current = task?.object ? {...task, object:{...publicEntity(task.object), id:task.object.id}} : task;
+  const state = {...version, current, suspended:packet.suspended_tasks, events, objects};
   const draft = {...version, summary:packet.summary, scene:packet.scene,
     intents:packet.user_intents, actions:packet.next_actions, tasks:[...packet.next_tasks, ...conditional]};
-  const result = snapshot(last, state, memory, draft);
+  const result = snapshot(snapshotFrame(ctx), state, memory, draft);
   result.user_intents.forEach((row, i) => row.intent_type = packet.user_intents[i].intent_type);
   return result;
 }

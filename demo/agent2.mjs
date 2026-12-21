@@ -1,4 +1,4 @@
-import { hasAppDestinations, hasBehavior, hasForeground, withinWindow } from './snapshot.mjs';
+import { hasAppDestinations, hasBehavior, hasForeground, packetScope, withinWindow } from './snapshot.mjs';
 import { expanded, projectState } from './semantic-options.mjs';
 const {intents,labels,stages,tasks}=expanded;
 
@@ -100,6 +100,8 @@ export function toAgent2(packet) {
   const {schema_version, session, through_seq, revision, observed, prediction_status} = packet;
   const meta = {version:1, schema_version, session, through_seq, revision,
     as_of:text(packet.as_of), view:text(observed.view), prediction_status};
+  const scope = packetScope(packet);
+  if (scope) meta.account_scope = scope;
   const ranked = prediction_status === 'ranked';
   const suspended = references(packet.suspended_tasks ?? [], t =>
     ({type:tasks.has(t.task_type) ? t.task_type : null, app_id:text(t.app_id)}));
@@ -131,7 +133,7 @@ export function toAgent2(packet) {
 export function readAgent2(envelope, latest, gate) {
   const {meta, semantic} = envelope ?? {};
   if (meta?.version !== 1 || !semantic?.scene) return null;
-  const observed = {view:meta.view, foreground_app_id:semantic.scene.foreground_app_id};
+  const observed = {view:meta.view, foreground_app_id:semantic.scene.foreground_app_id, account_scope:meta.account_scope};
   if (!withinWindow({...meta, observed}, latest, gate)) return null;
   // Suppress a stale desktop forecast independently of valid task/action data.
   if (semantic.app_forecast && !hasAppDestinations(semantic.app_forecast, observed.foreground_app_id))

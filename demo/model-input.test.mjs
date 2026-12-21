@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {primaryCases} from './cases.mjs';
 import {forecast, predict, prepare} from './engine.mjs';
 import {legacyFrame} from './model-input.mjs';
+import {readAgent2, toAgent2} from './agent2.mjs';
 
 const sample = () => structuredClone(primaryCases.find(c => c.id === 'group-share'));
 const answer = {model:'fixture', proposal:{task:null, intent:null, actions:[]}};
@@ -28,13 +29,14 @@ test('跨账号和退出登录只保留连续的当前账号轨迹，历史及�
       assert.doesNotMatch(JSON.stringify(sent), /private-|previous_completed_sessions|user_ref|personal_L/);
       assert.equal(run.output.task_context, undefined);
       assert.equal(run.output.observed.events.length, 1);
+      assert.doesNotMatch(JSON.stringify(run.output), /private-|previous_completed_sessions|user_ref|personal_L/);
     }
     assert.equal(forecast(frames, options).task_context, null);
     assert.deepEqual(frames, before);
   }
 });
 
-test('任一可见帧关闭个性化时，当前与旧版链路都不透传历史或任意扩展字段', () => {
+test('任一可见帧关闭个性化时，当前与旧版链路都不透传历史或任意扩展字段', async () => {
   const {frames, memory} = sample();
   frames[0].context.personalization=false;
   const last=frames.at(-1);
@@ -49,6 +51,33 @@ test('任一可见帧关闭个性化时，当前与旧版链路都不透传历�
   assert.deepEqual(ctx.payload.memory.map(m=>m.source),['ui_transition']);
   assert.doesNotMatch(JSON.stringify([ctx.payload,ctx.records,legacyFrame(last,ctx.allowHistory)]),/private-/);
   assert.equal(last.context.extra,'private-extra');
+  const run = await predict(frames, memory, async () => ({
+    model:'fixture', proposal:{task:'place_lookup',intent:'other',entity:'e1',actions:[]}
+  }));
+  assert.doesNotMatch(JSON.stringify(run.output), /private-|previous_completed_sessions/);
+});
+
+test('慢速结果与本地预判在消费时都拒绝同版本跨账号、退出登录或截点变化', async () => {
+  const gate = {enabled:true, nowMs:1, deadlineMs:10};
+  for (const owner of ['account-A', undefined]) {
+    for (const personalization of [true,false]) {
+      const {frames} = sample();
+      for (const f of frames) Object.assign(f.context, {user_ref:owner, personalization});
+      const latest = frames.at(-1);
+      const {output} = await predict(frames, [], async () => answer);
+      for (const packet of [forecast(frames), output]) {
+        const envelope = JSON.parse(JSON.stringify(toAgent2(packet)));
+        assert.equal(readAgent2(envelope, latest, gate), envelope.semantic);
+        assert.doesNotMatch(JSON.stringify(envelope), /account-A|user_ref/);
+        assert.ok(!('account_scope' in envelope.semantic));
+        for (const user_ref of ['account-B', owner ? undefined : 'account-A']) {
+          const other = {...latest,context:{...latest.context,user_ref}};
+          assert.equal(readAgent2(envelope, other, gate), null);
+        }
+        assert.equal(readAgent2(envelope, {...latest, available_at:'2000-01-01T00:00:00Z'}, gate), null);
+      }
+    }
+  }
 });
 
 test('账户记忆必须与当前用户一致，模型只收到允许的记忆字段', () => {

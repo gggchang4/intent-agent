@@ -1,4 +1,16 @@
+import {createHash} from 'node:crypto';
 import {isApp} from './app-visits.mjs';
+
+// A version can be reused after logout. Bind the transport to this session's
+// account without putting a stable account identifier in Agent 2's model input.
+export function accountScope(session, owner) {
+  if (owner == null) return undefined;
+  return createHash('sha256').update(JSON.stringify([session,owner])).digest('base64url').slice(0,24);
+}
+
+export function packetScope({session, observed}) {
+  return observed.account_scope ?? accountScope(session, observed.user_ref);
+}
 
 // 在 Runtime 已完成事件对齐、任务跟踪器已生成上下文后，校验排序结果并组装快照。
 // 首版只绑定已确认的前台可交互窗口。前台未知或不一致时跳过具体控件。
@@ -131,7 +143,9 @@ export function snapshot(input, state, memory, draft) {
 // 时限以本地单调时钟计。通过此检查只允许评估预测，策略仍由下游单独校验。
 export function withinWindow(packet, input, gate) {
   return gate?.enabled === true && Number.isFinite(gate.nowMs) && Number.isFinite(gate.deadlineMs) &&
-    gate.nowMs < gate.deadlineMs && isCurrent(packet, input);
+    gate.nowMs < gate.deadlineMs && isCurrent(packet, input) &&
+    packet.as_of === input.available_at &&
+    packetScope(packet) === accountScope(input.session, input.context.user_ref);
 }
 
 // Independent of a predicted tap. A conditional destination is only a candidate.

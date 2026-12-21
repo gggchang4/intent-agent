@@ -21,10 +21,11 @@ const dictionary = map => record => Object.fromEntries(
   Object.entries(record ?? {}).map(([key, value]) => [key, map(value)]).filter(([, v]) => v !== undefined)
 );
 
-const entities = dictionary(item => project(item, [
+export const publicEntity = item => project(item, [
   'type', 'name', 'text', 'branch', 'category', 'quantity', 'starts_at',
   'conversation_ref', 'order_ref', 'media_ref', 'object_ref', 'name_ref'
-]));
+]);
+const entities = dictionary(publicEntity);
 const targets = dictionary(item => project(item, ['label', 'entity_ref', 'operation'], {actions: values}));
 const ongoing = list(item => project(item, ['app_id', 'type', 'status', 'task_id'], {evidence: values}));
 const deviceState = state => project(state, ['battery', 'telephony'], {avsession: values, camera: values});

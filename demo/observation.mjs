@@ -57,8 +57,8 @@ export function normalize(frames, asOf) {
     // Candidate labels and action references are copied into typed model fields.
     // Reject nested extensions here instead of stringifying arbitrary objects.
     requireValue(scalarFields(f.context, ['foreground_app_id']) &&
-      scalarFields(f.action, ['app_id','type','label','region','conversation_ref','name_ref']) &&
-      scalarFields(v, ['app','app_id','page']), '页面、操作或前台字段格式无效');
+      scalarFields(f.action, ['app_id','type','label','region','conversation_ref','name_ref','target_id','view','window']) &&
+      scalarFields(v, ['app','app_id','page','window','id','app_build']), '页面、操作或前台字段格式无效');
     requireValue(!v || (record(v.targets) && record(v.entities) && v.window && v.id &&
       Object.values(v.entities).every(record) &&
       Object.values(v.targets).every(t=>record(t) && scalarFields(t,['label','operation','entity_ref']) &&

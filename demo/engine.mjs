@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { observedViewId } from './snapshot.mjs';
+import { accountScope, observedViewId } from './snapshot.mjs';
 import { contextualPrediction, learnScoped } from './contextual.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { foregroundState } from './foreground.mjs';
@@ -47,9 +47,11 @@ export function forecast(frames, options = {}) {
 
 function localForecast(ctx) {
   const {session, seq, revision, context} = ctx.last;
+  const scope = accountScope(session, context.user_ref);
   return {
     engine_version:engineVersion, schema_version:1, session, through_seq:seq, revision, as_of:ctx.last.available_at,
-    observed:{session, seq, revision, view:observedViewId(ctx.last), foreground_app_id:context.foreground_app_id},
+    observed:{session, seq, revision, view:observedViewId(ctx.last), foreground_app_id:context.foreground_app_id,
+      ...(scope && {account_scope:scope})},
     prediction_status:'abstained', next_actions:[], next_tasks:[], next_behavior:pageBehavior(ctx),
     task_context:ctx.taskContext, foreground_forecast:ctx.foreground
   };
