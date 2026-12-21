@@ -7,7 +7,7 @@ import { semanticRecord } from './semantic-fusion.mjs';
 import { pageBehavior } from './hierarchy.mjs';
 import { invoke } from './model.mjs';
 import { normalize, prepareInput } from './observation.mjs';
-import { assembleBase, InvalidProposal } from './proposal.mjs';
+import { assembleBase, InvalidProposal, validSnapshotReply } from './proposal.mjs';
 import { deadline, infer } from './inference.mjs';
 import { filterResumes } from './task-context.mjs';
 import { transitionRecord } from './transition-evidence.mjs';
@@ -74,7 +74,10 @@ export function assemble(ctx, p) {
 }
 
 function decode(ctx, response, plan) {
-  if (response?.output) return {raw:filterResumes(ctx, response.output)};
+  if (response?.output) {
+    if (!validSnapshotReply(ctx,response.output)) return null;
+    return {raw:filterResumes(ctx, response.output)};
+  }
   try {
     return {raw:assembleBase(ctx, response?.proposal)};
   } catch (error) {
@@ -89,6 +92,7 @@ function decode(ctx, response, plan) {
 // always belongs to the same frame, even if the caller advances its live log.
 export async function predict(frames, history = [], call = invoke, options = {}) {
   const start = performance.now();
+  if (typeof call !== 'function') throw Error('推理适配器必须是函数');
   const until = deadline(start, options.timeoutMs);
   const ctx = prepare(structuredClone(frames), structuredClone(history), options);
   ctx.features = featuresFor(options);

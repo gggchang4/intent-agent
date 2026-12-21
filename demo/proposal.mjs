@@ -1,5 +1,5 @@
 import { expanded } from './semantic-options.mjs';
-import { accountScope, snapshot } from './snapshot.mjs';
+import { accountScope, isCurrent, packetScope, snapshot } from './snapshot.mjs';
 import { publicContext, publicEntity } from './model-input.mjs';
 import { intents, labels, stages, success, tasks } from './vocabulary.mjs';
 
@@ -8,6 +8,21 @@ const list = a => Array.isArray(a) ? a : [];
 
 // Invalid model fields are recoverable. Errors in our snapshot invariants are not.
 export class InvalidProposal extends Error {}
+
+// V1 and offline replay adapters can return an assembled packet. Check its
+// provenance before using it as a draft. The V1 relay strips user identity.
+export function validSnapshotReply({last,events}, packet) {
+  if (!isCurrent(packet,last) || packet.as_of !== last.available_at) return false;
+  const scope = packetScope(packet);
+  if (scope && scope !== accountScope(last.session,last.context.user_ref)) return false;
+  for (const field of ['suspended_tasks','user_intents','next_actions','next_tasks']) {
+    if (!Array.isArray(packet[field]) || packet[field].some(row => !row || typeof row !== 'object')) return false;
+  }
+  const known = new Set(events.map(row => row.seq));
+  const tracked = [packet.current_task,...packet.suspended_tasks,...packet.user_intents,...packet.next_tasks];
+  return tracked.every(row => !row || (Array.isArray(row.evidence) && row.evidence.every(seq => known.has(seq)))) &&
+    packet.next_actions.every(row => Array.isArray(row.intent_ids) && Array.isArray(row.memory_refs));
+}
 
 export function draftAction(id, {type, target_id, operation, object_id}, memory_refs = []) {
   return {id, type, target_id, operation, object_id, intent_ids:[], memory_refs, expected_result:null};

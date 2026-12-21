@@ -33,14 +33,20 @@ export async function infer(ctx, payload, call, until, signal) {
     if (performance.now() >= until) return {error:'timeout', retryable:true};
     return {response};
   } catch (failure) {
-    if (failure instanceof IncompatibleRelay || failure?.code === 'ERR_ASSERTION') throw failure;
+    if (failure instanceof IncompatibleRelay) throw failure;
     if (signal?.aborted) return {error:'cancelled'};
     if (failure instanceof ModelError) return {error:failure.reason, retryable:failure.retryable};
-    if (failure?.name === 'TimeoutError' || failure?.name === 'AbortError') {
+    if (timer.signal.aborted || failure?.name === 'TimeoutError' || failure?.name === 'AbortError') {
       return {error:'timeout', retryable:true};
     }
     if (failure instanceof SyntaxError) return {error:'malformed'};
-    return {error:'unavailable', retryable:failure instanceof TypeError};
+    // Fetch rejects with TypeError. A plain Error is also used by older
+    // adapters. Let programming errors surface in the caller and tests.
+    if (failure?.name === 'TypeError' || failure?.name === 'NetworkError') {
+      return {error:'unavailable', retryable:true};
+    }
+    if (failure?.name === 'Error') return {error:'unavailable'};
+    throw failure;
   } finally {
     clearTimeout(id);
     combined.removeEventListener('abort', cancel);

@@ -13,6 +13,23 @@ const result = {model:'fixture', proposal:{task:'message_review', intent:'check_
   evidence:[frames.at(-1).seq], task_support:'supported', intent_support:'inferred', actions:[]}};
 const gate = {enabled:true, nowMs:1, deadlineMs:10};
 
+test('隔离适配器协议错误和编程错误，拒绝旧会话、旧截点及错账号的预组装包', async () => {
+  const snapshot = (await predict(frames, [], async () => result)).output;
+  const invalid = [
+    {}, {...snapshot,session:'other'}, {...snapshot,as_of:'stale'},
+    {...snapshot,observed:{...snapshot.observed,user_ref:'other'}},
+    {...snapshot,next_actions:[null]}, {...snapshot,current_task:{evidence:[-100]}}
+  ];
+  for (const output of invalid) {
+    const run = await predict(frames, [], async () => ({model:'fixture',output}));
+    assert.equal(run.error,'malformed');
+    assert.deepEqual(run.output, forecast(frames));
+  }
+  const bug = new ReferenceError('missing binding');
+  await assert.rejects(predict(frames, [], async () => {throw bug;}), bug);
+  await assert.rejects(predict(frames, [], null), /适配器/);
+});
+
 test('增强语义可独立使用统计排名，旧 grounded 与显式组合等价', async () => {
   const params = {installedApps, appProfiles, semanticMode:'enhanced'};
   const requests = [];
