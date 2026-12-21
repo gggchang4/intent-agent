@@ -23,11 +23,11 @@ async function run() {
     const start = performance.now();
     let run;
     try {
-      try { run = await predict(item.frames,memory); }
-      catch (first) {
-        if (!/HTTP (429|502|503|504)|timeout|timed out|fetch failed/i.test(first.message)) throw first;
+      run = await predict(item.frames,memory);
+      if (run.retryable) {
+        const first = run.error;
         run = await predict(item.frames,memory);
-        run.retry = first.message;
+        run.retry = first;
         run.latency_ms = Math.round(performance.now()-start);
       }
     } catch (e) {
@@ -38,7 +38,7 @@ async function run() {
     results[slot]=row;
     const o=run.output;
     console.log([item.id,run.error ?? 'OK', run.latency_ms,o?.current_task?.task_type,o?.current_task?.stage,
-      o?.user_intents[0]?.intent_type,o?.next_actions[0]?.target_id,o?.next_tasks[0]?.task_type,
+      o?.user_intents?.[0]?.intent_type,o?.next_actions[0]?.target_id,o?.next_tasks[0]?.task_type,
       Object.entries(row.scores).filter(([k,v])=>v===false && k!=='on_time').map(([k])=>k).join(',')].join(' | '));
   }
 }

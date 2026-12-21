@@ -5,6 +5,9 @@ import { intents, labels, stages, success, tasks } from './vocabulary.mjs';
 const safeText = s => typeof s === 'string' ? s.trim().slice(0,180) : '';
 const list = a => Array.isArray(a) ? a : [];
 
+// Invalid model fields are recoverable. Errors in our snapshot invariants are not.
+export class InvalidProposal extends Error {}
+
 export function draftAction(id, {type, target_id, operation, object_id}, memory_refs = []) {
   return {id, type, target_id, operation, object_id, intent_ids:[], memory_refs, expected_result:null};
 }
@@ -33,7 +36,7 @@ function resolveEvidence({events, memory}, p) {
 function resolveSelection({options, objects, payload}, p) {
   const byKey = new Map(options.map(option => [option.key, option]));
   const chosen = [...new Set(p.actions)].slice(0,3).map(k => byKey.get(k));
-  if (!chosen.every(Boolean)) throw Error('模型选择了候选集合外的操作');
+  if (!chosen.every(Boolean)) throw new InvalidProposal('模型选择了候选集合外的操作');
   const keys = Object.keys(objects);
   const target = keys.find(k => k === p.entity || objects[k] === p.entity) ??
     chosen[0]?.entity_ref ?? (keys.length === 1 ? keys[0] : null);
@@ -85,7 +88,7 @@ function nextTasks({branch, object_id}, {current, suspended}, {facts, references
 
 export function assembleBase(ctx, p) {
   if (!p || typeof p !== 'object' || Array.isArray(p) || !Array.isArray(p.actions) ||
-      !Object.hasOwn(p,'task') || !Object.hasOwn(p,'intent')) throw Error('模型返回的字段不完整');
+      !Object.hasOwn(p,'task') || !Object.hasOwn(p,'intent')) throw new InvalidProposal('模型返回的字段不完整');
   const evidence = resolveEvidence(ctx, p);
   const selection = resolveSelection(ctx, p);
   const {facts, cited, references} = evidence;

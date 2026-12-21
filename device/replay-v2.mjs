@@ -21,7 +21,7 @@ export function check(row,frames,output){
     output.next_actions.some(a=>a.id===t.via_action_id&&a.target_id===target.target_id&&a.type===expected.type);
   const ood=ctx.last.context.foreground_app_id==='com.huawei.hmos.clock';
   return {task:ood?null:output?.current_task?.task_type===row.gold.task_type,
-    intent:ood?null:output?.user_intents[0]?.intent_type===row.gold.intent,
+    intent:ood?null:output?.user_intents?.[0]?.intent_type===row.gold.intent,
     action:rank===1,action_top3:rank>0&&rank<=3,
     next_task:transition?Boolean(bound&&match(output.next_tasks[0])):null};
 }

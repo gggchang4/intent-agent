@@ -62,9 +62,9 @@ export function summarize(rows){
   const positive=rows.filter(r=>r.gold.action);
   const transitions=rows.filter(r=>r.gold.next_task_type);
   const scored=(set,key)=>[set.filter(r=>r.scores[key]).length,set.length];
-  const times=rows.filter(r=>r.output).map(r=>r.latency_ms).sort((a,b)=>a-b);
+  const times=rows.filter(r=>r.output && !r.error).map(r=>r.latency_ms).sort((a,b)=>a-b);
   const q=p=>times[Math.ceil(times.length*p)-1]??null;
-  return {n:rows.length, failed:rows.filter(r=>!r.output).length,
+  return {n:rows.length, failed:rows.length-times.length,
     task:scored(rows,'task'),stage:scored(rows,'stage'),intent:scored(rows,'intent'),
     action:scored(positive,'action'),action_top3:scored(positive,'action_top3'),
     abstention:scored(rows.filter(r=>!r.gold.action),'action'),

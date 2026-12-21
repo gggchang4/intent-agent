@@ -39,38 +39,48 @@ export function systemPrompt(mode,features){
   return augmentPrompt(originalPrompt(mode),mode,features);
 }
 
-export async function invoke(payload,features) {
+export class ModelError extends Error {
+  constructor(reason, message, retryable = false) {
+    super(message);
+    this.reason = reason;
+    this.retryable = retryable;
+  }
+}
+
+export class IncompatibleRelay extends Error {}
+
+export async function invoke(payload,features,signal = AbortSignal.timeout(45000)) {
   const key = process.env.DEEPSEEK_API_KEY;
   const base = new URL(process.env.DEEPSEEK_API_URL || 'https://api.deepseek.com');
-  if (!key || base.origin !== 'https://api.deepseek.com') throw new Error('请在本地配置 DeepSeek 接口');
+  if (!key || base.origin !== 'https://api.deepseek.com') throw new ModelError('unconfigured','请在本地配置 DeepSeek 接口');
   const start = performance.now();
   const res = await fetch(new URL('/chat/completions',base), {
-    method:'POST', signal:AbortSignal.timeout(45000), redirect:'error',
+    method:'POST', signal, redirect:'error',
     headers:{'Content-Type':'application/json', Authorization:'Bearer '+key},
     body:JSON.stringify({model, temperature:0, thinking:{type:'disabled'}, max_tokens:payload.app_choices?1100:850,
       response_format:{type:'json_object'}, messages:[
         {role:'system',content:systemPrompt(payload.destination_mode,features)}, {role:'user',content:JSON.stringify(payload)}
       ]})
   });
-  if (!res.ok) throw new Error('DeepSeek HTTP ' + res.status);
+  if (!res.ok) throw new ModelError('unavailable','DeepSeek HTTP ' + res.status,[429,502,503,504].includes(res.status));
   const response = await res.json();
   let proposal;
   try { proposal = JSON.parse(response.choices[0].message.content); }
-  catch { throw new Error('模型未返回完整 JSON'); }
+  catch { throw new ModelError('malformed','模型未返回完整 JSON'); }
   return { proposal, model:response.model, latency_ms:Math.round(performance.now()-start),
     tokens:{input:response.usage?.prompt_tokens,output:response.usage?.completion_tokens} };
 }
 
 // Reuse only the original local workbench. Chaining upgraded instances would re-rank the same prediction twice.
-export async function invokeLegacy(frames, memory) {
+export async function invokeLegacy(frames, memory, signal = AbortSignal.timeout(50000)) {
   const origin = 'http://127.0.0.1:8765';
   const res = await fetch(origin+'/api/predict', {
-    method:'POST', redirect:'error', signal:AbortSignal.timeout(50000),
+    method:'POST', redirect:'error', signal,
     headers:{Origin:origin,'Content-Type':'application/json'},
     body:JSON.stringify({frames,memory})
   });
   const run = await res.json();
   if (!res.ok || !run.output) throw Error(run.error || '原工作台未返回预测');
-  if (run.output.basis) throw Error('上游已是新版，请关闭兼容转发');
+  if (run.output.basis) throw new IncompatibleRelay('上游已是新版，请关闭兼容转发');
   return run;
 }

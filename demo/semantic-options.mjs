@@ -7,7 +7,9 @@ import {labels,tasks,stages,intents} from './vocabulary.mjs';
 
 export const allFeatures=Object.freeze({input:true,vocabulary:true,reasoning:true});
 export function featuresFor(options){
-  const value=options.semanticFeatures??(options.semanticFusion==='grounded'?allFeatures:null);
+  const mode = options.semanticMode ?? (options.semanticFusion === 'grounded' ? 'enhanced' : 'standard');
+  if (!['standard', 'enhanced'].includes(mode)) throw Error('未知语义识别模式');
+  const value=options.semanticFeatures??(mode === 'enhanced' ? allFeatures : null);
   if(value===null)return null;
   if(typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>
       !Object.hasOwn(allFeatures,k)||typeof value[k]!=='boolean'))throw Error('Invalid semantic features');
