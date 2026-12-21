@@ -133,7 +133,7 @@ function scopedHistory(history, owner, allowed) {
   return history.filter(row => {
     if (row.source === 'verified_habit') return allowed; // Locally matched by hashed owner in habits.
     if (row.user_ref != null && row.user_ref !== owner) return false;
-    if (row.source === 'ui_transition') return true;
+    if (row.source === 'ui_transition') return allowed || row.user_ref == null;
     // Anonymous L2/L3 fixtures are valid only in anonymous sessions.
     return allowed && (row.user_ref ?? null) === owner &&
       (row.source === 'personal_L2' || row.source === 'personal_L3');

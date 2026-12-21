@@ -91,6 +91,9 @@ test('账户记忆必须与当前用户一致，模型只收到允许的记忆�
   assert.doesNotMatch(JSON.stringify(payload), /user-A|user-B|private-note/);
   delete memory[0].user_ref;
   assert.deepEqual(prepare(frames,memory).payload.memory.map(row=>row.id),['m3']);
+  memory.at(-1).user_ref='user-A';
+  frames.at(-1).context.personalization=false;
+  assert.deepEqual(prepare(frames,memory).payload.memory,[]);
   frames.at(-1).context.personalization='false';
   assert.throws(()=>prepare(frames,memory), /个性化/);
 });
