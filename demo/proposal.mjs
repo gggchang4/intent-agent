@@ -1,5 +1,6 @@
 import { expanded } from './semantic-options.mjs';
-import { accountScope, isCurrent, packetScope, snapshot } from './snapshot.mjs';
+import { accountScope, packetScope } from './identity.mjs';
+import { isCurrent, snapshot } from './snapshot.mjs';
 import { publicContext, publicEntity } from './model-input.mjs';
 import { intents, labels, stages, success, tasks } from './vocabulary.mjs';
 

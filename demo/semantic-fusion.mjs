@@ -1,10 +1,8 @@
-import {createHash} from 'node:crypto';
+import {recordKey as hash, validKey as key} from './identity.mjs';
 import {isCurrent} from './snapshot.mjs';
 import {tasks, stages, intents} from './vocabulary.mjs';
 import {isApp} from './app-visits.mjs';
 
-const hash = (...fields) => createHash('sha256').update(JSON.stringify(fields)).digest('base64url').slice(0,24);
-const key = s => typeof s === 'string' && /^[a-zA-Z0-9_-]{24}$/.test(s);
 const text = s => typeof s === 'string' && !!s.trim();
 const known = (set, value) => set.has(value) && value !== 'other';
 const maxAge = 30 * 86400000;

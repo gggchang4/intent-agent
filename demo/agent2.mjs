@@ -1,4 +1,5 @@
-import { hasAppDestinations, hasBehavior, hasForeground, packetScope, withinWindow } from './snapshot.mjs';
+import { hasAppDestinations, hasBehavior, hasForeground, withinWindow } from './snapshot.mjs';
+import { packetScope } from './identity.mjs';
 import { expanded, projectState } from './semantic-options.mjs';
 const {intents,labels,stages,tasks}=expanded;
 

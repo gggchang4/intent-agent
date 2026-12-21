@@ -5,6 +5,8 @@ export function semanticMode(options) {
   return mode;
 }
 
+export const publicRankingModes = Object.freeze(['adaptive', 'off', 'dependency', 'shadow', 'llm_final']);
+
 export function rankingMode(options) {
   const choice = options.semanticFusion ?? 'adaptive';
   return choice === 'grounded' ? 'llm_final' : choice === false ? 'off' : choice;
@@ -17,7 +19,7 @@ export function requestOptions(body, local = false) {
   };
   for (const key of ['foregroundHistory', 'installedApps', 'prefixOnly']) copy(key);
   if (local) return options;
-  if (!['adaptive', 'off', 'dependency', 'shadow', 'llm_final'].includes(rankingMode(body))) {
+  if (!publicRankingModes.includes(rankingMode(body))) {
     throw Error('未知应用排序模式');
   }
   for (const key of ['appProfiles', 'semanticFusion', 'semanticMode', 'timeoutMs']) copy(key);

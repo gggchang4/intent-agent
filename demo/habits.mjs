@@ -1,9 +1,8 @@
-import { createHash } from 'node:crypto';
+import { recordKey as hash } from './identity.mjs';
 import { availablePrefix, eventTime as time } from './observation.mjs';
 export { availablePrefix };
 
 const maxAge = 30 * 24 * 60 * 60 * 1000;
-const hash = (...parts) => createHash('sha256').update(JSON.stringify(parts)).digest('base64url').slice(0,24);
 const text = value => typeof value === 'string' && value.trim().length > 0;
 
 // 当前动作优先。仅保留场景特征，不将查询词、地点或会话内容写入记忆。

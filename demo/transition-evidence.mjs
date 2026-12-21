@@ -1,9 +1,7 @@
-import {createHash} from 'node:crypto';
+import {recordKey as digest, validKey} from './identity.mjs';
 import {appPrefix,isApp,openingClock} from './app-visits.mjs';
 
-const digest=(...parts)=>createHash('sha256').update(JSON.stringify(parts)).digest('base64url').slice(0,24);
 const text=x=>typeof x==='string'&&!!x.trim();
-const validKey=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{24}$/.test(x);
 const maxAge=30*86400000;
 const knownOps=new Set(['tab','filter','view_routes','open_share_panel','open_video','join_conference',
   'submit_order','edit_address','select_address','call_store','open_place','open_conversation','play','pause']);

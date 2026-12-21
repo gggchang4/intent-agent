@@ -1,5 +1,6 @@
 import { performance } from 'node:perf_hooks';
-import { accountScope, observedViewId } from './snapshot.mjs';
+import { accountScope } from './identity.mjs';
+import { observedViewId } from './snapshot.mjs';
 import { contextualPrediction, learnScoped } from './contextual.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { foregroundState } from './foreground.mjs';

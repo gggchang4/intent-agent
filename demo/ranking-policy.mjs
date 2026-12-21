@@ -6,9 +6,9 @@ import dependencyPolicy from './dependency-policy.json' with { type: 'json' };
 import { fuseForeground } from './semantic-fusion.mjs';
 import { checkedSignals, semanticInput } from './semantic-options.mjs';
 import { localProposal } from './scenes/policy.mjs';
-import { rankingMode } from './shared/options.mjs';
+import { publicRankingModes, rankingMode } from './shared/options.mjs';
 
-const modes = new Set(['adaptive', 'off', 'intent', 'task', 'joint', 'shadow', 'dependency', 'llm_final']);
+const modes = new Set([...publicRankingModes, 'intent', 'task', 'joint']);
 
 // Resolve once, before invoking the model. The historical "grounded" preset
 // turns on both enhanced recognition and final ranking; either can run alone.
