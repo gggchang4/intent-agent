@@ -1,3 +1,4 @@
+import { expanded } from './semantic-options.mjs';
 import { snapshot } from '../replay/chain.mjs';
 import { intents, labels, stages, success, tasks } from './vocabulary.mjs';
 
@@ -43,26 +44,27 @@ function resolveSelection({options, objects, payload}, p) {
   return {chosen, target, object_id, branch};
 }
 
-function trackTasks({prefix, last, sources, v}, p, {branch, target, object_id}, facts) {
+function trackTasks({prefix, last, sources, v, features}, p, {branch, target, object_id}, facts) {
+  const allowed=features?.vocabulary?expanded:{tasks,stages,labels};
   const apps = new Map(prefix.filter(f => f.current_view).map(f => [f.current_view.app_id, f.current_view.app]));
   const source = branch?.transition === 'resume' ? branch : p.prior;
   const app_id = last.context.foreground_app_id;
   const suspended = [];
   const prior = prefix.find(f => f.seq === source?.seq && f.seq < last.seq && sources.has(f.seq));
-  if (prior && tasks.has(source.type) && source.type !== 'other') {
+  if (prior && allowed.tasks.has(source.type) && source.type !== 'other') {
     const id = prior.context.foreground_app_id;
     suspended.push({ id:'t'+prior.seq, task_type:source.type, app_id:id, app:apps.get(id) ?? null,
-      goal:labels[source.type], stage:prior.current_view?.page ?? null, evidence:[prior.seq],
+      goal:allowed.labels[source.type], stage:prior.current_view?.page ?? null, evidence:[prior.seq],
       conversation_ref:prior.action?.conversation_ref ?? null });
   }
   const after = prior?.seq ?? -1;
   const active = prefix.find(f => f.seq === p.start && f.seq > after) ??
     prefix.find(f => f.context.foreground_app_id === app_id && f.seq > after) ?? last;
   const activeFacts = facts.filter(n => n >= active.seq);
-  const current = tasks.has(p.task) ? {
+  const current = allowed.tasks.has(p.task) ? {
     id:'t'+active.seq, task_type:p.task, app_id, app:apps.get(app_id) ?? null,
-    goal:safeText(p.goal) || labels[p.task], object:object_id ? { ...v.entities[target], id:object_id } : null,
-    stage:stages.has(p.stage) ? p.stage : null, status:'active', source_task_id:suspended[0]?.id ?? null,
+    goal:safeText(p.goal) || allowed.labels[p.task], object:object_id ? { ...v.entities[target], id:object_id } : null,
+    stage:allowed.stages.has(p.stage) ? p.stage : null, status:'active', source_task_id:suspended[0]?.id ?? null,
     evidence:activeFacts.length ? activeFacts : [last.seq]
   } : null;
   return {current, suspended};
@@ -90,9 +92,10 @@ export function assembleBase(ctx, p) {
   const {facts, cited, references} = evidence;
   const {chosen, object_id} = selection;
   const tracked = trackTasks(ctx, p, selection, facts);
-  const intent = intents.has(p.intent) ? p.intent : null;
+  const allowed=ctx.features?.vocabulary?expanded:{intents,labels};
+  const intent = allowed.intents.has(p.intent) ? p.intent : null;
   const intentRows = !intent ? [] : [{
-    id:'i1', goal:safeText(p.why) || labels[intent], object_id, evidence:facts, memory_refs:cited,
+    id:'i1', goal:safeText(p.why) || allowed.labels[intent], object_id, evidence:facts, memory_refs:cited,
     unconfirmed:'用户尚未确认最终目的', success_event:success[intent] ?? null, intent_type:intent
   }];
   const actions = chosen.map((c,i) => draftAction('a'+(i+1), c, i ? [] : references('personal_L3')));

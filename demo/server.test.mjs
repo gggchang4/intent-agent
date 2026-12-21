@@ -41,7 +41,7 @@ test('静态页面和存档路由可读，报告禁止脚本，未知路径不�
   const {origin,run} = await start(t);
   const groups = [
     ['text/html',['/','/feedback','/hierarchy','/evaluation','/joint','/joint.html','/next.html']],
-    ['text/css',['/style.css']], ['text/javascript',['/app.js']],
+    ['text/css',['/style.css']], ['text/javascript',['/app.js','/semantic-labels.mjs']],
     ['application/json',['/api/usb','/api/live','/api/report','/api/holdout','/api/first']]
   ];
   for (const [mime,paths] of groups) {
@@ -273,4 +273,17 @@ test('无效 JSON、超时、网络错误或校验失败均返回约定消息，
   }
   assert.equal(run.mock.callCount(),3);
   assert.equal((await post('{"frames":[]}')).status,200);
+});
+
+test('仅对增强语义模式传入观测，不向接口开放内部消融开关',async t=>{
+  const {post,run}=await start(t);
+  const observation={seq:1,signals:{device:{call:false}}};
+  for(const semanticFusion of ['grounded','llm_final']){
+    const body={frames:[],semanticFusion,observation,semanticFeatures:{input:true}};
+    assert.equal((await post(JSON.stringify(body))).status,200);
+    const options=run.mock.calls.at(-1).arguments[3];
+    assert.equal(options.semanticFusion,semanticFusion);
+    assert.equal(options.semanticFeatures,undefined);
+    assert.deepEqual(options.observation,semanticFusion==='grounded'?observation:undefined);
+  }
 });

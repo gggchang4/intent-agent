@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<title>Agent 1　大模型最终推理技术说明</title>
+<style>
+:root{--ink:#102e38;--slate:#46606c;--teal:#007463;--mint:#74edc4;--line:#d1dcd9;--paper:#fbfcfa;--deep:#0c2a34;--orange:#b04a22;--frame:1440px;--unit:1;--font:"Segoe UI","Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;--code:Consolas,"Cascadia Mono","Microsoft YaHei",monospace}
+*{box-sizing:border-box}
+body,h1,h2,h3,p,ol,ul,dl,dd,figure,pre{margin:0}
+body{background:#e2eae8;color:var(--ink);font:23px/1.55 var(--font);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,a{font:inherit;color:inherit;text-underline-offset:5px}
+button{border:0;background:none;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible{outline:3px solid #fbb868;outline-offset:5px}
+button:hover,a:hover{color:var(--teal)}
+button:disabled{opacity:.25;cursor:default}
+code,kbd,pre,.mono{font-family:var(--code)}
+code{font-size:.92em}
+strong,b{font-weight:650}
+small{font-size:18px;color:var(--slate)}
+em{font-style:normal;color:var(--teal);font-weight:700}
+main{margin:auto}
+.slide{overflow:hidden;position:relative;width:1440px;height:810px;background:var(--paper);padding:54px 84px 78px;margin:22px auto;isolation:isolate;--rule:var(--line)}
+.ready:not(.reading){overflow:hidden;background:#101e25}
+.ready:not(.reading) main{position:fixed;left:50%;top:50%;width:1440px;height:810px;transform:translate(-50%,-50%) scale(var(--unit));transform-origin:center}
+.ready:not(.reading) .slide{display:none;margin:0}
+.ready:not(.reading) .slide.live{display:block;animation:enter .25s ease-out}
+@keyframes enter{from{opacity:.6;transform:translateX(8px)}to{opacity:1;transform:none}}
+.dark{--ink:#f4faf9;--teal:var(--mint);--slate:#b9cfce;--rule:#36545c;background:var(--deep);color:var(--ink)}
+.dark .cap{color:#bcdbd4}
+.cap{display:flex;align-items:center;justify-content:space-between;color:var(--slate);font-size:18px;line-height:1.4;min-height:30px;font-weight:500}
+.cap .topic{display:flex;align-items:center;gap:17px}
+.topic b{color:var(--teal);font-weight:700;font-size:19px;letter-spacing:.5px}
+.topic i{height:15px;width:1px;background:var(--rule)}
+.cap .detail,.link{display:inline-flex;align-items:center;gap:9px;color:var(--teal);font-weight:600;font-size:19px;line-height:1.5}
+.detail:after,.link:after{content:"↗";font:1.1em var(--font);line-height:1}
+.detail:hover,.link:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.25;text-wrap:balance;font-weight:700}
+h2{font-size:50px;letter-spacing:-1.4px;margin:25px 0 12px}
+h3{font-size:27px;letter-spacing:-.2px}
+.lead{color:var(--slate);font-size:24px;line-height:1.5}
+.sub{font-size:21px;line-height:1.55;color:var(--slate)}
+.caption{font-size:18px;line-height:1.5;color:var(--slate)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:66px;align-items:start}
+.content{margin-top:36px}
+.bottom{position:absolute;left:84px;right:84px;bottom:85px;color:var(--slate);font-size:20px;line-height:1.45}
+.bottom b{color:var(--ink)}
+.rule{border-top:1px solid var(--rule);padding-top:18px}
+.green{color:var(--teal)}
+.dark .green{color:var(--mint)}
+.warn{color:var(--orange)}
+.big{font-size:80px;font-weight:650;line-height:1.1;letter-spacing:-3.5px}
+.num{font-size:53px;line-height:1.17;font-weight:650;letter-spacing:-1.2px}
+.little{font-size:17px;color:var(--slate)}
+.trace{list-style:none;display:flex;flex-direction:column;margin:0;padding:0}
+.trace li{display:grid;grid-template-columns:123px 38px 1fr;min-height:103px;position:relative;align-items:start}
+.trace li time{font-family:var(--code);font-size:21px;color:var(--slate);padding-top:4px}
+.trace li .node{display:block;width:13px;height:13px;margin-top:13px;border:2px solid #8caeaf;background:var(--deep);border-radius:100%;z-index:1}
+.trace li:not(:last-child):before{content:"";position:absolute;top:16px;left:129px;bottom:-18px;border-left:1px solid #628587}
+.trace li.next:before{border-left:2px dotted var(--mint)}
+.trace li.next .node{background:var(--mint);box-shadow:0 0 0 8px #74edc421;border-color:var(--mint)}
+.trace li:last-child .node{border-color:var(--mint)}
+.trace li strong{display:block;font-size:27px;line-height:1.34}
+.trace li .mono{font-size:18px;color:var(--slate);font-weight:400;margin-left:18px}
+.trace li .sub{font-size:19px;margin-top:4px}
+.trace li.next time,.trace li.next strong{color:var(--mint)}
+.cover{padding-top:61px}
+.cover .pair{margin-top:83px;grid-template-columns:1.18fr 1fr;gap:54px}
+.cover .hero{padding-top:24px}
+.cover .topic b{font-size:26px;font-weight:700}
+.cover h1{font-size:77px;letter-spacing:-2.8px;margin:23px 0 34px;line-height:1.21}
+.cover .lead{max-width:570px;font-size:25px;line-height:1.75;color:#c6dcd9}
+.cover .trace{padding:8px 0 0 46px;border-left:1px solid var(--rule)}
+.cover .trace li:last-child{min-height:80px}
+.cover .cap .mono{font-size:19px}
+.cover .hero .mono{font-size:21px;font-weight:500;color:var(--mint)}
+.cover .jump{margin-top:65px;font-size:20px;display:flex;gap:38px}
+.cover .jump button{font-weight:500;border-bottom:1px solid #527c80;padding-bottom:4px}
+.steps{display:grid;grid-template-columns:1fr;gap:0}
+.step{padding:20px 0 23px;display:grid;grid-template-columns:60px 1fr;gap:10px;border-top:1px solid var(--rule);text-align:left;line-height:1.55}
+.step b.no{font-size:20px;line-height:1.9;font-family:var(--code);color:var(--teal);font-weight:400}
+.step p{color:var(--slate);margin-top:7px;font-size:21px}
+.step h3{font-size:26px}
+.steps .step:last-child{padding-bottom:0}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.diagram{margin:25px 0 0;display:grid;grid-template-columns:208px 70px 339px 70px 244px 70px 257px;align-items:center;min-height:355px}
+.diagram .block{padding:18px 0;border-top:3px solid var(--ink);display:flex;flex-direction:column;gap:10px}
+.diagram .block p{font-size:20px;color:var(--slate)}
+.diagram .block h3{font-size:26px}
+.diagram .duo{display:grid;gap:25px}
+.diagram .highlight{background:var(--deep);border:0;color:white;padding:36px 22px}
+.diagram .highlight p{color:#c8e1db}
+.diagram .highlight h3{color:var(--mint)}
+.diagram .duo .block{border-top-color:var(--teal)}
+.diagram .block code{font-size:18px;color:var(--teal);font-weight:500}
+.diagram .highlight code{color:#d3eae5}
+.wire{height:210px;position:relative;align-self:center}
+.wire:before,.wire:after{content:"";position:absolute;top:50%;width:50%;height:0;border-top:2px solid #86a7a4}
+.wire:before{left:0}.wire:after{right:0}
+.wire.left:after,.wire.right:before{top:10px;height:188px;border-bottom:2px solid #86a7a4}
+.wire.left:after{border-left:2px solid #86a7a4}
+.wire.right:before{border-right:2px solid #86a7a4}
+.wire i{position:absolute;top:calc(50% - 5px);right:0;border-left:9px solid #86a7a4;border-top:6px solid transparent;border-bottom:6px solid transparent}
+.wire.left i{top:5px}.wire.left i+i{top:auto;bottom:3px}
+.code{color:#e6f2f3;background:var(--deep);padding:21px 29px;font:22px/1.39 var(--code);tab-size:2;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.key{color:#90d1f6}.str{color:#acf2d7}.val{color:#f4c68e}.nul{color:#f8ac9a}
+.codeLine{display:block;padding:0 10px;margin:0 -10px}
+.codeLine.hot{background:#23545a;box-shadow:inset 3px 0 #8cedcc}
+.codehead{display:flex;justify-content:space-between;align-items:center;color:#a5c8c8;font:17px/1.3 var(--code);margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #3d575b}
+.annot{display:block;width:100%;border-top:1px solid var(--rule);color:var(--ink);font-size:23px;text-align:left;padding:18px 0 21px 0;position:relative}
+.annot.active{color:var(--teal)}
+.annot.active:before{content:"";position:absolute;left:-20px;width:4px;top:21px;bottom:22px;background:var(--teal)}
+.annot span{display:block;font-size:21px;color:var(--slate);margin-top:7px;line-height:1.5}
+.annot b{font-size:26px}
+.selector{display:flex;gap:30px;border-bottom:1px solid var(--rule);align-items:center}
+.selector button{border-bottom:3px solid transparent;color:var(--slate);padding:12px 0 14px;font-size:22px;text-align:left;line-height:1.25}
+.selector button[aria-pressed=true]{border-color:var(--teal);font-weight:650;color:var(--teal)}
+.selector button:hover{color:var(--teal)}
+.changes{display:grid;grid-template-columns:175px 1fr;row-gap:0}
+.changes dt,.changes dd{padding:18px 0;border-bottom:1px solid var(--rule);font-size:22px}
+.changes dt{color:var(--slate)}
+.changes dd{font-weight:500}
+table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;line-height:1.36}
+th,td{padding:13px 14px;border-bottom:1px solid var(--rule)}
+th:first-child,td:first-child{text-align:left;padding-left:3px}
+th:last-child,td:last-child{padding-right:5px}
+th{font-weight:500;font-size:20px;color:var(--slate);border-bottom:2px solid #88a19f}
+td{font-size:24px}
+td code{color:var(--slate);font-size:18px;padding-left:14px}
+tr.pick{background:#e1f3ec;color:#006252;font-weight:650}
+tr.pick td:first-child{box-shadow:inset 4px 0 var(--teal);padding-left:15px}
+tr.pick td code{font-weight:400}
+td small{display:block;font-size:17px;font-weight:400;line-height:1.45;margin-top:5px}
+.labelrow{display:flex;gap:12px;align-items:baseline}
+.tight{font-size:20px;line-height:1.4}
+.tableNote{display:flex;gap:40px;justify-content:space-between;margin-top:24px;color:var(--slate);font-size:21px}
+.tableNote p{max-width:50%}
+
+.scoreHead{font-size:22px;letter-spacing:.1px;border-bottom:1px solid var(--rule);padding:0 0 14px;margin-bottom:20px;font-weight:600}
+.equation{font-size:31px;font-weight:600;line-height:1.45;margin:27px 0 30px}
+.calc{display:grid;grid-template-columns:164px 1fr;gap:11px 20px;font-size:21px}
+.calc dt{color:var(--teal);font-family:var(--code)}
+.calc dd{color:var(--slate)}
+.equation sub{font-size:19px}
+.mix{height:14px;display:flex;margin-top:22px}
+.mix span{height:100%;display:block;background:#007765}
+.mix span+span{background:#76cbbb}
+.meter{position:relative;display:block;background:#dce7e6;height:12px;width:100%}
+.meter>i{display:block;background:var(--teal);width:var(--v);height:100%}
+.ranks{display:grid;grid-template-columns:1fr 235px 1fr;align-items:start}
+.ranks .side{display:grid;grid-template-rows:52px repeat(4,78px)}
+.ranks .side .scoreHead{margin-bottom:0}
+.rank{font-size:25px;display:flex;align-items:center;gap:20px;border-bottom:1px solid var(--rule)}
+.rank i{font:19px var(--code);color:var(--slate);min-width:30px;font-style:normal}
+.rank small{margin-left:auto;font:20px var(--code)}
+.ranks .dest .rank{padding-left:22px}
+.ranks .dest .scoreHead{padding-left:22px}
+.rank.main{color:var(--mint);font-weight:700}
+.rank.main small,.rank.main i{color:var(--mint)}
+.ranks .muted,.ranks .muted i,.ranks .muted small{color:#94adae;font-size:19px}
+.ranks svg{margin-top:52px;width:100%;height:312px}
+.ranks .side .scoreHead{color:var(--slate);font-size:20px;font-weight:400;line-height:1.5}
+.ranks .side .scoreHead span{float:right}
+.rankComment{border-top:1px solid var(--rule);padding-top:21px;margin-top:28px;font-size:23px}
+.role{display:grid;grid-template-columns:185px 1fr;gap:24px;padding:18px 0;border-top:1px solid var(--rule);align-items:baseline}
+.role p{font-size:22px}
+.role b{color:var(--teal)}
+.role small{display:block;margin-top:4px;font-size:19px}
+.delivery .code{font-size:20px;line-height:1.4}
+.code pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0 -10px;padding:0 10px}
+.compact td{font-size:22px;padding:13px 3px}
+.compact th{padding:14px 3px}
+.phrase{display:inline}
+#detailBody .changes{grid-template-columns:200px 1fr}
+#detailBody .changes dt,#detailBody .changes dd{font-size:18px}
+#detailBody pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media screen and (min-width:761px){.reading .slide{scroll-margin-top:6px}}
+@media screen and (max-width:400px){#detailBody table td{overflow-wrap:anywhere}}
+.dark .link{color:var(--mint)}
+.barChart .line{display:grid;grid-template-columns:154px 1fr 112px;align-items:center;gap:18px;margin:20px 0}
+.barChart .line .metric{font-size:24px;text-align:right;font-weight:650}
+.barChart .line .meter{height:24px}
+.barChart .line:last-child i{background:#d48056}
+.barChart .line .metric small{font-size:16px;display:block;text-align:right;line-height:1.3;font-weight:400}
+.timeChart .line{grid-template-columns:78px 1fr 105px;margin:22px 0}
+.timeChart .line .meter{height:19px}
+.timeChart .line:last-child i{background:var(--teal)}
+.timeChart .line .metric{font-size:22px}
+.rowPair{display:flex;gap:38px;align-items:end}
+.rowPair>p{flex:1}
+.rowPair .num{display:block;margin-top:9px}
+.miniInfo{display:flex;align-items:flex-start;gap:50px}
+.miniInfo>div{flex:1}
+.miniInfo b{display:block;font-size:27px;color:var(--ink);margin-bottom:10px}
+a{text-decoration-color:#80ada5}
+#toolbar{position:fixed;display:none;left:50%;bottom:max(0px,calc((100vh - 810px * var(--unit)) / 2));transform:translateX(-50%) scale(var(--unit));transform-origin:center bottom;width:1440px;height:72px;padding:0 84px;align-items:center;color:#48616b;z-index:6;font-size:18px;line-height:1}
+.ready #toolbar{display:flex}
+#toolbar.night{color:#b8cdce;--teal:var(--mint);--line:#3f5a61}
+#toolbar button{display:flex;align-items:center;gap:9px;height:44px;padding:0 9px;position:relative}
+#toolbar button:first-child{padding-left:0}
+#toolbar button svg{width:20px;height:20px;flex:none;stroke:currentColor;stroke-width:1.6;fill:none}
+#toolbar .pageNo{font-family:var(--code);width:87px;text-align:center;font-size:19px}
+#toolbar #slider{display:block;position:relative;background:var(--line);height:3px;border:0;margin:0 34px;flex:auto;cursor:pointer;padding:0}
+#slider:before{content:"";position:absolute;inset:-12px 0}
+#slider i{position:absolute;left:0;top:0;height:3px;background:var(--teal);transition:width .18s}
+#toolbar .arrows{display:flex;align-items:center;gap:3px}
+#toolbar .arrow{font:30px/1 var(--font);width:45px;justify-content:center}
+.reading{padding:15px 0 79px}
+.reading .slide{zoom:var(--readScale);margin:20px auto;box-shadow:0 4px 18px #0e3c4320}
+.reading #toolbar{bottom:0;width:100%;transform:translateX(-50%);height:57px;padding:0 max(calc((100vw - 1280px)/2),28px);background:#fafdfc;box-shadow:0 -1px 10px #1a393d13;color:#415862;--teal:#007463;--line:#d1dcd9}
+dialog{max-width:min(900px,95vw);width:90vw;max-height:88vh;background:var(--paper);color:#102e38;border:0;box-shadow:0 30px 125px #001b3066;padding:0}
+dialog::backdrop{background:#001925ad;backdrop-filter:blur(4px)}
+dialog .bar{padding:21px 32px 18px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--paper);z-index:2;border-bottom:1px solid var(--line);gap:12px}
+dialog .bar h3{font-size:23px}
+dialog .bar button{font:32px/1 var(--font);padding:0 7px}
+#detailBody{padding:26px 32px 35px;font-size:18px;line-height:1.7}
+#detailBody p+p{margin-top:12px}
+#detailBody h3{margin:24px 0 10px;font-size:21px}
+#detailBody table{margin-top:14px}
+#detailBody th,#detailBody td{font-size:17px;padding:10px}
+#detailBody a{color:#00695c}
+#detailBody .code{font-size:17px;line-height:1.55;margin-top:15px;padding:22px 26px}
+#detailBody ul{padding-left:23px;margin:8px 0 16px}
+#detailBody li{margin:7px 0}
+.list{display:grid;gap:0}
+.list button{display:grid;grid-template-columns:58px 1fr;text-align:left;font-size:19px;line-height:1.45;align-items:center;padding:12px 6px;border-bottom:1px solid var(--line)}
+.list button span{font:16px var(--code);color:#577679}
+.list button[aria-current=true]{color:var(--teal);font-weight:650;background:#e2f3ed}
+[hidden]{display:none!important}
+#ann{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+@media screen and (max-width:760px) and (orientation:portrait){
+body{font-size:17px;overflow-x:hidden}
+body.reading{padding-top:0}
+.reading main{width:100%}
+.reading .slide{width:100%;height:auto;margin:0 0 10px;zoom:1;padding:27px 22px 36px;box-shadow:none;overflow:visible;scroll-margin-top:0}
+h1,.cover h1{font-size:41px;letter-spacing:-1px;margin:20px 0}
+h2{font-size:clamp(23px,6.85vw,30px);letter-spacing:-.85px;margin-top:24px}
+h1,.cover h1{font-size:clamp(32px,10vw,44px)}
+
+.cap .topic{white-space:nowrap}
+h3,.step h3,.annot b{font-size:21px}
+.lead,.cover .lead,.sub,.step p,.annot span,.role p,.rankComment,.steps,.changes dd,.changes dt,.bottom,.tableNote,.miniInfo b{font-size:17px}
+.cap,.cap .mono,.cover .cap .mono,.cap .detail,.topic b,.cover .topic b,.cover .hero .mono,.little,.caption,small,.link,.role small{font-size:14px}
+.cap{gap:12px;flex-wrap:wrap;height:auto}
+.cap .topic{gap:10px}
+.cover .hero{padding-top:0}
+.cover .jump{margin-top:25px;font-size:16px;gap:17px;flex-wrap:wrap}
+.cover .jump button{white-space:nowrap}
+.cover .jump button span{display:none}
+#detailBody .changes{display:block}
+#detailBody .changes dt{font-weight:650;color:var(--teal);padding:12px 0 3px;border:0}
+#detailBody .changes dd{padding:0 0 12px}
+#detailBody code,#detailBody p{overflow-wrap:anywhere}
+#detailBody table th,#detailBody table td{padding:10px 3px;font-size:14px}
+h2 .phrase{display:block}
+h2{word-break:normal}
+.pair,.cover .pair,.diagram,.miniInfo,.tableNote{display:grid!important;grid-template-columns:1fr!important;gap:24px}
+.pair>*,.diagram>*,.miniInfo>*{min-width:0}
+.content,.cover .pair,.diagram{margin-top:25px!important}
+.cover .trace{padding:22px 0 0;border:0;border-top:1px solid var(--rule)}
+.trace li{min-height:80px;grid-template-columns:91px 26px 1fr}
+.trace li time,.trace li .sub,.trace li .mono{font-size:14px}
+.trace li:not(:last-child):before{left:96px;top:12px}
+.trace li .node{width:10px;height:10px;margin-top:9px}
+.trace li strong{font-size:20px}
+.bottom{position:static;margin-top:25px}
+.diagram .wire{display:none}
+.diagram .duo{gap:18px}
+.diagram .block{padding:13px 0 0;gap:7px}
+.diagram .highlight{padding:18px}
+.diagram .block h3{font-size:21px}.diagram .block p{font-size:16px}
+.step{grid-template-columns:31px 1fr;padding:15px 0}
+.step b.no,.selector button,.calc,.scoreHead{font-size:16px}
+.code,.delivery .code,#detailBody .code{font-size:13.5px!important;padding:17px 13px!important;line-height:1.6}
+.codehead{font-size:13px}
+.codeLine{padding:0 6px;margin:0 -6px}
+.annot{padding:12px 0}.annot.active:before{left:-11px}
+.selector{gap:21px;flex-wrap:wrap}
+.changes{grid-template-columns:100px 1fr}
+.changes dt,.changes dd{padding:13px 0}
+.calc{grid-template-columns:101px 1fr;gap:12px}
+.equation{font-size:22px}
+.tableNote p{max-width:100%}
+table td,table th{font-size:15px;padding:13px 4px}
+td code,td small{font-size:13px;display:block;padding:0}
+.scroll{overflow-x:auto}
+.scroll table{min-width:670px}
+.ranks{grid-template-columns:1fr 1fr;gap:14px}
+.ranks svg,.rank small,.ranks .side .scoreHead span{display:none}
+.ranks .side{grid-template-rows:45px repeat(4,55px)}
+.ranks .side .scoreHead{font-size:16px;line-height:1.35}
+.rank,.ranks .muted,.rank i{font-size:16px;gap:6px}
+.rank i{min-width:18px}
+.ranks .dest .rank,.ranks .dest .scoreHead{padding-left:0}
+.role{grid-template-columns:1fr;gap:7px;padding:12px 0}
+.rowPair{gap:22px}.num{font-size:38px}.big{font-size:60px}
+.barChart .line,.timeChart .line{grid-template-columns:103px 1fr 75px;gap:10px;margin:19px 0}
+.barChart .line .metric{font-size:18px}
+.barChart .line .metric small{font-size:14px}
+.barChart .line .meter{height:12px}
+.barChart{margin-top:8px!important}
+.reading #toolbar{height:54px;padding:0 14px;font-size:15px}
+#toolbar #slider{margin:0 15px}.compact td,.compact th{font-size:15px}
+#toolbar .pageNo{font-size:16px;width:67px}
+#toolbar button.arrow{width:36px}
+#toolbar #read,#toolbar #full,#toolbar #print{display:none}
+dialog .bar{padding:18px}dialog .bar h3{font-size:19px}#detailBody{padding:19px;font-size:16px}
+}
+@media print{
+@page{size:1440px 810px;margin:0}
+html,body,body.reading{margin:0!important;padding:0!important;width:1440px!important;height:auto!important;overflow:visible!important;background:white!important;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+body main,body.ready:not(.reading) main{display:block!important;position:static!important;transform:none!important;margin:0!important;height:auto!important}
+body .slide,body.ready:not(.reading) .slide,body.reading .slide{display:block!important;width:1440px!important;height:810px!important;margin:0!important;break-after:page;box-shadow:none!important;zoom:1!important;animation:none!important}
+body main .slide:last-child{break-after:auto!important}
+body .slide:after{content:attr(data-num);position:absolute;bottom:35px;right:84px;font:18px var(--code);color:var(--slate)}
+#toolbar,dialog,.jump,.detail,#ann{display:none!important}
+}
+</style>
+</head>
+<body>
+<main id="book">
+<section class="slide cover dark" data-title="从一次微信前台事件开始">
+<header class="cap"><div class="topic"><b>Agent 1</b><i></i>大模型最终推理</div><span class="mono">DeepSeek Flash</span></header>
+<div class="pair">
+<div class="hero">
+<p class="mono">真人回放　#267</p>
+<h1>微信回到前台，<br>会切到<span class="green">哪款应用？</span></h1>
+<p class="lead">用户从系统助手切回微信。Agent 1 结合当前轨迹与个人历史，预测会话内下一款不同的前台应用。</p>
+<div class="jump"><button data-go="2">推理链路<span>　↗</span></button><button data-go="9">输出示例<span>　↗</span></button><button data-go="11">性能指标<span>　↗</span></button></div>
+</div>
+<ol class="trace" aria-label="四个已发生的前台事件，时间相对本次微信进入前台">
+<li><time>−63.038 s</time><i class="node"></i><div><strong>微信<span class="mono">app4</span></strong><p class="sub">输入轨迹的第一帧</p></div></li>
+<li><time>−53.010 s</time><i class="node"></i><div><strong>另一款应用<span class="mono">app31</span></strong></div></li>
+<li><time>−48.932 s</time><i class="node"></i><div><strong>系统助手<span class="mono">app22</span></strong><p class="sub">上一款应用 A</p></div></li>
+<li class="next"><time>0.000 s</time><i class="node"></i><div><strong>微信<span class="mono">app4</span></strong><p class="sub">当前应用 B，首采时界面尚未到达</p></div></li>
+<li><time>+1.974 s</time><i class="node"></i><div><strong>微信首屏可用</strong><p class="sub">模型依据此时可见的信息预测去向</p></div></li>
+</ol></div></section>
+<section class="slide" data-title="一份轨迹如何变成应用排名"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>系统架构</div><button class="detail" data-detail="modes">接口与模式</button></header><h2>一份轨迹如何<span class="phrase">变成应用排名</span></h2><p class="lead">端侧提交当前观测。Agent 1 按同一截点整理语义证据和统计先验，交给模型一次推理。</p><div class="diagram">
+<div class="block"><code>POST /api/predict</code><h3>端侧请求</h3><p>事件帧、应用目录与可用历史</p></div>
+<div class="wire left"><i></i><i></i></div>
+<div class="duo">
+<div class="block"><code>prepareInput</code><h3>当前任务的证据</h3><p>可见事件、页面与控件、可选操作、匹配的任务记忆</p></div>
+<div class="block"><code>foregroundState</code><h3>应用切换的统计先验</h3><p>完整应用候选、历史转移、返回倾向与独立的时间估计</p></div>
+</div>
+<div class="wire right"><i></i></div>
+<div class="block highlight"><code>DeepSeek Flash</code><h3>大模型推理</h3><p>识别任务和意图，提出操作，决定下一应用的最终顺序</p></div>
+<div class="wire"><i></i></div>
+<div class="block"><code>applyFinalOrder</code><h3>校验与交付</h3><p>校验操作与排序，保留快照并提取 Agent 2 所需语义</p></div>
+</div><div class="bottom rule"><b>模型排序模式</b>　<code>llm_final</code> 由模型决定顺序。<code>grounded</code> 在同一路径上增强观测与语义，本例使用这一模式。</div></section><section class="slide" data-title="第 4 帧决定模型能看到什么"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>输入与截点</div><button class="detail" data-detail="request">查看输入结构</button></header><h2>第 4 帧决定模型能看到什么</h2><p class="lead">事件发生时间和数据到达时间可以不同。首采与首屏分别回放，后到的信息只用于后一个请求。</p><div class="pair content" style="grid-template-columns:1.08fr 1fr">
+<div class="code" style="font-size:21px"><div class="codehead">/api/predict　　第 4 帧节选</div><pre><span class="codeLine" data-set="">{</span><span class="codeLine" data-set="">  <span class="key">"semanticFusion"</span>: <span class="str">"grounded"</span>,</span><span class="codeLine" data-set="">  <span class="key">"frames"</span>: [</span><span class="codeLine" data-set="">    {</span><span class="codeLine hot" data-set="0">      <span class="key">"seq"</span>: <span class="val">4</span>, <span class="key">"revision"</span>: <span class="val">0</span>,</span><span class="codeLine hot" data-set="0">      <span class="key">"kind"</span>: <span class="str">"state_change"</span>,</span><span class="codeLine" data-set="1">      <span class="key">"context"</span>: {</span><span class="codeLine" data-set="1">        <span class="key">"foreground_app_id"</span>: <span class="str">"app4"</span></span><span class="codeLine" data-set="1">      },</span><span class="codeLine" data-set="2">      <span class="key">"action"</span>: <span class="nul">null</span></span><span class="codeLine" data-set="">    }</span><span class="codeLine" data-set="">  ]</span><span class="codeLine" data-set="">}</span></pre></div>
+<div class="annotations"><button class="annot active" aria-pressed="true" data-focus="0"><b>轨迹版本</b><span>输入含 1 至 32 帧。按会话、序号和修订号选择当时已到达的版本。本例的序号为 4，修订号为 0。</span></button><button class="annot" aria-pressed="false" data-focus="1"><b>前台与页面</b><span>只取属于当前前台的界面。微信在 0 秒进入前台，1.974 秒后才有匹配的控件树。</span></button><button class="annot" aria-pressed="false" data-focus="2"><b>事件与操作</b><span>这一帧记录系统状态变化，action 为空。触摸窗口里即使有点击，也无法据此确定用户点了什么。</span></button></div>
+</div></section><section class="slide" data-title="“消息”是可选入口，点击对象仍然未知"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>界面与动作</div><button class="detail" data-detail="signals">对照两次观测</button></header><h2>“消息”是可选入口，<span class="phrase">点击对象仍然未知</span></h2><p class="lead">控件树提供页面线索，触摸记录提供已发生的行为。模型需要区分两种证据。</p><div class="pair content" style="grid-template-columns:1fr 1.06fr">
+<div>
+<div class="steps"><div class="step"><b class="no">01</b><div><h3>提取可用区域</h3><p>按控件边界和父子关系归并顶部、主体与底部。可点击容器合并非交互子节点的文字，保留选中态。</p></div></div><div class="step"><b class="no">02</b><div><h3>标明证据来源</h3><p>本页没有可确认的消息文本。控件标识含有 chat，系统把它转换成弱提示“消息”，生成打开会话的候选 k0。</p></div></div><div class="step"><b class="no">03</b><div><h3>约束操作推断</h3><p>只有触点、操作前的树和页面版本一致时才能定位对象。此例只有点击和滑动计数，无法绑定到 k0。</p></div></div></div>
+</div>
+<div><div class="selector" data-group="cut"><button data-select="0" aria-pressed="false">首采　0 s</button><button data-select="1" aria-pressed="true">首屏　+1.974 s</button></div>
+<div data-panel="cut0" hidden><dl class="changes"><dt>当前页面</dt><dd>尚未到达</dd><dt>当前触摸窗口</dt><dd>无可用记录</dd><dt>可选操作</dt><dd>返回、切应用</dd><dt>首选操作</dt><dd>暂不预测</dd><dt>下一应用首选</dt><dd><em>知乎</em></dd></dl></div>
+<div data-panel="cut1"><dl class="changes"><dt>当前页面</dt><dd>微信，支持滚动与长按</dd><dt>当前触摸窗口</dt><dd>点击 1 个，滑动 1 个</dd><dt>可选操作</dt><dd>打开会话、返回、切应用</dd><dt>首选操作</dt><dd>点击“消息”入口</dd><dt>下一应用首选</dt><dd><em>微信读书</em></dd></dl></div>
+</div></div></section>
+<section class="slide" data-title="先估计返回倾向，再为其他应用分配权重"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>历史与统计先验</div><button class="detail" data-detail="prior">先验与时间模型</button></header><h2>先估计返回倾向，<span class="phrase">再为其他应用分配权重</span></h2><p class="lead">设上一款应用为 A，当前应用为 B，其他候选为 C。本例中 A 是系统助手，B 是微信。</p><div class="pair content" style="grid-template-columns:1.05fr 1fr">
+<div class="steps"><div class="step"><b class="no">01</b><div><h3>建立候选池</h3><p>有目录时按目录筛选，否则使用可见历史与当前轨迹。排除当前应用、桌面和短暂系统浮层，剩下 24 款。</p></div></div><div class="step"><b class="no">02</b><div><h3>计算基础权重</h3><p>25 维特征汇总使用频率、最近访问、时段和转移记录。线性打分后用 Softmax 归一化。</p></div></div><div class="step"><b class="no">03</b><div><h3>区分返回与非返回</h3><p>若 A 在候选中且存在其他选择，26 维逻辑回归估计返回 A 的份额 r。其他应用共同分配剩余份额。</p></div></div></div>
+<div>
+<div class="scoreHead">本例中可用的个人历史</div>
+<div class="rowPair"><p><span class="sub">从微信离开</span><strong class="num">90 次</strong></p><p><span class="sub">有来源时返回来源</span><strong class="num">37 / 54</strong></p></div>
+<p class="sub" style="margin-top:22px">历史中没有“系统助手进入微信”后的去向记录。模型会参考微信的一般转移和个人使用频率。</p>
+<div class="equation"><span class="green">P₀(C)</span> = (1 − r) × (0.75 b + 0.25 q)</div>
+<div class="mix" aria-label="非返回基础份额占75%，平滑路径份额占25%"><span style="width:75%"></span><span style="width:25%"></span></div>
+<div class="flex caption" style="margin-top:12px"><span>b　非返回基础份额</span><span>q　平滑路径份额</span></div>
+</div></div></section><section class="slide" data-title="大模型从 24 款应用中选出前三"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>模型输入</div><button class="detail" data-detail="pool">查看 24 个候选</button></header><h2>大模型从 24 款应用中选出前三</h2><p class="lead">每个候选包含 5 个统计量。下表按先验排序展示其中 4 款，系统会打乱候选顺序再发送给模型。</p><div class="scroll content" style="margin-top:37px"><table>
+<thead><tr><th>候选 C</th><th>先验权重</th><th>历史访问</th><th>从微信切入</th><th>相同路径转入</th><th>距上次访问</th></tr></thead>
+<tbody>
+<tr><td>系统助手<code>app22</code></td><td>0.2674</td><td>1 次</td><td>1 次</td><td>0 次</td><td>1 步</td></tr>
+<tr><td>知乎<code>app17</code></td><td>0.1877</td><td>49 次</td><td>16 次</td><td>0 次</td><td>6 步</td></tr>
+<tr class="pick"><td>微信读书<code>app16</code></td><td>0.1330</td><td>32 次</td><td>19 次</td><td>0 次</td><td>12 步</td></tr>
+<tr><td>网易云音乐<code>app10</code></td><td>0.04006</td><td>25 次</td><td>10 次</td><td>0 次</td><td>78 步</td></tr>
+</tbody></table></div>
+<div class="pair" style="margin-top:38px">
+<div><h3>应用历史 <code>app_prior</code></h3><p class="sub" style="margin-top:12px">访问与转移次数只统计同一用户已结束的会话。距上次访问的步数则计入当前轨迹。</p></div>
+<div><h3>任务记忆 <code>memory</code></h3><p class="sub" style="margin-top:12px">匹配到页面和对象时，可检索任务转移规律与操作偏好。本例 <code>memory = []</code>，仍有应用历史。</p></div>
+</div></section><section class="slide" data-title="一次推理识别任务与意图，排出应用顺序"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>大模型推理</div><button class="detail" data-detail="reason">模型的判断规则</button></header><h2>一次推理识别任务与意图，<span class="phrase">排出应用顺序</span></h2><p class="lead">DeepSeek Flash 返回一份 JSON。以下为首屏回复节选，温度设为 0，思考模式关闭。</p><div class="pair content" style="grid-template-columns:1fr 1.15fr;gap:63px">
+<div class="annotations"><button class="annot active" aria-pressed="true" data-focus="0"><b>识别当前任务</b><span>模型引用第 1、4 帧，判断用户正在浏览消息，并将任务标记为有证据支持。</span></button><button class="annot" aria-pressed="false" data-focus="1"><b>推断用户目的</b><span>模型推测用户想查看消息。证据不足时可以留空，已有语义但词表没有对应类别时用 other。</span></button><button class="annot" aria-pressed="false" data-focus="2"><b>选择操作与去向</b><span>操作 k0 可触发分支 b1。模型还需比较返回来源、转往其他应用和独立启动，给出三个应用 ID。</span></button></div>
+<div class="code" style="font-size:20px"><div class="codehead">grounded　　模型回复</div><pre><span class="codeLine" data-set="">{</span><span class="codeLine hot" data-set="0">  <span class="key">"task"</span>: <span class="str">"message_review"</span>,</span><span class="codeLine hot" data-set="0">  <span class="key">"stage"</span>: <span class="str">"browsing"</span>,</span><span class="codeLine hot" data-set="0">  <span class="key">"task_support"</span>: <span class="str">"supported"</span>,</span><span class="codeLine hot" data-set="0">  <span class="key">"evidence"</span>: [<span class="val">1</span>, <span class="val">4</span>],</span><span class="codeLine" data-set="1">  <span class="key">"intent"</span>: <span class="str">"check_messages"</span>,</span><span class="codeLine" data-set="1">  <span class="key">"intent_support"</span>: <span class="str">"inferred"</span>,</span><span class="codeLine" data-set="2">  <span class="key">"actions"</span>: [<span class="str">"k0"</span>, <span class="str">"back"</span>, <span class="str">"switch_app"</span>],</span><span class="codeLine" data-set="2">  <span class="key">"branch"</span>: <span class="str">"b1"</span>,</span><span class="codeLine" data-set="2">  <span class="key">"destination"</span>: {</span><span class="codeLine" data-set="2">    <span class="key">"order"</span>: [<span class="str">"app16"</span>, <span class="str">"app17"</span>, <span class="str">"app10"</span>]</span><span class="codeLine" data-set="2">  }</span><span class="codeLine" data-set="">}</span></pre></div>
+</div></section><section class="slide dark" data-title="微信读书从统计第三升到模型第一"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>应用排名</div><button class="detail" data-detail="validation">合法性与回退</button></header><h2>微信读书从统计第三<span class="phrase">升到模型第一</span></h2><p class="lead">模型可以更换前三成员，也可以调整顺序。只要排序合法，本地就保留模型的决定。</p><div class="ranks content">
+<div class="side"><div class="scoreHead">统计先验<span>排序权重</span></div>
+<div class="rank"><i>01</i>系统助手<small>0.2674</small></div>
+<div class="rank"><i>02</i>知乎<small>0.1877</small></div>
+<div class="rank main"><i>03</i>微信读书<small>0.1330</small></div>
+<div class="rank muted"><i>…</i>网易云音乐<small>0.04006</small></div></div>
+<svg viewBox="0 0 235 312" role="img" aria-label="微信读书升到第一，知乎保持第二，网易云音乐进入第三，系统助手退出前三">
+<g fill="none" stroke-linecap="round"><path d="M0 39 C95 39 145 273 235 273" stroke="#688992" stroke-width="2" stroke-dasharray="6 6"/>
+<path d="M0 117H235" stroke="#99b3bd" stroke-width="2.5"/>
+<path d="M0 273 C105 273 140 195 235 195" stroke="#90acb7" stroke-width="2.5"/>
+<path d="M0 195 C108 195 137 39 235 39" stroke="#0c2a34" stroke-width="13"/>
+<path d="M0 195 C108 195 137 39 235 39" stroke="#74edc4" stroke-width="5"/></g></svg>
+<div class="side dest"><div class="scoreHead">模型最终排序<span>名次权重</span></div>
+<div class="rank main"><i>01</i>微信读书<small>0.5000</small></div>
+<div class="rank"><i>02</i>知乎<small>0.3333</small></div>
+<div class="rank"><i>03</i>网易云音乐<small>0.1667</small></div>
+<div class="rank muted"><i>–</i>系统助手<small>退出前三</small></div></div></div>
+<div class="bottom rule"><b>两种权重的含义不同。</b>　右侧按 3 ∶ 2 ∶ 1 归一化，只表示名次。排在第一的 0.5 不能解释为有 50% 的切换概率。</div></section>
+<section class="slide" data-title="下一步还在微信，下一款应用却是微信读书"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>输出与下游接口</div><button class="detail" data-detail="output">查看输出 JSON</button></header><h2>下一操作、下一任务和下一应用分别回答什么</h2><p class="lead">完整快照保留证据与排序来源。Agent 2 通过精简语义包读取同一份结果。</p><div class="pair delivery content" style="grid-template-columns:1.02fr 1fr;gap:58px">
+<div>
+<div class="role"><b>下一操作</b><p>点击“消息”，打开会话。<small>没有可核验的即时前台映射，该字段留空。</small></p></div>
+<div class="role"><b>下一任务</b><p>第一项操作可能在微信内新建聊天任务。<small>分支 b1 对应首选操作 k0，应用仍是 app4。</small></p></div>
+<div class="role"><b>下一款应用</b><p>如果会话继续发生切换，首选微信读书。<small>跳过桌面和重复出现的微信，目标为 app16。</small></p></div>
+</div>
+<div class="code" style="font-size:18px"><div class="codehead">agent2.semantic　　仅列首选</div><pre><span class="codeLine" data-set="">{</span><span class="codeLine" data-set="">  <span class="key">"next_behavior"</span>: <span class="str">"communicate"</span>,</span><span class="codeLine" data-set="">  <span class="key">"next_actions"</span>: [{</span><span class="codeLine" data-set="">    <span class="key">"operation"</span>: <span class="str">"open_conversation"</span>,</span><span class="codeLine" data-set="">    <span class="key">"expected_foreground_app_id"</span>: <span class="nul">null</span></span><span class="codeLine" data-set="">  }],</span><span class="codeLine hot" data-set="0">  <span class="key">"next_tasks"</span>: [{</span><span class="codeLine hot" data-set="0">    <span class="key">"type"</span>: <span class="str">"chat"</span>, <span class="key">"app_id"</span>: <span class="str">"app4"</span>,</span><span class="codeLine hot" data-set="0">    <span class="key">"transition"</span>: <span class="str">"new"</span>, <span class="key">"via_action_rank"</span>: <span class="val">1</span></span><span class="codeLine hot" data-set="0">  }],</span><span class="codeLine" data-set="">  <span class="key">"app_forecast"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"destinations"</span>: [{<span class="key">"app_id"</span>: <span class="str">"app16"</span>,</span><span class="codeLine" data-set="">                       <span class="key">"rank_weight"</span>: <span class="val">0.5</span>}]</span><span class="codeLine" data-set="">  }</span><span class="codeLine" data-set="">}</span></pre></div>
+</div></section><section class="slide" data-title="去向预测命中，切换时间估计偏早"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>时间预测与核验</div><button class="detail" data-detail="time">时长计算与验收</button></header><h2>去向预测命中，<span class="phrase">切换时间估计偏早</span></h2><p class="lead">在本次会话仍会切换的条件下，统计模型根据已停留时间估计剩余时长。大模型只决定应用顺序。</p><div class="pair content" style="grid-template-columns:1.05fr 1fr;gap:85px">
+<div><div class="scoreHead">从首屏起，在给定时间内切换的累计概率</div>
+<div class="barChart timeChart"><div class="line"><span>5 秒</span><span class="meter"><i style="--v:16.94%"></i></span><span class="metric">16.94%</span></div><div class="line"><span>15 秒</span><span class="meter"><i style="--v:32.42%"></i></span><span class="metric">32.42%</span></div><div class="line"><span>30 秒</span><span class="meter"><i style="--v:51.86%"></i></span><span class="metric">51.86%</span></div><div class="line"><span>60 秒</span><span class="meter"><i style="--v:66.55%"></i></span><span class="metric">66.55%</span></div></div>
+<p class="sub rule" style="margin-top:29px">首屏到达时，微信已在前台停留 1.974 秒。经桌面的等待也计入剩余时间。</p></div>
+<div>
+<div class="scoreHead">首屏后多久进入下一款应用</div>
+<div class="rowPair"><p><span class="sub">预测中位数</span><strong class="num">26.99 <span class="sub">秒</span></strong></p><p><span class="sub">实际经过</span><strong class="num green">106.39 <span class="sub">秒</span></strong></p></div>
+<p style="margin-top:29px">用户后来经过桌面进入<em>微信读书</em>，本次属于转向第三款应用，首选命中。</p>
+<p class="sub" style="margin-top:18px">日志能核对前台和时长。没有用户自述，无法据此确认“查看消息”的推测。</p>
+</div></div><div class="bottom rule"><b>交付前检查</b>　Agent 2 按当前会话、序号、修订号、前台、视图和本地截止时间校验结果。过期的快照不再用于调优。</div></section><section class="slide" data-title="新词表覆盖了更多任务与意图"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>实测表现</div><button class="detail" data-detail="sem">评分口径</button></header><h2>新词表覆盖了更多任务与意图</h2><p class="lead">固定评测样本，对照原版 llm_final 与增强版 grounded。表中 F1 为各类别的宏平均分，满分 100。</p><div class="scroll content" style="margin-top:37px"><table><thead><tr><th>评测目标</th><th>参考依据</th><th>原版命中</th><th>增强版命中</th><th>原版 F1</th><th>增强版 F1</th></tr></thead>
+<tbody><tr><td>当前任务</td><td>真人首屏弱标</td><td>4 / 30</td><td><em>20 / 30</em></td><td>36.00</td><td>90.83</td></tr>
+<tr><td>任务阶段</td><td>真人首屏弱标</td><td>1 / 27</td><td>14 / 27</td><td >7.14</td><td>53.68</td></tr>
+<tr class="pick"><td>用户意图</td><td>用户自述映射</td><td>3 / 116</td><td>44 / 116</td><td>4.29</td><td>55.79</td></tr>
+<tr><td>原词表内意图</td><td>自述中的旧类</td><td>3 / 14</td><td>2 / 14</td><td>40.38</td><td>40.00</td></tr></tbody></table></div>
+<div class="pair" style="margin-top:35px"><div><h3>真实页面上的任务识别</h3><p class="sub" style="margin-top:11px">两次独立审阅对可见前缀给出一致标签后才计分。任务和阶段同时命中的样本由 0 条增至 12 条，共 27 条。</p></div>
+<div><h3>意图命中率为 37.93%</h3><p class="sub" style="margin-top:11px">FingerTip 同源子集只输入前半段操作。44 次正确识别中有 42 次来自新增类别，旧类识别未见提升。</p></div></div></section><section class="slide" data-title="返回来源更容易预测，第三应用命中率仅 9.80%"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>实测表现</div><button class="detail" data-detail="metrics">查看评测明细</button></header><h2>返回来源更容易预测，<span class="phrase">第三应用命中率仅 9.80%</span></h2><p class="lead">首次前台采样共 394 次，来自 3 人、143 个会话。当时均未拿到当前控件树。</p><div class="pair content" style="grid-template-columns:1.03fr 1fr;gap:75px"><div>
+<div class="scoreHead">大模型最终排序 llm_final 的首选命中率</div>
+<div class="barChart"><div class="line"><span>会话首次</span><span class="meter"><i style="--v:39.16%"></i></span><span class="metric">39.16%<small>56 / 143</small></span></div><div class="line"><span>返回来源 A</span><span class="meter"><i style="--v:85.23%"></i></span><span class="metric">85.23%<small>127 / 149</small></span></div><div class="line"><span>转往第三款 C</span><span class="meter"><i style="--v:9.80%"></i></span><span class="metric">9.80%<small>10 / 102</small></span></div></div>
+<p class="sub rule">102 次转往第三应用中，模型有 88 次首选了上一应用。实际去向进入前三的有 52 次。</p></div>
+<div><div class="scoreHead">同一批首采上的整体效果</div>
+<table class="compact"><thead><tr><th>指标</th><th>默认 V8</th><th>llm_final</th></tr></thead>
+<tbody><tr><td>首选命中率</td><td>49.24%</td><td><em>48.98%</em></td></tr><tr><td>前三命中率</td><td>72.08%</td><td>71.83%</td></tr><tr><td>第三应用首选</td><td>11.76%</td><td>9.80%</td></tr><tr><td>请求耗时中位数</td><td>872 ms</td><td>1,067 ms</td></tr></tbody></table>
+</div></div><div class="bottom rule"><b>相对默认 V8</b>　大模型改变了 40 次首选，改对 11 次、改错 12 次、改后仍错 17 次。394 次排序均通过校验。</div></section><section class="slide" data-title="增强语义后，下一应用首选没有稳定提升"><header class="cap"><div class="topic"><b>Agent 1</b><i></i>实测表现</div><button class="detail" data-detail="paired">配对数据与成本</button></header><h2>增强语义后，<span class="phrase">下一应用首选没有稳定提升</span></h2><p class="lead">仅统计两版均有模型回复的样本。首采与首屏分开比较，两组有重叠。</p><div class="scroll content" style="margin-top:41px">
+<table><thead><tr><th>观测时点</th><th>排序模式</th><th>首选命中</th><th>前三命中</th><th>第三应用首选</th><th>请求中位耗时</th></tr></thead>
+<tbody>
+<tr><td>首次前台采样</td><td>llm_final</td><td>45.64%</td><td>70.47%</td><td>3 / 43</td><td>1,071 ms</td></tr>
+<tr class="pick"><td>149 条配对</td><td>grounded</td><td>44.97%</td><td>69.80%</td><td>2 / 43</td><td>1,095 ms</td></tr>
+<tr><td>首个有效界面</td><td>llm_final</td><td>51.26%</td><td>73.95%</td><td>2 / 31</td><td>1,188 ms</td></tr>
+<tr class="pick"><td>119 条配对</td><td>grounded</td><td>52.10%</td><td>72.27%</td><td>2 / 31</td><td>1,207 ms</td></tr>
+</tbody></table></div>
+<div class="pair" style="margin-top:39px"><div><h3>第 267 条是一次正确改判</h3><p class="sub" style="margin-top:12px">首屏的 31 次第三应用切换中，增强版改对 1 次，也改错 1 次。两版首选命中率均为 6.45%。</p></div><div>
+<h3>统计前三之外仍难命中</h3><p class="sub" style="margin-top:12px">全量首采有 47 次第三应用在候选池内、但未进入统计前三。原版大模型在这 47 次中没有一次把真实目标排到第一。</p></div></div></section>
+<template id="modes" data-title="两条接口与两种模型排序模式"><p><code>POST /api/predict?include=agent2</code> 接收一次完整请求。引擎在内部计算统计先验，随后以同一份可见轨迹调用模型。</p>
+<h3>模型排序</h3>
+<p><code>semanticFusion = "llm_final"</code> 使用标准语义词表。在有两个及以上候选时，模型决定下一款应用的顺序。</p>
+<p><code>semanticFusion = "grounded"</code> 在同一排序路径上增加界面观测、扩展语义词表，并区分已发生的事实与推断。即使没有候选竞争，模型也可识别当前任务。</p>
+<p>请求省略此参数时，系统沿用 V8 默认的自适应融合路径。</p>
+<h3>低时延预判</h3><p><code>POST /api/forecast</code> 只运行本地统计预测。下游可以先用这一结果，等同一截点的完整推理返回后再更新。调用完整预测前不需要另发预判请求。</p></template><template id="request" data-title="请求结构与会话边界"><p>模型只接收经过整理的输入。用户标识只用于本地归属校验。下表列出主要请求字段。</p><dl class="changes"><dt><code>frames</code></dt><dd>事件帧，包含会话、版本、发生与可用时间、前台、动作和视图。</dd><dt><code>asOf</code></dt><dd>可选的请求截点。选择截至此时可用的末帧，实际推理时间以末帧 available_at 为准。</dd><dt><code>foregroundHistory</code></dt><dd>同一用户先前会话的前台事件，形成应用先验和时长统计。</dd><dt><code>installedApps</code></dt><dd>限定可选应用集合。真人回放只使用学习期和当时前缀中已知的目录。</dd><dt><code>appProfiles</code></dt><dd>应用名称与可用能力。本次回放只有名称。</dd><dt><code>memory</code></dt><dd>可检索的页面规则、任务转移和操作偏好，只有匹配项进入模型。</dd><dt><code>observation</code></dt><dd>增强模式的附加观测。绑定用户、会话、序号、修订号、前台、视图和可用时间。</dd></dl>
+<h3>本次输入的时序</h3><p>时间相对第 4 帧微信进入前台，单位为毫秒。首屏回放保留原事件时间。</p>
+<table><thead><tr><th>序号</th><th>前台</th><th>事件发生</th><th>数据可用</th></tr></thead><tbody><tr><td>1</td><td>app4</td><td>-63038</td><td>-56793</td></tr><tr><td>2</td><td>app31</td><td>-53010</td><td>-53010</td></tr><tr><td>3</td><td>app22</td><td>-48932</td><td>-48932</td></tr><tr><td>4</td><td>app4</td><td>0</td><td>1974</td></tr></tbody></table>
+<h3>边界规则</h3><p>按用户和会话隔离历史，按序号和已到达的修订版本整理事件。关闭个性化后不读取个人历史。锁屏、熄屏、会话结束或连续系统浮层超过 5 秒时分段。</p>
+<p>桌面保留为上下文。应用 A 经桌面重回 A 再进入 B，只计一次从 A 到 B 的转移。会话结束前没有下一款不同应用时，缺少去向真值。</p></template><template id="signals" data-title="同一次前台访问的两个截点"><p>两次独立回放都只使用当时已到达的信息。首采没有当前界面，仍可预测应用。首屏额外获得控件弱提示和已结束的触摸窗口。</p>
+<h3>首采时的 signals</h3><div class="code"><pre><span class="codeLine" data-set="">{</span><span class="codeLine" data-set="">  <span class="key">"source"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"app"</span>: <span class="str">"app22"</span></span><span class="codeLine" data-set="">  },</span><span class="codeLine" data-set="">  <span class="key">"touch30s"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"prior"</span>: {</span><span class="codeLine" data-set="">      <span class="key">"swipe"</span>: <span class="val">1</span>,</span><span class="codeLine" data-set="">      <span class="key">"click"</span>: <span class="val">2</span></span><span class="codeLine" data-set="">    }</span><span class="codeLine" data-set="">  },</span><span class="codeLine" data-set="">  <span class="key">"device"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"mediaSession"</span>: <span class="nul">false</span>,</span><span class="codeLine" data-set="">    <span class="key">"camera"</span>: <span class="nul">false</span>,</span><span class="codeLine" data-set="">    <span class="key">"call"</span>: <span class="nul">false</span></span><span class="codeLine" data-set="">  }</span><span class="codeLine" data-set="">}</span></pre></div>
+<h3>首屏时的 signals</h3><div class="code"><pre><span class="codeLine" data-set="">{</span><span class="codeLine" data-set="">  <span class="key">"source"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"app"</span>: <span class="str">"app22"</span></span><span class="codeLine" data-set="">  },</span><span class="codeLine" data-set="">  <span class="key">"touch30s"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"prior"</span>: {</span><span class="codeLine" data-set="">      <span class="key">"swipe"</span>: <span class="val">1</span>,</span><span class="codeLine" data-set="">      <span class="key">"click"</span>: <span class="val">2</span></span><span class="codeLine" data-set="">    },</span><span class="codeLine" data-set="">    <span class="key">"current"</span>: {</span><span class="codeLine" data-set="">      <span class="key">"click"</span>: <span class="val">1</span>,</span><span class="codeLine" data-set="">      <span class="key">"swipe"</span>: <span class="val">1</span></span><span class="codeLine" data-set="">    }</span><span class="codeLine" data-set="">  },</span><span class="codeLine" data-set="">  <span class="key">"device"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"mediaSession"</span>: <span class="nul">false</span>,</span><span class="codeLine" data-set="">    <span class="key">"camera"</span>: <span class="nul">false</span>,</span><span class="codeLine" data-set="">    <span class="key">"call"</span>: <span class="nul">false</span></span><span class="codeLine" data-set="">  },</span><span class="codeLine" data-set="">  <span class="key">"current"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"weakId"</span>: [</span><span class="codeLine" data-set="">      <span class="str">"消息"</span></span><span class="codeLine" data-set="">    ],</span><span class="codeLine" data-set="">    <span class="key">"scroll"</span>: <span class="nul">true</span>,</span><span class="codeLine" data-set="">    <span class="key">"longPress"</span>: <span class="nul">true</span></span><span class="codeLine" data-set="">  }</span><span class="codeLine" data-set="">}</span></pre></div>
+<p>点击和滑动计数对应触摸窗口，无法确定操作对象。媒体会话也不能单独证明正在播放。</p><h3>操作候选及分支节选</h3>
+<div class="code"><pre><span class="codeLine" data-set="">{</span><span class="codeLine" data-set="">  <span class="key">"candidates"</span>: [</span><span class="codeLine" data-set="">    {</span><span class="codeLine" data-set="">      <span class="key">"key"</span>: <span class="str">"k0"</span>,</span><span class="codeLine" data-set="">      <span class="key">"operation"</span>: <span class="str">"open_conversation"</span>,</span><span class="codeLine" data-set="">      <span class="key">"label"</span>: <span class="str">"消息"</span></span><span class="codeLine" data-set="">    },</span><span class="codeLine" data-set="">    {</span><span class="codeLine" data-set="">      <span class="key">"key"</span>: <span class="str">"back"</span>,</span><span class="codeLine" data-set="">      <span class="key">"operation"</span>: <span class="nul">null</span>,</span><span class="codeLine" data-set="">      <span class="key">"label"</span>: <span class="nul">null</span></span><span class="codeLine" data-set="">    },</span><span class="codeLine" data-set="">    {</span><span class="codeLine" data-set="">      <span class="key">"key"</span>: <span class="str">"switch_app"</span>,</span><span class="codeLine" data-set="">      <span class="key">"operation"</span>: <span class="nul">null</span>,</span><span class="codeLine" data-set="">      <span class="key">"label"</span>: <span class="nul">null</span></span><span class="codeLine" data-set="">    }</span><span class="codeLine" data-set="">  ],</span><span class="codeLine" data-set="">  <span class="key">"branches"</span>: [</span><span class="codeLine" data-set="">    {</span><span class="codeLine" data-set="">      <span class="key">"key"</span>: <span class="str">"b1"</span>,</span><span class="codeLine" data-set="">      <span class="key">"via"</span>: <span class="str">"k0"</span>,</span><span class="codeLine" data-set="">      <span class="key">"transition"</span>: <span class="str">"new"</span></span><span class="codeLine" data-set="">    }</span><span class="codeLine" data-set="">  ]</span><span class="codeLine" data-set="">}</span></pre></div>
+<p>候选 k0 允许打开会话，分支 b1 表示可能开始一项新任务。增强路径隐藏分支的预填目标和任务类型，减少候选对意图判断的诱导。</p></template><template id="prior" data-title="统计先验与条件时长"><h3>返回来源</h3><p>基础模型为每个候选生成 25 维特征，线性打分后用 Softmax 归一。若上一应用与其他候选共同参与竞争，逻辑回归用 26 维特征给出返回份额 r，并按开发集设定缩放返回赔率。</p>
+<div class="code"><pre><span class="codeLine" data-set="">r = <span class="val">1</span> / (<span class="val">1</span> + exp(−w·x) / <span class="val">0.8</span>)</span><span class="codeLine" data-set="">P₀(A) = r</span><span class="codeLine" data-set="">P₀(C) = (<span class="val">1</span> − r) × (<span class="val">0.75</span> b + <span class="val">0.25</span> q)</span></pre></div>
+<p>b 是排除返回后的基础份额。q 结合近期性和平滑的历史路径，路径稀疏时逐级参考非返回记录、当前应用转移、个人使用频率和基础权重。输出表示在会话继续切换条件下的相对支持度。</p>
+<p>缺少上一款应用或无法比较返回与其他去向时，沿用基础排序。若有可核验的明确请求或控件转移历史，还可在提交模型前修正先验。本例没有这类修正。</p>
+<h3>时间与名次分开估计</h3><p>进入时刻已知且有至少 20 个长于当前停留时长的历史间隔时，系统才给出条件时间分布。模型更改顺序后，统计时间分布保持不变。</p></template><template id="pool" data-title="发送给模型的候选与统计摘要"><p>以下保留本次模型请求中的候选顺序，用匿名应用 ID 展示。每行对应 <code>app_choices</code> 中一项。模型还可见应用名称，业务能力仅在已有资料时提供。</p>
+<div class="code"><pre><span class="codeLine" data-set="">{</span><span class="codeLine" data-set="">  <span class="key">"app_prior"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"current"</span>: <span class="str">"app4"</span>,</span><span class="codeLine" data-set="">    <span class="key">"previous"</span>: <span class="str">"app22"</span>,</span><span class="codeLine" data-set="">    <span class="key">"departures"</span>: <span class="val">90</span>,</span><span class="codeLine" data-set="">    <span class="key">"path_departures"</span>: <span class="val">0</span>,</span><span class="codeLine" data-set="">    <span class="key">"returns"</span>: <span class="val">37</span>,</span><span class="codeLine" data-set="">    <span class="key">"return_trials"</span>: <span class="val">54</span></span><span class="codeLine" data-set="">  }</span><span class="codeLine" data-set="">}</span></pre></div><p>微信过去有 90 次离开记录，其中有明确来源的 54 次中，37 次回到了来源应用。系统助手进入微信这条路径的历史支持为零。</p>
+<div class="scroll"><table><thead><tr><th>应用 ID</th><th>权重</th><th>访问次数</th><th>B 到 C</th><th>A 经 B 到 C</th><th>距今步数</th></tr></thead><tbody><tr><td>app5</td><td>0.008612</td><td>2</td><td>1</td><td>0</td><td>417</td></tr><tr><td>app11</td><td>0.008159</td><td>1</td><td>1</td><td>0</td><td>391</td></tr><tr><td>app20</td><td>0.008599</td><td>3</td><td>1</td><td>0</td><td>272</td></tr><tr><td>app18</td><td>0.005418</td><td>1</td><td>0</td><td>0</td><td>315</td></tr><tr><td>app8</td><td>0.004424</td><td>1</td><td>0</td><td>0</td><td>397</td></tr><tr><td>app23</td><td>0.01189</td><td>5</td><td>1</td><td>0</td><td>130</td></tr><tr><td>app22</td><td>0.2674</td><td>1</td><td>1</td><td>0</td><td>1</td></tr><tr><td>app13</td><td>0.01398</td><td>4</td><td>2</td><td>0</td><td>269</td></tr><tr><td>app10</td><td>0.04006</td><td>25</td><td>10</td><td>0</td><td>78</td></tr><tr><td>app31</td><td>0.06807</td><td>0</td><td>0</td><td>0</td><td>2</td></tr><tr class="pick"><td>app16</td><td>0.133</td><td>32</td><td>19</td><td>0</td><td>12</td></tr><tr><td>app7</td><td>0.05122</td><td>27</td><td>16</td><td>0</td><td>135</td></tr><tr><td>app2</td><td>0.005434</td><td>3</td><td>0</td><td>0</td><td>351</td></tr><tr><td>app24</td><td>0.01184</td><td>1</td><td>1</td><td>0</td><td>138</td></tr><tr><td>app21</td><td>0.006061</td><td>2</td><td>0</td><td>0</td><td>271</td></tr><tr><td>app19</td><td>0.03946</td><td>4</td><td>2</td><td>0</td><td>20</td></tr><tr><td>app1</td><td>0.009532</td><td>2</td><td>1</td><td>0</td><td>234</td></tr><tr><td>app17</td><td>0.1877</td><td>49</td><td>16</td><td>0</td><td>6</td></tr><tr><td>app9</td><td>0.004453</td><td>1</td><td>0</td><td>0</td><td>395</td></tr><tr><td>app3</td><td>0.008205</td><td>8</td><td>1</td><td>0</td><td>220</td></tr><tr><td>app6</td><td>0.03084</td><td>21</td><td>6</td><td>0</td><td>98</td></tr><tr><td>app14</td><td>0.0123</td><td>3</td><td>0</td><td>0</td><td>32</td></tr><tr><td>app12</td><td>0.05661</td><td>39</td><td>11</td><td>0</td><td>62</td></tr><tr><td>app15</td><td>0.006825</td><td>3</td><td>0</td><td>0</td><td>126</td></tr></tbody></table></div></template><template id="reason" data-title="同一首屏，两种语义输入"><p><code>trajectory</code> 和 <code>context</code> 记录发生过的事件与当前状态。<code>current_view</code> 只描述匹配的页面和对象。<code>candidates</code> 与 <code>branches</code> 记录可选操作和可能的任务转移。<code>app_choices</code> 是独立的应用候选集合。</p>
+<h3>模型如何比较去向</h3><ul>
+<li><b>恢复来源</b>　上一应用是否有未完成的任务？类似路径是否经常返回？</li>
+<li><b>转交其他应用</b>　当前任务还缺什么步骤？有无具体对象、已执行的操作或明确请求，能指向接手的应用？</li>
+<li><b>独立启动</b>　当前应用就能完成任务时，仍需单独判断后续去向。线索弱时，可以参考应用转移频率和近期性。</li>
+</ul><p>以上是提示词要求模型比较的可能性。模型只给出语义和排序，无法从回复确定每条证据对名次的贡献。本地不会把先验和模型名次再加权重排。</p><h3>标准模型排序 llm_final</h3>
+<div class="code"><pre><span class="codeLine" data-set="">{</span><span class="codeLine" data-set="">  <span class="key">"task"</span>: <span class="str">"chat"</span>,</span><span class="codeLine" data-set="">  <span class="key">"stage"</span>: <span class="str">"results"</span>,</span><span class="codeLine" data-set="">  <span class="key">"intent"</span>: <span class="str">"send_message"</span>,</span><span class="codeLine" data-set="">  <span class="key">"destination"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"order"</span>: [</span><span class="codeLine" data-set="">      <span class="str">"app22"</span>,</span><span class="codeLine" data-set="">      <span class="str">"app31"</span>,</span><span class="codeLine" data-set="">      <span class="str">"app16"</span></span><span class="codeLine" data-set="">    ]</span><span class="codeLine" data-set="">  }</span><span class="codeLine" data-set="">}</span></pre></div>
+<h3>增强模型排序 grounded</h3><div class="code"><pre><span class="codeLine" data-set="">{</span><span class="codeLine" data-set="">  <span class="key">"task"</span>: <span class="str">"message_review"</span>,</span><span class="codeLine" data-set="">  <span class="key">"stage"</span>: <span class="str">"browsing"</span>,</span><span class="codeLine" data-set="">  <span class="key">"intent"</span>: <span class="str">"check_messages"</span>,</span><span class="codeLine" data-set="">  <span class="key">"task_support"</span>: <span class="str">"supported"</span>,</span><span class="codeLine" data-set="">  <span class="key">"intent_support"</span>: <span class="str">"inferred"</span>,</span><span class="codeLine" data-set="">  <span class="key">"actions"</span>: [</span><span class="codeLine" data-set="">    <span class="str">"k0"</span>,</span><span class="codeLine" data-set="">    <span class="str">"back"</span>,</span><span class="codeLine" data-set="">    <span class="str">"switch_app"</span></span><span class="codeLine" data-set="">  ],</span><span class="codeLine" data-set="">  <span class="key">"branch"</span>: <span class="str">"b1"</span>,</span><span class="codeLine" data-set="">  <span class="key">"destination"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"order"</span>: [</span><span class="codeLine" data-set="">      <span class="str">"app16"</span>,</span><span class="codeLine" data-set="">      <span class="str">"app17"</span>,</span><span class="codeLine" data-set="">      <span class="str">"app10"</span></span><span class="codeLine" data-set="">    ]</span><span class="codeLine" data-set="">  },</span><span class="codeLine" data-set="">  <span class="key">"evidence"</span>: [</span><span class="codeLine" data-set="">    <span class="val">1</span>,</span><span class="codeLine" data-set="">    <span class="val">4</span></span><span class="codeLine" data-set="">  ]</span><span class="codeLine" data-set="">}</span></pre></div>
+<p>增强模式为任务与意图独立标注 <code>supported</code>、<code>inferred</code> 或 <code>insufficient</code>，分别指模型认为有直接证据、依据间接线索推断、证据不足。这些标记没有经过概率校准。</p>
+<p>模型可以提出下一操作或新建、恢复任务。系统在本地复核操作、对象、上下文和习惯。对下一款不同应用，系统保留模型给出的合法顺序。第 267 条首屏模型请求耗时 1,015 毫秒，输入 2,965、输出 159 token。</p></template><template id="validation" data-title="应用排序校验与回退"><p>设候选池大小为 N，模型需要返回 K = min(3, N) 个不同的候选 ID。当前应用、桌面、操作键和池外 ID 均无效。</p>
+<dl class="changes"><dt><code>model</code></dt><dd>应用顺序合法。直接采用模型给出的成员与名次。</dd><dt><code>fallback</code></dt><dd>模型超时、不可用、空答、数量错误、重复或越界。整组沿用原统计排序和原权重。</dd><dt><code>single</code></dt><dd>只有一个合格候选，直接使用。</dd><dt><code>none</code></dt><dd>没有合格去向，不生成应用排名。</dd></dl>
+<h3>独立验证</h3><p>应用排序通过时，操作或任务字段出错不会覆盖去向结果。动作弃答也可以有有效的应用排名。模型名次权重按序号 i 从 1 开始计算。</p>
+<div class="code"><pre><span class="codeLine" data-set="">rank_weight(i) = (K − i + <span class="val">1</span>) / (K × (K + <span class="val">1</span>) / <span class="val">2</span>)</span></pre></div>
+<p>第 267 条首屏的 <code>ranking.source</code> 为 <code>model</code>，<code>reason</code> 为 <code>valid</code>。原始前三保存在 <code>ranking.prior</code>。</p></template><template id="output" data-title="第 267 条的输出结构"><p><code>POST /api/predict?include=agent2</code> 同时返回完整快照 <code>output</code>、排序诊断 <code>ranking</code> 和精简包 <code>agent2</code>。下方仅列所需字段，保留模型实际输出顺序。</p>
+<h3>完整结果中的应用排名</h3>
+<div class="code"><pre><span class="codeLine" data-set="">{</span><span class="codeLine" data-set="">  <span class="key">"ranking"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"source"</span>: <span class="str">"model"</span>,</span><span class="codeLine" data-set="">    <span class="key">"reason"</span>: <span class="str">"valid"</span>,</span><span class="codeLine" data-set="">    <span class="key">"prior"</span>: [</span><span class="codeLine" data-set="">      {</span><span class="codeLine" data-set="">        <span class="key">"app_id"</span>: <span class="str">"app22"</span>,</span><span class="codeLine" data-set="">        <span class="key">"rank_weight"</span>: <span class="val">0.2673855020766232</span></span><span class="codeLine" data-set="">      },</span><span class="codeLine" data-set="">      {</span><span class="codeLine" data-set="">        <span class="key">"app_id"</span>: <span class="str">"app17"</span>,</span><span class="codeLine" data-set="">        <span class="key">"rank_weight"</span>: <span class="val">0.18766295906765398</span></span><span class="codeLine" data-set="">      },</span><span class="codeLine" data-set="">      {</span><span class="codeLine" data-set="">        <span class="key">"app_id"</span>: <span class="str">"app16"</span>,</span><span class="codeLine" data-set="">        <span class="key">"rank_weight"</span>: <span class="val">0.1329662958248755</span></span><span class="codeLine" data-set="">      }</span><span class="codeLine" data-set="">    ]</span><span class="codeLine" data-set="">  },</span><span class="codeLine" data-set="">  <span class="key">"output"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"through_seq"</span>: <span class="val">4</span>,</span><span class="codeLine" data-set="">    <span class="key">"revision"</span>: <span class="val">0</span>,</span><span class="codeLine" data-set="">    <span class="key">"prediction_status"</span>: <span class="str">"ranked"</span>,</span><span class="codeLine" data-set="">    <span class="key">"foreground_forecast"</span>: {</span><span class="codeLine" data-set="">      <span class="key">"rank_source"</span>: <span class="str">"model"</span>,</span><span class="codeLine" data-set="">      <span class="key">"weight_kind"</span>: <span class="str">"ordinal"</span>,</span><span class="codeLine" data-set="">      <span class="key">"destinations"</span>: [</span><span class="codeLine" data-set="">        {</span><span class="codeLine" data-set="">          <span class="key">"app_id"</span>: <span class="str">"app16"</span>,</span><span class="codeLine" data-set="">          <span class="key">"rank_weight"</span>: <span class="val">0.5</span></span><span class="codeLine" data-set="">        },</span><span class="codeLine" data-set="">        {</span><span class="codeLine" data-set="">          <span class="key">"app_id"</span>: <span class="str">"app17"</span>,</span><span class="codeLine" data-set="">          <span class="key">"rank_weight"</span>: <span class="val">0.3333333333333333</span></span><span class="codeLine" data-set="">        },</span><span class="codeLine" data-set="">        {</span><span class="codeLine" data-set="">          <span class="key">"app_id"</span>: <span class="str">"app10"</span>,</span><span class="codeLine" data-set="">          <span class="key">"rank_weight"</span>: <span class="val">0.16666666666666666</span></span><span class="codeLine" data-set="">        }</span><span class="codeLine" data-set="">      ]</span><span class="codeLine" data-set="">    }</span><span class="codeLine" data-set="">  }</span><span class="codeLine" data-set="">}</span></pre></div>
+<h3>Agent 2 的应用与任务语义</h3><p>下游的 <code>scene</code> 和 <code>suspended_tasks</code> 分别描述当前页面状态与可能恢复的任务。以下节选省略页面内容、会话标识和原始时间。</p><div class="code"><pre><span class="codeLine" data-set="">{</span><span class="codeLine" data-set="">  <span class="key">"agent2"</span>: {</span><span class="codeLine" data-set="">    <span class="key">"meta"</span>: {</span><span class="codeLine" data-set="">      <span class="key">"through_seq"</span>: <span class="val">4</span>,</span><span class="codeLine" data-set="">      <span class="key">"revision"</span>: <span class="val">0</span>,</span><span class="codeLine" data-set="">      <span class="key">"app_rank_source"</span>: <span class="str">"model"</span>,</span><span class="codeLine" data-set="">      <span class="key">"app_weight_kind"</span>: <span class="str">"ordinal"</span></span><span class="codeLine" data-set="">    },</span><span class="codeLine" data-set="">    <span class="key">"semantic"</span>: {</span><span class="codeLine" data-set="">      <span class="key">"current_task"</span>: {</span><span class="codeLine" data-set="">        <span class="key">"type"</span>: <span class="str">"message_review"</span>,</span><span class="codeLine" data-set="">        <span class="key">"stage"</span>: <span class="str">"browsing"</span>,</span><span class="codeLine" data-set="">        <span class="key">"goal"</span>: <span class="str">"查阅消息或邮件"</span>,</span><span class="codeLine" data-set="">        <span class="key">"action"</span>: <span class="str">"read"</span>,</span><span class="codeLine" data-set="">        <span class="key">"object_type"</span>: <span class="str">"messages"</span></span><span class="codeLine" data-set="">      },</span><span class="codeLine" data-set="">      <span class="key">"intent"</span>: {</span><span class="codeLine" data-set="">        <span class="key">"type"</span>: <span class="str">"check_messages"</span>,</span><span class="codeLine" data-set="">        <span class="key">"goal"</span>: <span class="str">"查看消息或邮件"</span></span><span class="codeLine" data-set="">      },</span><span class="codeLine" data-set="">      <span class="key">"recognition"</span>: {</span><span class="codeLine" data-set="">        <span class="key">"task"</span>: {</span><span class="codeLine" data-set="">          <span class="key">"mapping"</span>: <span class="str">"mapped"</span>,</span><span class="codeLine" data-set="">          <span class="key">"status"</span>: <span class="str">"supported"</span></span><span class="codeLine" data-set="">        },</span><span class="codeLine" data-set="">        <span class="key">"intent"</span>: {</span><span class="codeLine" data-set="">          <span class="key">"mapping"</span>: <span class="str">"mapped"</span>,</span><span class="codeLine" data-set="">          <span class="key">"status"</span>: <span class="str">"inferred"</span></span><span class="codeLine" data-set="">        },</span><span class="codeLine" data-set="">        <span class="key">"stage"</span>: <span class="str">"browsing"</span></span><span class="codeLine" data-set="">      },</span><span class="codeLine" data-set="">      <span class="key">"next_behavior"</span>: <span class="str">"communicate"</span>,</span><span class="codeLine" data-set="">      <span class="key">"next_actions"</span>: [</span><span class="codeLine" data-set="">        {</span><span class="codeLine" data-set="">          <span class="key">"type"</span>: <span class="str">"tap"</span>,</span><span class="codeLine" data-set="">          <span class="key">"operation"</span>: <span class="str">"open_conversation"</span>,</span><span class="codeLine" data-set="">          <span class="key">"expected_foreground_app_id"</span>: <span class="nul">null</span></span><span class="codeLine" data-set="">        },</span><span class="codeLine" data-set="">        {</span><span class="codeLine" data-set="">          <span class="key">"type"</span>: <span class="str">"back"</span>,</span><span class="codeLine" data-set="">          <span class="key">"operation"</span>: <span class="nul">null</span>,</span><span class="codeLine" data-set="">          <span class="key">"expected_foreground_app_id"</span>: <span class="nul">null</span></span><span class="codeLine" data-set="">        },</span><span class="codeLine" data-set="">        {</span><span class="codeLine" data-set="">          <span class="key">"type"</span>: <span class="str">"switch_app"</span>,</span><span class="codeLine" data-set="">          <span class="key">"operation"</span>: <span class="nul">null</span>,</span><span class="codeLine" data-set="">          <span class="key">"expected_foreground_app_id"</span>: <span class="nul">null</span></span><span class="codeLine" data-set="">        }</span><span class="codeLine" data-set="">      ],</span><span class="codeLine" data-set="">      <span class="key">"next_tasks"</span>: [</span><span class="codeLine" data-set="">        {</span><span class="codeLine" data-set="">          <span class="key">"type"</span>: <span class="str">"chat"</span>,</span><span class="codeLine" data-set="">          <span class="key">"app_id"</span>: <span class="str">"app4"</span>,</span><span class="codeLine" data-set="">          <span class="key">"transition"</span>: <span class="str">"new"</span>,</span><span class="codeLine" data-set="">          <span class="key">"via_action_rank"</span>: <span class="val">1</span></span><span class="codeLine" data-set="">        }</span><span class="codeLine" data-set="">      ],</span><span class="codeLine" data-set="">      <span class="key">"conditional_tasks"</span>: [],</span><span class="codeLine" data-set="">      <span class="key">"app_forecast"</span>: {</span><span class="codeLine" data-set="">        <span class="key">"given_next_in_session"</span>: <span class="nul">true</span>,</span><span class="codeLine" data-set="">        <span class="key">"candidate_count"</span>: <span class="val">24</span>,</span><span class="codeLine" data-set="">        <span class="key">"destinations"</span>: [</span><span class="codeLine" data-set="">          {</span><span class="codeLine" data-set="">            <span class="key">"app_id"</span>: <span class="str">"app16"</span>,</span><span class="codeLine" data-set="">            <span class="key">"rank_weight"</span>: <span class="val">0.5</span></span><span class="codeLine" data-set="">          },</span><span class="codeLine" data-set="">          {</span><span class="codeLine" data-set="">            <span class="key">"app_id"</span>: <span class="str">"app17"</span>,</span><span class="codeLine" data-set="">            <span class="key">"rank_weight"</span>: <span class="val">0.3333333333333333</span></span><span class="codeLine" data-set="">          },</span><span class="codeLine" data-set="">          {</span><span class="codeLine" data-set="">            <span class="key">"app_id"</span>: <span class="str">"app10"</span>,</span><span class="codeLine" data-set="">            <span class="key">"rank_weight"</span>: <span class="val">0.16666666666666666</span></span><span class="codeLine" data-set="">          }</span><span class="codeLine" data-set="">        ],</span><span class="codeLine" data-set="">        <span class="key">"outside"</span>: {</span><span class="codeLine" data-set="">          <span class="key">"app_id"</span>: <span class="str">"app17"</span>,</span><span class="codeLine" data-set="">          <span class="key">"rank_weight"</span>: <span class="val">0.2667555811840585</span></span><span class="codeLine" data-set="">        },</span><span class="codeLine" data-set="">        <span class="key">"age_ms"</span>: <span class="val">1974</span>,</span><span class="codeLine" data-set="">        <span class="key">"timing"</span>: {</span><span class="codeLine" data-set="">          <span class="key">"median_remaining_ms"</span>: <span class="val">26987</span>,</span><span class="codeLine" data-set="">          <span class="key">"cdf"</span>: [</span><span class="codeLine" data-set="">            {</span><span class="codeLine" data-set="">              <span class="key">"seconds"</span>: <span class="val">5</span>,</span><span class="codeLine" data-set="">              <span class="key">"probability"</span>: <span class="val">0.16942148760330578</span></span><span class="codeLine" data-set="">            },</span><span class="codeLine" data-set="">            {</span><span class="codeLine" data-set="">              <span class="key">"seconds"</span>: <span class="val">15</span>,</span><span class="codeLine" data-set="">              <span class="key">"probability"</span>: <span class="val">0.3242424242424242</span></span><span class="codeLine" data-set="">            },</span><span class="codeLine" data-set="">            {</span><span class="codeLine" data-set="">              <span class="key">"seconds"</span>: <span class="val">30</span>,</span><span class="codeLine" data-set="">              <span class="key">"probability"</span>: <span class="val">0.5185753640299094</span></span><span class="codeLine" data-set="">            },</span><span class="codeLine" data-set="">            {</span><span class="codeLine" data-set="">              <span class="key">"seconds"</span>: <span class="val">60</span>,</span><span class="codeLine" data-set="">              <span class="key">"probability"</span>: <span class="val">0.6655253837072019</span></span><span class="codeLine" data-set="">            }</span><span class="codeLine" data-set="">          ]</span><span class="codeLine" data-set="">        }</span><span class="codeLine" data-set="">      }</span><span class="codeLine" data-set="">    }</span><span class="codeLine" data-set="">  }</span><span class="codeLine" data-set="">}</span></pre></div>
+<p>适配器按词表生成简短目标，只投影最终状态。它不会再次调用模型，也不会把原始轨迹、控件 ID 或记忆原文发给下游。</p></template><template id="time" data-title="时间分布与结果验收"><p>设已停留时间为 a，总停留时间为 T。在本会话确有后续切换的条件下，统计模型根据个人历史计算剩余时间的条件分布。</p><div class="code"><pre><span class="codeLine" data-set="">F(t) = P(T ≤ a + t ∣ T &gt; a，本会话有下一应用)</span></pre></div>
+<p>历史间隔从应用进入前台算到下一款不同应用出现。经过桌面的时间计入间隔。应用样本少时，模型用该用户全部有效间隔进行平滑。</p><div class="code"><pre><span class="codeLine" data-set="">{</span><span class="codeLine" data-set="">  <span class="key">"median_remaining_ms"</span>: <span class="val">26987</span>,</span><span class="codeLine" data-set="">  <span class="key">"cdf"</span>: [</span><span class="codeLine" data-set="">    {</span><span class="codeLine" data-set="">      <span class="key">"seconds"</span>: <span class="val">5</span>,</span><span class="codeLine" data-set="">      <span class="key">"probability"</span>: <span class="val">0.16942148760330578</span></span><span class="codeLine" data-set="">    },</span><span class="codeLine" data-set="">    {</span><span class="codeLine" data-set="">      <span class="key">"seconds"</span>: <span class="val">15</span>,</span><span class="codeLine" data-set="">      <span class="key">"probability"</span>: <span class="val">0.3242424242424242</span></span><span class="codeLine" data-set="">    },</span><span class="codeLine" data-set="">    {</span><span class="codeLine" data-set="">      <span class="key">"seconds"</span>: <span class="val">30</span>,</span><span class="codeLine" data-set="">      <span class="key">"probability"</span>: <span class="val">0.5185753640299094</span></span><span class="codeLine" data-set="">    },</span><span class="codeLine" data-set="">    {</span><span class="codeLine" data-set="">      <span class="key">"seconds"</span>: <span class="val">60</span>,</span><span class="codeLine" data-set="">      <span class="key">"probability"</span>: <span class="val">0.6655253837072019</span></span><span class="codeLine" data-set="">    }</span><span class="codeLine" data-set="">  ]</span><span class="codeLine" data-set="">}</span></pre></div>
+<p><code>outside</code> 是最近三款应用以外的独立提名，使用单独的归一化范围，可与主排名重合。本例提名知乎，不能当作第四名。</p>
+<h3>下游校验</h3><div class="code"><pre><span class="codeLine" data-set="">const result = readAgent2(</span><span class="codeLine" data-set="">  response.agent2, latestFrame,</span><span class="codeLine" data-set="">  { enabled, nowMs, deadlineMs }</span><span class="codeLine" data-set="">)</span></pre></div><p>由调用方在消费时提供最新帧和本地单调时钟。未启用、版本不符、界面失效或超过时限时，丢弃过期预测。</p></template><template id="sem" data-title="任务和意图的评分口径"><h3>自采真人数据</h3><p>307 个首屏中，两次独立的模型审阅只看前缀，69 条任务和 60 条阶段取得一致标签。增强版有可配对回复的分别是 30 条和 27 条。这些是页面弱标，仅用于诊断。真人轨迹没有独立意图自述。</p>
+<h3>FingerTip 同源操作子集</h3><p>16 人、149 条记录，只输入前 ⌊N/2⌋ 步已发生操作。自述能映射到固定分类的有 116 条，对应 99 个不同输入。其余 33 条不进入意图分数。真实意图取自自述，模型输入不含目标标签。</p>
+<p>增强版在新增的 102 条中命中 42 条，在原词表覆盖的 14 条中命中 2 条。空答和词表外回答保留在可评样本分母。Macro-F1 对有真值支持的类别等权，命中率按样本数计算。</p>
+<h3>指标的适用范围</h3><p>词表设计参考过同批数据，结果用于开发诊断。操作中点与连续应用轨迹的标签不同，两者不可合并为一个总准确率。</p></template><template id="metrics" data-title="原版模型排序与默认 V8"><p>配对回放使用同一用户、可见轨迹、历史和应用范围。默认 V8 在本次首采中的排名与纯统计一致。锁屏或会话结束前无下一款不同应用的 400 次访问不计入命中率。</p>
+<table><thead><tr><th>首次前台采样</th><th>V8 默认</th><th>llm_final</th></tr></thead><tbody>
+<tr><td>首选命中</td><td>194 / 394</td><td>193 / 394</td></tr><tr><td>前三命中</td><td>284 / 394</td><td>283 / 394</td></tr>
+<tr><td>返回来源</td><td>127 / 149</td><td>127 / 149</td></tr><tr><td>第三应用</td><td>12 / 102</td><td>10 / 102</td></tr>
+<tr><td>未见路径首选</td><td>39.68%</td><td>37.30%</td></tr><tr><td>请求 P95</td><td>1,249 ms</td><td>1,521 ms</td></tr><tr><td>总 token</td><td>470,144</td><td>920,221</td></tr></tbody></table>
+<p>用户样本数分别为 336、51、7。第三应用样本分别为 90、12、0。按用户分层、整会话重采样 5,000 次，首选命中变化的 95% 区间为 −2.86 至 +2.33 个百分点。</p>
+<p>仅在拿到当前树的 307 次首屏上，原版大模型首选命中 146 次，前三 222 次，第三应用 7/85。其余 87 次没有首屏数据。</p>
+<h3>本地依据</h3><p><a href="./Agent%201%20大模型最终排序与%20V8%20配对评测.md" target="_blank" rel="noopener">大模型最终排序配对评测</a>　<a href="../evaluation/llm-final-results.json" target="_blank" rel="noopener">逐项统计</a></p></template><template id="paired" data-title="增强排序的配对结果"><p>增强输入的线上采集未覆盖全部样本。只纳入两版都有匹配回复的切换，缺失回复不计为错误。首采 149 次覆盖 84 个会话，首屏 119 次覆盖 76 个会话。模型排序全部有效。首采与首屏按两个截点分别得分。</p>
+<table><thead><tr><th>原版与增强版</th><th>首次前台采样</th><th>首个有效界面</th></tr></thead><tbody>
+<tr><td>整体首选命中</td><td>68 / 67 次</td><td>61 / 62 次</td></tr>
+<tr><td>第三应用命中率</td><td>6.98% / 4.65%</td><td>6.45% / 6.45%</td></tr>
+<tr><td>第三应用改对、改错</td><td>0 次、1 次</td><td>1 次、1 次</td></tr>
+<tr><td>增强版请求 P95</td><td>1,624 ms</td><td>1,818 ms</td></tr>
+<tr><td>每次平均 token</td><td>2,354 / 2,904</td><td>2,648 / 3,223</td></tr>
+</tbody></table>
+<p>请求耗时不含设备采集，网络与调用批次存在差异。首屏第三应用命中率之差的 95% 会话重采样区间为 −8.82 至 +9.38 个百分点。</p>
+<h3>改错的例子</h3><p>第 19 条回放中，用户从通话进入知乎。增强版把统计首选微信降到第二，改为预测返回通话。真实去向为微信。</p>
+<h3>本地依据</h3><p>评测日期为 2026 年 12 月 18 日。<a href="./Agent%201%20语义识别与第三应用预测消融评测.md" target="_blank" rel="noopener">语义与第三应用消融评测</a>　<a href="../evaluation/ablation-results.json" target="_blank" rel="noopener">配对结果</a></p></template>
+</main>
+<footer id="toolbar" aria-label="演示工具">
+<button type="button" id="contents" title="目录 (O)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M2 4h2m3 0h11M2 10h2m3 0h11M2 16h2m3 0h11"/></svg>目录</button>
+<button id="read" title="切换阅读或演示 (R)">连续阅读</button>
+<button id="full" title="全屏 (F)">全屏</button>
+<button id="print" title="打印或另存 PDF">打印</button>
+<button id="slider" aria-label="按位置跳转" title="跳到指定位置"><i></i></button>
+<span class="arrows"><button type="button" class="arrow" id="prev" title="上一页 (←)" aria-label="上一页">←</button>
+<span class="pageNo" id="counter"></span><button type="button" class="arrow" id="next" title="下一页 (→)" aria-label="下一页">→</button></span>
+</footer>
+<div id="ann" aria-live="polite"></div>
+<dialog id="pop" aria-labelledby="modalTitle"><header class="bar"><h3 id="modalTitle"></h3><button id="closePop" aria-label="关闭">×</button></header><div id="detailBody"></div></dialog>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const pages=$$('.slide'),pop=$('#pop'),N=pages.length,body=document.body;
+const mobile=matchMedia('(max-width:760px) and (orientation:portrait)');
+const pad=n=>String(n).padStart(2,'0');
+let at=0,readMode=false,reading=false,sync=false,lastActive=null,scrollQueued=false;
+const hashPage=()=>Math.min(N,Math.max(1,parseInt(location.hash.slice(1),10)||1))-1;
+pages.forEach((p,i)=>{p.dataset.num=pad(i+1);p.setAttribute('aria-label',(i+1)+' / '+N+' '+p.dataset.title)});
+function update(){
+  pages.forEach((p,i)=>p.classList.toggle('live',i===at));
+  $('#counter').textContent=pad(at+1)+' / '+pad(N);
+  $('#toolbar').classList.toggle('night',!reading&&pages[at].classList.contains('dark'));
+  $('#slider i').style.width=(at+1)*100/N+'%';
+  $('#prev').disabled=!at;$('#next').disabled=at===N-1;
+  $('#read').textContent=reading?'逐页演示':'连续阅读';
+  $('#ann').textContent=(at+1)+'，'+pages[at].dataset.title;
+  if(hashPage()!==at)history.replaceState(null,'','#'+(at+1));
+}
+function go(n){
+  if(pop.open)pop.close();
+  at=Math.max(0,Math.min(N-1,n));
+  update();
+  if(reading){sync=true;pages[at].scrollIntoView({block:'start'});requestAnimationFrame(()=>sync=false)}
+}
+function resize(force=false){
+  const old=reading;reading=mobile.matches||readMode;
+  const w=document.documentElement.clientWidth;
+  document.documentElement.style.setProperty('--unit',Math.min(innerWidth/1440,innerHeight/810));
+  document.documentElement.style.setProperty('--readScale',Math.min(1,(w-36)/1440));
+  body.classList.toggle('reading',reading);
+  if(force||old!==reading){if(!reading)window.scrollTo(0,0);go(at)}
+}
+function show(title,html){
+  lastActive=document.activeElement;
+  $('#modalTitle').textContent=title;
+  $('#detailBody').innerHTML=html;
+  pop.showModal();pop.scrollTop=0;
+}
+function menu(){show('推理链路与评测', '<nav class="list">'+pages.map((p,i)=>'<button data-go="'+(i+1)+'" aria-current="'+(at===i)+'"><span>'+pad(i+1)+'</span>'+p.dataset.title+'</button>').join('')+'</nav>')}
+function activate(el){
+  const group=el.closest('[data-group]');
+  const key=group.dataset.group;
+  group.querySelectorAll('[data-select]').forEach(b=>b.setAttribute('aria-pressed',b===el));
+  group.parentElement.querySelectorAll('[data-panel]').forEach(panel=>panel.hidden=panel.dataset.panel!==key+el.dataset.select);
+}
+function highlight(el){
+  const area=el.closest('.pair');
+  area.querySelectorAll('[data-focus]').forEach(b=>{b.classList.toggle('active',b===el);b.setAttribute('aria-pressed',b===el)});
+  area.querySelectorAll('.codeLine').forEach(line=>line.classList.toggle('hot',line.dataset.set.split(' ').includes(el.dataset.focus)));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.go)go(+b.dataset.go-1);
+  if(b.dataset.detail){const t=$('#'+b.dataset.detail);if(t)show(t.dataset.title,t.innerHTML)}
+  if(b.hasAttribute('data-select'))activate(b);
+  if(b.hasAttribute('data-focus'))highlight(b);
+});
+$('#prev').onclick=()=>go(at-1);$('#next').onclick=()=>go(at+1);
+$('#contents').onclick=menu;$('#closePop').onclick=()=>pop.close();
+pop.onclick=e=>{if(e.target!==pop)return;const r=pop.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)pop.close()};
+pop.onclose=()=>{if(lastActive?.closest('.live')||lastActive?.closest('footer'))lastActive.focus({preventScroll:true})};
+$('#read').onclick=()=>{readMode=!reading;resize(true)};
+$('#print').onclick=()=>window.print();
+$('#full').onclick=async()=>{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()};
+if(!document.fullscreenEnabled)$('#full').hidden=true;
+document.addEventListener('fullscreenchange',()=>$('#full').textContent=document.fullscreenElement?'退出全屏':'全屏');
+$('#slider').onclick=e=>{const r=$('#slider').getBoundingClientRect();go(e.detail?Math.floor(N*(e.clientX-r.left)/r.width):at+1)};
+window.addEventListener('keydown',e=>{
+  if(pop.open||e.ctrlKey||e.altKey||e.metaKey)return;
+  const k=e.key.toLowerCase();
+  if(k===' '&&e.target.closest('button,a'))return;
+  if(k==='o'||k==='escape'){menu();return}
+  if(k==='f'&&!$('#full').hidden){$('#full').click();return}
+  if(k==='r'&&!mobile.matches){$('#read').click();return}
+  const change={arrowleft:-1,arrowright:1,pageup:-1,pagedown:1,' ':(e.shiftKey?-1:1),arrowdown:1,arrowup:-1};
+  if(reading&&[' ','arrowup','arrowdown','pageup','pagedown'].includes(k))return;
+  if(k==='home'||k==='end'||Object.hasOwn(change,k)){
+    e.preventDefault();go(k==='home'?0:k==='end'?N-1:at+change[k]);
+  }
+});
+let touch;
+window.addEventListener('touchstart',e=>{touch=e.touches.length===1?e.touches[0]:null},{passive:true});
+window.addEventListener('touchend',e=>{
+  if(!touch||reading||pop.open||e.target.closest('button,pre,.scroll'))return;
+  const dx=touch.clientX-e.changedTouches[0].clientX,dy=touch.clientY-e.changedTouches[0].clientY;
+  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6)go(at+Math.sign(dx));touch=null;
+},{passive:true});
+window.addEventListener('resize',()=>resize());
+window.addEventListener('hashchange',()=>go(hashPage()));
+window.addEventListener('scroll',()=>{
+  if(sync||!reading||scrollQueued)return;scrollQueued=true;
+  requestAnimationFrame(()=>{scrollQueued=false;if(sync||!reading)return;
+    let i=pages.findLastIndex(p=>p.getBoundingClientRect().top<=innerHeight*.38);
+    if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-4)i=N-1;
+    if(i>=0&&i!==at){at=i;update()}
+  })
+},{passive:true});
+at=hashPage();body.classList.add('ready');resize(true);
+</script>
+</body></html>

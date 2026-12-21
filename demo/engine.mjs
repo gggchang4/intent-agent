@@ -12,6 +12,8 @@ import { localProposal } from './refine.mjs';
 import { filterResumes } from './task-context.mjs';
 import { transitionRecord } from './transition-evidence.mjs';
 import { withChoices, decision } from './destination.mjs';
+import {stages} from './vocabulary.mjs';
+import {checkedSignals,featuresFor,semanticInput,semanticState} from './semantic-options.mjs';
 import { withPrior } from './llm-prior.mjs';
 import { applyFinalOrder } from './llm-ranking.mjs';
 import { gated } from './dependency-rank.mjs';
@@ -102,13 +104,15 @@ function projectDependency(ctx,output,proposal,options){
 
 export async function predict(frames, history = [], call = invoke, options = {}) {
   const start = performance.now();
-  const finalOrder=options.semanticFusion==='llm_final';
+  const features=featuresFor(options);
+  const finalOrder=!!features||options.semanticFusion==='llm_final'||options.semanticFusion==='grounded';
   // Freeze references before yielding to an asynchronous model. Profiles,
   // catalog and historical foreground events are projected synchronously.
   const ctx = finalOrder ? prepare(structuredClone(frames),structuredClone(history),options)
     : prepare(frames, history, options);
-  if(finalOrder&&ctx.foreground?.candidate_count>=2)
-    return modelRanking(ctx,call,options.appProfiles,start);
+  if(features)ctx.features=features;
+  if(features||finalOrder&&ctx.foreground?.candidate_count>=2)
+    return modelRanking(ctx,call,options,start);
   // An injected caller must see every request, even if a local rule would resolve it.
   const request = call === invoke && options.resolveRequests !== false && ctx.request;
   const fast = request || (call === invoke && localProposal(ctx));
@@ -152,11 +156,13 @@ export async function predict(frames, history = [], call = invoke, options = {})
 
 // This branch has no local shortcut or post-model ranker. Task/action
 // validation is independent of destination validation.
-async function modelRanking(ctx,call,profiles,start){
-  const payload=withPrior(ctx,profiles);
+async function modelRanking(ctx,call,options,start){
+  const signals=ctx.features?.input?checkedSignals(ctx.prefix,options.observation):null;
+  const base=ctx.foreground?.candidate_count>=2?withPrior(ctx,options.appProfiles):ctx.payload;
+  const payload=semanticInput(base,ctx,ctx.features,signals);
   let response;
   try{
-    response=await call(payload);
+    response=ctx.features?await call(payload,ctx.features):await call(payload);
   }catch(error){
     const failure=['TimeoutError','AbortError'].includes(error.name)?'timeout':'unavailable';
     const output=localForecast(ctx);
@@ -174,6 +180,8 @@ async function modelRanking(ctx,call,profiles,start){
     raw=assembleBase(ctx,{task:null,intent:null,actions:[]});
   }
   const output=finalize(ctx,raw,false);
+  if(ctx.features&&!invalidSemantic)output.semantic_state=semanticState(output,proposal,
+    ctx.features.vocabulary?undefined:stages);
   const model=response?.model;
   // A binding may still be verified after the switch. No history vote is
   // permitted to replace the model's decision on the current observation.

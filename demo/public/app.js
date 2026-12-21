@@ -1,4 +1,4 @@
-'use strict';
+import {addedTasks,addedIntents,addedStages} from './semantic-labels.mjs';
 const el = id => document.getElementById(id);
 if(location.port!=='8765')el('jointLink').hidden=el('evaluationLink').hidden=el('feedbackLink').hidden=el('hierarchyLink').hidden=false;
 const make = (tag, name, text) => {
@@ -9,7 +9,7 @@ const make = (tag, name, text) => {
 };
 const arr = value => Array.isArray(value) ? value : [];
 const dims = [['task','当前任务'],['stage','任务阶段'],['intent','用户意图'],['action','下一操作'],['next_task','下一任务']];
-const verbs = { tap:'点击',long_press:'长按',edit:'编辑',input:'输入',type:'输入',swipe:'滑动',scroll:'滚动',
+const verbs = { ...addedTasks,...addedIntents,...addedStages, tap:'点击',long_press:'长按',edit:'编辑',input:'输入',type:'输入',swipe:'滑动',scroll:'滚动',
   switch_app:'切换应用',back:'返回',copy:'复制',submit:'提交',new:'新建',resume:'恢复',continue:'继续' };
 let dataset = 'usb';
 let report, active = 0, mode = 'results', custom = null, pending = false;
@@ -155,7 +155,7 @@ function predictions(item, targets) {
   const taskName = (type, transition) => type ? [label(transition, ''),label(type)].filter(Boolean).join(' · ') : '无明确下一任务';
   const entries = [
     [label(task?.task_type), task?.goal, label(g.task_type)],
-    [label(task?.stage), out?.scene?.phase?.label, label(g.stage)],
+    [label(task?.stage??out?.semantic_state?.stage), out?.scene?.phase?.label, label(g.stage)],
     [label(intent?.intent_type), intent?.goal, label(g.intent)],
     [actionName(action, targets), action?.expected_result, actionName(g.action, targets)],
     [taskName(next?.task_type, next?.transition), next?.goal, taskName(g.next_task_type,g.transition)]
@@ -221,6 +221,12 @@ function evidence(out) {
     box.append(li);
   }
   row('当前场景', out?.scene?.micro_scene);
+  if(out?.semantic_state){
+    const status={supported:'有直接证据',inferred:'根据线索推测',insufficient:'证据不足'};
+    const {task,intent}=out.semantic_state;
+    row('任务依据',status[task.status]);
+    row('意图依据',status[intent.status]);
+  }
   const states={same_reference:'回到同一对象，任务待确认',different_reference:'返回应用后对象已变',
     unconfirmed:'返回应用，缺少对象证据',closed:'已观察到完成或取消'};
   row('返回线索',states[out?.task_context?.return_state]);
@@ -373,8 +379,8 @@ function clearPreview(){
   el('editError').hidden=true;
 }
 
-function editorInput({frames,memory=[],foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly,asOf}){
-  return {frames,memory,foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly,asOf};
+function editorInput({frames,memory=[],foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly,asOf,observation}){
+  return {frames,memory,foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly,asOf,observation};
 }
 
 // The JSON is the only source of truth. A pasted mode always wins.
@@ -383,7 +389,7 @@ function syncRankMode(){
   try{
     const data=JSON.parse(el('raw').value);
     const value=data?.semanticFusion;
-    select.value=value===false?'false':['llm_final','dependency','shadow'].includes(value)?value:'';
+    select.value=value===false?'false':['llm_final','grounded','dependency','shadow'].includes(value)?value:'';
     select.disabled=!data || typeof data!=='object';
   }catch{
     select.selectedIndex=-1;

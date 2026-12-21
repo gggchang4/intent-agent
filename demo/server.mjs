@@ -12,6 +12,7 @@ const report = file => ({file, type:'text/html', csp:reportCsp});
 const files = new Map([
   ['/', {file:'public/index.html', type:'text/html'}],
   ['/style.css', {file:'public/style.css', type:'text/css'}],
+  ['/semantic-labels.mjs', {file:'public/semantic-labels.mjs', type:'text/javascript'}],
   ['/app.js', {file:'public/app.js', type:'text/javascript'}],
   ['/api/usb', {file:'../device/v2/replay.json'}],
   ['/api/live', {file:'../device/v2/live.json'}],
@@ -109,7 +110,8 @@ export function createDemoServer(runPrediction = predict) {
         ? {...result, agent2:toAgent2(local ? result : result.output)}
         : result);
       if (local) return respond(forecast(body.frames, options));
-      if ([false,'dependency','shadow','llm_final'].includes(body.semanticFusion))options.semanticFusion=body.semanticFusion;
+      if ([false,'dependency','shadow','llm_final','grounded'].includes(body.semanticFusion))options.semanticFusion=body.semanticFusion;
+      if(options.semanticFusion==='grounded')options.observation=body.observation;
       if(body.appProfiles!==undefined)options.appProfiles=body.appProfiles;
       // 上传期间不占推理名额，读完后重新检查，只有占用者能释放。
       if (busy) return rejectBusy();

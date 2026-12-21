@@ -1,5 +1,6 @@
 import { hasAppDestinations, hasBehavior, hasForeground, withinWindow } from '../replay/chain.mjs';
-import { intents, labels, stages, tasks } from './vocabulary.mjs';
+import { expanded, projectState } from './semantic-options.mjs';
+const {intents,labels,stages,tasks}=expanded;
 
 const text = v => typeof v === 'string' && v.trim() ? v : null;
 const code = v => text(v) && /^[a-z][a-z0-9_]{0,63}$/.test(v) ? v : null;
@@ -116,6 +117,7 @@ export function toAgent2(packet) {
     conditional_tasks:conditional, app_forecast:appForecast(packet)
   };
   // Model ranks use ordinal weights. Keep provenance out of the model input.
+  projectState(semantic,packet.semantic_state);
   const f = packet.foreground_forecast, source = f?.rank_source;
   if ((semantic.app_forecast ? ['model','fallback','single'].includes(source) : source === 'none') &&
       f.weight_kind === (source === 'model' ? 'ordinal' : 'statistical')) {

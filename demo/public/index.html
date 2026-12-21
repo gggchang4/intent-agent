@@ -6,7 +6,7 @@
   <title>Agent 1 · 意图识别工作台</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+  <script type="module" src="/app.js"></script>
 </head>
 <body>
   <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -93,6 +93,7 @@
       <select id="rankMode">
         <option value="">默认 · 自适应融合</option>
         <option value="llm_final">模型决定顺序</option>
+        <option value="grounded">增强语义与模型排序</option>
         <option value="dependency">按任务重排</option>
         <option value="shadow">仅对照任务重排</option>
         <option value="false">关闭语义融合</option>
