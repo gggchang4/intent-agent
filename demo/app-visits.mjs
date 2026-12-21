@@ -1,4 +1,10 @@
-import {validObservation} from './recognizer.mjs';
+// Keep the online observation independent of labels and post-event annotations.
+export const observe = ({app, t, s}) => ({app, t, s});
+
+export function validObservation(o) {
+  return typeof o?.app === 'string' && o.app.trim().length > 0 &&
+    Number.isSafeInteger(o.t) && (typeof o.s === 'string' || Number.isFinite(o.s));
+}
 
 // Reserved log states and the actual HarmonyOS desktop used by the bridge.
 const homes=new Set(['home','com.ohos.sceneboard']);

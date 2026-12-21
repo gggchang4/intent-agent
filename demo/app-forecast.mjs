@@ -1,6 +1,5 @@
-import {observe} from './recognizer.mjs';
 import {compareDestinations,mapStream,openingClock} from './app-stream.mjs';
-import {isApp} from './app-visits.mjs';
+import {isApp,observe} from './app-visits.mjs';
 
 // Frozen on LSApp training and development users. Refit in memory with
 // node evaluation/app-forecast.mjs --fit. Index order follows features() below.

@@ -1,7 +1,6 @@
 import {pathForecast} from './path-forecast.mjs';
 import {fitSwitchTime} from './switch-time.mjs';
-import {validObservation} from './recognizer.mjs';
-import {appPrefix,openingClock} from './app-visits.mjs';
+import {appPrefix,openingClock,validObservation} from './app-visits.mjs';
 import {rankWithEvidence} from './transition-evidence.mjs';
 import {validateCatalog} from './app-catalog.mjs';
 
@@ -74,4 +73,3 @@ export function foregroundState(prefix,history=[],request=null,installedApps){
 export function foregroundForecast(prefix,history=[],request=null,installedApps){
   return foregroundState(prefix,history,request,installedApps)?.forecast ?? null;
 }
-

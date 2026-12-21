@@ -1,15 +1,9 @@
 import {candidates, combine, increment, normalize, ranked, shrink} from './distribution.mjs';
+import {observe, validObservation} from './app-visits.mjs';
+export {observe, validObservation};
 
 const HALF_HOUR = 30 * 60_000;
 const TIME_SLOT = 4 * 60 * 60_000;
-
-// Keep the online observation independent of labels and post-event annotations.
-export const observe = ({app, t, s}) => ({app, t, s});
-
-export function validObservation(o) {
-  return typeof o?.app === 'string' && o.app.trim().length > 0 &&
-    Number.isSafeInteger(o.t) && (typeof o.s === 'string' || Number.isFinite(o.s));
-}
 
 function changeType(o, previous) {
   if (!previous || previous.s !== o.s) return 'start';
