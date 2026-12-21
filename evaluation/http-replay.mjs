@@ -2,6 +2,8 @@
 // replies and print counts only. No request, capture or report is persisted.
 import assert from 'node:assert/strict';
 import {once} from 'node:events';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import {createDemoServer} from '../demo/server.mjs';
 import {predict,forecast} from '../demo/engine.mjs';
@@ -17,7 +19,28 @@ const json = value => JSON.parse(JSON.stringify(value));
 const equal = (actual,expected,message) => assert.ok(isDeepStrictEqual(actual,json(expected)),message);
 const gate = {enabled:true, nowMs:0, deadlineMs:1};
 
-async function replay(root) {
+// Optional comparison against an exported, trusted pre-refactor tree. Compare
+// every packet, not only aggregate hit counts. Transport metadata may evolve.
+async function baselineCheck(directory) {
+  const module = name => import(pathToFileURL(resolve(directory, 'demo', name)).href);
+  const old = await module('engine.mjs');
+  const handoff = await module('agent2.mjs');
+  return async (frames,options,frozen,request,local,output) => {
+    let input;
+    const before = await old.predict(frames, [], async (payload, features) => {
+      input = JSON.stringify([payload, features]);
+      return structuredClone(frozen);
+    },options);
+    assert.ok(input === request, 'Model inputs changed');
+    const prior = old.forecast(frames,options).foreground_forecast;
+    assert.ok(isDeepStrictEqual(prior,local.foreground_forecast), 'Local forecast changed');
+    assert.ok(isDeepStrictEqual(before.output,output), 'Final snapshot changed');
+    assert.ok(isDeepStrictEqual(handoff.toAgent2(before.output).semantic,toAgent2(output).semantic),
+      'Agent 2 semantic projection changed');
+  };
+}
+
+async function replay(root, compare) {
   const rows = await naturalRows(root);
   const cache = captures();
   let adapter;
@@ -43,15 +66,17 @@ async function replay(root) {
           const observation = semanticFusion === 'grounded'
             ? bindSignals(last, screen ? signals.view : signals.entry) : undefined;
           const options = {...settings(row), semanticFusion, observation};
-          let frozen, key;
+          let frozen, key, request;
           const lookup = (payload,features) => keyOf(clocked(payload,frames,recorded),features);
           const expected = await predict(frames, [], async (payload,features) => {
+            if (compare) request = JSON.stringify([payload, features]);
             key = lookup(payload,features);
             frozen = (semanticFusion ? cache : v8entry).get(key);
             return structuredClone(frozen);
           },options);
           if (!frozen && semanticFusion === 'grounded') continue;
           assert.ok(frozen && !expected.error, 'Required archived reply missing');
+          if (compare) await compare(frames,options,frozen,request,local,expected.output);
           let calls = 0, previews = 0;
           adapter = async (payload,features) => {
             calls++;
@@ -96,7 +121,11 @@ async function replay(root) {
 }
 
 if (import.meta.main) {
-  const [root,flag]=process.argv.slice(2);
-  assert.ok(root && flag==='--check', 'node evaluation/http-replay.mjs <recordings> --check');
-  console.log(await replay(root));
+  const [root,flag,option,directory,...extra]=process.argv.slice(2);
+  assert.ok(root && flag==='--check' && (!option || (option==='--baseline' && directory)) && !extra.length,
+    'node evaluation/http-replay.mjs <recordings> --check [--baseline <exported-tree>]');
+  const compare = directory && await baselineCheck(directory);
+  const totals = await replay(root,compare);
+  console.log(totals);
+  if (compare) console.log('Pre-refactor packet comparisons:', Object.values(totals).reduce((n,row)=>n+row.count,0));
 }
