@@ -44,7 +44,7 @@ function classify(rows,mode) {
 export function evaluate(){
   const meta=json('./cache/manifest.json').datasets;
   meta.androidintent=json('./cache/androidintent-meta.json');
-  const development=json('./development.json'),policy=json('../demo/sequence-policy.json');
+  const development=json('./archive/sequence/development.json'),policy=json('../demo/sequence-policy.json');
   for(const {id,curve} of development){
     assert.equal(meta[id].sha256,digest('./cache/'+id+'.jsonl'),id+' cache hash');
     assert.deepEqual(policy[id],curve[0].rule,id+' development policy');
@@ -93,6 +93,6 @@ if(import.meta.main){
     const {id,n,users,modes,delta}=item;
     console.log(id,n,users,Object.entries(modes).map(([k,m])=>k+' '+m.top1+' ('+pct(m.top1,n)+')').join(' | '),delta);
   }
-  publishFile('results.json',report);
+  publishFile('archive/sequence/results.json',report);
   publishFile('report.html',render(report));
 }

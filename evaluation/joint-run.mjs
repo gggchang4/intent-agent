@@ -3,7 +3,7 @@ import {ids,names,setup,json,measure,change,replaySix,scored} from './joint-benc
 import {publishReport,recognitionPolicies} from './artifacts.mjs';
 import {selectionFor} from './selection.mjs';
 import {renderJoint} from './joint-render.mjs';
-import reference from './joint-reference.json' with {type:'json'};
+import reference from './archive/joint/joint-reference.json' with {type:'json'};
 import {intentSession} from '../demo/sequence-engine.mjs';
 
 const pairs={
@@ -33,7 +33,7 @@ function comparePrevious(env,rows){
   assert.equal(i,rows.length);
 }
 export function jointReport(){
-  const dev=json('joint-dev.json');
+  const dev=json('archive/joint/joint-dev.json');
   const {policies,policyHash}=recognitionPolicies();
   const report={protocol:'应用已可见时，按应用标识、时段、上个应用及已发生间隔识别当前记录。V5 写入单一标签，联合推理按多个候选的权重检索转移。开发集筛选后在训练用户上做五折验证，再用上轮相同的留出用户回放。变化按相同截点配对，以用户为单位重采样 5,000 次。',
     policyHash,datasets:[]};

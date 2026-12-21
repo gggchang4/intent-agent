@@ -1,7 +1,7 @@
 import {ids,setup,replaySix,measure,names} from './joint-benchmark.mjs';
 import {evaluateDev,userFolds} from './selection.mjs';
 import {publishDevelopment} from './artifacts.mjs';
-import reference from './joint-reference.json' with {type:'json'};
+import reference from './archive/joint/joint-reference.json' with {type:'json'};
 
 export {userFolds};
 

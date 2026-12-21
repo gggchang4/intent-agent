@@ -23,13 +23,13 @@ export function fit(){
     baseline.push(initial);
     development.push({...initial,adaptive:metrics(comparisons(samples,e=>applicable(e,rule)),'adaptive'),curve});
   }
-  return {'./baseline-dev.json':baseline,'./development.json':development,'../demo/sequence-policy.json':model};
+  return {'./archive/sequence/baseline-dev.json':baseline,'./archive/sequence/development.json':development,'../demo/sequence-policy.json':model};
 }
 if(import.meta.main){
   for(const [file,data] of Object.entries(fit())){
     const body=publishFile(file,data);
     console.log(file,hash(body).slice(0,16));
-    if(file==='./development.json')for(const d of data)
+    if(file==='./archive/sequence/development.json')for(const d of data)
       console.log(d.id,d.n,d.fixed.top1,'=>',d.adaptive.top1,d.curve[0]);
   }
 }

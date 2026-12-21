@@ -18,12 +18,12 @@ export function publishFile(file,value,check=process.argv.includes('--check')){
 
 export function publishDevelopment(stage,development,check){
   const policies=Object.fromEntries(development.map(d=>[d.id,d.selected]));
-  for(const [file,data] of [[stage+'-dev.json',development],['../demo/'+stage+'-policy.json',policies]]){
+  for(const [file,data] of [[`archive/${stage}/${stage}-dev.json`,development],['../demo/'+stage+'-policy.json',policies]]){
     console.log(file,hash(publishFile(file,data,check)));
   }
 }
 
 export function publishReport(stage,report,html,check){
-  publishFile(stage+'-results.json',report,check);
+  publishFile(`archive/${stage}/${stage}-results.json`,report,check);
   publishFile(stage+'.html',html,check);
 }

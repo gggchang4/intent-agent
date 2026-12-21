@@ -15,7 +15,7 @@ export function setup(id,split) {
   const groups=divide(id,bytes.toString('utf8').trim().split('\n').map(JSON.parse));
   const splitHash=hash(JSON.stringify(Object.entries(groups).map(([k,v])=>[k,v.map(u=>u.user).sort()])));
   // Only the held-out comparison needs the previous experiment's scores.
-  const saved=split==='test'?json('results.json').public.find(d=>d.id===id):{id,sourceHash,splitHash};
+  const saved=split==='test'?json('archive/sequence/results.json').public.find(d=>d.id===id):{id,sourceHash,splitHash};
   if(sourceHash!==saved?.sourceHash||splitHash!==saved.splitHash)throw Error('dataset or split changed');
   const model=fitRecognizer(groups.train);
   const prior=population(groups.train.flatMap(u=>[...pairs(id,u.events)]));

@@ -10,7 +10,7 @@ V8 跳过桌面与短浮层，按一次应用访问的首次观测计分。以�
 
 [真人上下文复测](真人上下文复测.md)在原测试集和扩展首屏上，区分语义覆盖、实际重排和下一前台命中率。
 
-[对照报告](report.html)　·　[留出集结果](results.json)　·　[开发集选参](development.json)　·　[冻结参数](../demo/sequence-policy.json)
+[对照报告](report.html)　·　[留出集结果](archive/sequence/results.json)　·　[开发集选参](archive/sequence/development.json)　·　[冻结参数](../demo/sequence-policy.json)
 
 [下一步预测](next.html) 对照同一批用户在类别延续和切换时的首选变化。[方法与复现](下一步预测.md)
 

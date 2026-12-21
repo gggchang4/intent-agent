@@ -4,7 +4,7 @@ import {publishReport,recognitionPolicies} from './artifacts.mjs';
 import {selectionFor} from './selection.mjs';
 import {intentEngine} from '../demo/sequence-engine.mjs';
 import {jointStream,observe} from '../demo/joint.mjs';
-import reference from './joint-reference.json' with {type:'json'};
+import reference from './archive/joint/joint-reference.json' with {type:'json'};
 import {renderNext} from './next-render.mjs';
 
 const pack=p=>({current:p.current.slice(0,3).map(label),next:p.next.map(label)});
@@ -64,7 +64,7 @@ export function diagnose(rows){
 }
 
 export function nextReport(){
-  const baseline=json('joint-results.json'),dev=json('next-dev.json'),next=json('../demo/next-policy.json');
+  const baseline=json('archive/joint/joint-results.json'),dev=json('archive/next/next-dev.json'),next=json('../demo/next-policy.json');
   const {policies,policyHash}=recognitionPolicies();
   assert.equal(baseline.policyHash,policyHash,'Joint report and recognition policy differ');
   const report={protocol:'沿用上轮留出用户和截点进行配对复评。模型只接收已观察的应用、记录时间和会话，逐步识别当前与历史。权重由开发集和训练用户五折验证选定。95% 区间按用户重采样 5,000 次。',datasets:[]};

@@ -179,7 +179,7 @@ ${section(report.device,true)}
 }
 
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
-  const data=JSON.parse(await readFile(new URL('results.json',import.meta.url),'utf8'));
+  const data=JSON.parse(await readFile(new URL('archive/sequence/results.json',import.meta.url),'utf8'));
   const html=render(data);
   if(!process.argv.includes('--check'))await writeFile(new URL('report.html',import.meta.url),html,'utf8');
 }
