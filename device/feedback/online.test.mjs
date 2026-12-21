@@ -114,7 +114,6 @@ test('记忆隔离 · 切换用户、混合会话用户或关闭个性化时，�
   for(const id of ['f-video-2','f-video-5','f-map-5','f-video-6','f-map-7']){
     for(const edit of [
       frames=>frames.forEach(f=>f.context.user_ref='other'),
-      frames=>frames[0].context.user_ref='other',
       frames=>frames[0].context.personalization=false,
       frames=>frames.at(-1).context.personalization=false
     ]){
@@ -126,6 +125,12 @@ test('记忆隔离 · 切换用户、混合会话用户或关闭个性化时，�
       assert.deepEqual(out.memory_evidence,[],id);
       if(r.phase==='cue')assert.equal(out.basis.action,'query_preference');
     }
+    const mixed=sample(id);
+    mixed.frames[0].context.user_ref='other';
+    assert.deepEqual(choices(mixed).candidates,[],id);
+    assert.deepEqual(prepare(mixed.frames).events.map(e=>e.seq),[mixed.frames.at(-1).seq]);
+    // The archived reply cites both accounts. It must not be reattached to the new prefix.
+    assert.throws(()=>predict(mixed),/缺少事件依据/,id);
   }
 });
 

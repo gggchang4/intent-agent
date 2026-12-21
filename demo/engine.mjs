@@ -6,7 +6,8 @@ import { foregroundState } from './foreground.mjs';
 import { fuseForeground, semanticRecord } from './semantic-fusion.mjs';
 import { pageBehavior } from './hierarchy.mjs';
 import { invoke, invokeLegacy } from './model.mjs';
-import { normalize, prepareInput, publicContext } from './observation.mjs';
+import { normalize, prepareInput } from './observation.mjs';
+import { legacyFrame } from './model-input.mjs';
 import { assembleBase } from './proposal.mjs';
 import { localProposal } from './refine.mjs';
 import { filterResumes } from './task-context.mjs';
@@ -25,10 +26,9 @@ export const engineVersion = 8;
 export function prepare(frames, history = [], {asOf, foregroundHistory, installedApps, prefixOnly=false} = {}) {
   if(typeof prefixOnly!=='boolean'||(prefixOnly&&(history.length||foregroundHistory?.length||installedApps!==undefined)))
     throw Error('prefixOnly 必须单独使用，不能携带跨会话记忆、历史或应用目录');
-  const ctx = prepareInput(frames, history, asOf);
+  const ctx = prepareInput(frames, history, asOf, {prefixOnly});
   if(prefixOnly){
     installedApps=appPrefix(ctx.prefix).map(v=>v.app);
-    delete ctx.payload.context.previous_completed_sessions;
   }
   ctx.foregroundState = foregroundState(ctx.prefix, foregroundHistory, ctx.request, installedApps);
   ctx.foreground = ctx.foregroundState?.forecast ?? null;
@@ -81,7 +81,7 @@ async function modelResponse(ctx, call) {
   if (call !== invoke || process.env.DEEPSEEK_API_KEY || process.env.AGENT1_REUSE_V1 !== '1') {
     return call(ctx.payload);
   }
-  const frames = ctx.prefix.map(({context, ...frame}) => ({...frame, context:publicContext(context)}));
+  const frames = ctx.prefix.map(frame => legacyFrame(frame, ctx.allowHistory));
   return invokeLegacy(frames, ctx.records);
 }
 

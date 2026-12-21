@@ -122,8 +122,15 @@ test('同一视觉前缀，三个独立合成会话后只改变操作排序，�
  assert.deepEqual(o.user_intents[0].memory_refs,[]);
  assert.equal(o.user_intents[0].object_id,o.next_actions[0].object_id);
  assert.equal(o.next_tasks.length,0);
- frames.at(-1).context.user_ref='another';
+ for(const f of frames)f.context.user_ref='another';
  assert.equal((await infer(history)).next_actions[0].target_id,key);
+ frames[0].context.user_ref='scope-private';
+ const isolated=await predict(frames,history,async payload=>{
+   assert.deepEqual(payload.trajectory,before.trajectory.slice(1));
+   return {model:'fixture',proposal:{task:'video_watch',intent:'watch_video',actions:[key]}};
+ });
+ assert.equal(isolated.output.next_actions[0].target_id,key);
+ assert.deepEqual(isolated.output.memory_evidence,[]);
 });
 
 test('首选、条件与部分核验分开计分，真机没有未来标注的截点不作负例',()=>{

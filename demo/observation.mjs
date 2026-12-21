@@ -1,9 +1,12 @@
 import { candidates, isNewer, lookupPlaceMemory, placeEvent } from '../replay/chain.mjs';
 import { currentSession } from './app-visits.mjs';
 import { linkedRequest, openSources, taskContext } from './task-context.mjs';
+import { publicContext, publicMemory, publicView } from './model-input.mjs';
 
 function requireValue(condition, reason) { if (!condition) throw new Error(reason); }
 const record = value => value && typeof value === 'object' && !Array.isArray(value);
+const scalarFields = (row, fields) => fields.every(field => row?.[field] == null ||
+  ['string', 'number', 'boolean'].includes(typeof row[field]));
 
 export const eventTime = value => typeof value === 'string' && value.trim() ? Date.parse(value) : NaN;
 
@@ -45,13 +48,32 @@ export function normalize(frames, asOf) {
       record(f.context) && Array.isArray(f.system_actions) && f.system_actions.every(a=>typeof a==='string') &&
       ((f.kind === 'user_action' && record(f.action)) || (f.kind === 'state_change' && f.action === null)),
       '检查会话、事件版本、时间和动作格式');
+    const {user_ref, personalization} = f.context;
+    requireValue((user_ref == null || (typeof user_ref === 'string' && user_ref.trim())) &&
+      (personalization === undefined || typeof personalization === 'boolean'), '用户标识或个性化开关无效');
     const v = f.current_view;
+    // Candidate labels and action references are copied into typed model fields.
+    // Reject nested extensions here instead of stringifying arbitrary objects.
+    requireValue(scalarFields(f.context, ['foreground_app_id']) &&
+      scalarFields(f.action, ['app_id','type','label','region','conversation_ref','name_ref']) &&
+      scalarFields(v, ['app','app_id','page']), '页面、操作或前台字段格式无效');
     requireValue(!v || (record(v.targets) && record(v.entities) && v.window && v.id &&
       Object.values(v.entities).every(record) &&
-      Object.values(v.targets).every(t=>record(t) && Array.isArray(t.actions) && t.actions.every(x=>typeof x==='string'))),
+      Object.values(v.targets).every(t=>record(t) && scalarFields(t,['label','operation','entity_ref']) &&
+        Array.isArray(t.actions) && t.actions.every(x=>typeof x==='string'))),
       '控件树缺少版本、实体或动作能力');
   }
-  return currentSession(prefix);
+  // A reused session id must not join observations across an account switch.
+  // Treat missing identity as a separate scope, including a logout. Keep only
+  // the contiguous suffix and disable ambiguous cross-session memory for it.
+  const session = currentSession(prefix);
+  const last = session.at(-1);
+  const owner = last.context.user_ref ?? null;
+  const boundary = session.findLastIndex(f => (f.context.user_ref ?? null) !== owner);
+  if (boundary < 0) return session;
+  const isolated = session.slice(boundary + 1);
+  isolated[isolated.length - 1] = {...last, context: {...last.context, personalization: false}};
+  return isolated;
 }
 
 // Keep existing keys for unambiguous controls. A control named "back" must
@@ -101,10 +123,6 @@ function branches(options, events, foreground) {
   return items.map((b,i)=>({key:'b'+(i+1),...b}));
 }
 
-export function publicContext({user_ref, personalization, ...context}) {
-  return context;
-}
-
 const matchesForeground = f => f.current_view?.app_id === f.context.foreground_app_id;
 
 function describeEvent(frame, page, objects) {
@@ -129,18 +147,30 @@ function placeMemory(last, events, sources, objects, history) {
   const searched = events.findLast(e => e.kind === 'place_searched' && sources.has(e.seq));
   const copied = events.findLast(e => e.kind === 'place_name_copied' && sources.has(e.seq) && e.seq < searched?.seq);
   const entity_ref = Object.keys(objects).find(k => objects[k] === events.at(-1).object_id) ?? null;
-  const records = history.filter(m => m.source !== 'verified_habit' &&
-    (m.source === 'ui_transition' || last.context.personalization !== false));
+  const records = history.filter(m => m.source !== 'verified_habit').map(publicMemory);
   requireValue(records.length <= 24, '页面与任务记忆最多 24 条');
   const memory = lookupPlaceMemory(last, {session:last.session, copied, searched, entity_ref},
     {version:records.length ? 'demo_1' : null, records});
   return {records, memory};
 }
 
-export function prepareInput(frames, history = [], asOf) {
+function scopedHistory(history, owner, allowed) {
+  return history.filter(row => {
+    if (row.source === 'verified_habit') return allowed; // Locally matched by hashed owner in habits.
+    if (row.user_ref != null && row.user_ref !== owner) return false;
+    if (row.source === 'ui_transition') return true;
+    // Anonymous L2/L3 fixtures are valid only in anonymous sessions.
+    return allowed && (row.user_ref ?? null) === owner &&
+      (row.source === 'personal_L2' || row.source === 'personal_L3');
+  });
+}
+
+export function prepareInput(frames, history = [], asOf, {prefixOnly = false} = {}) {
   requireValue(Array.isArray(history) && history.length <= 512 && history.every(record), '记忆必须是记录数组');
   const prefix = normalize(frames, asOf);
   const last = prefix.at(-1);
+  const allowHistory = !prefixOnly && prefix.every(f => f.context.personalization !== false);
+  history = scopedHistory(history, last.context.user_ref ?? null, allowHistory);
   const v = matchesForeground(last) ? last.current_view : null;
   const objects = Object.fromEntries(Object.entries(v?.entities ?? {}).map(([key, entity], i) =>
     [key, (entity.type === '餐厅门店' ? 'place_' : 'obj_') + (i+1)]));
@@ -157,11 +187,11 @@ export function prepareInput(frames, history = [], asOf) {
   const paths = branches(options, events, last.context.foreground_app_id)
     .filter(b => b.transition !== 'resume' || sources.has(b.seq));
   const payload = {
-    trajectory, context:publicContext(last.context),
-    current_view:v ? {app_id:v.app_id, page:v.page, entities:v.entities} : null,
+    trajectory, context:publicContext(last.context, allowHistory),
+    current_view:publicView(v),
     candidates:options, branches:paths, memory:memory.records
   };
-  const ctx = {prefix,last,v,objects,events,memory,options,payload,records,history,
+  const ctx = {prefix,last,v,objects,events,memory,options,payload,records,history,allowHistory,
     taskContext:taskContext(prefix),sources};
   ctx.request = linkedRequest(ctx);
   return ctx;
