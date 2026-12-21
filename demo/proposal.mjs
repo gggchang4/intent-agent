@@ -21,10 +21,9 @@ export function packPrediction(ctx, memory, packet, conditional = []) {
   return result;
 }
 
-function resolveEvidence({events, last, memory}, p) {
+function resolveEvidence({events, memory}, p) {
   const known = new Set(events.map(e => e.seq));
   const facts = [...new Set(list(p.evidence).filter(n => known.has(n)))];
-  if (!facts.length) facts.push(last.seq);
   const available = new Set(memory.records.filter(m => m.source !== 'ui_transition').map(m => m.id));
   const cited = [...new Set(list(p.memory).filter(k => available.has(k)))];
   const references = source => cited.filter(k => memory.records.some(m => m.id === k && m.source === source));
@@ -65,7 +64,7 @@ function trackTasks({prefix, last, sources, v, features}, p, {branch, target, ob
     id:'t'+active.seq, task_type:p.task, app_id, app:apps.get(app_id) ?? null,
     goal:safeText(p.goal) || allowed.labels[p.task], object:object_id ? { ...v.entities[target], id:object_id } : null,
     stage:allowed.stages.has(p.stage) ? p.stage : null, status:'active', source_task_id:suspended[0]?.id ?? null,
-    evidence:activeFacts.length ? activeFacts : [last.seq]
+      evidence:activeFacts
   } : null;
   return {current, suspended};
 }

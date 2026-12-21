@@ -6,6 +6,7 @@ import {allFeatures,bindSignals,checkedSignals,featuresFor,semanticInput} from '
 import {predict,prepare} from './engine.mjs';
 import {systemPrompt} from './model.mjs';
 import {toAgent2} from './agent2.mjs';
+import {primaryCases} from './cases.mjs';
 
 const {frames,appProfiles,installedApps}=cases()[0];
 const config={appProfiles,installedApps,semanticFusion:'grounded'};
@@ -93,5 +94,46 @@ test('阶段独立、无法分类与证据不足分开，词表关闭后不可�
   assert.equal(bad.ranking.source,'model');
   assert.equal(toAgent2(bad.output).semantic.current_task,null);
   assert.equal(toAgent2(bad.output).semantic.recognition,undefined);
+});
+
+test('无效或缺失引用不补当前帧，不把无证据识别投影为直接支持', async () => {
+  for (const evidence of [undefined, [], [9999], 'unknown']) {
+    const {output} = await predict(frames, [], async () => answer({
+      evidence, task_support:'supported', intent_support:'supported'
+    }), config);
+    assert.deepEqual(output.current_task.evidence, []);
+    assert.deepEqual(output.user_intents[0].evidence, []);
+    const {recognition} = toAgent2(output).semantic;
+    assert.equal(recognition.task.status, 'insufficient');
+    assert.equal(recognition.intent.status, 'insufficient');
+  }
+  const {output} = await predict(frames, [], async () => answer({
+    evidence:[last.seq, 9999, last.seq], intent_support:'supported'
+  }), config);
+  assert.deepEqual(output.current_task.evidence, [last.seq]);
+  assert.equal(toAgent2(output).semantic.recognition.intent.status, 'supported');
+});
+
+test('当前任务起点之前的事件只支持意图，不自动绑定到当前任务', async () => {
+  const {output} = await predict(frames, [], async () => answer({
+    start:last.seq, evidence:[frames[0].seq], intent_support:'supported'
+  }), config);
+  assert.deepEqual(output.current_task.evidence, []);
+  const {recognition} = toAgent2(output).semantic;
+  assert.equal(recognition.task.status, 'insufficient');
+  assert.equal(recognition.intent.status, 'supported');
+});
+
+test('规则根据路线入口改写意图时只能给出推测，Agent 2 不继承旧类型的支持等级', async () => {
+  const item = primaryCases.find(c => c.id === 'group-cold');
+  const {output} = await predict(item.frames, [], async () => answer({
+    task:'place_lookup', intent:'other', stage:'details', evidence:[42],
+    intent_support:'supported', actions:['r1']
+  }), {semanticFusion:'grounded'});
+  assert.equal(output.user_intents[0].intent_type, 'check_route');
+  assert.equal(output.semantic_state.intent.source, 'rule');
+  const {recognition} = toAgent2(output).semantic;
+  assert.equal(recognition.task.status, 'supported');
+  assert.equal(recognition.intent.status, 'inferred');
 });
 

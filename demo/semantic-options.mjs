@@ -89,11 +89,23 @@ function evidence(type,status){
   return {mapping:type==='other'?'unmapped':'mapped',...(statuses.has(status)&&{status})};
 }
 
+// Status belongs to the original label. A rule may propose a new label but
+// cannot inherit the model's claim that it was observed directly.
+function support(row, type, proposed, status, proposal) {
+  if (!row) return evidence(null);
+  if (type !== proposed) return {...evidence(type, 'inferred'), source: 'rule'};
+  const cited = Array.isArray(proposal?.evidence) ? proposal.evidence : [];
+  const valid = row.evidence?.some(seq => cited.includes(seq));
+  if (!valid && (status === 'supported' || cited.length)) return evidence(type, 'insufficient');
+  return evidence(type, status);
+}
+
 export function semanticState(output,proposal,allowedStages=expanded.stages){
-  const task=output.current_task?.task_type;
-  const intent=output.user_intents?.[0]?.intent_type;
+  const task=output.current_task;
+  const intent=output.user_intents?.[0];
   return {
-    task:evidence(task,proposal?.task_support),intent:evidence(intent,proposal?.intent_support),
+    task:support(task,task?.task_type,proposal?.task,proposal?.task_support,proposal),
+    intent:support(intent,intent?.intent_type,proposal?.intent,proposal?.intent_support,proposal),
     stage:output.current_task?.stage??(allowedStages.has(proposal?.stage)?proposal.stage:null)
   };
 }
@@ -107,7 +119,9 @@ export function projectState(semantic,state){
   if(parts){
     task.action=parts[0];task.object_type=parts[1];
   }
-  semantic.recognition=semanticState({
-    current_task:task&&{task_type:task.type,stage:task.stage},user_intents:intent?[{intent_type:intent.type}]:[]
-  },{task_support:state.task?.status,intent_support:state.intent?.status,stage:state.stage});
+  semantic.recognition = {
+    task: evidence(task?.type, state.task?.status),
+    intent: evidence(intent?.type, state.intent?.status),
+    stage: task?.stage ?? (expanded.stages.has(state.stage) ? state.stage : null)
+  };
 }
