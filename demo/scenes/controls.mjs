@@ -47,3 +47,14 @@ export function branches(options, events, foreground) {
   }
   return items.map((b,i)=>({key:'b'+(i+1),...b}));
 }
+
+// Accept a learned step only if the resulting controls confirm the transition.
+export function observedTransition(selected, control, action, view) {
+  if(!['search','plan_route','browse'].includes(selected) || !action.region || control.label!==action.label ||
+    !Object.values(view.entities).some(e=>e.name===action.region))return false;
+  const nextOps=Object.values(view.targets).map(t=>t.operation);
+  if(selected==='plan_route'&&!nextOps.includes('route_option'))return false;
+  if(selected==='search'&&!nextOps.includes('open_video')&&!nextOps.includes('open_place'))return false;
+  if(selected==='browse'&&(!nextOps.includes('view_routes')||!view.page?.includes('详情')))return false;
+  return true;
+}

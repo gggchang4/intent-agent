@@ -2,8 +2,8 @@ import {learnHabit} from './habits.mjs';
 import {finalizePrediction} from './refine.mjs';
 import {draftAction} from './proposal.mjs';
 import {behaviorLabels, category, familyHistory, pageBehavior} from './behavior.mjs';
-import {routeEntry} from './scenes/navigation.mjs';
-import {videoStage} from './scenes/video.mjs';
+import {observedTransition} from './scenes/controls.mjs';
+import {filterConsensus, sceneBehavior, supportsFilters} from './scenes/policy.mjs';
 
 export {behaviorLabels, category, pageBehavior};
 
@@ -25,12 +25,7 @@ export function learnTrajectory(frames,actual,meta){
     a.app_build!==b.app_build||action?.type!=='tap'||a.id!==action.view||
     Date.parse(prior.available_at)>Date.parse(f.event_at)||action.match!=='hdc_tree')return row;
   const control=a.targets[action.target_id], selected=category(control);
-  if(!['search','plan_route','browse'].includes(selected) || !action.region || control.label!==action.label ||
-    !Object.values(b.entities).some(e=>e.name===action.region))return row;
-  const nextOps=Object.values(b.targets).map(t=>t.operation);
-  if(selected==='plan_route'&&!nextOps.includes('route_option'))return row;
-  if(selected==='search'&&!nextOps.includes('open_video')&&!nextOps.includes('open_place'))return row;
-  if(selected==='browse'&&(!nextOps.includes('view_routes')||!b.page.includes('详情')))return row;
+  if(!observedTransition(selected,control,action,b))return row;
   const step=learnBehavior(frames.slice(0,-1),action,meta);
   return step?.owner===row.owner && step.session===row.session?
     {...row,prior:{scene:step.scene,behavior:step.behavior}}:row;
@@ -42,7 +37,7 @@ function chooseFamily(ctx,out,history,ranking,allowed) {
   if(!allowed||ranking!=='model'||first.type!=='tap')return fromTop;
   const winner=familyHistory(ctx,history);
   const intent=out.user_intents[0]?.intent_type;
-  if(winner?.type==='filter' && ['watch_video','check_route'].includes(intent) &&
+  if(winner?.type==='filter' && supportsFilters(intent) &&
      ['open_media','filter','mode','tab'].includes(fallback))
     return {type:'filter',basis:'family_history',evidence:winner,specificity:'family_first'};
   // 完整行为候选只有一个已知类别时，保留具体按钮排序的不确定性。
@@ -56,8 +51,7 @@ function chooseFamily(ctx,out,history,ranking,allowed) {
     const t=category(a);
     if(t!=='other')scores.set(t,(scores.get(t)??0)+[1,0.65,0.5][i]);
   }
-  if(fallback==='open_media'&&intent==='watch_video'&&scores.get('filter')>1.1 &&
-     out.next_actions.slice(1).every(a=>!a.memory_refs.length))
+  if(filterConsensus(intent,fallback,scores,out.next_actions))
     return {type:'filter',basis:'rank_consensus',specificity:'family_first'};
   return fromTop;
 }
@@ -96,17 +90,14 @@ function predictLayers(ctx,raw,history,phase){
     if(phase){
       const behavior=!out.next_actions.length && !out.next_tasks.length && pageBehavior(ctx);
       if(behavior)return {category,behavior};
-      const prediction=routeEntry(ctx,out,history,ranking,allowed);
-      if(prediction)return prediction;
     }
-    const changed=phase&&videoStage(ctx,out,raw,ranking,allowed);
-    if(changed==='post_filter')return {category,action:changed,behavior:{type:'open_media',basis:changed,
-      label:behaviorLabels.open_media,specificity:'family_first'}};
+    const scene = phase && sceneBehavior(ctx,out,raw,history,ranking,allowed);
+    if(scene?.prediction)return scene.prediction;
     const b=chooseFamily(ctx,out,history,ranking,allowed);
     if(!b)return {category,behavior:null};
     const action=rankWithin(ctx,out,mem,buttons,b);
     if(category(out.next_actions[0])!==b.type)Object.assign(b,{type:category(out.next_actions[0]),basis:ranking,specificity:'ranked',evidence:null});
-    if(changed==='media_alternative')b.alternative_basis=changed;
+    if(scene?.alternative)b.alternative_basis=scene.alternative;
     return {category,action,behavior:{...b,label:behaviorLabels[b.type]}};
   });
 }

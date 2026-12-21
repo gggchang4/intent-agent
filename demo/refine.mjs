@@ -2,18 +2,10 @@ import { isCurrent } from './snapshot.mjs';
 import { draftAction, packPrediction } from './proposal.mjs';
 import { rankHabit, recentChoices } from './habits.mjs';
 
-import {focus, inView, phase, phases} from './scenes/controls.mjs';
-import {afterReturn, linkRoutes, routeGoal} from './scenes/navigation.mjs';
-import {alignVideo, queryChoice, sortedChoice, videoGoal, videoSearch} from './scenes/video.mjs';
+import {inView} from './scenes/controls.mjs';
+import {alignSelection, bindScene, compatibleHabit, contextualChoice, queryPreference, supportsFilters} from './scenes/policy.mjs';
 
-// 只在已输入非空查询、仅剩一个提交入口和同类检索建议时走本地路径。
-export function localProposal(ctx) {
-  const {v,last,options,prefix}=ctx;
-  if(!prefix.some(f=>f.action) && !v?.page && !Object.keys(v?.entities??{}).length &&
-      !options.some(c=>c.target_id) && Array.isArray(last.context.ongoing) && !last.context.ongoing.length)
-    return {task:null,intent:null,actions:[],summary:'只有系统刷新，缺少可判断的交互。'};
-  return videoSearch(ctx);
-}
+export {localProposal} from './scenes/policy.mjs';
 
 function canReorder(ctx,out){
   return !ctx.lockRanking && ctx.v && out.next_actions.length && !out.next_tasks.length && !ctx.last.context.explicit_action &&
@@ -21,25 +13,18 @@ function canReorder(ctx,out){
         /请|帮我|需要|务必|不要/.test(f.action?.region??''));
 }
 function habitChoice(ctx,out,history,ranking){
-  const cue=ranking&&queryChoice(ctx,out);
-  if(cue)return {option:cue,reason:'query_preference',ranking};
+  const cue=queryPreference(ctx,out,ranking);
+  if(cue)return cue;
   const hit=ranking?ranking.leader?.hit:rankHabit(ctx,history);
   if(!hit)return;
   const option=ctx.options.find(c=>c.key===hit.key);
-  if(!option || !['filter','route_option','tab','search','nearby_search','view_routes'].includes(option.operation))return;
-  // 涉及独立任务时，保留现场的明确目标。个人习惯只参与动作排序。
-  const intent=out.user_intents[0]?.intent_type;
-  if(![undefined,'other','watch_video','check_route'].includes(intent))return;
-  if(intent==='watch_video' && !['filter','search'].includes(option.operation))return;
-  if(intent==='check_route' && !['filter','route_option','view_routes'].includes(option.operation))return;
-  if(!['filter','tab'].includes(option.operation) && out.current_task?.object?.id &&
-     out.current_task.object.id!==option.object_id)return;
+  if(!compatibleHabit(out,option))return;
   return {hit,option,ranking,reason:ranking&&!ranking.leader.stable?'recent_habit':'verified_habit'};
 }
 
 // 没有明确领先者时，只用同一对象上的竞争性偏好补全备选，保留模型首选。
 function reserveFilters(ctx,out,mem,choices) {
-  if(!choices || choices.leader || !['watch_video','check_route'].includes(out.user_intents[0]?.intent_type))return;
+  if(!choices || choices.leader || !supportsFilters(out.user_intents[0]?.intent_type))return;
   const {candidates}=choices;
   const pair=candidates.filter(c=>c.hit.operation==='filter' && c.hit.support>=2 &&
     c.hit.total>=6 && c.recent>=0.25);
@@ -92,29 +77,6 @@ function promote(out,c,kind) {
   out.summary=({habit:'参考相似页面的已核验操作，',query:'根据刚提交的搜索词，',sort:'列表刚按用户选择重新排序，',return:'从详情返回列表后，'})[kind]+'预计点击“'+c.label+'”。';
 }
 
-// 当前目标与第一步操作分开描述。重排后重新绑定，不沿用模型原首选的动作描述。
-function alignGoal(ctx,out,ranking) {
-  const task=out.current_task, top=out.next_actions[0], intent=out.user_intents[0];
-  if(!top || !task || out.user_intents.length!==1 || out.next_tasks.length ||
-      !canReorder(ctx,out) || task.app_id!==ctx.v.app_id || top.type!=='tap')return;
-  const prior=ctx.prefix.at(-2)?.current_view, a=ctx.last.action;
-  if(!prior || a?.type!=='tap' || prior.id!==a.view || a.window!==prior.window ||
-    a.window!==ctx.v.window || a.app_id!==prior.app_id || a.app_id!==ctx.v.app_id)return;
-  const src=prior.targets[a.target_id], q=prior.entities[src?.entity_ref]?.name;
-  const control=inView(ctx,top), selected=focus(ctx,control);
-  if(!q || q!==a.region || !selected?.name || !control?.label || !top.object_id)return;
-  const label=control.label;
-  const scene = {task, intent, src, ranking, ctx, selected, top, label, q};
-  const goal = videoGoal(scene) ?? routeGoal(scene);
-  if (!goal) return;
-  task.goal=goal;
-  task.object={name:selected.name,type:selected.type,id:top.object_id};
-  intent.object_id=top.object_id;
-  for(const x of out.next_actions)x.intent_ids=x===top?[intent.id]:[];
-  if(out.scene)out.scene.micro_scene=goal;
-  out.summary=goal+'，预计点击“'+label+'”。';
-}
-
 // 历次实测使用各自冻结的策略，以便从同一模型输出复核结果。
 export const refine=(ctx,base,history=[])=>applyRanking(ctx,base,history,{});
 export const refineAdaptive=(ctx,base,history=[])=>applyRanking(ctx,base,history,{adaptive:true});
@@ -122,7 +84,6 @@ export const refineOnline=(ctx,base,history=[])=>applyRanking(ctx,base,history,{
 export const finalizePrediction=(ctx,base,history=[],ranker=null)=>applyRanking(ctx,base,history,{adaptive:true,reserve:true,align:true,ranker});
 function rankActions(ctx, out, history, adaptive) {
   const {last} = ctx;
-  const intent = out.user_intents[0];
   const ordered=out.next_actions.map(a=>inView(ctx,a));
   if(!ordered.every(Boolean))throw Error('当前页面无对应候选');
   const allowed=canReorder(ctx,out);
@@ -130,10 +91,7 @@ function rankActions(ctx, out, history, adaptive) {
   const choices=adaptive && allowed ? (history.length ? recentChoices(ctx,history) : {leader:null,candidates:[]}) : null;
   const habit=allowed && habitChoice(ctx,out,history,choices);
   const canAdjust = !habit && !out.next_tasks.length && !last.context.explicit_action;
-  const repeat = canAdjust &&
-    (!intent||intent.intent_type==='other') && afterReturn(ctx,ordered);
-  const sorted = canAdjust &&
-    out.current_task?.task_type==='video_watch' && intent?.intent_type==='watch_video' && sortedChoice(ctx,ordered);
+  const choice = canAdjust && contextualChoice(ctx,out,ordered);
   const mem=structuredClone(ctx.memory);
   // snapshot reattaches UI rules after ranking. Only carry personal references between passes.
   const rules = new Set(mem.records.filter(m => m.source === 'ui_transition').map(m => m.id));
@@ -148,12 +106,9 @@ function rankActions(ctx, out, history, adaptive) {
     }
     keepAlternative(ctx,out,habit,mem);
     ranking=habit.reason;
-  }else if(repeat){
-    promote(out,repeat,'return');
-    ranking='avoid_reopen';
-  }else if(sorted){
-    promote(out,sorted,'sort');
-    ranking='sorted_position';
+  }else if(choice){
+    promote(out,choice.option,choice.kind);
+    ranking=choice.reason;
   }
   return {ranking, mem, allowed, choices};
 }
@@ -169,16 +124,14 @@ function applyRanking(ctx, base, history, {adaptive, reserve, align, ranker}) {
     out.summary='当前页面尚未就绪，等待控件树更新。';
   }
   const {ranking, mem, allowed, choices} = rankActions(ctx, out, history, adaptive);
-  alignVideo(ctx, out, ranking);
+  alignSelection(ctx, out, ranking);
   const alternatives = reserve && ranking === 'model' && reserveFilters(ctx, out, mem, choices);
   const decision = ranker?.(out, mem, ranking, allowed, choices);
   const action = decision?.action || ranking;
-  if (align) alignGoal(ctx, out, action);
-  const {conditional, transition} = linkRoutes(ctx, out, action);
+  const {conditional, transition, phase} = bindScene(ctx, out, action, align && canReorder(ctx,out));
   const result = packPrediction(ctx, mem, out, conditional);
   result.conditional_tasks = result.next_tasks.splice(out.next_tasks.length).map((t,i) => ({...t,rank:i+1}));
-  const key=phase(ctx);
-  if(key)result.scene.phase={type:key,label:phases[key]};
+  if(phase)result.scene.phase=phase;
   result.basis={action:result.next_actions.length?action:'abstained',transition};
   if(alternatives)result.basis.alternatives=alternatives;
   if(decision){
