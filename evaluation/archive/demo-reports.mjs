@@ -1,9 +1,9 @@
-import {readFileSync} from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 // The workbench still serves the first run and the V7 fallback. Keep a single
 // copy of every historical report and fail loudly if a fixture disappears.
-const offline = ['','-v2','-v3','-v4','-v6'].flatMap(v => ['report'+v,'holdout'+v]);
-const served = ['first-run','report-v7','holdout-v7'];
+const offline = ['', '-v2', '-v3', '-v4', '-v6'].flatMap(v => ['report' + v, 'holdout' + v]);
+const served = ['first-run', 'report-v7', 'holdout-v7'];
 export const reportNames = [...offline, ...served];
 
 export function readReport(name) {

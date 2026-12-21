@@ -11,16 +11,16 @@ export function rankingMode(options) {
 }
 
 export function requestOptions(body, local = false) {
-  const options = {asOf:body.asOf};
+  const options = { asOf: body.asOf };
   const copy = name => {
     if (body[name] !== undefined) options[name] = body[name];
   };
-  for (const key of ['foregroundHistory','installedApps','prefixOnly']) copy(key);
+  for (const key of ['foregroundHistory', 'installedApps', 'prefixOnly']) copy(key);
   if (local) return options;
-  if (!['adaptive','off','dependency','shadow','llm_final'].includes(rankingMode(body))) {
+  if (!['adaptive', 'off', 'dependency', 'shadow', 'llm_final'].includes(rankingMode(body))) {
     throw Error('未知应用排序模式');
   }
-  for (const key of ['appProfiles','semanticFusion','semanticMode','timeoutMs']) copy(key);
+  for (const key of ['appProfiles', 'semanticFusion', 'semanticMode', 'timeoutMs']) copy(key);
   if (semanticMode(body) === 'enhanced') copy('observation');
   return options;
 }

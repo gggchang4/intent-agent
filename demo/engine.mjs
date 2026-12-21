@@ -18,12 +18,14 @@ import { predictionPlan, rankApplications, fallbackDiagnostics } from './ranking
 export { assembleBase };
 export const engineVersion = 8;
 
-export function prepare(frames, history = [], {asOf, foregroundHistory, installedApps, prefixOnly=false} = {}) {
-  if (typeof prefixOnly !== 'boolean' ||
-      (prefixOnly && (history?.length || foregroundHistory?.length || installedApps !== undefined))) {
+export function prepare(frames, history = [], { asOf, foregroundHistory, installedApps, prefixOnly = false } = {}) {
+  if (
+    typeof prefixOnly !== 'boolean' ||
+    (prefixOnly && (history?.length || foregroundHistory?.length || installedApps !== undefined))
+  ) {
     throw Error('prefixOnly 必须单独使用，不能携带跨会话记忆、历史或应用目录');
   }
-  const ctx = prepareInput(frames, history, asOf, {prefixOnly});
+  const ctx = prepareInput(frames, history, asOf, { prefixOnly });
   if (prefixOnly) installedApps = appPrefix(ctx.prefix).map(v => v.app);
   ctx.foregroundState = foregroundState(ctx.prefix, foregroundHistory, ctx.request, installedApps);
   ctx.foreground = ctx.foregroundState?.forecast ?? null;
@@ -31,11 +33,11 @@ export function prepare(frames, history = [], {asOf, foregroundHistory, installe
   return ctx;
 }
 
-export function learnVerifiedMemory(frames, actual, audit, {asOf} = {}) {
+export function learnVerifiedMemory(frames, actual, audit, { asOf } = {}) {
   return learnScoped(normalize(frames, asOf), actual, audit);
 }
 
-export function learnForegroundTransition(frames, next, audit, {asOf, prediction} = {}) {
+export function learnForegroundTransition(frames, next, audit, { asOf, prediction } = {}) {
   const ctx = prepareInput(frames, [], asOf);
   const semantic = prediction ? semanticRecord(ctx, prediction, next, audit) : null;
   return transitionRecord(ctx, next, audit, semantic);
@@ -46,14 +48,29 @@ export function forecast(frames, options = {}) {
 }
 
 function localForecast(ctx) {
-  const {session, seq, revision, context} = ctx.last;
+  const { session, seq, revision, context } = ctx.last;
   const scope = accountScope(session, context.user_ref);
   return {
-    engine_version:engineVersion, schema_version:1, session, through_seq:seq, revision, as_of:ctx.last.available_at,
-    observed:{session, seq, revision, view:observedViewId(ctx.last), foreground_app_id:context.foreground_app_id,
-      ...(scope && {account_scope:scope})},
-    prediction_status:'abstained', next_actions:[], next_tasks:[], next_behavior:pageBehavior(ctx),
-    task_context:ctx.taskContext, foreground_forecast:ctx.foreground
+    engine_version: engineVersion,
+    schema_version: 1,
+    session,
+    through_seq: seq,
+    revision,
+    as_of: ctx.last.available_at,
+    observed: {
+      session,
+      seq,
+      revision,
+      view: observedViewId(ctx.last),
+      foreground_app_id: context.foreground_app_id,
+      ...(scope && { account_scope: scope })
+    },
+    prediction_status: 'abstained',
+    next_actions: [],
+    next_tasks: [],
+    next_behavior: pageBehavior(ctx),
+    task_context: ctx.taskContext,
+    foreground_forecast: ctx.foreground
   };
 }
 
@@ -75,16 +92,16 @@ export function assemble(ctx, p) {
 
 function decode(ctx, response, plan) {
   if (response?.output) {
-    if (!validSnapshotReply(ctx,response.output)) return null;
-    return {raw:filterResumes(ctx, response.output)};
+    if (!validSnapshotReply(ctx, response.output)) return null;
+    return { raw: filterResumes(ctx, response.output) };
   }
   try {
-    return {raw:assembleBase(ctx, response?.proposal)};
+    return { raw: assembleBase(ctx, response?.proposal) };
   } catch (error) {
     if (!(error instanceof InvalidProposal)) throw error;
     // The destination is validated independently of task/action fields.
     if (!plan.payload.app_choices || !response?.proposal?.destination) return null;
-    return {raw:assembleBase(ctx, {task:null, intent:null, actions:[]}), invalidSemantic:true};
+    return { raw: assembleBase(ctx, { task: null, intent: null, actions: [] }), invalidSemantic: true };
   }
 }
 
@@ -98,25 +115,33 @@ export async function predict(frames, history = [], call = invoke, options = {})
   ctx.features = featuresFor(options);
   const plan = predictionPlan(ctx, options, call === invoke);
   const local = localForecast(ctx);
-  const complete = result => ({...result, engine_version:engineVersion,
-    latency_ms:Math.round(performance.now() - start)});
+  const complete = result => ({
+    ...result,
+    engine_version: engineVersion,
+    latency_ms: Math.round(performance.now() - start)
+  });
   function fallback(error, retryable = false) {
-    return complete({output:local, model:null, error, retryable,
-      ...fallbackDiagnostics(ctx, plan, local, error)});
+    return complete({
+      output: local,
+      model: null,
+      error,
+      retryable,
+      ...fallbackDiagnostics(ctx, plan, local, error)
+    });
   }
 
-  const {signal, onForecast} = options;
+  const { signal, onForecast } = options;
   if (signal?.aborted) return fallback('cancelled');
   if (onForecast) onForecast(structuredClone(local));
   const result = plan.local
-    ? {response:{proposal:plan.local, model:'local', tokens:{input:0, output:0}}}
+    ? { response: { proposal: plan.local, model: 'local', tokens: { input: 0, output: 0 } } }
     : await infer(ctx, plan.payload, call, until, signal);
   if (result.error) return fallback(result.error, result.retryable);
 
-  const {response} = result;
+  const { response } = result;
   const decoded = decode(ctx, response, plan);
   if (!decoded) return fallback('malformed');
-  const {raw, invalidSemantic} = decoded;
+  const { raw, invalidSemantic } = decoded;
   const output = finalize(ctx, raw, plan.request);
   if (!plan.request && plan.local?.actions?.length) output.basis.action = 'local_search';
   if (ctx.features && !invalidSemantic) {
@@ -125,5 +150,5 @@ export async function predict(frames, history = [], call = invoke, options = {})
   const ranks = rankApplications(ctx, plan, raw, output, response, invalidSemantic);
   if (signal?.aborted) return fallback('cancelled');
   if (performance.now() >= until) return fallback('timeout', true);
-  return complete({output, model:response.model, tokens:response.tokens, error:null, ...ranks});
+  return complete({ output, model: response.model, tokens: response.tokens, error: null, ...ranks });
 }
