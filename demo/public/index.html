@@ -89,17 +89,22 @@
   <dialog id="editor" aria-labelledby="editorTitle">
     <div class="editor-head"><h2 id="editorTitle">编辑输入轨迹</h2><button id="close" class="square" aria-label="关闭编辑器"><svg><use href="#i-close"/></svg></button></div>
     <p>支持轨迹数组或含 frames、memory、foregroundHistory 的对象。本地预判不调用模型。完整预测可能将语义轨迹、匹配的记忆、候选应用及其使用统计发送给 DeepSeek，请使用模拟数据。</p>
-    <label class="rank-mode">下一应用排序
+    <div class="rank-mode">
+      <label for="semanticMode">语义识别</label>
+      <select id="semanticMode">
+        <option value="standard">标准</option>
+        <option value="enhanced">增强</option>
+      </select>
+      <label for="rankMode">下一应用排序</label>
       <select id="rankMode">
-        <option value="">默认 · 自适应融合</option>
+        <option value="adaptive">默认 · 自适应融合</option>
         <option value="llm_final">模型决定顺序</option>
-        <option value="grounded">增强语义与模型排序</option>
         <option value="dependency">按任务重排</option>
         <option value="shadow">仅对照任务重排</option>
-        <option value="false">关闭语义融合</option>
+        <option value="off">仅统计排序</option>
       </select>
       <small>与下方 JSON 同步，仅用于完整预测</small>
-    </label>
+    </div>
     <textarea id="raw" spellcheck="false" aria-label="输入轨迹 JSON"></textarea>
     <div id="preview" aria-live="polite" hidden></div>
     <p id="editError" role="alert" hidden></p>

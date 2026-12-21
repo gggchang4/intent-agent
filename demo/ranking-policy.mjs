@@ -6,14 +6,14 @@ import dependencyPolicy from './dependency-policy.json' with {type:'json'};
 import {fuseForeground} from './semantic-fusion.mjs';
 import {checkedSignals, semanticInput} from './semantic-options.mjs';
 import {localProposal} from './refine.mjs';
+import {rankingMode} from './shared/options.mjs';
 
 const modes = new Set(['adaptive', 'off', 'intent', 'task', 'joint', 'shadow', 'dependency', 'llm_final']);
 
 // Resolve once, before invoking the model. The historical "grounded" preset
 // turns on both enhanced recognition and final ranking; either can run alone.
 export function predictionPlan(ctx, options, allowShortcut) {
-  const choice = options.semanticFusion ?? 'adaptive';
-  const mode = choice === 'grounded' ? 'llm_final' : choice === false ? 'off' : choice;
+  const mode = rankingMode(options);
   if (!modes.has(mode)) throw Error('未知语义融合模式');
   const finalOrder = mode === 'llm_final';
   const dependency = mode === 'dependency' || mode === 'shadow';

@@ -7,6 +7,7 @@ import { createDemoServer } from './server.mjs';
 import { forecast, predict } from './engine.mjs';
 import { toAgent2 } from './agent2.mjs';
 import { primaryCases } from './cases.mjs';
+import { readPrediction } from './public/prediction-client.mjs';
 
 async function start(t, predict = () => ({ok:true})) {
   const run = t.mock.fn(predict);
@@ -41,7 +42,8 @@ test('静态页面和存档路由可读，报告禁止脚本，未知路径不�
   const {origin,run} = await start(t);
   const groups = [
     ['text/html',['/','/feedback','/hierarchy','/evaluation','/joint','/joint.html','/next.html']],
-    ['text/css',['/style.css']], ['text/javascript',['/app.js','/semantic-labels.mjs']],
+    ['text/css',['/style.css']], ['text/javascript',['/app.js','/semantic-labels.mjs',
+      '/shared/options.mjs','/shared/semantic-labels.mjs','/prediction-client.mjs']],
     ['application/json',['/api/usb','/api/live','/api/report','/api/holdout','/api/first']]
   ];
   for (const [mime,paths] of groups) {
@@ -208,9 +210,12 @@ test('预测要求本机 Host、同源及 JSON 类型，只向引擎传入轨迹
   const res=await post(input);
   assert.equal(res.status,200);
   assert.deepEqual(await res.json(),result);
-  assert.deepEqual(run.mock.calls[0].arguments,[frames,memory,undefined,{asOf}]);
   assert.equal((await post(JSON.stringify({frames}))).status,200);
-  assert.deepEqual(run.mock.calls[1].arguments,[frames,[],undefined,{asOf:undefined}]);
+  for (const [i,call] of run.mock.calls.entries()) {
+    const [input, records, adapter, {signal,...options}] = call.arguments;
+    assert.ok(signal instanceof AbortSignal);
+    assert.deepEqual([input, records, adapter, options],[frames,i ? [] : memory,undefined,{asOf:i ? undefined : asOf}]);
+  }
 });
 
 test('按 UTF-8 字节数限制固定长度和分块请求，超限仍返回 413',async t => {
@@ -286,4 +291,109 @@ test('仅对增强语义模式传入观测，不向接口开放内部消融开�
     assert.equal(options.semanticFeatures,undefined);
     assert.deepEqual(options.observation,semanticFusion==='grounded'?observation:undefined);
   }
+});
+
+test('最多 4096 条历史单独计入请求限制，固定长度和分块上传均可还原所有候选', async t => {
+  const {frames}=structuredClone(primaryCases[0]);
+  for(const f of frames) f.context.user_ref='owner';
+  const foregroundHistory=Array.from({length:4096},(_,i)=>({
+    s:'prior-'+Math.floor(i/5), t:1000*i, user_ref:'owner', app:'app-'+(i%7)
+  }));
+  const input={frames,foregroundHistory};
+  const {origin,headers,post}=await start(t,(f,h,_,options)=>predict(f,h,async()=>({
+    model:'stub',proposal:{task:null,intent:null,actions:[]}
+  }), options));
+  const body=JSON.stringify(input);
+  assert.ok(Buffer.byteLength(body)>64_000);
+  const local=forecast(frames,input);
+  for (const route of ['forecast','predict']) {
+    const res=await fetch(origin+'/api/'+route+'?include=agent2',{method:'POST',headers,body});
+    assert.equal(res.status,200);
+    const json=await res.json();
+    assert.deepEqual((json.output??json).foreground_forecast,local.foreground_forecast);
+    assert.deepEqual(json.agent2.semantic.app_forecast, toAgent2(local).semantic.app_forecast);
+  }
+  const chunked=stream(origin,headers);
+  chunked.req.write(body.slice(0,65000));
+  chunked.req.end(body.slice(65000));
+  assert.equal(await chunked.status,200);
+  assert.equal((await post(JSON.stringify({...input,foregroundHistory:[...foregroundHistory,{}]}))).status,400);
+  assert.equal((await post(JSON.stringify({...input,extra:'x'.repeat(64000)}))).status,413);
+  const excessive = JSON.stringify({frames,foregroundHistory:[{s:'x'.repeat(4*1024*1024)}]});
+  assert.equal((await post(excessive)).status,413);
+});
+
+test('完整推理可以先交付本地包，单次模型完成后按同一截点交付最终包', {timeout:5000}, async t => {
+  const pending = Promise.withResolvers();
+  const localReady = Promise.withResolvers();
+  const call=t.mock.fn(async (payload,features) => {
+    assert.equal(features.vocabulary,true);
+    assert.equal(payload.app_choices,undefined);
+    return pending.promise;
+  });
+  const {origin,headers}=await start(t,(f,h,_,options)=>predict(f,h,call,options));
+  const input={...primaryCases[0],semanticMode:'enhanced',semanticFusion:false};
+  const response=await fetch(origin+'/api/predict?stream=1&include=agent2',
+    {method:'POST',headers,body:JSON.stringify(input)});
+  assert.match(response.headers.get('content-type'),/x-ndjson/);
+  const result=readPrediction(response,(output,agent2)=>localReady.resolve({output,agent2}));
+  const local=await localReady.promise;
+  assert.deepEqual(local.output,forecast(input.frames));
+  assert.deepEqual(local.agent2,toAgent2(local.output));
+  pending.resolve({model:'fixture',proposal:{task:'place_lookup',stage:'details',
+    intent:'check_route',actions:['r1'],evidence:[42],task_support:'supported'}});
+  const final=await result;
+  assert.equal(final.error,null);
+  assert.equal(final.agent2.semantic.recognition.task.status,'supported');
+  assert.deepEqual(final.agent2.semantic.app_forecast,local.agent2.semantic.app_forecast);
+  assert.equal(call.mock.callCount(),1);
+});
+
+test('默认模型超时仍可用本地结果，接口拒绝错误选项',async t=>{
+  const {origin,headers,post}=await start(t,(f,h,_,options)=>predict(f,h,async()=>{
+    throw new DOMException('late','TimeoutError');
+  },options));
+  for (const semanticFusion of [undefined, 'dependency', 'grounded', 'llm_final']) {
+    const body=JSON.stringify({frames:primaryCases[0].frames,semanticFusion});
+    const res=await fetch(origin+'/api/predict?include=agent2',{method:'POST',headers,body});
+    assert.equal(res.status,200);
+    const data=await res.json();
+    assert.equal(data.error,'timeout');
+    assert.equal(data.agent2.semantic.app_forecast.destinations.length, 1);
+  }
+  for (const bad of [{semanticFusion:'xyz'},{semanticMode:'xyz'},{timeoutMs:0}]) {
+    assert.equal((await post(JSON.stringify({frames:primaryCases[0].frames,...bad}))).status,400);
+  }
+});
+
+test('未配置模型也可以得到本地结果，既不发外部请求也不误报为推理成功',async t=>{
+  const env=process.env;
+  t.after(()=>{process.env=env;});
+  process.env={...env,DEEPSEEK_API_KEY:'',AGENT1_REUSE_V1:'0'};
+  const {post}=await start(t,predict);
+  const {frames}=primaryCases[0];
+  const response=await post(JSON.stringify({frames}));
+  assert.equal(response.status,200);
+  const result=await response.json();
+  assert.equal(result.error,'unconfigured');
+  assert.equal(result.retryable,false);
+  assert.deepEqual(result.output,forecast(frames));
+});
+
+test('客户端断开后，服务终止当前推理并释放名额', {timeout:5000}, async t=>{
+  const stopped=Promise.withResolvers();
+  const {origin,headers,post}=await start(t,(f,h,_,options)=>predict(f,h,(_,__,signal)=>{
+    signal.addEventListener('abort',()=>stopped.resolve(),{once:true});
+    return new Promise(()=>{});
+  },options));
+  const client=new AbortController();
+  const body=JSON.stringify({frames:primaryCases[0].frames});
+  const res=await fetch(origin+'/api/predict?stream=1',{method:'POST',headers,body,signal:client.signal});
+  assert.equal(res.status,200);
+  assert.equal((await post(body)).status,429);
+  client.abort();
+  await stopped.promise;
+  const next=await post(JSON.stringify({frames:primaryCases[0].frames,timeoutMs:40}));
+  assert.equal(next.status,200);
+  assert.equal((await next.json()).error,'timeout');
 });

@@ -1,4 +1,6 @@
-import {addedTasks,addedIntents,addedStages} from './semantic-labels.mjs';
+import {addedTasks,addedIntents,addedStages} from '../shared/semantic-labels.mjs';
+import {rankingMode, semanticMode} from '../shared/options.mjs';
+import {editorInput, fallbackMessage, readPrediction, selectModes} from './prediction-client.mjs';
 const el = id => document.getElementById(id);
 if(location.port!=='8765')el('jointLink').hidden=el('evaluationLink').hidden=el('feedbackLink').hidden=el('hierarchyLink').hidden=false;
 const make = (tag, name, text) => {
@@ -12,6 +14,7 @@ const dims = [['task','当前任务'],['stage','任务阶段'],['intent','用户
 const verbs = { ...addedTasks,...addedIntents,...addedStages, tap:'点击',long_press:'长按',edit:'编辑',input:'输入',type:'输入',swipe:'滑动',scroll:'滚动',
   switch_app:'切换应用',back:'返回',copy:'复制',submit:'提交',new:'新建',resume:'恢复',continue:'继续' };
 let dataset = 'usb';
+let activeRequest;
 let report, active = 0, mode = 'results', custom = null, pending = false;
 const original = () => report.cases[active];
 const current = () => custom || original();
@@ -314,8 +317,9 @@ function renderCase() {
   el('timing').textContent = timing.join(' · ');
   el('timing').classList.toggle('miss', !custom && (item.scores?.on_time === false ||
     (dataset==='usb' && item.scores?.action && item.latency_ms>=delay)));
-  el('summary').textContent = item.error || item.output?.summary || (item.output ? '本轮没有可用摘要。' : '该场景没有模型结果。');
-  el('summary').classList.toggle('error', !valid(item));
+  el('summary').textContent = item.fallback ? fallbackMessage(item.fallback)
+    : item.error || item.output?.summary || (item.output ? '本轮没有可用摘要。' : '该场景没有模型结果。');
+  el('summary').classList.toggle('error', !valid(item) || !!item.fallback);
   const last = arr(item.frames).at(-1);
   const view = last?.current_view;
   const targets = view?.app_id === last?.context?.foreground_app_id ? view?.targets : null;
@@ -379,21 +383,17 @@ function clearPreview(){
   el('editError').hidden=true;
 }
 
-function editorInput({frames,memory=[],foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly,asOf,observation}){
-  return {frames,memory,foregroundHistory,semanticFusion,appProfiles,installedApps,prefixOnly,asOf,observation};
-}
-
 // The JSON is the only source of truth. A pasted mode always wins.
 function syncRankMode(){
-  const select=el('rankMode');
+  const ranking=el('rankMode'), recognition=el('semanticMode');
   try{
     const data=JSON.parse(el('raw').value);
-    const value=data?.semanticFusion;
-    select.value=value===false?'false':['llm_final','grounded','dependency','shadow'].includes(value)?value:'';
-    select.disabled=!data || typeof data!=='object';
+    ranking.value=rankingMode(data);
+    recognition.value=semanticMode(data);
+    ranking.disabled=recognition.disabled=!data || typeof data!=='object';
   }catch{
-    select.selectedIndex=-1;
-    select.disabled=true;
+    ranking.selectedIndex=recognition.selectedIndex=-1;
+    ranking.disabled=recognition.disabled=true;
   }
 }
 
@@ -419,12 +419,14 @@ async function predict(modeName) {
   if (pending) return;
   clearPreview();
   const local=modeName!=='full';
-  const controls=['run','restore','close','raw','rankMode','example','fusion','dependency','quick'];
+  const controls=['run','restore','raw','rankMode','semanticMode','example','fusion','dependency','quick'];
   try {
     pending=true;
+    activeRequest=new AbortController();
+    const {signal}=activeRequest;
     for(const id of controls)el(id).disabled=true;
     if(['example','fusion','dependency'].includes(modeName)){
-      const sample=await fetch('/api/'+(modeName==='example'?'transition':modeName)+'-example');
+      const sample=await fetch('/api/'+(modeName==='example'?'transition':modeName)+'-example',{signal});
       if(!sample.ok)throw Error('示例暂不可用');
       el('raw').value=JSON.stringify(await sample.json(),null,2);
     }
@@ -433,26 +435,33 @@ async function predict(modeName) {
     if (!Array.isArray(frames) || !frames.length || !frames.every(f => f && typeof f === 'object' && !Array.isArray(f))) {
       throw Error('请提供非空轨迹数组，或含 frames 的 JSON 对象。');
     }
-    const memory = data.memory ?? (data.prefixOnly?[]:original().memory) ?? [];
-    const input=editorInput({...data,frames,memory});
+    const input=editorInput(data);
     if(!local)el('runText').textContent = '正在推理…';
-    const response = await fetch(local?'/api/forecast':'/api/predict', {
-      method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({...input,memory:local?undefined:memory})
+    const response = await fetch(local?'/api/forecast':'/api/predict?stream=1', {
+      method:'POST', signal, headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(local ? {...input,memory:undefined} : input)
     });
-    const result = await response.json();
-    if(local&&response.ok)return preview(result,frames,data.appProfiles);
-    const fallback=result.ranking?.mode==='llm_final'&&result.ranking.source==='fallback';
-    if (!response.ok || !result.output || (result.error && !fallback))
-      throw Error(result.error || '模型没有返回有效结果。');
+    if (local) {
+      const packet = await response.json();
+      if (!response.ok) throw Error(packet.error);
+      if (!signal.aborted) preview(packet,frames,input.appProfiles);
+      return;
+    }
+    const result = await readPrediction(response, packet => {
+      if (!signal.aborted) preview(packet,frames,input.appProfiles);
+    });
+    if (signal.aborted) return;
     custom = { ...input, output:result.output, fusion:result.fusion, dependency:result.dependency,
-      ranking:result.ranking, latency_ms:result.latency_ms };
+      ranking:result.ranking, latency_ms:result.latency_ms, fallback:result.error };
     mode = 'results';
     renderCase();
     el('editor').close();
   } catch (e) {
+    if (activeRequest.signal.aborted) return;
     el('editError').textContent = e.message;
     el('editError').hidden = false;
   } finally {
+    activeRequest = undefined;
     pending = false;
     for (const id of controls) el(id).disabled = false;
     syncRankMode();
@@ -478,19 +487,16 @@ document.addEventListener('keydown', e => {
 });
 for (const button of document.querySelectorAll('.view')) button.onclick = () => setView(button.dataset.target);
 el('edit').onclick = () => {
-  setInput(custom?editorInput(current()):current().frames);
+  setInput(editorInput(current()));
   el('editor').showModal();
 };
-el('close').onclick = () => el('editor').close();
-el('editor').oncancel = e => { if (pending) e.preventDefault(); };
+el('close').onclick = () => { activeRequest?.abort(); el('editor').close(); };
+el('editor').oncancel = () => activeRequest?.abort();
 el('raw').oninput=()=>{syncRankMode();clearPreview();};
-el('rankMode').onchange=({target:{value}})=>{
-  const data=JSON.parse(el('raw').value);
-  const input=Array.isArray(data)?{frames:data}:data;
-  input.semanticFusion=value==='false'?false:value||undefined;
-  setInput(input);
+el('rankMode').onchange = el('semanticMode').onchange = () => {
+  setInput(selectModes(JSON.parse(el('raw').value), el('rankMode').value, el('semanticMode').value));
 };
-el('restore').onclick = () => setInput(original().frames);
+el('restore').onclick = () => setInput(editorInput(original()));
 el('example').onclick = () => predict('example');
 el('fusion').onclick = () => predict('fusion');
 el('dependency').onclick = () => predict('dependency');

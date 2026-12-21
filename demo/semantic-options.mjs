@@ -1,14 +1,14 @@
 // I = visible observations, V = vocabulary, R = evidence-first reasoning.
 // The baseline dictionary and prompt stay byte-compatible with archived V8.
-import {addedTasks,addedIntents,addedStages} from './public/semantic-labels.mjs';
+import {addedTasks,addedIntents,addedStages} from './shared/semantic-labels.mjs';
+import {semanticMode} from './shared/options.mjs';
 import {appPrefix} from './app-visits.mjs';
 import {validateSignals} from './ui-signals.mjs';
 import {labels,tasks,stages,intents} from './vocabulary.mjs';
 
 export const allFeatures=Object.freeze({input:true,vocabulary:true,reasoning:true});
 export function featuresFor(options){
-  const mode = options.semanticMode ?? (options.semanticFusion === 'grounded' ? 'enhanced' : 'standard');
-  if (!['standard', 'enhanced'].includes(mode)) throw Error('未知语义识别模式');
+  const mode = semanticMode(options);
   const value=options.semanticFeatures??(mode === 'enhanced' ? allFeatures : null);
   if(value===null)return null;
   if(typeof value!=='object'||Array.isArray(value)||Object.keys(value).some(k=>

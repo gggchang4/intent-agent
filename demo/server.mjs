@@ -3,16 +3,22 @@ import { readFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { predict,forecast,engineVersion } from './engine.mjs';
 import { toAgent2 } from './agent2.mjs';
+import { requestOptions } from './shared/options.mjs';
 
 const host = '127.0.0.1';
-const maxBytes = 64_000;
+const inputBytes = 64_000;
+const historyBytes = 4 * 1024 * 1024;
+const maxBytes = inputBytes + historyBytes;
 const workbenchCsp = "default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; object-src 'none'";
 const reportCsp = "default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'";
 const report = file => ({file, type:'text/html', csp:reportCsp});
 const files = new Map([
   ['/', {file:'public/index.html', type:'text/html'}],
   ['/style.css', {file:'public/style.css', type:'text/css'}],
-  ['/semantic-labels.mjs', {file:'public/semantic-labels.mjs', type:'text/javascript'}],
+  ['/semantic-labels.mjs', {file:'shared/semantic-labels.mjs', type:'text/javascript'}],
+  ['/shared/semantic-labels.mjs', {file:'shared/semantic-labels.mjs', type:'text/javascript'}],
+  ['/shared/options.mjs', {file:'shared/options.mjs', type:'text/javascript'}],
+  ['/prediction-client.mjs', {file:'public/prediction-client.mjs', type:'text/javascript'}],
   ['/app.js', {file:'public/app.js', type:'text/javascript'}],
   ['/api/usb', {file:'../device/v2/replay.json'}],
   ['/api/live', {file:'../device/v2/live.json'}],
@@ -49,7 +55,16 @@ async function readBody(req) {
     if (size > maxBytes) return null;
     chunks.push(chunk);
   }
-  return Buffer.concat(chunks, size).toString('utf8');
+  const body = JSON.parse(Buffer.concat(chunks, size).toString('utf8'));
+  if (!body || typeof body !== 'object' || Array.isArray(body)) throw Error('请求应为包含 frames 的对象');
+  // Only compact history arrays get a separate budget. Large traces and
+  // whitespace still count towards the original 64,000-byte request limit.
+  if (size > inputBytes) {
+    const history = [body.foregroundHistory, body.memory].filter(Array.isArray)
+      .reduce((bytes, rows) => bytes + Buffer.byteLength(JSON.stringify(rows)), 0);
+    if (history > historyBytes || size - history > inputBytes) return null;
+  }
+  return body;
 }
 
 function errorMessage(error) {
@@ -68,6 +83,10 @@ export function createDemoServer(runPrediction = predict) {
     const origin = 'http://' + authority;
     function send(status, body, type = 'application/json') {
       if (res.destroyed || res.writableEnded) return;
+      if (res.headersSent) {
+        res.end(JSON.stringify({stage:'error', ...body}) + '\n');
+        return;
+      }
       const data = Buffer.isBuffer(body) ? body : JSON.stringify(body);
       res.writeHead(status, {
         'content-type':type + '; charset=utf-8', 'cache-control':'no-store',
@@ -95,31 +114,42 @@ export function createDemoServer(runPrediction = predict) {
     const rejectBusy = () => send(429, {error:'已有推理请求，请稍后再试'});
     if (!local && busy) return rejectBusy();
     try {
-      const text = await readBody(req);
-      if (text === null) {
+      const body = await readBody(req);
+      if (body === null) {
         req.resume();
-        return send(413, {error:'轨迹过长，请选择较短的交互片段'});
+        return send(413, {error:'请求超限，轨迹与配置最多 64000 字节，历史和记忆另限 4 MiB'});
       }
-      const body = JSON.parse(text);
-      const options={asOf:body.asOf};
-      if(body.foregroundHistory!==undefined)options.foregroundHistory=body.foregroundHistory;
-      if(body.installedApps!==undefined)options.installedApps=body.installedApps;
-      if(body.prefixOnly!==undefined)options.prefixOnly=body.prefixOnly;
-      const includeAgent2 = new URLSearchParams(req.url.slice(path.length)).has('include', 'agent2');
-      const respond = result => send(200, includeAgent2
-        ? {...result, agent2:toAgent2(local ? result : result.output)}
-        : result);
-      if (local) return respond(forecast(body.frames, options));
-      if ([false,'dependency','shadow','llm_final','grounded'].includes(body.semanticFusion))options.semanticFusion=body.semanticFusion;
-      if(options.semanticFusion==='grounded')options.observation=body.observation;
-      if(body.appProfiles!==undefined)options.appProfiles=body.appProfiles;
+      const options = requestOptions(body, local);
+      const query = new URLSearchParams(req.url.slice(path.length));
+      const include = (result, packet) => query.has('include', 'agent2')
+        ? {...result, agent2:toAgent2(packet)} : result;
+      if (local) {
+        const packet = forecast(body.frames, options);
+        return send(200, include(packet, packet));
+      }
       // 上传期间不占推理名额，读完后重新检查，只有占用者能释放。
       if (busy) return rejectBusy();
+      if (res.destroyed) return;
+      const stream = query.has('stream', '1');
+      const abort = new AbortController();
+      const disconnect = () => { if (!res.writableEnded) abort.abort(); };
+      res.once('close', disconnect);
+      options.signal = abort.signal;
+      if (stream) options.onForecast = output => {
+        const first = include({stage:'forecast',output}, output);
+        res.writeHead(200, {'content-type':'application/x-ndjson; charset=utf-8',
+          'cache-control':'no-store','x-content-type-options':'nosniff'});
+        res.write(JSON.stringify(first) + '\n');
+      };
       busy = true;
       try {
         const result = await runPrediction(body.frames, body.memory ?? [], undefined, options);
-        return respond(result);
+        if (abort.signal.aborted) return;
+        const full = include(result, result.output);
+        if (stream && res.headersSent) return res.end(JSON.stringify({stage:'result',...full}) + '\n');
+        return send(200, full);
       } finally {
+        res.off('close', disconnect);
         busy = false;
       }
     } catch (error) {
