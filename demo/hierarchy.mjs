@@ -5,10 +5,8 @@ import { behaviorLabels, category, familyHistory, pageBehavior } from './behavio
 import { observedTransition } from './scenes/controls.mjs';
 import { filterConsensus, sceneBehavior, supportsFilters } from './scenes/policy.mjs';
 
-export { behaviorLabels, category, pageBehavior };
-
 // 旧记忆保留按钮证据。仅用经核验的实际操作及其原始可见集合学习类别。
-export function learnBehavior(frames, actual, meta) {
+function learnBehavior(frames, actual, meta) {
   const row = learnHabit(frames, actual, meta);
   if (!row) return null;
   const v = frames.find(
@@ -128,13 +126,11 @@ function rankWithin(ctx, out, mem, buttons, decision) {
   return 'family_rank';
 }
 
-function predictLayers(ctx, raw, history, phase) {
+export function phasePrediction(ctx, raw, history) {
   return finalizePrediction(ctx, raw, history, (out, mem, ranking, allowed, buttons) => {
-    if (phase) {
-      const behavior = !out.next_actions.length && !out.next_tasks.length && pageBehavior(ctx);
-      if (behavior) return { category, behavior };
-    }
-    const scene = phase && sceneBehavior(ctx, out, raw, history, ranking, allowed);
+    const behavior = !out.next_actions.length && !out.next_tasks.length && pageBehavior(ctx);
+    if (behavior) return { category, behavior };
+    const scene = sceneBehavior(ctx, out, raw, history, ranking, allowed);
     if (scene?.prediction) return scene.prediction;
     const b = chooseFamily(ctx, out, history, ranking, allowed);
     if (!b) return { category, behavior: null };
@@ -150,6 +146,3 @@ function predictLayers(ctx, raw, history, phase) {
     return { category, action, behavior: { ...b, label: behaviorLabels[b.type] } };
   });
 }
-export const hierarchicalPrediction = (ctx, raw, history = ctx.history ?? []) =>
-  predictLayers(ctx, raw, history, false);
-export const phasePrediction = (ctx, raw, history = ctx.history ?? []) => predictLayers(ctx, raw, history, true);

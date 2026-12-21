@@ -5,7 +5,7 @@ import { contextualPrediction, learnScoped } from './contextual.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { foregroundState } from './foreground.mjs';
 import { semanticRecord } from './semantic-fusion.mjs';
-import { pageBehavior } from './hierarchy.mjs';
+import { pageBehavior } from './behavior.mjs';
 import { invoke } from './model.mjs';
 import { normalize, prepareInput } from './observation.mjs';
 import { assembleBase, InvalidProposal, validSnapshotReply } from './proposal.mjs';
@@ -136,7 +136,7 @@ export async function predict(frames, history = [], call = invoke, options = {})
   if (onForecast) onForecast(structuredClone(local));
   const result = plan.local
     ? { response: { proposal: plan.local, model: 'local', tokens: { input: 0, output: 0 } } }
-    : await infer(ctx, plan.payload, call, until, signal);
+    : await infer(ctx.features, plan.payload, call, until, signal);
   if (result.error) return fallback(result.error, result.retryable);
 
   const { response } = result;

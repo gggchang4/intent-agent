@@ -1,0 +1,117 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { assemble, forecast, learnVerifiedMemory, predict, prepare } from '../demo/engine.mjs';
+import { localProposal } from '../demo/scenes/policy.mjs';
+import { at, observation } from './fixtures/observation.mjs';
+
+const tap = (label, operation, entity_ref) => ({ label, operation, entity_ref, actions: ['tap'] });
+const video = actions => ({ task: 'video_watch', intent: 'watch_video', actions });
+
+test('搜索只在查询与唯一入口一致时走本地路径', async t => {
+  const { frame, v } = observation(1);
+  frame.action.type = 'edit';
+  v.entities.item.type = '视频关键词';
+  v.targets = { go: tap('搜索', 'search', 'item') };
+  t.mock.method(globalThis, 'fetch', () => assert.fail('不应请求模型'));
+  const { model, output } = await predict([frame]);
+  assert.equal(model, 'local');
+  assert.equal(output.next_actions[0].target_id, 'go');
+  v.targets.duplicate = structuredClone(v.targets.go);
+  assert.equal(localProposal(prepare([frame])), null);
+  delete v.targets.duplicate;
+  frame.action.region = '不同的查询';
+  assert.equal(localProposal(prepare([frame])), null);
+});
+
+function results(day) {
+  const sample = observation(day);
+  const { v } = sample;
+  v.visible_order = ['a', 'b', 'c'];
+  for (const id of v.visible_order) {
+    v.entities[id] = { type: '视频', name: '视频' + id };
+    v.targets[id] = tap('视频' + id, 'open_video', id);
+  }
+  return sample;
+}
+
+test('排序只提升同页已召回、能识别的首张视频卡片', () => {
+  const { frame, v, actual } = results(5);
+  const current = structuredClone(frame);
+  current.seq++;
+  current.available_at = current.event_at = at(5, 1);
+  current.action = actual;
+  current.current_view.id = 'sorted';
+  v.visible_order = ['c', 'b', 'a'];
+  const first = (other = 'a') => assemble(prepare([frame, current]), video(['c', other])).next_actions[0].target_id;
+  assert.equal(first(), 'a');
+  assert.equal(first('b'), 'c');
+  current.action.view = 'stale';
+  assert.equal(first(), 'c');
+  current.action.view = v.id;
+  for (const label of [undefined, null, 7]) {
+    current.current_view.targets.a.label = label;
+    assert.equal(first(), 'c');
+  }
+});
+
+test('三次独立核验可调整过滤顺序，历史和用户标识不进入模型', async () => {
+  const history = [1, 2, 3].map(day => {
+    const { frame, actual, meta } = results(day);
+    return learnVerifiedMemory([frame], actual, meta);
+  });
+  const { frame } = results(5);
+  const expected = prepare([frame]).payload;
+  const call = async payload => {
+    assert.deepEqual(payload, expected);
+    assert.doesNotMatch(JSON.stringify(payload), /local_user|verified_habit|receipt/);
+    return { model: 'fixture', proposal: video(['a']) };
+  };
+  const infer = async rows => (await predict([frame], rows, call)).output;
+  assert.equal((await infer(history.slice(1))).next_actions[0].target_id, 'a');
+  const ranked = await infer(history);
+  assert.equal(ranked.next_actions[0].target_id, 'k5');
+  assert.equal(ranked.memory_evidence[0].support, 3);
+  assert.equal(ranked.user_intents[0].object_id, ranked.next_actions[0].object_id);
+  frame.context.user_ref = 'other';
+  assert.equal((await infer(history)).next_actions[0].target_id, 'a');
+});
+
+test('导航主任务和条件任务只绑定各自候选地点，返回列表时避免重新打开同一地点', () => {
+  const { frame, v } = observation(1, '公共交通', 'map');
+  frame.action.type = 'edit';
+  v.page = '搜索列表';
+  v.entities.second = { type: '目的地', name: '另一个地点' };
+  v.targets = {
+    open: tap('详情', 'open_place', 'item'),
+    route: tap('路线', 'view_routes', 'item'),
+    other: tap('路线', 'view_routes', 'second')
+  };
+  const rank = (actions, intent = 'other') => assemble(prepare([frame]), { task: 'place_lookup', intent, actions });
+  const alt = rank(['open', 'other']);
+  assert.equal(alt.next_tasks.length, 0);
+  assert.equal(alt.conditional_tasks[0].via_action_id, alt.next_actions[1].id);
+  assert.equal(alt.conditional_tasks[0].object_id, alt.next_actions[1].object_id);
+  assert.equal(alt.conditional_tasks[0].intent_id, null);
+  assert.equal(rank(['open', 'other'], 'call_store').conditional_tasks.length, 0);
+  const direct = rank(['route']);
+  assert.equal(direct.next_tasks[0].task_type, 'route_planning');
+  assert.equal(direct.user_intents[0].intent_type, 'check_route');
+  Object.assign(frame.action, { type: 'back', view: 'detail' });
+  assert.equal(rank(['open', 'route']).next_actions[0].target_id, 'route');
+  frame.action.region = '别处';
+  assert.equal(rank(['open', 'route']).next_actions[0].target_id, 'open');
+});
+
+test('数字键齐全时只预判输入类别，缺少按键或有明确操作时不猜测', () => {
+  const { frame, v } = observation(3, '0', 'calc');
+  v.targets = Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['n' + i, tap(String(i), 'digit', 'item')]));
+  const local = forecast([frame]);
+  assert.equal(local.next_behavior.type, 'input');
+  assert.equal(local.next_behavior.specificity, 'behavior_only');
+  assert.deepEqual(local.next_actions, []);
+  frame.context.explicit_action = { type: 'back' };
+  assert.equal(forecast([frame]).next_behavior, null);
+  delete frame.context.explicit_action;
+  delete v.targets.n0;
+  assert.equal(forecast([frame]).next_behavior, null);
+});

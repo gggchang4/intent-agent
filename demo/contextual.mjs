@@ -1,11 +1,8 @@
 import { eligibleHistory } from './habits.mjs';
 import { learnTrajectory, phasePrediction } from './hierarchy.mjs';
-import { contradicts } from './memory-policy.mjs';
-
 import { focus } from './scenes/places.mjs';
 import { alignPlaceGoal } from './scenes/navigation.mjs';
 import { excludesSort } from './scenes/video.mjs';
-export { focus };
 
 export function learnScoped(frames, actual, meta) {
   if (excludesSort(frames.at(-1))) return null;
@@ -16,7 +13,7 @@ export function learnScoped(frames, actual, meta) {
   return kind ? { ...row, focus: kind } : row;
 }
 
-export function scopedEvidence(ctx, history, proposed, baseline) {
+function scopedEvidence(ctx, history, proposed, baseline) {
   const kind = focus(ctx.v, ctx.last.action);
   if (!kind || !proposed || !baseline || proposed === baseline) return null;
   const records = eligibleHistory(ctx, history)?.records ?? [];
@@ -36,8 +33,7 @@ export function scopedEvidence(ctx, history, proposed, baseline) {
   const votes = [...sessions.values()].filter(Boolean);
   const support = votes.filter(v => v === proposed).length,
     rival = votes.filter(v => v === baseline).length;
-  const total = votes.length;
-  return { kind, total, support, rival, priorMargin: 0, recent: 0, recentRival: 0 };
+  return { kind, support, rival };
 }
 
 function rankWithContext(ctx, raw, history) {
@@ -51,7 +47,8 @@ function rankWithContext(ctx, raw, history) {
     return ranked;
   const plain = phasePrediction({ ...ctx, history: [] }, raw, []);
   const evidence = scopedEvidence(ctx, history, ranked.next_behavior?.type, plain.next_behavior?.type);
-  if (!evidence || !contradicts(evidence)) return ranked;
+  // 同一场景中，至少两个独立会话支持原选择，且领先记忆候选至少两票。
+  if (!evidence || evidence.rival < 2 || evidence.rival - evidence.support < 2) return ranked;
   // Reuse the full packet, including consistent intent links and conditional tasks.
   plain.basis.memory_gate = {
     decision: 'keep_context',

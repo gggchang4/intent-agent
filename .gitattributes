@@ -1,4 +1,3 @@
 * text=auto eol=lf
-*.png binary
-# Keep JSON fixtures and policies byte-for-byte identical for hash checks.
+# Preserve JSON fixtures and policy data byte for byte.
 *.json -text

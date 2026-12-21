@@ -1,6 +1,5 @@
 import { recordKey as hash } from './identity.mjs';
 import { availablePrefix, eventTime as time } from './observation.mjs';
-export { availablePrefix };
 
 const maxAge = 30 * 24 * 60 * 60 * 1000;
 const text = value => typeof value === 'string' && value.trim().length > 0;
@@ -118,11 +117,6 @@ function evidence(ctx,history){
     hits.push({hit,stable,votes});
   }
   return hits;
-}
-
-export function rankHabit(ctx, history) {
-  const hits=evidence(ctx,history)?.filter(h=>h.stable)??[];
-  return hits.length===1 ? hits[0].hit : null;
 }
 
 // 对同一场景按可选机会衰减。历史比例只用于排序，不代表预测的校准概率。

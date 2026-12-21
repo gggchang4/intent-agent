@@ -1,8 +1,7 @@
 import {compareDestinations,mapStream,openingClock} from './app-stream.mjs';
 import {isApp,observe} from './app-visits.mjs';
 
-// Frozen on LSApp training and development users. Refit in memory with
-// node evaluation/app-forecast.mjs --fit. Index order follows features() below.
+// Frozen on LSApp training and development users. Index order follows features() below.
 export const destinationPolicy=Object.freeze({
   all:Object.freeze([
     -0.37024, 0.42317, -0.03343, 0.49386, -0.30946,

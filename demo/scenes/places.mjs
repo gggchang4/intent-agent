@@ -4,7 +4,7 @@ import { foreground, activeAction as action } from './controls.mjs';
 const text = value => typeof value === 'string' && !!value.trim();
 const clean = value => (text(value) ? value.replace(/\s+/g, '') : '');
 
-// 回放中的示例页面规则。输入为端侧对齐后的控件与区域，原始无障碍树不出端。
+// 用端侧对齐后的控件和区域识别门店详情页，原始无障碍树不出端。
 export function placeEvent(input, objects) {
   const a = input.action;
   const v = activeView(input);

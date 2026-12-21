@@ -171,12 +171,11 @@ function placeMemory(last, events, sources, objects, history) {
   const entity_ref = Object.keys(objects).find(k => objects[k] === events.at(-1).object_id) ?? null;
   const records = history.filter(m => m.source !== 'verified_habit').map(publicMemory);
   requireValue(records.length <= 24, '页面与任务记忆最多 24 条');
-  const memory = lookupPlaceMemory(
+  return lookupPlaceMemory(
     last,
     { session: last.session, copied, searched, entity_ref },
     { version: records.length ? 'demo_1' : null, records }
   );
-  return { records, memory };
 }
 
 function scopedHistory(history, owner, allowed) {
@@ -216,7 +215,7 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false } 
   });
   const events = trajectory.map(step => step.event);
   const sources = openSources(prefix);
-  const { records, memory } = placeMemory(last, events, sources, objects, history);
+  const memory = placeMemory(last, events, sources, objects, history);
   const options = actionOptions(last, v, objects);
   // Assign branch IDs before filtering. Older snapshots refer to the original keys.
   const paths = branches(options, events, last.context.foreground_app_id).filter(
@@ -239,7 +238,6 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false } 
     memory,
     options,
     payload,
-    records,
     history,
     allowHistory,
     taskContext: taskContext(prefix),

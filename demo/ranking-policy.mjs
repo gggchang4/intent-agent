@@ -6,7 +6,7 @@ import dependencyPolicy from './dependency-policy.json' with { type: 'json' };
 import { fuseForeground } from './semantic-fusion.mjs';
 import { checkedSignals, semanticInput } from './semantic-options.mjs';
 import { localProposal } from './scenes/policy.mjs';
-import { publicRankingModes, rankingMode } from './shared/options.mjs';
+import { publicRankingModes, rankingMode } from './options.mjs';
 
 const modes = new Set([...publicRankingModes, 'intent', 'task', 'joint']);
 

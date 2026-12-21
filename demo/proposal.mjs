@@ -10,8 +10,7 @@ const list = a => (Array.isArray(a) ? a : []);
 // Invalid model fields are recoverable. Errors in our snapshot invariants are not.
 export class InvalidProposal extends Error {}
 
-// V1 and offline replay adapters can return an assembled packet. Check its
-// provenance before using it as a draft. The V1 relay strips user identity.
+// A custom adapter may return a snapshot. Verify its provenance before ranking.
 export function validSnapshotReply({ last, events }, packet) {
   if (!isCurrent(packet, last) || packet.as_of !== last.available_at) return false;
   const scope = packetScope(packet);

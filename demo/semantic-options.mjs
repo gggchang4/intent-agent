@@ -1,10 +1,9 @@
 // I = visible observations, V = vocabulary, R = evidence-first reasoning.
 // The baseline dictionary and prompt stay byte-compatible with archived V8.
-import { addedTasks, addedIntents, addedStages } from './shared/semantic-labels.mjs';
-import { semanticMode } from './shared/options.mjs';
+import { semanticMode } from './options.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { validateSignals } from './ui-signals.mjs';
-import { labels, tasks, stages, intents } from './vocabulary.mjs';
+import { labels, tasks, stages, intents, addedTasks, addedIntents, addedStages } from './vocabulary.mjs';
 
 export const allFeatures = Object.freeze({ input: true, vocabulary: true, reasoning: true });
 export function featuresFor(options) {

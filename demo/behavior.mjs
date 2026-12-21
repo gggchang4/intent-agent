@@ -1,5 +1,4 @@
 import { eligibleHistory } from './habits.mjs';
-import { fixedApplicable } from './memory-policy.mjs';
 
 export const behaviorLabels = {
   search: '提交检索',
@@ -108,7 +107,7 @@ export function familyHistory(ctx, history) {
         positive += w;
       }
     }
-    if (fixedApplicable({ support, total: votes.length, recent: positive / weight }))
+    if (support >= 4 && support / votes.length >= 0.65 && positive / weight >= 0.65)
       leaders.push({ type, support, total: votes.length, recent_share: Number((positive / weight).toFixed(4)) });
   }
   return leaders.length === 1 ? leaders[0] : null;

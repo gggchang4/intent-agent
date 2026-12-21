@@ -40,7 +40,6 @@ export const publicEntity = item =>
     'name_ref'
   ]);
 const entities = dictionary(publicEntity);
-const targets = dictionary(item => project(item, ['label', 'entity_ref', 'operation'], { actions: values }));
 const ongoing = list(item => project(item, ['app_id', 'type', 'status', 'task_id'], { evidence: values }));
 const deviceState = state => project(state, ['battery', 'telephony'], { avsession: values, camera: values });
 
@@ -79,34 +78,4 @@ export function publicMemory(row) {
     'operation',
     'foreground_app_id'
   ]);
-}
-
-// The optional V1 transport receives frames rather than the new proposal payload.
-export function legacyFrame(frame, allowHistory) {
-  return project(frame, ['schema_version', 'session', 'seq', 'revision', 'kind', 'event_at', 'available_at'], {
-    context: context => publicContext(context, allowHistory),
-    action: action =>
-      project(action, [
-        'app_id',
-        'window',
-        'view',
-        'type',
-        'target_id',
-        'label',
-        'region',
-        'match',
-        'name_ref',
-        'conversation_ref',
-        'order_ref',
-        'media_ref',
-        'object_ref'
-      ]),
-    current_view: view =>
-      project(view, ['app_id', 'app', 'app_build', 'page', 'window', 'id'], {
-        entities,
-        targets,
-        visible_order: values
-      }),
-    system_actions: values
-  });
 }

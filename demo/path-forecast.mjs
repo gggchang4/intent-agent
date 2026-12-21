@@ -1,7 +1,7 @@
 import {appFeatures,rankDestinations,utility} from './app-forecast.mjs';
 import {compareDestinations,mapStream} from './app-stream.mjs';
 
-// Reproduce using node evaluation/path-forecast.mjs --fit on LSApp train/dev.
+// Weights fitted on the LSApp training and development users.
 export const pathPolicy=Object.freeze({
   weights:Object.freeze([
     -0.900911,-0.334896,0.497899,-0.66711,0.270889,0.04019,0.009522,
