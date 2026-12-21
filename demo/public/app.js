@@ -1,6 +1,6 @@
 import {addedTasks,addedIntents,addedStages} from '../shared/semantic-labels.mjs';
 import {rankingMode, semanticMode} from '../shared/options.mjs';
-import {editorInput, fallbackMessage, readPrediction, selectModes} from './prediction-client.mjs';
+import {editorInput, fallbackMessage, parseEditor, readPrediction, selectModes} from './prediction-client.mjs';
 const el = id => document.getElementById(id);
 if(location.port!=='8765')el('jointLink').hidden=el('evaluationLink').hidden=el('feedbackLink').hidden=el('hierarchyLink').hidden=false;
 const make = (tag, name, text) => {
@@ -430,12 +430,8 @@ async function predict(modeName) {
       if(!sample.ok)throw Error('示例暂不可用');
       el('raw').value=JSON.stringify(await sample.json(),null,2);
     }
-    const data = JSON.parse(el('raw').value);
-    const frames = Array.isArray(data)?data:data?.frames;
-    if (!Array.isArray(frames) || !frames.length || !frames.every(f => f && typeof f === 'object' && !Array.isArray(f))) {
-      throw Error('请提供非空轨迹数组，或含 frames 的 JSON 对象。');
-    }
-    const input=editorInput(data);
+    const input = parseEditor(el('raw').value);
+    const {frames} = input;
     if(!local)el('runText').textContent = '正在推理…';
     const response = await fetch(local?'/api/forecast':'/api/predict?stream=1', {
       method:'POST', signal, headers:{'Content-Type':'application/json'},

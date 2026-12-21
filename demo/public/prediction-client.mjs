@@ -1,5 +1,20 @@
 import {requestOptions, rankingMode, semanticMode} from '../shared/options.mjs';
 
+export function parseEditor(source) {
+  let input;
+  try {
+    input = JSON.parse(source);
+  } catch {
+    // Native parse errors can include fragments of the pasted trajectory.
+    throw Error('输入不是有效的 JSON，请检查引号、逗号和括号。');
+  }
+  const frames = Array.isArray(input) ? input : input?.frames;
+  if (!Array.isArray(frames) || !frames.length || !frames.every(f => f && typeof f === 'object' && !Array.isArray(f))) {
+    throw Error('请提供非空轨迹数组，或含 frames 的 JSON 对象。');
+  }
+  return editorInput(input);
+}
+
 export function editorInput(data) {
   const item = Array.isArray(data) ? {frames:data} : data;
   return {frames:item.frames, memory:item.memory ?? [], ...requestOptions(item)};
@@ -33,11 +48,17 @@ export async function readPrediction(response, onForecast) {
     const lines = buffer.split('\n');
     buffer = lines.pop();
     for (const line of lines) {
-      const {stage, ...item} = JSON.parse(line);
+      let record;
+      try {
+        record = JSON.parse(line);
+      } catch {
+        throw Error('预测响应格式错误。');
+      }
+      const {stage, ...item} = record ?? {};
       if (stage === 'error') throw Error(item.error);
       if (stage === 'forecast' && !initial && item.output) {
-        initial = item.output;
-        onForecast(initial, item.agent2);
+        initial = structuredClone(item.output);
+        onForecast(item.output, item.agent2);
       } else if (stage === 'result' && initial && !final && item.output) {
         const packet = item.output;
         if (['session','through_seq','revision','as_of'].some(k => packet[k] !== initial[k]) ||
