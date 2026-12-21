@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {assemble, assembleBase, forecast, learnForegroundTransition, predict, prepare} from '../demo/engine.mjs';
 import {fuseForeground} from '../demo/semantic-fusion.mjs';
 import {toAgent2} from '../demo/agent2.mjs';
+import {addedTasks,addedStages,addedIntents} from '../demo/vocabulary.mjs';
 import {pairedCases} from './fixtures/cases.mjs';
 
 const iso = ms => new Date(ms).toISOString();
@@ -40,18 +41,21 @@ function run(frames, foregroundHistory, choice = proposal, semanticFusion) {
 const learn = ({frames,next,audit},prediction) => learnForegroundTransition(frames,next,audit,{prediction});
 const baseline = (frames, foregroundHistory) => forecast(frames,{foregroundHistory}).foreground_forecast;
 
-async function history(alternative = otherIntent, controls = false) {
+async function verifiedHistory(infer, controls = false) {
   const rows = [];
   for (let i = 0; i < 20; i++) {
     const second = i % 2 === 1;
     const t = trial(i,second ? 'C' : 'A',controls ? (second ? 'right' : 'left') : null);
-    const result = await run(t.frames,[],second ? alternative : proposal);
+    const result = await infer(t,second);
     const row = learn(t,result);
     assert.ok(row?.semantic);
     rows.push(row);
   }
   return rows;
 }
+
+const history = (alternative = otherIntent, controls = false) =>
+  verifiedHistory((t, second) => run(t.frames, [], second ? alternative : proposal), controls);
 
 for (const [mode,alternative,unused] of [['intent',otherIntent,'task'], ['task',otherStage,'intent']]) {
   test(mode+' 区分同路径的下一应用，另一维相同时单独使用它不改排序', async () => {
@@ -290,4 +294,156 @@ test('同路径历史跨桌面检索，重复回执只投一次，去向仍与�
   const fallback=await run(frames,invalid,otherIntent);
   assert.equal(fallback.fusion.reason,'no_alternative');
   assert.deepEqual(fallback.output.foreground_forecast,baseline(frames,invalid));
+});
+
+// The same A → B prefix can precede a return to A or a handoff to C.
+// Only the independently verified switch supplies a training outcome.
+const supported = {
+  task: 'message_review',
+  stage: 'browsing',
+  intent: 'check_messages',
+  actions: [],
+  evidence: [2],
+  task_support: 'supported',
+  intent_support: 'supported'
+};
+
+function enhanced(t, change = {}, foregroundHistory = []) {
+  return predict(t.frames, [], async () => ({ model, proposal: { ...supported, ...change } }), {
+    semanticMode: 'enhanced',
+    foregroundHistory
+  });
+}
+
+const confirmedHistory = () =>
+  verifiedHistory((t, second) => enhanced(t, second ? { intent: 'read_content' } : {}));
+
+test('扩展词表的每个任务、阶段和意图都能投影、绑定和核验', async () => {
+  const t = trial(0);
+  for (const [key, labels] of [
+    ['task', addedTasks],
+    ['stage', addedStages],
+    ['intent', addedIntents]
+  ]) {
+    for (const value of Object.keys(labels)) {
+      const prediction = await enhanced(t, { [key]: value });
+      const { current_task, intent } = toAgent2(prediction.output).semantic;
+      assert.equal({ task: current_task.type, stage: current_task.stage, intent: intent.type }[key], value);
+      assert.ok(current_task.action && current_task.object_type, value);
+      assert.ok(learn(t, prediction)?.semantic?.intent, value);
+    }
+  }
+});
+
+test('增强任务、阶段与意图贯穿识别、核验和应用排序，标准模式的词表不变', async () => {
+  const t = trial(21);
+  const plain = await run(t.frames, [], supported);
+  assert.equal(plain.output.current_task, null);
+  assert.deepEqual(plain.output.user_intents, []);
+  const rows = await confirmedHistory();
+  const prior = baseline(t.frames, rows);
+  assert.equal(prior.destinations[0].app_id, 'C');
+  for (const [intent, winner] of [
+    ['check_messages', 'A'],
+    ['read_content', 'C']
+  ]) {
+    const result = await enhanced(t, { intent }, rows);
+    const { semantic } = toAgent2(result.output);
+    assert.equal(semantic.current_task.type, supported.task);
+    assert.equal(semantic.current_task.stage, supported.stage);
+    assert.equal(semantic.intent.type, intent);
+    assert.equal(result.fusion.reason, 'applied');
+    assert.equal(result.fusion.matched, 10);
+    assert.equal(semantic.app_forecast.destinations[0].app_id, winner);
+    assert.deepEqual(learn(t, result).semantic.intent, rows[winner === 'A' ? 0 : 1].semantic.intent);
+  }
+});
+
+test('证据不足、无效或缺失时保留统计先验，不能写入语义记忆', async () => {
+  const t = trial(21);
+  const rows = await verifiedHistory((sample, second) => enhanced(sample, second ? otherIntent : proposal));
+  const prior = baseline(t.frames, rows);
+  assert.ok((await enhanced(t, proposal, rows)).fusion.top_changed);
+  for (const change of [
+    { intent_support: 'insufficient' },
+    { task_support: 'insufficient' },
+    { intent_support: 'unsupported' },
+    { task_support: undefined },
+    { intent_support: null },
+    { evidence: [] },
+    { evidence: [999] },
+    { evidence: [1], start: 2 },
+    { evidence: [], intent_support: 'inferred', task_support: 'inferred' }
+  ]) {
+    const result = await enhanced(t, { ...proposal, ...change }, rows);
+    assert.deepEqual(result.output.foreground_forecast, prior, JSON.stringify(change));
+    assert.equal(learn(t, result), null, JSON.stringify(change));
+    assert.equal(result.fusion.reason, 'insufficient_evidence');
+    assert.equal(result.fusion.intent_usable, false);
+  }
+});
+
+test('有事件依据的推测可以匹配已核验历史，但不得把推测写回', async () => {
+  const t = trial(21),
+    rows = await confirmedHistory();
+  for (const [field, part] of [
+    ['task_support', 'task'],
+    ['intent_support', 'intent']
+  ]) {
+    const prediction = await enhanced(t, { [field]: 'inferred' }, rows);
+    assert.equal(prediction.fusion.reason, 'applied');
+    assert.equal(prediction.fusion.top_changed, true);
+    assert.equal(learn(t, prediction), null);
+    prediction.output.semantic_state[part].status = 'supported';
+    assert.equal(learn(t, prediction), null);
+  }
+});
+
+test('写回重新校验可信度与事件绑定，独立核验的控件证据不受影响', async () => {
+  const t = trial(21, 'A', 'left');
+  const strong = await enhanced(t, { ...proposal, evidence: [3] });
+  assert.ok(learn(t, strong)?.semantic?.intent);
+  const observed = learn(t);
+  assert.ok(observed.transition);
+  for (const alter of [
+    p => (p.semantic_state.intent.status = 'insufficient'),
+    p => (p.semantic_state.task.status = 'inferred'),
+    p => (p.semantic_state.intent.source = 'rule'),
+    p => (p.semantic_state.task.mapping = 'unmapped'),
+    p => delete p.semantic_state,
+    p => (p.user_intents[0].evidence = [2]),
+    p => (p.current_task.evidence = [])
+  ]) {
+    const copy = structuredClone(strong);
+    alter(copy.output);
+    assert.deepEqual(learn(t, copy), observed);
+  }
+  const weak = await enhanced(t, { ...proposal, intent_support: 'insufficient' });
+  assert.deepEqual(learn(t, weak), observed);
+});
+
+test('旧版未分级的语义记录不参与增强重排，仍保留应用访问历史', async () => {
+  const rows = await history();
+  const t = trial(21);
+  const active = await enhanced(t, proposal, rows);
+  assert.equal(active.fusion.reason, 'low_support');
+  assert.deepEqual(active.output.foreground_forecast, baseline(t.frames, rows));
+  assert.equal((await run(t.frames, rows)).fusion.reason, 'applied');
+});
+
+test('自定义适配器不能通过标准模式或回传预组装包绕过显式低可信度', async () => {
+  const t = trial(21);
+  const weak = { ...proposal, evidence: [2], task_support: 'supported', intent_support: 'insufficient' };
+  const graded = await run(t.frames, [], weak);
+  assert.equal(graded.fusion.reason, 'insufficient_evidence');
+  assert.equal(learn(t, graded), null);
+  const snapshot = assembleBase(prepare(t.frames), weak);
+  snapshot.semantic_state = graded.output.semantic_state;
+  const rows = await history();
+  const replay = await predict(t.frames, [], async () => ({ model, output: snapshot }), {
+    foregroundHistory: rows
+  });
+  assert.equal(toAgent2(replay.output).semantic.recognition.intent.status, 'insufficient');
+  assert.deepEqual(replay.output.foreground_forecast, baseline(t.frames, rows));
+  assert.equal(learn(t, replay), null);
 });

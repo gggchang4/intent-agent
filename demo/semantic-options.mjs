@@ -3,7 +3,9 @@
 import { semanticMode } from './options.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { validateSignals } from './ui-signals.mjs';
-import { labels, tasks, stages, intents, addedTasks, addedIntents, addedStages } from './vocabulary.mjs';
+import { expanded, vocabularyFor, addedTasks, addedIntents, addedStages } from './vocabulary.mjs';
+
+export { expanded };
 
 export const allFeatures = Object.freeze({ input: true, vocabulary: true, reasoning: true });
 export function featuresFor(options) {
@@ -20,13 +22,6 @@ export function featuresFor(options) {
   return Object.freeze({ ...value });
 }
 
-const expand = (base, added) => new Set([...base, ...Object.keys(added)]);
-export const expanded = {
-  tasks: expand(tasks, addedTasks),
-  intents: expand(intents, addedIntents),
-  stages: expand(stages, addedStages),
-  labels: { ...labels, ...addedTasks, ...addedIntents, ...addedStages }
-};
 const describe = items =>
   Object.entries(items)
     .map(([id, title]) => id + '=' + title)
@@ -114,19 +109,6 @@ export function checkedSignals(prefix, envelope) {
   return structuredClone(signals);
 }
 
-const components = {
-  content_browse: ['browse', 'content'],
-  content_search: ['search', 'content'],
-  message_review: ['read', 'messages'],
-  audio_playback: ['listen', 'audio'],
-  code_scanning: ['scan', 'code'],
-  settings_change: ['adjust', 'settings'],
-  information_lookup: ['check', 'status'],
-  content_interaction: ['interact', 'content'],
-  product_browse: ['browse', 'product'],
-  gameplay: ['play', 'game'],
-  record_edit: ['edit', 'record']
-};
 const statuses = new Set(['supported', 'inferred', 'insufficient']);
 function evidence(type, status) {
   if (!type) return { status: 'insufficient' };
@@ -137,8 +119,10 @@ function evidence(type, status) {
 // cannot inherit the model's claim that it was observed directly.
 function support(row, type, proposed, status, proposal) {
   if (!row) return evidence(null);
+  // A replayed packet is not a fresh model proposal. Its support cannot be re-certified.
+  if (!proposal) return evidence(type, 'insufficient');
   if (type !== proposed) return { ...evidence(type, 'inferred'), source: 'rule' };
-  const cited = Array.isArray(proposal?.evidence) ? proposal.evidence : [];
+  const cited = Array.isArray(proposal.evidence) ? proposal.evidence : [];
   const valid = row.evidence?.some(seq => cited.includes(seq));
   if (!valid && (status === 'supported' || cited.length)) return evidence(type, 'insufficient');
   return evidence(type, status);
@@ -154,16 +138,23 @@ export function semanticState(output, proposal, allowedStages = expanded.stages)
   };
 }
 
+// Standard adapters may opt in by returning grades. A replayed annotation
+// must pass through support() too, even if the caller switched modes.
+export function annotateSemantics(output, response, features) {
+  const proposal = response.output ? undefined : response.proposal;
+  const graded = proposal?.task_support !== undefined || proposal?.intent_support !== undefined;
+  const recognized = output.current_task || output.user_intents.length;
+  if (features || response.output?.semantic_state !== undefined || (graded && recognized)) {
+    output.semantic_state = semanticState(output, proposal, vocabularyFor(features).stages);
+  }
+}
+
 // Project only validated enums. Never expose a model's free-form goal, rationale
 // or an object copied from the page to the downstream controller.
 export function projectState(semantic, state) {
   if (!state) return;
   const { current_task: task, intent } = semantic;
-  const parts = components[task?.type];
-  if (parts) {
-    task.action = parts[0];
-    task.object_type = parts[1];
-  }
+  if (task) Object.assign(task, expanded.components[task.type]);
   semantic.recognition = {
     task: evidence(task?.type, state.task?.status),
     intent: evidence(intent?.type, state.intent?.status),

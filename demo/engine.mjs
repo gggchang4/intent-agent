@@ -12,8 +12,7 @@ import { assembleBase, InvalidProposal, validSnapshotReply } from './proposal.mj
 import { deadline, infer } from './inference.mjs';
 import { filterResumes } from './task-context.mjs';
 import { transitionRecord } from './transition-evidence.mjs';
-import { stages } from './vocabulary.mjs';
-import { featuresFor, semanticState } from './semantic-options.mjs';
+import { annotateSemantics, featuresFor } from './semantic-options.mjs';
 import { predictionPlan, rankApplications, fallbackDiagnostics } from './ranking-policy.mjs';
 
 export { assembleBase };
@@ -145,9 +144,7 @@ export async function predict(frames, history = [], call = invoke, options = {})
   const { raw, invalidSemantic } = decoded;
   const output = finalize(ctx, raw, plan.request);
   if (!plan.request && plan.local?.actions?.length) output.basis.action = 'local_search';
-  if (ctx.features && !invalidSemantic) {
-    output.semantic_state = semanticState(output, response.proposal, ctx.features.vocabulary ? undefined : stages);
-  }
+  if (!invalidSemantic) annotateSemantics(output, response, ctx.features);
   const ranks = rankApplications(ctx, plan, raw, output, response, invalidSemantic);
   if (signal?.aborted) return fallback('cancelled');
   if (performance.now() >= until) return fallback('timeout', true);

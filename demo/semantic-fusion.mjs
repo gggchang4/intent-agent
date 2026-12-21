@@ -1,20 +1,24 @@
 import {recordKey as hash, validKey as key} from './identity.mjs';
 import {isCurrent} from './snapshot.mjs';
-import {tasks, stages, intents} from './vocabulary.mjs';
+import {expanded} from './vocabulary.mjs';
 import {isApp} from './app-visits.mjs';
 
+const {tasks, stages, intents} = expanded;
 const text = s => typeof s === 'string' && !!s.trim();
 const known = (set, value) => set.has(value) && value !== 'other';
 const maxAge = 30 * 86400000;
 
 // Identity is local to one user, app pair and build. No action, target app,
 // title, goal text, LLM confidence or future observation is a matching feature.
-function pathOf({prefix,last,v,taskContext}) {
+function pathOf({prefix,last,v,taskContext}, packet) {
   const user = last.context.user_ref, app = last.context.foreground_app_id;
   if (!text(user) || !isApp(app) || !text(v?.app_build) || v.app_id !== app ||
       !isApp(taskContext?.from_app_id) || last.context.explicit_action ||
       prefix.some(f => f.context.user_ref !== user || f.context.personalization === false)) return null;
-  return hash('semantic-v2',user,taskContext.from_app_id,app,v.app_build);
+  // Legacy rows have no support information. Never use them as verified
+  // semantic evidence for a graded prediction. App visits remain usable.
+  const version = packet?.semantic_state === undefined ? 'semantic-v2' : 'semantic-v3';
+  return hash(version,user,taskContext.from_app_id,app,v.app_build);
 }
 
 function signal(path, packet, view, ignoreIntent = false) {
@@ -30,13 +34,33 @@ function signal(path, packet, view, ignoreIntent = false) {
     intent:!ignoreIntent && known(intents,intent) ? hash(path,intent) : null};
 }
 
-const binding = (tag,p) => hash(tag,p.session,p.through_seq,p.revision,p.as_of,p.observed.view);
+// Task and intent each require a valid event after proposal filtering.
+// An inference may consult verified history but cannot train it.
+function semanticAccess(packet) {
+  const state = packet.semantic_state;
+  if (state === undefined) return 'learn'; // Standard V8 has no support fields.
+  const eligible = (label, row) =>
+    label?.mapping === 'mapped' &&
+    !label.source &&
+    ['supported', 'inferred'].includes(label.status) &&
+    Array.isArray(row?.evidence) &&
+    row.evidence.length > 0;
+  if (!eligible(state?.task, packet.current_task) || !eligible(state?.intent, packet.user_intents?.[0]))
+    return 'none';
+  return state.task.status === 'supported' && state.intent.status === 'supported' ? 'learn' : 'read';
+}
+
+function binding(tag, p) {
+  const evidence = p.semantic_state ? [p.current_task.evidence, p.user_intents[0].evidence] : [];
+  return hash(tag, p.session, p.through_seq, p.revision, p.as_of, p.observed.view, ...evidence);
+}
 
 // A model label may condition a past choice, never supervise it. Bind the
 // frozen result to this exact observation and require a subsequent receipt.
 export function semanticRecord(ctx, prediction, next, audit) {
-  const p = prediction?.output, info = prediction?.fusion, path = pathOf(ctx);
-  if (!path || info?.source !== 'model' || !isCurrent(p,ctx.last) || ctx.request ||
+  const p = prediction?.output, info = prediction?.fusion, path = pathOf(ctx,p);
+  if (!path || !p || !info?.binding || info.source !== 'model' || semanticAccess(p) !== 'learn' ||
+      !isCurrent(p,ctx.last) || ctx.request ||
       p.as_of !== ctx.last.available_at || !text(prediction.model) || prediction.model === 'local') return null;
   const cue = signal(path,p,ctx.v,info.intent_usable === false);
   const predicted = Date.parse(audit?.predicted_at);
@@ -120,7 +144,7 @@ function rerank(pool, votes, cue, mode, policy) {
 // Called only after final semantic ranking. The public diagnostics live
 // outside output so neither the model request nor Agent 2 sees the history.
 export function fuseForeground(ctx, raw, output, {model,local,mode='adaptive',policy=fusionPolicy}) {
-  const path = pathOf(ctx);
+  const path = pathOf(ctx,output);
   if (!path) return null;
   if (ctx.request) return {source:'request',reason:'explicit_request'};
   if (local || !text(model) || model === 'local') return {source:'local',reason:'not_model'};
@@ -131,10 +155,13 @@ export function fuseForeground(ctx, raw, output, {model,local,mode='adaptive',po
       output.basis?.memory_gate) return {source:'memory',reason:'personal_rerank'};
   if (raw.basis || raw.current_task?.task_type !== output.current_task?.task_type ||
       raw.current_task?.stage !== output.current_task?.stage) return {source:'derived',reason:'changed_task'};
+  const permission = semanticAccess(output);
+  if (permission === 'none') return {source:'model',mode,intent_usable:false,reason:'insufficient_evidence'};
   const changed = raw.user_intents[0]?.intent_type !== output.user_intents[0]?.intent_type;
   const cue = signal(path,output,ctx.v,changed);
   if (!cue) return {source:'model',reason:'unknown_task'};
-  const info = {source:'model',mode,intent_usable:!!cue.intent,binding:binding(cue,output)};
+  const info = {source:'model',mode,intent_usable:!!cue.intent};
+  if (permission === 'learn') info.binding = binding(cue,output);
   const prior = ctx.foreground;
   if (mode === 'off') return {...info,reason:'disabled'};
   if (!prior || prior.candidate_count < 2) return {...info,reason:'no_alternative'};

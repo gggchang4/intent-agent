@@ -1,8 +1,7 @@
-import { expanded } from './semantic-options.mjs';
 import { accountScope, packetScope } from './identity.mjs';
 import { isCurrent, snapshot } from './snapshot.mjs';
 import { publicContext, publicEntity } from './model-input.mjs';
-import { intents, labels, stages, success, tasks } from './vocabulary.mjs';
+import { success, vocabularyFor } from './vocabulary.mjs';
 
 const safeText = s => (typeof s === 'string' ? s.trim().slice(0, 180) : '');
 const list = a => (Array.isArray(a) ? a : []);
@@ -88,8 +87,7 @@ function resolveSelection({ options, objects, payload }, p) {
   return { chosen, target, object_id, branch };
 }
 
-function trackTasks({ prefix, last, sources, v, features }, p, { branch, target, object_id }, facts) {
-  const allowed = features?.vocabulary ? expanded : { tasks, stages, labels };
+function trackTasks({ prefix, last, sources, v }, p, { branch, target, object_id }, facts, allowed) {
   const apps = new Map(prefix.filter(f => f.current_view).map(f => [f.current_view.app_id, f.current_view.app]));
   const source = branch?.transition === 'resume' ? branch : p.prior;
   const app_id = last.context.foreground_app_id;
@@ -131,7 +129,7 @@ function trackTasks({ prefix, last, sources, v, features }, p, { branch, target,
   return { current, suspended };
 }
 
-function nextTasks({ branch, object_id }, { current, suspended }, { facts, references }, top) {
+function nextTasks({ branch, object_id }, { current, suspended }, { facts, references }, top, { tasks, labels }) {
   if (!tasks.has(branch?.type) || !['new', 'resume'].includes(branch.transition)) return [];
   const resume = branch.transition === 'resume';
   if (resume && suspended[0]?.task_type !== branch.type) return [];
@@ -169,8 +167,8 @@ export function assembleBase(ctx, p) {
   const selection = resolveSelection(ctx, p);
   const { facts, cited, references } = evidence;
   const { chosen, object_id } = selection;
-  const tracked = trackTasks(ctx, p, selection, facts);
-  const allowed = ctx.features?.vocabulary ? expanded : { intents, labels };
+  const allowed = vocabularyFor(ctx.features);
+  const tracked = trackTasks(ctx, p, selection, facts, allowed);
   const intent = allowed.intents.has(p.intent) ? p.intent : null;
   const intentRows = !intent
     ? []
@@ -200,6 +198,6 @@ export function assembleBase(ctx, p) {
     },
     user_intents: intentRows,
     next_actions: actions,
-    next_tasks: nextTasks(selection, tracked, evidence, actions[0])
+    next_tasks: nextTasks(selection, tracked, evidence, actions[0], allowed)
   });
 }

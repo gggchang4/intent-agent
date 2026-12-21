@@ -25,6 +25,14 @@ console.log(semantic?.app_forecast);
 - [Agent 2 接口](demo/agent2.mjs) 在消费时用最新帧和单调时钟校验快照。校验失败返回 `null`。对于异步预测，收到结果时应重新读取最新帧。
 - 完整推理可能将筛选后的页面文字、轨迹、记忆和应用候选发送至 DeepSeek。使用脱敏输入，按需配置 `DEEPSEEK_API_KEY` 和 `DEEPSEEK_API_MODEL`。本地预判和测试无需密钥。
 
+## 语义记忆
+
+默认模式兼容原有标准词表和历史。传入 `semanticMode: 'enhanced'` 可启用扩展词表，配合默认的 `semanticFusion: 'adaptive'` 使用语义历史调整下一应用排序。
+
+- 任务与意图都需要有效事件引用。任一项证据不足、缺少支持等级或由规则改写时，跳过语义重排和语义写入。
+- 含 `inferred` 的判断只能参考已核验历史。两项均为 `supported`，且实际切换和回执通过校验时，`learnForegroundTransition` 才能写入分级语义记忆。
+- 增强模式单独积累语义记录。旧记录仍可用于应用访问统计，已核验的控件证据独立生效。
+
 ## 可选的本地 HTTP 服务
 
 用 `node demo/server.mjs` 启动，读取本地配置时可用 `node --env-file=.env demo/server.mjs`。服务只监听 `127.0.0.1`，默认端口 `8766`，可用 `AGENT1_PORT` 修改。
