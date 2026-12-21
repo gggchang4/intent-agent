@@ -2,9 +2,7 @@
 const HISTORY_LIMIT = 128;
 const RECENCY_DECAY = .8;
 
-export function fixedApplicable({support, total, recent}) {
-  return support >= 4 && support / total >= .65 && recent >= .65;
-}
+export {fixedApplicable} from './memory-policy.mjs';
 
 class Counts {
   constructor(source) {

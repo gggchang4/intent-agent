@@ -1,5 +1,5 @@
 import { expanded } from './semantic-options.mjs';
-import { snapshot } from '../replay/chain.mjs';
+import { snapshot } from './snapshot.mjs';
 import { intents, labels, stages, success, tasks } from './vocabulary.mjs';
 
 const safeText = s => typeof s === 'string' ? s.trim().slice(0,180) : '';

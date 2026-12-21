@@ -1,4 +1,6 @@
-import {fixedApplicable} from './sequence.mjs';
+export function fixedApplicable({support, total, recent}) {
+  return support >= 4 && support / total >= .65 && recent >= .65;
+}
 
 // Number of votes for the proposed outcome minus votes for the current first choice.
 // Prior strength is in pseudo-observations, never an LLM confidence estimate.

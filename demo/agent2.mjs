@@ -1,4 +1,4 @@
-import { hasAppDestinations, hasBehavior, hasForeground, withinWindow } from '../replay/chain.mjs';
+import { hasAppDestinations, hasBehavior, hasForeground, withinWindow } from './snapshot.mjs';
 import { expanded, projectState } from './semantic-options.mjs';
 const {intents,labels,stages,tasks}=expanded;
 

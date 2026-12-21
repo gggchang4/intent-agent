@@ -1,10 +1,5 @@
 // The statistical log-score is the offset. The route conditions the target
 // application. A launcher never receives a logit of its own.
-export const roles=['source'];
-export const ordering=['first','second','third'];
-export const signals=['target','direct_target','via_home_target','resume_target','handoff_target',
-  'request_or_object_target','control_target','activity_target'];
-
 export function candidates(pool,from,d,kind='joint'){
   return pool.map(({app_id,score})=>{
     const x=[app_id===from];

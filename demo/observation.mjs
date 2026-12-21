@@ -1,4 +1,6 @@
-import { candidates, isNewer, lookupPlaceMemory, placeEvent } from '../replay/chain.mjs';
+import { candidates, isNewer } from './snapshot.mjs';
+import { lookupPlaceMemory, placeEvent } from './scenes/places.mjs';
+import { branches } from './scenes/controls.mjs';
 import { currentSession } from './app-visits.mjs';
 import { linkedRequest, openSources, taskContext } from './task-context.mjs';
 import { publicContext, publicMemory, publicView } from './model-input.mjs';
@@ -94,33 +96,6 @@ function actionOptions(frame, view, objects) {
     }
     return {key, ...candidate, entity_ref:target.entity_ref};
   });
-}
-
-// 页面适配产生可选路径，模型判断是否发生，允许无后续任务。
-// 这里的业务规则只读取已出现的操作能力和任务来源，不读取测试样例 ID 或标注。
-function branches(options, events, foreground) {
-  const byOperation = {
-    view_routes:['route_planning','比较路线和出行方式',foreground],
-    open_share_panel:['chat','转入新会话沟通分享的内容',null],
-    submit_order:['payment','选择支付方式并完成付款',null],
-    edit_address:['address_selection','维护收货地址',foreground],
-    join_conference:['video_call','进入会议并参加通话',null],
-    open_conversation:['chat','继续对话',foreground]
-  };
-  const prior = events.slice(0, -1);
-  const items=[];
-  for(const c of options) {
-    const rule=Object.hasOwn(byOperation,c.operation) && byOperation[c.operation];
-    if (rule) items.push({via:c.key,type:rule[0],transition:'new',goal:rule[1],app_id:rule[2]});
-    if (c.operation !== 'open_share_panel' && c.operation !== 'select_address') continue;
-    for (const e of prior) {
-      if(c.operation==='open_share_panel' && e.conversation_ref)
-        items.push({via:c.key,type:'group_chat',transition:'resume',seq:e.seq,app_id:e.app_id,goal:'恢复之前的群聊继续沟通'});
-      if(c.operation==='select_address' && /订单|结算/.test(e.fact))
-        items.push({via:c.key,type:'product_purchase',transition:'resume',seq:e.seq,app_id:e.app_id,goal:'恢复先前的订单确认流程'});
-    }
-  }
-  return items.map((b,i)=>({key:'b'+(i+1),...b}));
 }
 
 const matchesForeground = f => f.current_view?.app_id === f.context.foreground_app_id;

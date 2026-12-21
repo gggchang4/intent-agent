@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto';
-import {isCurrent} from '../replay/chain.mjs';
+import {isCurrent} from './snapshot.mjs';
 import {tasks, stages, intents} from './vocabulary.mjs';
 import {isApp} from './app-visits.mjs';
 

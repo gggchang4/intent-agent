@@ -1,4 +1,4 @@
-import { isCurrent } from '../replay/chain.mjs';
+import { isCurrent } from './snapshot.mjs';
 import { availablePrefix, prepareInput } from './observation.mjs';
 
 // 合成标注只给动作类型和控件，操作与对象由同一截点的候选集合确定。
