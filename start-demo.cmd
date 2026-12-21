@@ -10,7 +10,7 @@ echo Agent 1 - http://127.0.0.1:%AGENT1_PORT%/
 if exist "%ENV_FILE%" (
   "%NODE_BIN%" --env-file="%ENV_FILE%" demo/server.mjs
 ) else (
-  echo Saved reports only. Drag the .env file onto this launcher to enable inference.
+  echo Saved reports and local forecasts available. Drag an .env file onto this launcher to enable model inference.
   "%NODE_BIN%" demo/server.mjs
 )
 if errorlevel 1 pause
