@@ -15,7 +15,6 @@ try{
   return {node,label,object:parent?.text??query,op,objectType:'地点'};
  });
  const view=screen(o,'map','搜索建议',entries);
- const field=o.elements.find(e=>e.role==='TextInput'&&e.text===query);
  const frame=makeFrame('usb-map',1,view,{app_id:apps.map,window:'map_main',view:'search',type:'edit',target_id:'input',
    label:'查找地点',region:query,match:'hdc_input'},ts());
  const plan={id:'01-map-select',title:'高德 · 搜索后选择景点',task:'place_lookup',intent:'check_route',

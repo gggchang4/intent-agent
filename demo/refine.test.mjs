@@ -5,6 +5,7 @@ import {assemble,assembleBase,prepare,predict} from './engine.mjs';
 import {refine,localProposal} from './refine.mjs';
 import {learnHabit} from './habits.mjs';
 import {score} from './score.mjs';
+import {readReport} from '../evaluation/archive/demo-reports.mjs';
 
 const read=file=>JSON.parse(readFileSync(new URL(file,import.meta.url),'utf8'));
 const original=id=>read('../device/results/'+id+'.json');
@@ -149,7 +150,7 @@ test('首选、条件与部分核验分开计分，真机没有未来标注的�
  }
 });
 test('旧版原始输出复用新逻辑后，合成样本不会额外触发独立任务',()=>{
- const cases=['report','holdout'].flatMap(name=>read('./results/'+name+'.json').cases);
+ const cases=['report','holdout'].flatMap(name=>readReport(name).cases);
  for(const r of cases){
    const o=refine(prepare(r.frames,r.memory),r.output,r.memory);
    if(!r.gold.next_task_type)assert.equal(o.next_tasks.length,0,r.id);

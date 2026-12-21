@@ -1,9 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readReport as read,reportNames} from '../evaluation/archive/demo-reports.mjs';
 import {score,summarize} from './score.mjs';
 
-const read=name=>JSON.parse(readFileSync(new URL('./results/'+name+'.json',import.meta.url),'utf8'));
 const cases=read('report').cases;
 const sample=id=>structuredClone(cases.find(c=>c.id===id));
 
@@ -71,7 +70,7 @@ test('新任务只核对可确认的目标应用，不从任务类型推断支�
 });
 
 test('历版合成报告的单条判定和汇总指标均可复算',()=>{
-  for(const file of ['first-run',...['report','holdout'].flatMap(k=>['','-v2','-v3','-v4'].map(v=>k+v))]){
+  for(const file of reportNames){
     const {cases,metrics}=read(file);
     for(const row of cases)assert.deepEqual(score(row),row.scores,file+' '+row.id);
     assert.deepEqual(summarize(cases),metrics,file);

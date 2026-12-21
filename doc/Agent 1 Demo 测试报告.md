@@ -2,7 +2,7 @@
 
 **结论**　当前方案能从合成的手机轨迹识别任务、利用个人经历区分下一步，并生成后续任务候选。短时操作的有效提前量和信息不足时的判断仍需改进。
 
-[工作台](http://127.0.0.1:8765/) · [初版记录](../demo/results/first-run.json) · [主测试记录](../demo/results/report.json) · [留出记录](../demo/results/holdout.json)
+[工作台](http://127.0.0.1:8765/) · [初版记录](../demo/results/first-run.json) · [主测试记录](../evaluation/archive/demo/report.json) · [留出记录](../evaluation/archive/demo/holdout.json)
 
 ## 实验设置
 

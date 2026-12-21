@@ -20,7 +20,7 @@ const comparisons=[
 const overviewColumns=comparisons.filter(([key])=>['jointHistory','personal','revision'].includes(key));
 
 function revisionSummary(datasets){
-  const rows=datasets.map(({title,n,modes,delta},i)=>{
+  const rows=datasets.map(({title,n,modes},i)=>{
     const cell=k=>{
       const before=modes.previous[k],now=modes.joint[k];
       const diff=now-before;

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readReport as read } from '../evaluation/archive/demo-reports.mjs';
 import { prepare, predict, assemble, assembleBase } from './engine.mjs';
 import { score, summarize } from './score.mjs';
 import { primaryCases } from './cases.mjs';
@@ -10,7 +10,6 @@ import { holdoutCases } from './holdout.mjs';
 const cases=[...primaryCases,...extraCases,...holdoutCases];
 const byId=id=>cases.find(c=>c.id===id);
 const context=id=>prepare(byId(id).frames,byId(id).memory);
-const read=name=>JSON.parse(readFileSync(new URL('./results/'+name+'.json', import.meta.url)));
 
 test('样例在预测前截断，预期操作对应最新页面的真实候选',()=>{
   assert.equal(new Set(cases.map(c=>c.id)).size,cases.length);

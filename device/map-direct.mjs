@@ -1,5 +1,5 @@
 import {connect,apps} from './bridge.mjs';
-import {visible,screen,makeFrame,probe,ts} from './probe.mjs';
+import {visible,screen,makeFrame,probe} from './probe.mjs';
 const d=connect();
 const query='故宫博物院';
 const labels=['故宫博物院','故宫博物院-午门','故宫博物院-神武门','故宫博物院附近酒店','路线','搜周边','搜索','深度搜索'];
