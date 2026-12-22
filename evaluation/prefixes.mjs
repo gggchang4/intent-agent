@@ -245,3 +245,34 @@ export function unseenApps() {
     return counts.get(row.app) <= 6;
   });
 }
+
+// A different corpus and a different split unit. Retain rare physical gestures.
+// Exclude app launch, waits and termination before taking the action midpoint.
+export function withheldUsers() {
+  const file = new URL('./cache/androidintent.jsonl', import.meta.url);
+  const users = readFileSync(file, 'utf8').trim().split('\n').map(JSON.parse);
+  const gestures = { click: 'tap', scroll: 'swipe', type: 'edit', long_click: 'long_press',
+    press_home: 'home', press_recent: 'recent', press_back: 'back' };
+  const seen = new Set(), rows = [];
+  for (const { events } of users) {
+    const possible = [];
+    for (const session of Object.values(Object.groupBy(events, x => x.s))) {
+      const actions = session.filter(e => gestures[e.y]);
+      const cut = Math.floor(actions.length / 2);
+      if (cut < 3 || cut > 32) continue;
+      const frames = actions.slice(0, cut).map((e, i) =>
+        frame(i + 1, 'app-' + e.app, null, { type: gestures[e.y], label: gestures[e.y] }));
+      const last = frames.at(-1);
+      motorMenu(last);
+      last.current_view.targets.hold = { actions: ['long_press'], label: 'Long press' };
+      last.system_actions = ['back', 'home', 'recent'];
+      const id = digest(frames).slice(0, 12);
+      if (!seen.has(id)) possible.push({ id, group: id, frames, gold: { motor: gestures[actions[cut].y] } });
+    }
+    possible.sort((a, b) => a.id.localeCompare(b.id));
+    if (!possible.length) continue;
+    rows.push(possible[0]);
+    seen.add(possible[0].id);
+  }
+  return rows;
+}

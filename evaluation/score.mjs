@@ -21,13 +21,13 @@ const timely = budget => r => action(r) && r.latency_ms < budget;
 const paired = (rows, metric) => Object.values(Object.groupBy(rows, r => r.group))
   .filter(group => group.length === 2 && group.every(metric)).length;
 
-function checked(trial, cases) {
+function checked(trial, cases, namesBySplit = null) {
   const rows = read(trial + '.jsonl'), fingerprint = digest(cases);
   const indexed = new Map(rows.map(r => [r.key, r]));
   assert.equal(indexed.size, rows.length);
   const out = [];
   for (const [i, c] of cases.entries()) {
-    const names = c.split === 'reference' ? [...versions, 'no_identity'] : versions;
+    const names = namesBySplit ?? (c.split === 'reference' ? [...versions, 'no_identity'] : versions);
     for (const name of names) {
       const row = indexed.get([fingerprint, name, c.id].join('/'));
       assert.ok(row, trial + ' incomplete at ' + c.id + '/' + name);
@@ -52,7 +52,10 @@ function summary(rows) {
     precision: answered ? round(100 * count(rows, action) / answered) : null,
     timely: [1000, 1500, 3000].map(b => count(rows, timely(b))),
     intent_n: goals.length, intent_answered: count(goals, r => ok(r) && r.verb),
-    intent: count(goals, intention), intent_any: count(goals, r => ok(r) && r.verbs?.some(v => r.goals.includes(v))),
+    intent: count(goals, intention),
+    first_listed: count(goals, r => ok(r) && r.goals.includes(r.verbs?.[0])),
+    total_intents: sum(goals, r => r.verbs?.length ?? 0),
+    all_three: count(rows, r => r.actions.length === 3), intent_any: count(goals, r => ok(r) && r.verbs?.some(v => r.goals.includes(v))),
     supported: count(goals, r => r.supported), incorrect_supported: count(goals, r => r.supported && !intention(r)),
     ...(rows[0].published ? { by_motor: Object.fromEntries(Object.entries(Object.groupBy(rows, r => r.target))
       .map(([type, list]) => [type, [count(list, action), list.length]])) } : {
@@ -110,4 +113,11 @@ const result = { synthetic: report(synthetic.filter(r => r.version !== 'no_ident
 for (const [k, group] of Object.entries(Object.groupBy(synthetic, r => r.split))) result[k] = report(group);
 result.public = report(checked('formal-public', actual));
 result.amex = report(checked('formal-amex', unseenApps()));
+const extra = checked('formal-diagnostics', samples, ['last', 'v9_keys']);
+result.diagnostics = {};
+for (const name of ['last', 'v9_keys']) {
+  const all = [...synthetic, ...extra.filter(r => r.version === name)];
+  result.diagnostics[name] = { hits: count(extra, r => r.version === name && action(r)),
+    top1: delta(all, name, action), first_listed: delta(all, name, r => r.verbs?.[0] === r.gold.verb) };
+}
 console.log(JSON.stringify(result, null, 2));

@@ -1,14 +1,24 @@
 // Run from repo root. Only public/synthetic input frames and an optional directory go to predict().
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-import { unseenApps, directoryControls, development, publicPrefixes, scripted, identityPairs, digest } from './prefixes.mjs';
+import { withheldUsers, unseenApps, directoryControls, development, publicPrefixes, scripted, identityPairs, digest } from './prefixes.mjs';
 
 const [suite, trial, ...versions] = process.argv.slice(2);
-const cases = { amex: unseenApps, controls: directoryControls, dev: development, public: publicPrefixes, synthetic: () => [...scripted(), ...identityPairs()] }[suite]();
+const cases = { users: withheldUsers, amex: unseenApps, controls: directoryControls, dev: development, public: publicPrefixes, synthetic: () => [...scripted(), ...identityPairs()] }[suite]();
 const cache = 'evaluation/cache/trajectory-v10/';
 const path = cache + trial + '.jsonl';
 const engines = {};
+const finalViews = new Map();
+function inputFor(version, c) {
+  if (version === 'last') return { ...c, frames: c.frames.slice(-1) };
+  if (version !== 'v9_keys') return c;
+  const frames = structuredClone(c.frames);
+  const view = frames.at(-1).current_view;
+  // All scripted controls have one tap. Change IDs only, retaining labels and list order.
+  view.targets = Object.fromEntries(Object.values(view.targets).map((target, i) => ['K' + (i + 1), target]));
+  return { ...c, frames };
+}
 async function withoutIdentity(input, features, signal) {
-  const { invoke } = await import('../demo/model.mjs');
+  const { invoke } = await import('./cache/trajectory-v10/d5d197d/demo/model.mjs');
   delete input.progress;
   delete input.branches;
   for (const { event } of input.trajectory) {
@@ -18,7 +28,7 @@ async function withoutIdentity(input, features, signal) {
   return invoke(input, features, signal);
 }
 for (const name of versions) {
-  const base = { v9: './cache/trajectory-v10/7a08db6', direct: './cache/trajectory-v10/8988430', v10: '..', no_identity: '..' }[name];
+  const base = { last: './cache/trajectory-v10/d5d197d', v9_keys: './cache/trajectory-v10/7a08db6', v9: './cache/trajectory-v10/7a08db6', direct: './cache/trajectory-v10/8988430', v10: './cache/trajectory-v10/d5d197d', no_identity: './cache/trajectory-v10/d5d197d', final: '..' }[name];
   if (!base) throw Error('unknown engine');
   const { predict, forecast } = await import(base + '/demo/engine.mjs');
   const { primaryIntent } = await import(base + '/demo/intents.mjs');
@@ -43,6 +53,7 @@ const completed = new Set(existsSync(path) ? readFileSync(path, 'utf8').trim().s
   .filter(Boolean).map(JSON.parse).map(r => r.key) : []);
 const fingerprint = digest(cases);
 const frozen = {
+  users: '14e44c85fc3ed70308fab512c525620fabba0d8b42de3b7a576c6d52fa3f04b5',
   amex: '7e2badb50dc42846fdbe468f88aa4489a8b5c3f367354f43b69069f40b0d7252',
   public: 'ba040849679f6313d2c3e2ccc5916b49c5088a0e30b045585bba4f68aed8b4e7',
   synthetic: '13d9421f6e0fe9f09e66ce65917a5084df071d5c933ec1617493f90bfa306609'
@@ -55,7 +66,10 @@ for (const [i, c] of cases.entries()) {
   for (const version of order) {
     const key = [fingerprint, version, c.id].join('/');
     if (completed.has(key)) continue;
-    const result = await engines[version](c);
+    const input = inputFor(version, c);
+    const view = version === 'last' && digest([input.frames, input.options]);
+    const result = finalViews.get(view) ?? await engines[version](input);
+    if (view) finalViews.set(view, result);
     if (result.error && Number(i) === 0 && !completed.size && result.error !== 'malformed')
       throw Error('First call failed: ' + result.error);
     const { split = suite, id, group, gold } = c;
