@@ -4,6 +4,33 @@ import { isDeepStrictEqual } from 'node:util';
 import { appVisits } from './cache/trajectory-v10/7a08db6/demo/app-visits.mjs';
 import { forecast as old } from './cache/trajectory-v10/7a08db6/demo/engine.mjs';
 import { forecast } from '../demo/engine.mjs';
+import * as before from './cache/trajectory-v10/7a08db6/demo/agent2.mjs';
+import * as after from '../demo/agent2.mjs';
+import { pct } from './metrics.mjs';
+
+const timingRuns = {};
+// Time local inference + projection against observed visit gaps. This is offline replay.
+function measure(key, run, agent, frames, foregroundHistory, next, gap) {
+  const row = timingRuns[key] ??= { elapsed: [], answered: 0, timely: 0, hit: 0, wrong: 0, late: 0 };
+  const start = performance.now();
+  const packet = run(frames, { foregroundHistory });
+  const message = agent.toAgent2(packet);
+  const read = agent.readAgent2(message, frames.at(-1), {
+    enabled: true, nowMs: performance.now(), deadlineMs: start + gap
+  });
+  row.elapsed.push(performance.now() - start);
+  const top = packet.foreground_forecast.destinations[0];
+  if (top) {
+    row.answered++;
+    if (!read?.app_forecast) row.late++;
+    else {
+      row.timely++;
+      if (read.app_forecast.destinations[0].app_id === next) row.hit++;
+      else row.wrong++;
+    }
+  }
+  return packet.foreground_forecast;
+}
 
 const logs = readFileSync(new URL('cache/lsapp.jsonl', import.meta.url), 'utf8').trim().split('\n').map(JSON.parse);
 const summary = {}, users = new Set();
@@ -33,11 +60,11 @@ for (const { user, events } of logs) {
       event_at: new Date(v.t).toISOString(), available_at: new Date(v.t).toISOString(),
       action: null, current_view: null, system_actions: [], context: { user_ref: user, foreground_app_id: v.app }
     }));
-    const a = old(frames, { foregroundHistory }).foreground_forecast;
-    const b = forecast(frames, { foregroundHistory }).foreground_forecast;
+    const next = visits[i + 1].app, gap = visits[i + 1].t - t;
+    const a = measure('v9', old, before, frames, foregroundHistory, next, gap);
+    const b = measure('v10', forecast, after, frames, foregroundHistory, next, gap);
     const cold = forecast(frames).foreground_forecast;
     if (!isDeepStrictEqual(a, b)) different++;
-    const next = visits[i + 1].app;
     users.add(user);
     const known = foregroundHistory.some(v => v.app === next) ||
       frames.some(f => f.context.foreground_app_id === next);
@@ -47,7 +74,6 @@ for (const { user, events } of logs) {
     if (!visits.slice(0, i + 1).some(v => v.app === next)) flags.push('first_use');
     for (const name of flags) count(name, next, known, a, b, cold);
     if (b.timing) {
-      const gap = visits[i + 1].t - t;
       errors.push(Math.abs(b.timing.median_remaining_ms - gap));
       const actual = Number(gap <= 30000);
       const p = b.timing.cdf.find(row => row.seconds === 30).probability;
@@ -61,4 +87,9 @@ const timed = errors.length;
 const timing = { timed, by30, expected_by30: Math.round(probability), brier: +(brier / timed).toFixed(4),
   median_abs_error_ms: errors.sort((a, b) => a - b)[Math.floor(timed / 2)],
   mean_abs_error_ms: Math.round(errors.reduce((a, b) => a + b, 0) / timed) };
-console.log(JSON.stringify({ users: users.size, different, timing, summary }, null, 2));
+for (const row of Object.values(timingRuns)) {
+  row.p50_ms = +pct(row.elapsed, .5).toFixed(3);
+  row.p95_ms = +pct(row.elapsed, .95).toFixed(3);
+  delete row.elapsed;
+}
+console.log(JSON.stringify({ users: users.size, different, timing, timingRuns, summary }, null, 2));

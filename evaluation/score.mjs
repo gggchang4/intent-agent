@@ -1,4 +1,5 @@
 // Aggregate only completed trials. Do not count a late or unavailable response as a hit.
+import { count, sum, round, pct, delta } from './metrics.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { directoryControls, withheldUsers, unseenApps, publicPrefixes, scripted, identityPairs, digest } from './prefixes.mjs';
@@ -11,10 +12,6 @@ const versions = ['v9', 'direct', 'v10'];
 const release = process.argv.includes('--release'), blind = process.argv.includes('--blind');
 const actual = blind ? [] : publicPrefixes();
 if (!blind) assert.equal(actual.length, objectives.length);
-const count = (rows, fn) => rows.filter(fn).length;
-const sum = (rows, fn) => rows.reduce((n, r) => n + fn(r), 0);
-const pct = (rows, p) => rows.slice().sort((a, b) => a - b)[Math.ceil(rows.length * p) - 1];
-const round = x => Math.round(x * 100) / 100;
 const ok = r => !r.error;
 const action = r => ok(r) && r.actions[0] === r.target;
 const intention = r => ok(r) && r.goals?.includes(r.verb);
@@ -78,28 +75,6 @@ function summary(rows) {
     p50: pct(latencies, .5), p95: pct(latencies, .95),
     input: sum(rows, r => r.tokens?.input ?? 0), output: sum(rows, r => r.tokens?.output ?? 0)
   };
-}
-
-// Paired bootstrap by application (public) or world (scripted), in percentage points.
-function delta(rows, before, measure, test = 'v10') {
-  const old = new Map(rows.filter(r => r.version === before).map(r => [r.id, r]));
-  const pairs = rows.filter(r => r.version === test && old.has(r.id))
-    .map(r => ({ group: r.group, d: Number(!!measure(r)) - Number(!!measure(old.get(r.id))) }));
-  if (!pairs.length) return;
-  const blocks = Object.values(Object.groupBy(pairs, p => p.group)).map(group => [sum(group, p => p.d), group.length]);
-  let seed = 81237;
-  const boot = Array.from({ length: 5000 }, () => {
-    let score = 0, n = 0;
-    for (let i = 0; i < blocks.length; i++) {
-      seed = (Math.imul(1664525, seed) + 1013904223) >>> 0;
-      const [diff, length] = blocks[Math.floor(seed / 2 ** 32 * blocks.length)];
-      score += diff;
-      n += length;
-    }
-    return round(100 * score / n);
-  });
-  return { n: pairs.length, wins: count(pairs, r => r.d > 0), losses: count(pairs, r => r.d < 0),
-    points: round(100 * sum(pairs, r => r.d) / pairs.length), interval: [pct(boot, .025), pct(boot, .975)] };
 }
 
 function report(rows, candidate = 'v10') {
