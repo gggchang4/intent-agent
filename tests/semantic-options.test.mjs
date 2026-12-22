@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import {allFeatures,bindSignals,checkedSignals,featuresFor,semanticInput} from '../demo/semantic-options.mjs';
-import {predict,prepare} from '../demo/engine.mjs';
+import {predictOriginal as predict,prepare} from '../demo/engine.mjs';
 import {systemPrompt} from '../demo/model.mjs';
 import {toAgent2} from '../demo/agent2.mjs';
 import {primaryCases} from './fixtures/cases.mjs';

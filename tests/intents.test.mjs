@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, predict, prepare } from '../demo/engine.mjs';
+import { assemble, predict, predictOriginal, prepare } from '../demo/engine.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
 import { observation } from './fixtures/observation.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
@@ -45,7 +45,7 @@ function example() {
 
 test('独立证据决定主候选和步骤，不同对象上的同名操作在投影后仍一一对应', async () => {
   const { frame, proposal } = example();
-  const { output } = await predict([frame], [], async () => ({ model: 'mock', proposal }), {
+  const { output } = await predictOriginal([frame], [], async () => ({ model: 'mock', proposal }), {
     semanticMode: 'enhanced'
   });
   assert.deepEqual(

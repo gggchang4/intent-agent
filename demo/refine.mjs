@@ -185,6 +185,13 @@ function alternatives(ctx, out) {
 export function contextualPrediction(ctx, raw, history = ctx.history) {
   if (!isCurrent(raw, ctx.last)) throw Error('模型返回过期的页面版本');
   const out = structuredClone(raw);
+  const memory = structuredClone(ctx.memory);
+  const rules = new Set(memory.records.filter(m => m.source === 'ui_transition').map(m => m.id));
+  for (const a of out.next_actions) a.memory_refs = a.memory_refs.filter(id => !rules.has(id));
+  if (ctx.direct) {
+    const action = out.next_actions.length ? 'model' : 'abstained';
+    return project(ctx, memory, out, [], action, []);
+  }
   if (
     !ctx.v &&
     !ctx.last.context.explicit_action &&
@@ -195,15 +202,17 @@ export function contextualPrediction(ctx, raw, history = ctx.history) {
     out.next_tasks = [];
     out.summary = '当前页面尚未就绪，等待控件树更新。';
   }
-  const memory = structuredClone(ctx.memory);
-  const rules = new Set(memory.records.filter(m => m.source === 'ui_transition').map(m => m.id));
-  for (const a of out.next_actions) a.memory_refs = a.memory_refs.filter(id => !rules.has(id));
   const eligible = ctx.allowHistory && !constrained(ctx.prefix) ? history : [];
   const choices = eligible.length && out.next_actions.length ? recentChoices(ctx, eligible) : { candidates: [] };
   const action = rank(ctx, out, memory, eligible, choices);
   const backup =
     !out.next_tasks.length && choices.candidates.length && reserveAlternative(ctx, out, memory, choices.candidates);
-  const conditional = alternatives(ctx, out);
+  const result = project(ctx, memory, out, alternatives(ctx, out), action, eligible);
+  if (backup) result.basis.alternatives = backup;
+  return result;
+}
+
+function project(ctx, memory, out, conditional, action, eligible) {
   // A shared step alone cannot resolve which task will follow it.
   const shared = out.next_actions[0]?.intent_ids.length > 1;
   const result = packPrediction(ctx, memory, out, conditional);
@@ -211,7 +220,6 @@ export function contextualPrediction(ctx, raw, history = ctx.history) {
     .splice(shared ? 0 : out.next_tasks.length)
     .map((t, i) => ({ ...t, rank: i + 1 }));
   result.basis = { action, transition: result.next_tasks.length ? 'model' : null };
-  if (backup) result.basis.alternatives = backup;
-  result.next_behavior = describeBehavior(ctx, result, eligible);
+  result.next_behavior = ctx.direct && !result.next_actions.length ? null : describeBehavior(ctx, result, eligible);
   return result;
 }

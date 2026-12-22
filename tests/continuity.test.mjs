@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepare, predict, forecast, assemble } from '../demo/engine.mjs';
+import { prepare, predictOriginal as predict, forecast, assemble } from '../demo/engine.mjs';
 import { linkedRequest } from '../demo/task-context.mjs';
 import { pairedCases, primaryCases } from './fixtures/cases.mjs';
 import { canUsePrediction, canUseForeground, isCurrent } from '../demo/snapshot.mjs';

@@ -82,22 +82,22 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
   }
 
   // Do not add evidence from duplicated guesses or let duplicate actions vote twice.
-  const rows = [...unique.values()]
-    .sort((a, b) => level(b) - level(a))
-    .map((row, i) => {
-      const id = 'i' + (i + 1);
-      const type = projectIntent(row.action, row.object_type, allowed);
-      for (const action of row.linked) action.intent_ids.push(id);
-      return {
-        ...intentRow(id, type, row.object, row.facts, [], row.why, allowed),
-        ...components(row),
-        support: row.support
-      };
-    });
+  const ordered = [...unique.values()];
+  if (!ctx.direct) ordered.sort((a, b) => level(b) - level(a));
+  const rows = ordered.map((row, i) => {
+    const id = 'i' + (i + 1);
+    const type = projectIntent(row.action, row.object_type, allowed);
+    for (const action of row.linked) action.intent_ids.push(id);
+    return {
+      ...intentRow(id, type, row.object, row.facts, [], row.why, allowed),
+      ...components(row),
+      support: row.support
+    };
+  });
   // Prefer the step of a uniquely supported goal over an inferred rival.
   // An unlinked immediate step is independent and must not be displaced.
   const primary = primaryIntent({ user_intents: rows });
-  if (primary?.support === 'supported' && actions[0]?.intent_ids.length) {
+  if (!ctx.direct && primary?.support === 'supported' && actions[0]?.intent_ids.length) {
     const index = actions.findIndex(a => a.intent_ids.includes(primary.id));
     if (index > 0) actions.unshift(...actions.splice(index, 1));
   }

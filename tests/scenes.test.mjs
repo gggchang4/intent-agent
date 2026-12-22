@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, forecast, learnVerifiedMemory, predict, prepare } from '../demo/engine.mjs';
+import { assemble, forecast, learnVerifiedMemory, predictOriginal as predict, prepare } from '../demo/engine.mjs';
 import { localProposal } from '../demo/requests.mjs';
 import { at, observation } from './fixtures/observation.mjs';
 

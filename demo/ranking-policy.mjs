@@ -15,9 +15,15 @@ const modes = new Set([...publicRankingModes, 'intent', 'task', 'joint']);
 export function predictionPlan(ctx, options, allowShortcut) {
   const mode = rankingMode(options);
   if (!modes.has(mode)) throw Error('未知语义融合模式');
+  const signals = ctx.features?.input ? checkedSignals(ctx.prefix, options.observation) : null;
+  const multiple = ctx.foreground?.candidate_count >= 2;
+  if (ctx.direct) {
+    const rankApps = mode !== 'off';
+    const input = rankApps && multiple ? withChoices(ctx, options.appProfiles, 'direct') : ctx.payload;
+    return { mode: rankApps ? 'direct' : 'off', payload: semanticInput(input, ctx, ctx.features, signals) };
+  }
   const finalOrder = mode === 'llm_final';
   const dependency = mode === 'dependency' || mode === 'shadow';
-  const multiple = ctx.foreground?.candidate_count >= 2;
   const shortcut = allowShortcut && !ctx.features && !(finalOrder && multiple);
   const request = shortcut && options.resolveRequests !== false && ctx.request;
   const local = request || (shortcut && localProposal(ctx));
@@ -26,7 +32,6 @@ export function predictionPlan(ctx, options, allowShortcut) {
   let base = ctx.payload;
   if (finalOrder && multiple) base = withPrior(ctx, options.appProfiles);
   if (query) base = withChoices(ctx, options.appProfiles);
-  const signals = ctx.features?.input ? checkedSignals(ctx.prefix, options.observation) : null;
   const payload = semanticInput(base, ctx, ctx.features, signals);
   return { mode, finalOrder, dependency, query, profile, payload, request, local };
 }
@@ -59,6 +64,19 @@ function projectDependency(ctx, output, proposal, plan) {
 export function rankApplications(ctx, plan, raw, output, response, invalidSemantic) {
   const { mode, finalOrder, dependency, query, local } = plan;
   const { model, proposal } = response;
+  if (ctx.direct) {
+    if (mode === 'off' || !ctx.foreground?.candidate_count) return {};
+    const ranking = applyFinalOrder(output, ctx.foregroundState, proposal?.destination);
+    ranking.mode = mode;
+    // Only a marked fallback may carry the local ranker's independent predictions.
+    if (ranking.source !== 'fallback') {
+      const f = output.foreground_forecast;
+      f.timing = null;
+      f.outside = null;
+      delete f.transition_evidence;
+    }
+    return { ranking };
+  }
   const fusion = fuseForeground(ctx, raw, output, {
     model,
     local: !!local,

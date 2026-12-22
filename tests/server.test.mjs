@@ -5,7 +5,7 @@ import { createInterface } from 'node:readline';
 import { Readable } from 'node:stream';
 import { request } from 'node:http';
 import { createAgent1Server } from '../demo/server.mjs';
-import { forecast, predict } from '../demo/engine.mjs';
+import { forecast, predict, predictOriginal } from '../demo/engine.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
 import routingExample from './fixtures/dependency.json' with { type: 'json' };
@@ -110,7 +110,7 @@ test('应用目录通过两条 API 传入，任务推理不暴露先验或额外
       }
     }
   }));
-  const { origin, headers } = await start(t, (f, h, _, options) => predict(f, h, call, options));
+  const { origin, headers } = await start(t, (f, h, _, options) => predictOriginal(f, h, call, options));
   const run = async (path, overrides = {}) => {
     const res = await fetch(origin + '/api/' + path + '?include=agent2', {
       method: 'POST',
@@ -142,7 +142,7 @@ test('llm_final 仅影响完整预测，精简包使用最终顺序，失败时�
     model: 'fixture',
     proposal: { task: null, intent: null, actions: [], destination: { order } }
   }));
-  const { origin, headers } = await start(t, (f, h, _, opts) => predict(f, h, call, opts));
+  const { origin, headers } = await start(t, (f, h, _, opts) => predictOriginal(f, h, call, opts));
   const { frames, installedApps, appProfiles } = structuredClone(routingExample);
   const input = { frames, installedApps, appProfiles };
   const request = async (route, semanticFusion = 'llm_final') => {
@@ -335,7 +335,7 @@ test('最多 4096 条历史单独计入请求限制，固定长度和分块上�
   }));
   const input = { frames, foregroundHistory };
   const { origin, headers, post } = await start(t, (f, h, _, options) =>
-    predict(f, h, async () => ({ model: 'stub', proposal: { task: null, intent: null, actions: [] } }), options)
+    predictOriginal(f, h, async () => ({ model: 'stub', proposal: { task: null, intent: null, actions: [] } }), options)
   );
   const body = JSON.stringify(input);
   assert.ok(Buffer.byteLength(body) > 64_000);

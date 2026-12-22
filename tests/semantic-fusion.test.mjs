@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {assemble, assembleBase, forecast, learnForegroundTransition, predict, prepare} from '../demo/engine.mjs';
+import {assemble, assembleBase, forecast, learnForegroundTransition, predictOriginal as predict, prepare} from '../demo/engine.mjs';
 import {fuseForeground} from '../demo/semantic-fusion.mjs';
 import {toAgent2} from '../demo/agent2.mjs';
 import {addedTasks,addedStages,addedIntents} from '../demo/vocabulary.mjs';

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {forecast,learnForegroundTransition,predict} from '../demo/engine.mjs';
+import {forecast,learnForegroundTransition,predictOriginal as predict} from '../demo/engine.mjs';
 import {pairedCases} from './fixtures/cases.mjs';
 
 const at=t=>new Date(t).toISOString();

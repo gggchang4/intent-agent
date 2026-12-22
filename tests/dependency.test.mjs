@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {prepare,forecast,predict} from '../demo/engine.mjs';
+import {prepare,forecast,predictOriginal as predict} from '../demo/engine.mjs';
 import {decision,withChoices} from '../demo/destination.mjs';
 import {gated,scored} from '../demo/dependency-rank.mjs';
 import {toAgent2} from '../demo/agent2.mjs';

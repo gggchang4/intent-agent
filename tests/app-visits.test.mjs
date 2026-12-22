@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {appVisits,openingClock} from '../demo/app-visits.mjs';
-import {forecast,prepare,predict} from '../demo/engine.mjs';
+import {forecast,prepare,predict, predictOriginal} from '../demo/engine.mjs';
 import {readAgent2,toAgent2} from '../demo/agent2.mjs';
 
 const iso=t=>new Date(t).toISOString();
@@ -91,7 +91,7 @@ test('模型超时沿用当时的本地预判，新帧到达后拒收旧包',asy
   const frames=['X','home','A'].map(frame);
   const options={installedApps:['X','A','B'],semanticFusion:'dependency'};
   const prior=forecast(frames,options);
-  const result=await predict(frames,[],async()=>{
+  const result=await predictOriginal(frames,[],async()=>{
     frames.push(frame('B',3));
     throw new DOMException('timeout','TimeoutError');
   },options);

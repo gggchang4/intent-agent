@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { predict, forecast } from '../demo/engine.mjs';
+import { predict, predictOriginal, forecast } from '../demo/engine.mjs';
 import { toAgent2, readAgent2 } from '../demo/agent2.mjs';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import { allFeatures } from '../demo/semantic-options.mjs';
@@ -56,7 +56,7 @@ test('增强语义可独立使用统计排名，旧 grounded 与显式组合等�
     };
   };
   for (const semanticFusion of [undefined, false]) {
-    const run = await predict(frames, [], call, { ...params, semanticFusion });
+    const run = await predictOriginal(frames, [], call, { ...params, semanticFusion });
     assert.equal(run.ranking, undefined);
     assert.equal(requests.at(-1).payload.app_prior, undefined);
     assert.equal(requests.at(-1).payload.app_choices, undefined);
@@ -64,8 +64,8 @@ test('增强语义可独立使用统计排名，旧 grounded 与显式组合等�
     assert.deepEqual(run.output.foreground_forecast, forecast(frames, params).foreground_forecast);
     assert.equal(toAgent2(run.output).semantic.recognition.task.status, 'supported');
   }
-  const a = await predict(frames, [], call, { ...params, semanticFusion: 'llm_final' });
-  const b = await predict(frames, [], call, { installedApps, appProfiles, semanticFusion: 'grounded' });
+  const a = await predictOriginal(frames, [], call, { ...params, semanticFusion: 'llm_final' });
+  const b = await predictOriginal(frames, [], call, { installedApps, appProfiles, semanticFusion: 'grounded' });
   assert.deepEqual(requests.at(-1), requests.at(-2));
   assert.deepEqual(a.output, b.output);
   assert.deepEqual(a.ranking, b.ranking);
@@ -138,7 +138,7 @@ test('本地结果先交付一次，调用方修改原始轨迹、配置和初�
         packet.foreground_forecast.destinations.length = 0;
       }
     };
-    const final = predict(
+    const final = predictOriginal(
       log,
       [],
       () => {

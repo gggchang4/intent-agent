@@ -8,7 +8,7 @@ import { appPrefix } from './app-visits.mjs';
 import { foregroundState } from './foreground.mjs';
 import { semanticRecord } from './semantic-fusion.mjs';
 import { pageBehavior } from './behavior.mjs';
-import { invoke } from './model.mjs';
+import { invoke, invokeDirect } from './model.mjs';
 import { normalize, prepareInput } from './observation.mjs';
 import { assembleBase, InvalidProposal, snapshotReply } from './proposal.mjs';
 import { deadline, infer } from './inference.mjs';
@@ -105,18 +105,28 @@ function decode(ctx, response, plan) {
   } catch (error) {
     if (!(error instanceof InvalidProposal)) throw error;
     // The destination is validated independently of task/action fields.
-    if (!plan.payload.app_choices || !response?.proposal?.destination) return null;
+    if (ctx.direct || !plan.payload.app_choices || !response?.proposal?.destination) return null;
     return { raw: assembleBase(ctx, { task: null, intent: null, actions: [] }), invalidSemantic: true };
   }
 }
 
+// Both entry points accept the same request. Only the original may bypass the model.
+export function predict(frames, history = [], call = invokeDirect, options = {}) {
+  return runPrediction(frames, history, call, options, true);
+}
+
+export function predictOriginal(frames, history = [], call = invoke, options = {}) {
+  return runPrediction(frames, history, call, options, false);
+}
+
 // onForecast is synchronous and receives a detached snapshot. The final promise
 // always belongs to the same frame, even if the caller advances its live log.
-export async function predict(frames, history = [], call = invoke, options = {}) {
+async function runPrediction(frames, history, call, options, direct) {
   const start = performance.now();
   if (typeof call !== 'function') throw Error('推理适配器必须是函数');
   const until = deadline(start, options.timeoutMs);
   const ctx = prepare(structuredClone(frames), structuredClone(history), options);
+  ctx.direct = direct;
   ctx.features = featuresFor(options);
   const plan = predictionPlan(ctx, options, call === invoke);
   const local = localForecast(ctx);

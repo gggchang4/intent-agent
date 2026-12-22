@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { predict, forecast } from './engine.mjs';
+import { predict, predictOriginal, forecast } from './engine.mjs';
 import { toAgent2 } from './agent2.mjs';
 import { requestOptions } from './options.mjs';
 
@@ -117,6 +117,8 @@ export { createAgent1Server as createDemoServer };
 
 if (import.meta.main) {
   const port = Number(process.env.AGENT1_PORT || 8766);
-  const server = createAgent1Server();
-  server.listen(port, host, () => console.log('Agent 1 API · http://' + host + ':' + server.address().port));
+  const original = process.argv.includes('--original');
+  const server = createAgent1Server(original ? predictOriginal : predict);
+  const mode = original ? 'original' : 'direct';
+  server.listen(port, host, () => console.log('Agent 1 API · ' + mode + ' · http://' + host + ':' + server.address().port));
 }

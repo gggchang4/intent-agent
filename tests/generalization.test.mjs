@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, learnVerifiedMemory, predict, prepare } from '../demo/engine.mjs';
+import { assemble, learnVerifiedMemory, predictOriginal as predict, prepare } from '../demo/engine.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
 import { pairedCases, primaryCases } from './fixtures/cases.mjs';
 import { observation } from './fixtures/observation.mjs';
