@@ -155,7 +155,9 @@ export function sessionState(prefix, objects, entityRef) {
     for (const k of refs) delete entity[k];
     if (ref) entity.ref = ref;
   }
-  const suspended = [...tasks.values()].filter(t => t !== active && t.source != null);
+  // Unassigned gestures without an object or bound control are not resumable work.
+  const suspended = [...tasks.values()].filter(t => t !== active && t.source != null &&
+    (typeof t.key === 'string' || t.evidence.some(n => facts.get(n).hit)));
   const previous = prefix.at(-2);
   const unchanged = !!previous && !last.action && signatures.at(-2) === signatures.at(-1) &&
     trajectory.at(-1).event.thread === trajectory.at(-2).event.thread;

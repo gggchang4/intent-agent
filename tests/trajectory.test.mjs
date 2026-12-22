@@ -208,3 +208,77 @@ test('默认服务复用同一截点，断开一个消费者不影响另一个�
   assert.equal((await read(newer)).output.through_seq, 2);
   assert.equal(provider.mock.callCount(), 2);
 });
+
+test('同类型操作先验只在缺少界面语义时提供唯一手势，不能选择同类的多个控件', () => {
+  const sparse = kinds => kinds.map((type, i) => {
+    const f = step(i + 1, null, 'reader', type);
+    Object.assign(f.current_view, { page: null, entities: {}, targets: {
+      x: { label: 'A', actions: ['swipe'] }, y: { label: 'B', actions: ['tap'] }
+    } });
+    return f;
+  });
+  const run = frames => assemble(prepare(frames), { ...empty, actions: ['y'] });
+  const base = sparse(['swipe', 'tap', 'swipe']);
+  const out = run(base);
+  assert.equal(out.basis.action, 'gesture_history');
+  assert.deepEqual(out.next_actions.map(a => a.type), ['swipe', 'tap']);
+  assert.equal(out.user_intents.length, 0);
+  assert.equal(run(sparse(['tap', 'swipe'])).next_actions[0].type, 'tap');
+  for (const mutate of [
+    v => v.targets.z = structuredClone(v.targets.x),
+    v => v.entities.a = { name: 'item' },
+    v => v.targets.y.operation = 'filter',
+    v => v.page = 'list'
+  ]) {
+    const frames = structuredClone(base);
+    mutate(frames.at(-1).current_view);
+    assert.equal(run(frames).next_actions[0].type, 'tap');
+  }
+});
+
+test('匿名中间手势不能变成待恢复任务，先前明确来源仍保留', () => {
+  const source = step(1, 'shared', 'mail');
+  source.action.conversation_ref = 'origin';
+  const scroll = step(2, null, 'reader', 'swipe');
+  scroll.current_view = null;
+  assert.deepEqual(prepare([source, scroll, step(3, 'shared', 'reader')]).state.progress,
+    { active: 1, suspended: [1] });
+});
+
+test('内置模型两路只收匿名对象键，重复稳定引用不能充当当前实体，未知键不可回填', async t => {
+  t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });
+  const source = step(1, 'private-1', 'origin', 'copy');
+  source.action.region = '请处理同名';
+  const f = step(2);
+  const v = f.current_view;
+  v.entities = { 'private-key': v.entities.x };
+  v.targets.choose.entity_ref = 'private-key';
+  let answer = 'e1', duplicate = false;
+  const fake = t.mock.method(globalThis, 'fetch', async (_, { body }) => {
+    const text = JSON.parse(body).messages[1].content;
+    assert.doesNotMatch(text, /private-|user_ref/);
+    const input = JSON.parse(text);
+    let proposal;
+    if (input.trajectory) {
+      assert.equal(input.controls.K1.entity_ref, 'e1');
+      assert.equal(input.trajectory[0].event.acted === 'e1', !duplicate);
+      assert.ok(input.current_view.entities.e1);
+      proposal = { ...empty, actions: ['K1'], intents: [{ action: 'edit', object_type: 'other',
+        entity: answer, support: 'inferred', evidence: [2], actions: ['K1'] }] };
+    } else {
+      assert.ok(input.objects.e1);
+      assert.ok(input.events[0].objects.includes('e1'));
+      proposal = { directives: [] };
+    }
+    return Response.json({ model: 'stub', choices: [{ message: { content: JSON.stringify(proposal) } }] });
+  });
+  const call = async () => (await predict([source, f])).output;
+  assert.equal((await call()).user_intents[0].object_id, 'obj_1');
+  answer = 'not-sent';
+  assert.deepEqual((await call()).user_intents, []);
+  duplicate = true;
+  v.entities.second = structuredClone(v.entities['private-key']);
+  answer = 'r1';
+  assert.deepEqual((await call()).user_intents, []);
+  assert.equal(fake.mock.callCount(), 6);
+});

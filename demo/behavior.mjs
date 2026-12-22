@@ -48,6 +48,24 @@ export function familyHistory(ctx, history, transfer = false) {
   return leaders.length === 1 ? leaders[0] : null;
 }
 
+// Without page or object semantics, estimate only the motor action. The type
+// must identify a single currently available option. Never choose between controls.
+export function gestureChoice(ctx) {
+  if (!ctx.v || ctx.v.page || ctx.requestInput || ctx.last.context.explicit_action ||
+      Object.keys(ctx.objects).length || ctx.options.some(c => c.operation || c.behavior)) return null;
+  const counts = new Map();
+  let total = 0;
+  for (const seq of ctx.state.active?.evidence ?? []) {
+    if (!ctx.sources.has(seq)) continue;
+    const { kind } = ctx.state.facts.get(seq).event;
+    counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    total++;
+  }
+  const type = [...counts].find(([, n]) => n >= 2 && n * 2 > total)?.[0];
+  const options = ctx.options.filter(c => c.type === type);
+  return type && options.length === 1 ? options[0] : null;
+}
+
 function coarse(type, basis) {
   return { type, label: behaviorLabels[type], specificity: 'behavior_only', basis, action_ids: [] };
 }

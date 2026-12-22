@@ -42,7 +42,7 @@ for (const name of versions) {
     if (!semantic) throw Error('Invalid Agent2 snapshot');
     const first = primaryIntent(output);
     const controls = frames.at(-1).current_view.targets;
-    return { latency_ms, model, error, tokens, prior: early.foreground_forecast?.destinations.map(d => d.app_id),
+    return { latency_ms, model, error, tokens, basis: output.basis?.action, prior: early.foreground_forecast?.destinations.map(d => d.app_id),
       apps: semantic.app_forecast?.destinations.map(d => d.app_id), transfer: transfer?.target, gate: transfer?.reason,
       verb: first?.action, supported: first?.support === 'supported', verbs: output.user_intents?.map(v => v.action),
       motor: output.next_actions.map(a => a.type), choices: output.next_actions.map(a => controls[a.target_id]?.label ?? null),
