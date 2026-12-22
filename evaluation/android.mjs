@@ -2,24 +2,29 @@
 // Wire fields: tensorflow/core/example/{example,feature}.proto, android_env/proto/a11y/*.proto.
 import { createGunzip, constants } from 'node:zlib';
 import { Readable } from 'node:stream';
-import { writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { digest } from './prefixes.mjs';
 
-const url = 'https://storage.googleapis.com/gresearch/android_control/android_control-00000-of-00020';
+const holdout = process.argv.includes('--holdout');
+const root = 'https://storage.googleapis.com/gresearch/android_control/';
+const url = root + (holdout ? 'android_control-00001-of-00020' : 'android_control-00000-of-00020');
+const bytesTotal = holdout ? 2381590403 : 2492987829;
+const cache = new URL(holdout ? 'cache/trajectory-fix/' : 'cache/trajectory-v10/', import.meta.url);
+mkdirSync(cache, { recursive: true });
 const block = 16 * 1024 ** 2;
 async function* compressed() {
-  for (let pos = 0; pos < 40 * block; pos += block) {
+  for (let pos = 0; pos < (holdout ? 112 : 40) * block; pos += block) {
     for (let attempt = 1; ; attempt++) {
       try {
         const range = pos + '-' + (pos + block - 1);
         const r = await fetch(url, { headers: { range: 'bytes=' + range }, signal: AbortSignal.timeout(90000) });
-        assert.equal(r.headers.get('content-range'), 'bytes ' + range + '/2492987829');
+        assert.equal(r.headers.get('content-range'), 'bytes ' + range + '/' + bytesTotal);
         const chunk = Buffer.from(await r.arrayBuffer());
         assert.equal(chunk.length, block);
         yield chunk;
         break;
-      } catch (e) { if (attempt === 3) throw e; }
+      } catch (e) { if (attempt === 6) throw e; }
     }
   }
 }
@@ -81,22 +86,40 @@ function view(forest) {
   const app = name(first(items[0], 6)?.toString(), null);
   const controls = [];
   for (const node of items) {
-    const f = fields(node, [2,3,10,14,16,20,23]);
-    if (!f[14]?.[0] || !f[16]?.[0] || f[20]?.[0] || !f[23]?.[0] || !f[2]) continue;
+    const f = fields(node, [2,3,10,14,15,16,19,20,21,23]);
+    if (!f[16]?.[0] || f[20]?.[0] || !f[23]?.[0] || !f[2]) continue;
+    const actions = [f[14]?.[0] && 'tap', f[15]?.[0] && 'edit', f[19]?.[0] && 'long_press',
+      f[21]?.[0] && 'swipe'].filter(Boolean);
+    if (!actions.length || (!holdout && !f[14]?.[0])) continue;
     const rect = fields(f[2][0], [1,2,3,4]);
     const [l,t,r,b] = [1,2,3,4].map(k => rect[k]?.[0] ?? 0);
     if (r <= l || b <= t) continue;
     const tag = name(f[10]?.[0].toString().split('/').at(-1), null);
     const role = name(f[3]?.[0].toString().split('.').at(-1), 'control');
-    controls.push({ tag: tag ?? role, l,t,r,b });
+    controls.push({ tag: tag ?? role, l,t,r,b, ...(holdout && { actions }) });
   }
   return { app, controls };
 }
 
 const records = [];
+const splits = holdout && JSON.parse(readFileSync(new URL('test_subsplits.json', cache)));
+const instructions = {};
+if (holdout) assert.deepEqual(['category_unseen','task_unseen'].map(k => splits[k].length), [700,803]);
 for await (const bytes of examples()) {
   const row = {};
-  for (const entry of list(first(bytes, 1), 1)) {
+  const entries = list(first(bytes, 1), 1);
+  if (holdout) {
+    const feature = k => first(entries.find(e => first(e, 1).toString() === k), 2);
+    const packed = first(first(feature('episode_id'), 3), 1);
+    row.id = first(Buffer.concat([Buffer.of(8), packed]), 1);
+    row.splits = Object.keys(splits).filter(k => splits[k].includes(row.id));
+    // Kept outside the inference dataset for one-time blinded annotation.
+    if (row.splits.some(k => k === 'category_unseen' || k === 'task_unseen')) {
+      instructions[row.id] = first(first(feature('goal'), 1), 1).toString()
+        .replace(/\S+@\S+|https?:\/\/\S+|[\d\- ]{6,}/g, '[redacted]');
+    }
+  }
+  for (const entry of entries) {
     const key = first(entry, 1).toString();
     if (!['actions','accessibility_trees'].includes(key)) continue;
     const items = list(first(first(entry, 2), 1), 1);
@@ -108,10 +131,14 @@ for await (const bytes of examples()) {
   }
   assert.equal(row.views.length, row.actions.length + 1);
   records.push(row);
-  if (records.length % 20 === 0 || records.length === 1)
-    console.log(records.length, 'episodes,', row.views.length, 'frames,', row.views.map(v => v.controls.length));
-  if (records.length === 160) break;
+  if (records.length % 50 === 0 || records.length === 1)
+    console.log(records.length, 'episodes', Object.keys(instructions).length, 'eligible');
+  if (records.length === (holdout ? 512 : 160)) break;
 }
 assert.ok(records.some(r => r.views.some(v => v.controls.length > 1)), 'No clickable nodes');
-writeFileSync(new URL('cache/trajectory-v10/android.json', import.meta.url), JSON.stringify(records));
+if (holdout) {
+  assert.equal(new Set(records.map(r => r.id)).size, records.length);
+  writeFileSync(new URL('instructions.json', cache), JSON.stringify(instructions));
+}
+writeFileSync(new URL('android.json', cache), JSON.stringify(records));
 console.log(records.length, digest(records));
