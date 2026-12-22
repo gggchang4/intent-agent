@@ -1,3 +1,4 @@
+import { constrained } from './requests.mjs';
 import { category } from './capabilities.mjs';
 import { recordKey as hash } from './identity.mjs';
 import { availablePrefix, eventTime as time } from './observation.mjs';
@@ -6,7 +7,7 @@ const maxAge = 30 * 24 * 60 * 60 * 1000;
 const text = value => typeof value === 'string' && value.trim().length > 0;
 
 // 当前动作优先。仅保留场景特征，不将查询词、地点或会话内容写入记忆。
-function scope(frames, asOfLimit) {
+function scope(frames, asOfLimit, state) {
   const prefix = availablePrefix(frames, asOfLimit);
   if (!prefix) return null;
   const last = prefix.at(-1), ctx = last.context, v = last.current_view;
@@ -14,8 +15,8 @@ function scope(frames, asOfLimit) {
   if (!Number.isFinite(asOf) || !text(ctx?.user_ref) || !text(last.session) ||
       ![v?.app_id,v?.app_build,v?.page,v?.window,v?.id].every(text) ||
       v.app_id !== ctx.foreground_app_id || !v.entities || !v.targets) return null;
-  if (prefix.some(f=>f.context?.personalization === false ||
-      f.context?.explicit_action || (f.context?.user_ref != null && f.context.user_ref !== ctx.user_ref))) return null;
+  if (constrained(prefix) || prefix.some(f=>f.context?.personalization === false ||
+      (f.context?.user_ref != null && f.context.user_ref !== ctx.user_ref))) return null;
 
   const owner = hash(ctx.user_ref);
   const path = prefix.filter(f=>f.action).slice(-3).map(({action:a})=>{
@@ -23,12 +24,6 @@ function scope(frames, asOfLimit) {
     const dynamic = a.type === 'edit' || (a.label === a.region && !control);
     return [a.app_id,a.type,dynamic?null:a.label,!!a.conversation_ref];
   });
-  // 复制的整段请求可能包含明确目的，不能当作普通的对象名检索。
-  for (const {action:a} of prefix) {
-    if (a?.type !== 'copy' || !a.name_ref) continue;
-    const item = Object.values(v.entities).find(e=>e.name_ref === a.name_ref);
-    if (item && item.name !== a.region) return null;
-  }
   const scene = hash(owner,v.app_id,v.app_build,v.page,ctx.location_type,ctx.time_slot,path);
   const session = hash(owner,last.session);
   const unique = new Map();
@@ -46,8 +41,16 @@ function scope(frames, asOfLimit) {
   // to retrieve an exact control or to infer a goal.
   const steps = prefix.filter(f => f.action).slice(-3).map(({action:a}) =>
     [a.type, a.app_id === v.app_id, !!a.conversation_ref]);
-  const pattern = hash(owner,'behavior-v1',steps,offered);
-  return {owner,session,scene,asOf,v,choices,offered,pattern,provider:hash(owner,v.app_id)};
+  const legacy = hash(owner,'behavior-v1',steps,offered);
+  // Do not require an identical toolbar. Compare the active episode and the
+  // role of its objects, then count opportunities for each behavior separately.
+  const progress = state?.active?.evidence.flatMap(n => {
+    const {event, hit} = state.facts.get(n);
+    return event.kind === 'state_change' ? [] : [[event.kind, category(hit?.control), event.app_id === v.app_id,
+      !!event.acted, !!event.shown, !!event.acted && event.acted === event.shown, !!event.conversation_ref]];
+  }).slice(-3);
+  const pattern = progress?.length ? hash(owner,'behavior-v2',progress,!!state.progress.suspended.length) : legacy;
+  return {owner,session,scene,asOf,v,choices,offered,pattern,legacy,provider:hash(owner,v.app_id)};
 }
 
 function receiptInOrder(row, observed, verified) {
@@ -61,9 +64,9 @@ function receiptInOrder(row, observed, verified) {
 }
 
 // 只在实际点击及其后置条件核验完成后调用。actual 与预测前的同一窗口、版本和控件绑定。
-export function learnHabit(frames, actual, meta, {asOf} = {}) {
+export function learnHabit(frames, actual, meta, {asOf, state} = {}) {
   if (meta?.verified !== true || !text(meta.receipt_id) || actual?.type !== 'tap') return null;
-  const s = scope(frames,asOf);
+  const s = scope(frames,asOf,state);
   if (!s || !receiptInOrder(meta,s.asOf,time(meta.verified_at))) return null;
   const {owner,session,scene,v,choices} = s;
   if (actual.app_id !== v.app_id || actual.window !== v.window || actual.view !== v.id ||
@@ -83,12 +86,12 @@ export function learnHabit(frames, actual, meta, {asOf} = {}) {
 // 每个可见动作单独计分。重复回执不增票，同一会话最多贡献一票。
 export function eligibleHistory(ctx, history, { behaviorOnly = false } = {}) {
   if (!ctx?.v || !Array.isArray(history) || !Array.isArray(ctx.options)) return null;
-  const s = scope(ctx.prefix);
+  const s = scope(ctx.prefix,undefined,ctx.state);
   if (!s || s.v.id !== ctx.v.id || s.v.window !== ctx.v.window || s.v.app_id !== ctx.v.app_id) return null;
   const records = [], receipts = new Map();
   for (const row of history) {
     if (row?.source !== 'verified_habit' || row.owner !== s.owner ||
-        (behaviorOnly ? row.behavior?.pattern !== s.pattern : row.scene !== s.scene) ||
+        (behaviorOnly ? ![s.pattern,s.legacy].includes(row.behavior?.pattern) : row.scene !== s.scene) ||
         !text(row.session) || row.session === s.session || !text(row.receipt) ||
         !Array.isArray(row.offered) || (row.selected !== null && !row.offered.includes(row.selected))) continue;
     // 按机会发生时间计算时效，延迟核验不让旧习惯重新变新。

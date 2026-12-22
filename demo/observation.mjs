@@ -1,9 +1,9 @@
 import { candidates, isNewer } from './snapshot.mjs';
-import { observedEntity, matchesContext, requestInput, bindRequestEvidence, readDirectives } from './requests.mjs';
-import { branches } from './capabilities.mjs';
+import { observedEntity, requestInput, bindRequestEvidence, readDirectives } from './requests.mjs';
+import { legacyBranches, matchesContext } from './legacy.mjs';
 import { currentSession } from './app-visits.mjs';
-import { linkedRequest, objectLink, openEvidence, taskContext } from './task-context.mjs';
-import { publicContext, publicMemory, publicView } from './model-input.mjs';
+import { linkedRequest, objectLink, sessionState, taskContext } from './task-context.mjs';
+import { publicContext, publicMemory } from './model-input.mjs';
 
 function requireValue(condition, reason) {
   if (!condition) throw new Error(reason);
@@ -77,7 +77,7 @@ export function normalize(frames, asOf) {
     // Candidate labels and action references are copied into typed model fields.
     // Reject nested extensions here instead of stringifying arbitrary objects.
     requireValue(
-      scalarFields(f.context, ['foreground_app_id']) &&
+      scalarFields(f.context, ['foreground_app_id', 'task_ref']) &&
         scalarFields(f.action, [
           'app_id',
           'type',
@@ -85,6 +85,8 @@ export function normalize(frames, asOf) {
           'region',
           'conversation_ref',
           'name_ref',
+          'task_ref',
+          'media_ref',
           'order_ref',
           'object_ref',
           'target_id',
@@ -104,7 +106,7 @@ export function normalize(frames, asOf) {
           Object.values(v.targets).every(
             t =>
               record(t) &&
-              scalarFields(t, ['label', 'operation', 'entity_ref', 'behavior']) &&
+              scalarFields(t, ['label', 'operation', 'entity_ref', 'behavior', 'recipient_type']) &&
               Array.isArray(t.actions) &&
               t.actions.every(x => typeof x === 'string')
           )),
@@ -145,21 +147,6 @@ function actionOptions(frame, view, objects) {
 }
 
 const matchesForeground = f => f.current_view?.app_id === f.context.foreground_app_id;
-
-function describeEvent(frame, page, object_id) {
-  const a = frame.action;
-  const event = {
-    seq: frame.seq,
-    app_id: a?.app_id ?? frame.context.foreground_app_id,
-    kind: a?.type ?? 'state_change',
-    fact: [a?.label, a?.region, page && '当前页面为' + page].filter(Boolean).join(' · ') || '系统状态更新'
-  };
-  if (a?.conversation_ref) event.conversation_ref = a.conversation_ref;
-  if (a?.name_ref) event.name_ref = a.name_ref;
-  if (a?.order_ref) event.has_order = true;
-  if (object_id) event.object_id = object_id;
-  return event;
-}
 
 function contextMemory(ctx, link) {
   const { last, v } = ctx;
@@ -207,20 +194,16 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false, r
   const v = matchesForeground(last) ? last.current_view : null;
   const objects = Object.fromEntries(Object.keys(v?.entities ?? {}).map((key, i) => [key, 'obj_' + (i + 1)]));
   const entityRef = observedEntity(last, v);
-  const trajectory = prefix.map(f => {
-    const page = matchesForeground(f) ? f.current_view?.page : null;
-    return {
-      event: describeEvent(f, page, f === last && entityRef !== null ? objects[entityRef] : null),
-      time: f.event_at,
-      action_type: f.action?.type,
-      foreground: f.context.foreground_app_id,
-      page
-    };
-  });
+  const state = sessionState(prefix, objects, entityRef);
+  const { trajectory, sources, liveEvents } = state;
   const events = trajectory.map(step => step.event);
-  const { sources, liveEvents } = openEvidence(prefix);
   const options = actionOptions(last, v, objects);
+  let branches;
   const ctx = {
+    get branches() {
+      return branches ??= legacyBranches(options, trajectory, last.context.foreground_app_id)
+        .filter(b => b.transition !== 'resume' || sources.has(b.seq));
+    },
     prefix,
     last,
     v,
@@ -228,6 +211,7 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false, r
     entityRef,
     events,
     liveEvents,
+    state,
     options,
     history,
     allowHistory,
@@ -240,18 +224,16 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false, r
   if (ctx.requestInput && requestEvidence && requestEvidence.scope === bindRequestEvidence(ctx).scope)
     ctx.directives = readDirectives(ctx, requestEvidence.directives);
   ctx.providedEvidence = ctx.directives !== null;
-  // Assign stable branch IDs before filtering. A branch is not evidence of a request.
-  ctx.branches = branches(options, trajectory, last.context.foreground_app_id).filter(
-    b => b.transition !== 'resume' || sources.has(b.seq)
-  );
   ctx.memory = contextMemory(ctx, link);
   ctx.payload = {
     trajectory,
     context: publicContext(last.context, allowHistory),
-    current_view: publicView(v),
+    current_view: state.current,
+    progress: state.progress,
     candidates: options,
-    // Keep speculative task labels and goals local in all inference modes.
-    branches: ctx.branches.map(({ key, via, transition, seq }) => ({ key, via, transition, ...(seq != null && { seq }) })),
+    get branches() {
+      return ctx.branches.map(({ key, via, transition, seq }) => ({ key, via, transition, ...(seq != null && { seq }) }));
+    },
     memory: ctx.memory.records
   };
   ctx.request = linkedRequest(ctx);

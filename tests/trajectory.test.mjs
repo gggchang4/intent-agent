@@ -1,0 +1,210 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createAgent1Server } from '../demo/server.mjs';
+import { assemble, forecast, predict, prepare } from '../demo/engine.mjs';
+import { toAgent2 } from '../demo/agent2.mjs';
+import { primaryCases } from './fixtures/cases.mjs';
+import { observedTap } from './fixtures/executed.mjs';
+
+function step(seq, object = 'private-1', app_id = 'tool', type = 'tap') {
+  const time = new Date(Date.UTC(2026, 8, 15, 3, 1, seq)).toISOString();
+  return {
+    session: 'visit', schema_version: 1, seq, revision: 1, event_at: time, available_at: time,
+    context: { user_ref: 'me', foreground_app_id: app_id }, system_actions: [],
+    kind: type ? 'user_action' : 'state_change',
+    action: type && { app_id, type, match: 'event_source', label: '选取', window: 'w', view: 'v' + (seq - 1),
+      object_ref: object },
+    current_view: { app_id, app: app_id, app_build: '2', window: 'w', id: 'v' + seq, page: '原料',
+      entities: { x: { type: '胚料标本', name: '同名', object_ref: object } },
+      targets: { choose: { actions: ['tap'], entity_ref: 'x', label: '转入', operation: 'unfamiliar' } } }
+  };
+}
+const empty = { task: null, intents: [], actions: [] };
+
+test('同名异物、跨应用接续、恢复和失效修订都由截点前的稳定引用决定', () => {
+  const a = step(1, 'private-1', 'A'), b = step(2), c = step(3, 'private-2'), d = step(4);
+  const same = prepare([a, b]);
+  const other = prepare([step(1, 'private-2', 'A'), b]);
+  assert.notDeepEqual(same.payload, other.payload);
+  assert.deepEqual(same.state.progress, { active: 1, suspended: [] });
+  assert.deepEqual(other.state.progress, { active: 2, suspended: [1] });
+  assert.doesNotMatch(JSON.stringify(same.payload), /private-/);
+  const ctx = prepare([a, b, c, d]);
+  assert.equal(ctx.events.at(-1).change, 'resume');
+  assert.deepEqual(ctx.state.active.evidence, [1, 2, 4]);
+  assert.deepEqual(forecast([a, b, c, d]).progress, { active: 1, suspended: [3] });
+  const replacement = { ...step(3), revision: 2, available_at: step(5).available_at };
+  assert.deepEqual(prepare([a, b, replacement, c, d]).payload, ctx.payload);
+  assert.deepEqual(prepare([a, b, replacement, c, d, step(6)]).state.active.evidence, [1, 2, 3, 4, 6]);
+  const out = assemble(ctx, { ...empty, task: 'other', start: 3, evidence: [1, 2, 3, 4] });
+  assert.deepEqual(out.current_task.evidence, [1, 2, 4]);
+  assert.equal(out.current_task.id, 't1');
+  assert.deepEqual(toAgent2(out).semantic.progress, out.progress);
+});
+
+test('完成或取消只影响对应任务，已关闭的来源不能挂起，同一实体的两件事仍可分离', () => {
+  for (const end of ['task_completed', 'task_cancelled']) {
+    const frames = [step(1), step(2), step(3, 'private-1', 'tool', end), step(4)];
+    for (const [i, ref] of ['left', 'right', 'right', 'left'].entries()) frames[i].action.task_ref = ref;
+    const ctx = prepare(frames);
+    assert.deepEqual([...ctx.liveEvents], [1, 4]);
+    assert.deepEqual([...ctx.sources], [1, 4]);
+    assert.equal(ctx.state.progress.active, 1);
+    assert.equal(ctx.state.progress.suspended.length, 0);
+    const p = { ...empty, task: 'record_edit', evidence: [4], actions: ['choose'],
+      next: { transition: 'resume', type: 'content_browse', seq: 2, via: 'choose', evidence: [2, 4] } };
+    assert.deepEqual(assemble(ctx, p).next_tasks, []);
+    assert.doesNotMatch(JSON.stringify(ctx.payload), /left|right/);
+  }
+});
+
+test('匿名的新任务接续不依赖操作码或页面名称，失配步骤、来源和证据均不成立', () => {
+  const ctx = prepare([step(1, 'earlier', 'A'), step(2)]);
+  const p = { ...empty, task: 'record_edit', evidence: [2], actions: ['choose'],
+    next: { via: 'choose', type: 'content_browse', transition: 'resume', seq: 1, evidence: [1, 2] } };
+  const out = assemble(ctx, p);
+  assert.equal(out.next_tasks[0].app_id, 'A');
+  assert.equal(out.next_tasks[0].resume_task_id, out.suspended_tasks[0].id);
+  for (const change of [{ via: 'unknown' }, { seq: 2 }, { evidence: [2] }, { evidence: [1, 9] }, { type: 'free-text' }])
+    assert.deepEqual(assemble(ctx, { ...p, next: { ...p.next, ...change } }).next_tasks, []);
+  const next = { via: 'choose', type: 'content_search', transition: 'new', evidence: [2], app_id: 'invented' };
+  const created = assemble(ctx, { ...p, next }).next_tasks[0];
+  assert.equal(created.task_type, 'content_search');
+  assert.equal(created.app_id, null);
+});
+
+test('同一浏览动作不能为相互竞争的目的背书，仍保留可执行的第一步', () => {
+  const { frames } = primaryCases.find(c => c.id === 'group-cold');
+  const ctx = prepare(frames);
+  for (const [action, object_type, key] of [['share', 'location', 's1'], ['navigate', 'location', 'r1'], ['call', 'store', 'p1']]) {
+    const goal = { action, object_type, support: 'supported', evidence: [42], entity: 'e1', actions: [key] };
+    const result = assemble(ctx, { task: 'place_lookup', intents: [goal], actions: [key] });
+    assert.equal(result.user_intents[0].support, 'inferred');
+    assert.equal(toAgent2(result).semantic.recognition.intent.status, 'inferred');
+    assert.equal(result.next_actions[0].target_id, key);
+  }
+});
+
+test('只有绑定旧树、真实动作、同一对象且及时的观测才独立支持具体目的', () => {
+  const before = step(1), after = step(2);
+  observedTap(before, after, 'save', 'file', null, 'private-1');
+  const goal = { action: 'save', object_type: 'file', support: 'supported', evidence: [2], entity: 'x' };
+  const check = frames => assemble(prepare(frames), { ...empty, intents: [goal] }).user_intents[0].support;
+  assert.equal(check([before, after]), 'supported');
+  for (const alter of [
+    ([f]) => f.available_at = after.event_at,
+    ([f]) => f.current_view.app_build = 'new',
+    ([,f]) => f.action.view = 'wrong',
+    ([f]) => f.current_view.targets.k.operation = 'open',
+    ([f]) => f.current_view.entities.item.object_ref = 'different',
+    ([f]) => f.current_view.entities.item.type = 'other',
+    ([f]) => f.current_view.targets.k.recipient_type = 'contact'
+  ]) {
+    const copy = structuredClone([before, after]);
+    alter(copy);
+    assert.equal(check(copy), 'inferred', String(alter));
+  }
+});
+
+test('行为可独立于目标和按钮给出，过期引用和不合法行为不得通过投影', () => {
+  const ctx = prepare([step(1)]);
+  const p = { ...empty, evidence: [1], behavior: 'input' };
+  assert.equal(toAgent2(assemble(ctx, p)).semantic.next_behavior, 'input');
+  const out = assemble(ctx, { ...p, actions: ['choose'] });
+  assert.equal(out.next_actions[0].behavior_type, 'input');
+  assert.equal(out.user_intents.length, 0);
+  for (const patch of [{ evidence: [42] }, { evidence: [] }, { behavior: 'secret' }])
+    assert.equal(toAgent2(assemble(ctx, { ...p, ...patch })).semantic.next_behavior, null);
+});
+
+test('能力只在连续对象、活跃操作、同一需求且目录唯一时改变冷启动排序', async () => {
+  const frames = [step(1, 'private-1', 'origin'), step(2)];
+  const intent = { action: 'edit', object_type: 'other', entity: 'x', support: 'inferred', requires: 'edit',
+    evidence: [1, 2], actions: ['choose'] };
+  const opts = { installedApps: ['tool', 'origin', 'editor', 'another'],
+    appProfiles: { editor: { capabilities: ['edit'] }, another: { capabilities: ['media'] } } };
+  async function run(prefix = frames, options = opts, intents = [intent]) {
+    return predict(prefix, [], async payload => {
+      assert.ok(!JSON.stringify(payload).includes('editor'));
+      return { model: 'stub', proposal: { task: 'other', actions: ['choose'], intents } };
+    }, options);
+  }
+  const out = await run();
+  assert.equal(forecast(frames, opts).foreground_forecast.destinations[0].app_id, 'origin');
+  assert.equal(out.transfer.reason, 'applied');
+  assert.equal(toAgent2(out.output).semantic.app_forecast.destinations[0].app_id, 'editor');
+  assert.equal(toAgent2(out.output).meta.app_weight_kind, 'ordinal');
+  const other = { ...intent, action: 'watch' };
+  assert.equal((await run(frames, opts, [intent, other])).transfer.reason, 'applied');
+  const guards = [
+    await run(frames, opts, [intent, { ...other, requires: 'media' }]),
+    await run(frames, opts, [{ ...intent, requires: 'invented' }]),
+    await run(frames, opts, [{ ...intent, evidence: [2] }]),
+    await run(frames, opts, [{ ...intent, evidence: [1] }]),
+    await run(frames, opts, [intent, { ...intent, requires: 'media' }]),
+    await run([step(1, 'other', 'origin'), step(2)]),
+    await run(frames, { ...opts, installedApps: ['tool', 'origin', 'another'] }),
+    await run(frames, { ...opts, appProfiles: { ...opts.appProfiles, tool: opts.appProfiles.editor } }),
+    await run(frames, { ...opts, appProfiles: { ...opts.appProfiles, another: opts.appProfiles.editor } }),
+    await run(frames, { ...opts, foregroundHistory: [{ user_ref: 'me', t: 10, app: 'origin', s: 'old' }] })
+  ];
+  for (const { output, transfer } of guards) {
+    assert.notEqual(transfer?.reason, 'applied');
+    assert.equal(output.foreground_forecast.destinations[0].app_id, 'origin');
+  }
+});
+
+test('无语义变化的树刷新和组词阶段不联网，真正新增可用操作仍触发推理', async t => {
+  t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });
+  const fake = t.mock.method(globalThis, 'fetch', async () => Response.json({
+    model: 'stub', choices: [{ message: { content: JSON.stringify(empty) } }]
+  }));
+  const frames = [step(1), step(2, 'private-1', 'tool', null)];
+  assert.equal((await predict(frames)).deferred, 'unchanged');
+  const composing = step(3, 'private-1', 'tool', 'edit');
+  composing.action.composing = true;
+  assert.equal((await predict([composing])).deferred, 'composing');
+  assert.equal(fake.mock.callCount(), 0);
+  frames[1].current_view.targets.extra = { actions: ['edit'] };
+  assert.equal((await predict(frames)).model, 'stub');
+  assert.equal(fake.mock.callCount(), 1);
+});
+
+test('默认服务复用同一截点，断开一个消费者不影响另一个，旧预测被更新截点取消', { timeout: 5000 }, async t => {
+  t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });
+  const originalFetch = globalThis.fetch;
+  let waiting = true;
+  const provider = t.mock.fn(async (_, { signal }) => {
+    if (waiting) {
+      waiting = false;
+      await new Promise((_, reject) => signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+    }
+    return Response.json({ model: 'stub', choices: [{ message: { content: JSON.stringify(empty) } }] });
+  });
+  t.mock.method(globalThis, 'fetch', (url, options) => url.origin === 'https://api.deepseek.com'
+    ? provider(url, options) : originalFetch(url, options));
+  const server = createAgent1Server();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.close(); server.closeAllConnections(); });
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  const post = (frames, signal) => fetch(origin + '/api/predict?stream=1', {
+    method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ frames }), signal
+  });
+  const client = new AbortController();
+  const first = await post([step(1)], client.signal);
+  const same = await post([step(1)]);
+  assert.equal(first.status, 200);
+  assert.equal(same.status, 200);
+  assert.equal(provider.mock.callCount(), 1);
+  client.abort();
+  const outsider = step(2);
+  outsider.context.user_ref = 'other';
+  assert.equal((await post([outsider])).status, 429);
+  const newer = await post([step(1), step(2)]);
+  const read = async res => (await res.text()).trim().split('\n').map(JSON.parse).at(-1);
+  assert.equal((await read(same)).error, 'cancelled');
+  assert.equal((await read(newer)).output.through_seq, 2);
+  assert.equal(provider.mock.callCount(), 2);
+});

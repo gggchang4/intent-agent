@@ -1,3 +1,4 @@
+import {previousControl} from './task-context.mjs';
 import {recordKey as digest, validKey} from './identity.mjs';
 import {category} from './capabilities.mjs';
 import {projectIntent, expanded} from './vocabulary.mjs';
@@ -32,14 +33,11 @@ function evidence(prefix,request){
     return signal ? {path,key:digest(path,'request',signal),kind:'request'} : null;
   }
   const a=last.action,prev=prefix.at(-2),old=prev.current_view;
-  if(a?.type!=='tap'||a.app_id!==app||!['hdc_tree','event_source'].includes(a.match)||
-    prev.seq+1!==last.seq||prev.context.foreground_app_id!==app||old?.app_id!==app||
-    old.app_build!==v.app_build||a.window!==old.window||a.view!==old.id||
-    !(Date.parse(prev.available_at)<Date.parse(last.event_at))||
-    !Object.hasOwn(old.targets,a.target_id))return null;
-  const target=old.targets[a.target_id],op=target.operation;
+  const target=previousControl(prev,last)?.control;
+  if(!target || a.type!=='tap' || a.app_id!==app)return null;
+  const op=target.operation;
   const role=category(target);
-  if(role==='other'||!text(op)||!target.actions.includes('tap')||!text(target.label)||a.label!==target.label)return null;
+  if(role==='other'||!text(op))return null;
   const scoped=role==='tab'||role==='filter';
   if(scoped&&Object.values(old.targets).filter(t=>t.operation===op&&t.label===target.label).length!==1)return null;
   const key=digest(path,'control',op,scoped?target.label:null);

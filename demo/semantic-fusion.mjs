@@ -1,6 +1,6 @@
 import {recordKey as hash, validKey as key} from './identity.mjs';
 import {isCurrent} from './snapshot.mjs';
-import {primaryIntent, semanticKey} from './intents.mjs';
+import {observedGoal, primaryIntent, semanticKey} from './intents.mjs';
 import {expanded} from './vocabulary.mjs';
 import {isApp} from './app-visits.mjs';
 
@@ -68,6 +68,7 @@ export function semanticRecord(ctx, prediction, next, audit) {
   if (!path || !p || !info?.binding || info.source !== 'model' || semanticAccess(p) !== 'learn' ||
       !isCurrent(p,ctx.last) || ctx.request ||
       p.as_of !== ctx.last.available_at || !text(prediction.model) || prediction.model === 'local') return null;
+  if (p.semantic_state && !observedGoal(ctx,primaryIntent(p))) return null;
   const cue = signal(path,p,ctx.v,info.intent_usable === false);
   const predicted = Date.parse(audit?.predicted_at);
   // A later return to the same app does not revive a stale model response.

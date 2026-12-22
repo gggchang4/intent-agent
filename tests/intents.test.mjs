@@ -1,3 +1,4 @@
+import { observedTap, withObservation } from './fixtures/executed.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assemble, predict, prepare } from '../demo/engine.mjs';
@@ -45,7 +46,11 @@ function example() {
 
 test('独立证据决定主候选和步骤，不同对象上的同名操作在投影后仍一一对应', async () => {
   const { frame, proposal } = example();
-  const { output } = await predict([frame], [], async () => ({ model: 'mock', proposal }), {
+  const unverified = assemble(prepare([frame]), proposal);
+  assert.ok(unverified.user_intents.every(row => row.support === 'inferred'));
+  assert.equal(toAgent2(unverified).semantic.intent, null);
+  const frames = withObservation(frame, 'read', 'content', 'right');
+  const { output } = await predict(frames, [], async () => ({ model: 'mock', proposal }), {
     semanticMode: 'enhanced'
   });
   assert.deepEqual(
@@ -123,7 +128,11 @@ test('候选必须引用本次观察和真实操作，无效候选不从顶层�
 
 test('强证据换首选后清除原分支，不能恢复已经结束的任务', () => {
   const { frames } = structuredClone(primaryCases[0]);
-  const ctx = prepare(frames);
+  const unverified = prepare(frames);
+  const verified = structuredClone(frames);
+  verified[2].current_view.entities.e1.object_ref = 'seen';
+  observedTap(verified[1], verified[2], 'navigate', 'location', null, 'seen');
+  const ctx = prepare(verified);
   const branch = ctx.branches.find(b => b.via === 's1' && b.transition === 'resume');
   const share = {
     action: 'share',
@@ -149,6 +158,9 @@ test('强证据换首选后清除原分支，不能恢复已经结束的任务',
     actions: ['s1', 'r1'],
     branch: branch.key
   };
+  const tentative = assemble(unverified, p);
+  assert.equal(tentative.next_actions[0].target_id, 's1');
+  assert.ok(tentative.user_intents.every(row => row.support === 'inferred'));
   const out = assemble(ctx, p);
   assert.equal(out.next_actions[0].target_id, 'r1');
   assert.equal(out.user_intents.length, 2);
@@ -169,13 +181,17 @@ test('任务关闭后旧证据不能单独支持当前目标，后续新事件�
   const run = (ctx, evidence) => assemble(ctx, {
     task: 'place_lookup', task_support: 'supported', evidence: [42], actions: [], intents: [{ ...goal, evidence }]
   });
-  assert.equal(run(prepare(frames), [40]).semantic_state.intent.status, 'supported');
+  assert.equal(run(prepare(frames), [40]).semantic_state.intent.status, 'inferred');
   for (const type of ['cancel', 'task_cancelled', 'task_completed']) {
     frames[1].action.type = type;
     const ctx = prepare(frames);
     assert.deepEqual(run(ctx, [40]).user_intents, [], type);
     assert.deepEqual(run(ctx, [41]).user_intents, [], type);
-    assert.equal(run(ctx, [42]).semantic_state.intent.status, 'supported', type);
+    assert.equal(run(ctx, [42]).semantic_state.intent.status, 'inferred', type);
+    const later = structuredClone(frames);
+    later[2].current_view.entities.e1.object_ref = 'fresh';
+    observedTap(later[1], later[2], 'navigate', 'location', null, 'fresh');
+    assert.equal(run(prepare(later), [42]).semantic_state.intent.status, 'supported', type);
   }
 });
 
@@ -191,7 +207,7 @@ test('新旧协议不混用，最多三项，空意图不会自动推断用户�
     assert.equal(result.error, 'malformed');
     assert.deepEqual(result.output.next_actions, []);
   }
-  const ctx = prepare([frame]);
+  const ctx = prepare(withObservation(frame, 'read', 'content', 'right'));
   const empty = assemble(ctx, { ...proposal, intents: [] });
   assert.equal(toAgent2(empty).semantic.intent, null);
   const third = { ...first, action: 'save', object_type: 'other' };

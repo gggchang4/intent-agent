@@ -1,5 +1,5 @@
 import { requestedVerb } from './capabilities.mjs';
-import { intentVerb, objectTypes, projectIntent, success, targets, verbs } from './vocabulary.mjs';
+import { intentObject, intentVerb, objectTypes, projectIntent, success, targets, verbs } from './vocabulary.mjs';
 
 export const safeText = s => (typeof s === 'string' ? s.trim().slice(0, 180) : '');
 const level = row => (row.support === 'supported' ? 2 : row.support === 'inferred' ? 1 : 0);
@@ -91,10 +91,32 @@ export function canResumeRequest(ctx, step, rows, seq) {
   });
 }
 
-// A prediction cannot certify its own interpretation of free text. Preserve
-// hypotheses and independent steps when no separate reading is available.
+// The predictor cannot certify its own goal. Only an already executed, matching
+// operation can ground an implicit goal. A visible operation is not a receipt.
+export function observedGoal(ctx, row) {
+  const verb = row.action ?? intentVerb(row.intent_type);
+  const type = row.object_type ?? intentObject(row.intent_type);
+  if (!verb || verb === 'other' || !type || !ctx.state.active || !Array.isArray(row.evidence)) return false;
+  const key = Object.keys(ctx.objects).find(k => ctx.objects[k] === row.object_id);
+  const ref = ctx.state.current?.entities[key]?.ref;
+  return row.evidence.some(seq => {
+    const fact = ctx.state.facts.get(seq);
+    const hit = fact?.hit;
+    return ctx.liveEvents.has(seq) && fact?.event.thread === ctx.state.progress.active &&
+      hit?.control.operation === verb && hit.entity?.type === type && fact.event.kind === 'tap' &&
+      (hit.control.recipient_type ?? null) === (row.target ?? null) &&
+      (!row.object_id || (!!ref && fact.event.acted === ref));
+  });
+}
+
+function grade(ctx, row, object, fact) {
+  if (row.support !== 'supported') return row.support;
+  if (fact && row.evidence.includes(fact.seq) && row.object_type === fact.object_type) return 'supported';
+  if (affected(ctx, object, row.evidence)) return 'inferred';
+  return observedGoal(ctx, { ...row, object_id: object }) ? 'supported' : 'inferred';
+}
+
 export function guardRequests(ctx, rows, actions, facts = [], staleSteps) {
-  if (!ctx.requestInput && ctx.liveEvents.size === ctx.events.length) return rows;
   const removed = new Set();
   const kept = rows.filter(row => {
     const object = row.object_id ?? actions.find(a => a.intent_ids.includes(row.id))?.object_id;
@@ -104,8 +126,7 @@ export function guardRequests(ctx, rows, actions, facts = [], staleSteps) {
       removed.add(row.id);
       return false;
     }
-    if (row.support === 'supported' && affected(ctx, object, row.evidence) &&
-        (!fact || !row.evidence.includes(fact.seq) || row.object_type !== fact.object_type)) row.support = 'inferred';
+    if (row.support) row.support = grade(ctx, row, object, fact);
     return true;
   });
   for (let i = actions.length - 1; i >= 0; i--) {
@@ -154,7 +175,7 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
       !candidate.evidence.every(n => ctx.liveEvents.has(n))
     )
       continue;
-    const { entity, support, actions: keys = [] } = candidate;
+    const { entity, actions: keys = [] } = candidate;
     if (entity != null && (typeof entity !== 'string' || !Object.hasOwn(ctx.objects, entity))) continue;
     const object = entity == null ? null : ctx.objects[entity];
     if (parts.target === 'source' && !candidate.evidence.some(n => n < ctx.last.seq && ctx.sources.has(n))) continue;
@@ -163,12 +184,16 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
     if ([...linked].some(a => object && a.object_id && a.object_id !== object)) continue;
     const key = JSON.stringify([parts.action, parts.object_type, parts.target, object]);
     const old = unique.get(key);
-    if (old && level(old) === level(candidate)) {
+    const requires = ctx.externalCapabilities?.has(candidate.requires) ? candidate.requires : null;
+    const bound = object ?? [...linked][0]?.object_id;
+    const support = grade(ctx, candidate, bound, directiveFor(ctx, parts.action, bound, parts.target));
+    if (old && old.support === support) {
       for (const action of linked) old.linked.add(action);
+      if (old.requires !== requires) old.requires = null;
       continue;
     }
-    if (old && level(old) > level(candidate)) continue;
-    unique.set(key, { ...parts, object, support, linked, why: candidate.why, facts: [...new Set(candidate.evidence)] });
+    if (old?.support === 'supported') continue;
+    unique.set(key, { ...parts, object, support, linked, requires, why: candidate.why, facts: [...new Set(candidate.evidence)] });
   }
 
   // Do not add evidence from duplicated guesses or let duplicate actions vote twice.
@@ -181,6 +206,7 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
       return {
         ...intentRow(id, type, row.object, row.facts, [], row.why, allowed),
         ...components(row),
+        ...(row.requires && { requires: row.requires }),
         support: row.support
       };
     });

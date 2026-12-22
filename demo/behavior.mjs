@@ -18,7 +18,8 @@ export function familyHistory(ctx, history, transfer = false) {
   const leaders = [];
   for (const type of offers) {
     if (type === 'other') continue;
-    const votes = recent.filter(v => v.offered.includes(type));
+    const votes = recent.filter(v => v.offered.includes(type) &&
+      (!transfer || v.offered.some(other => other !== type && other !== 'other' && offers.has(other))));
     let weight = 0,
       positive = 0,
       support = 0;
@@ -73,10 +74,20 @@ export function pageBehavior(ctx) {
   return type && type !== 'other' && controls.every(c => category(c) === type) ? coarse(type, 'page_affordance') : null;
 }
 
-export function describeBehavior(ctx, out, history) {
+export function describeBehavior(ctx, out, history, proposal) {
   for (const action of out.next_actions) action.behavior_type = category(action);
-  const type = out.next_actions[0]?.behavior_type;
+  const top = out.next_actions[0];
+  const guess = proposal?.behavior;
+  const linked = top && ctx.options.some(o => o.key === proposal?.actions?.[0] &&
+    o.target_id === top.target_id && o.type === top.type);
+  const valid = typeof guess === 'string' && Object.hasOwn(behaviorLabels, guess) && guess !== 'other' &&
+    !ctx.requestInput && Array.isArray(proposal?.evidence) && proposal.evidence.length &&
+    proposal.evidence.every(n => ctx.liveEvents.has(n)) &&
+    proposal.evidence.some(n => ctx.state.active?.evidence.includes(n));
+  if (valid && linked && top.behavior_type === 'other') top.behavior_type = guess;
+  const type = top?.behavior_type;
   if (!type) {
+    if (valid && !proposal.actions.length && ctx.v) return coarse(guess, 'model');
     const page = pageBehavior(ctx);
     if (page || !history.length) return page;
     const exact = familyHistory(ctx, history);

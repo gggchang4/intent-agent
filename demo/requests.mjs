@@ -149,19 +149,6 @@ export function supplementRequest(ctx, proposal) {
   return { ...proposal, intents: [...intents, goal], ...(!actions.length && { actions: request.actions, branch: null }) };
 }
 
-// Interpret old, externally supplied context summaries only on matching evidence.
-// These are not the hashed records learned by the local behavior ranker.
-export function matchesContext(row, ctx, link) {
-  if (!link || row.scope !== 'group_place_details') return false;
-  if (['app_id', 'app_build', 'page'].some(k => row[k] != null && row[k] !== ctx.v[k])) return false;
-  const controls = ctx.options.filter(c => c.entity_ref === link.ref && c.type === 'tap');
-  return (
-    controls.some(c => requestedVerb(c) === 'navigate') &&
-    (row.source === 'personal_L2' ||
-      controls.some(c => (row.operation ? c.operation === row.operation : requestedVerb(c) === 'share')))
-  );
-}
-
 // Incomplete typing and a visible search box can predict a step, not a final goal.
 export function localProposal({ prefix, v, last, options, requestInput }) {
   if (requestInput) return null;
@@ -199,15 +186,19 @@ export function localProposal({ prefix, v, last, options, requestInput }) {
   };
 }
 
-// Free-form source text is not a habitual choice. A tap may describe an
-// unverified utterance if its region is unrelated to the displayed objects.
+// A copied object name is an observation. Unbound speech/text remains ineligible for learning.
 export function constrained(prefix) {
+  const last = prefix.at(-1);
+  const entities = Object.values(last.current_view?.entities ?? {});
   return prefix.some(f => {
     const a = activeAction(f);
-    if (f.context.explicit_action || utterance(a)) return true;
-    if (a?.type !== 'tap' || !clean(a.region) || a.label === a.region) return false;
-    const entities = Object.values(f.current_view?.entities ?? {});
-    return entities.length > 0 && !entities.some(e => references(a, e) || clean(a.region) === clean(e.name) ||
-      clean(a.region).replaceAll('·', '') === name(e));
+    if (f.context.explicit_action || a?.type === 'instruction') return true;
+    const text = clean(a?.region);
+    if (utterance(a)) return !text || !entities.some(e => references(a, e) &&
+      (text === clean(e.name) || text.replaceAll('·', '') === name(e)));
+    if (a?.type !== 'tap' || !text || a.label === a.region) return false;
+    const local = Object.values(f.current_view?.entities ?? {});
+    return local.length > 0 && !local.some(e => references(a, e) || text === clean(e.name) ||
+      text.replaceAll('·', '') === name(e));
   });
 }

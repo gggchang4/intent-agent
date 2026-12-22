@@ -182,7 +182,8 @@ function alternatives(ctx, out) {
   });
 }
 
-export function contextualPrediction(ctx, raw, history = ctx.history) {
+export function contextualPrediction(ctx, raw, proposal) {
+  const history = ctx.history;
   if (!isCurrent(raw, ctx.last)) throw Error('模型返回过期的页面版本');
   const out = structuredClone(raw);
   if (
@@ -203,7 +204,7 @@ export function contextualPrediction(ctx, raw, history = ctx.history) {
   const action = rank(ctx, out, memory, eligible, choices);
   const backup =
     !out.next_tasks.length && choices.candidates.length && reserveAlternative(ctx, out, memory, choices.candidates);
-  const conditional = alternatives(ctx, out);
+  const conditional = proposal?.intent ? alternatives(ctx, out) : [];
   // A shared step alone cannot resolve which task will follow it.
   const shared = out.next_actions[0]?.intent_ids.length > 1;
   const result = packPrediction(ctx, memory, out, conditional);
@@ -212,6 +213,6 @@ export function contextualPrediction(ctx, raw, history = ctx.history) {
     .map((t, i) => ({ ...t, rank: i + 1 }));
   result.basis = { action, transition: result.next_tasks.length ? 'model' : null };
   if (backup) result.basis.alternatives = backup;
-  result.next_behavior = describeBehavior(ctx, result, eligible);
+  result.next_behavior = describeBehavior(ctx, result, eligible, proposal);
   return result;
 }

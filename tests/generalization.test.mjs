@@ -225,3 +225,44 @@ test('历史摘要遵守显式作用域，复制的正文不能把私聊升级�
   assert.equal(ctx.branches.find(b => b.transition === 'resume').type, 'chat');
   assert.ok(ctx.branches.some(b => b.type === 'product_purchase'));
 });
+
+test('可比较的任务允许工具栏有额外选项，缺少共同竞争机会时不迁移行为', async () => {
+  const history = Array.from({ length: 5 }, (_, i) => {
+    const { frame, actual, meta } = unfamiliar(i + 1);
+    return learnVerifiedMemory([frame], actual, meta);
+  });
+  const { frame, v } = unfamiliar(10);
+  const run = async () => (await predict([frame], history, async () => ({
+    proposal: { task: null, intents: [], actions: [] }
+  }))).output;
+  v.targets.different = { label: '保留', operation: 'archive', actions: ['tap'], behavior: 'share' };
+  const out = await run();
+  assert.equal(out.next_behavior?.basis, 'shared_behavior');
+  assert.deepEqual(out.next_actions, []);
+  assert.deepEqual(out.user_intents, []);
+  delete v.targets.second;
+  assert.equal((await run()).next_behavior, null);
+});
+
+test('公开学习入口对复制对象名称和含请求文字采用一致的读写边界', async () => {
+  const sample = day => {
+    const row = observation(day);
+    row.frame.action.type = 'copy';
+    row.frame.action.name_ref = row.v.entities.item.name_ref = 'id-' + day;
+    row.frame.action.conversation_ref = 'origin-' + day;
+    return row;
+  };
+  const rows = [1, 2, 3, 4].map(day => {
+    const { frame, actual, meta } = sample(day);
+    return learnVerifiedMemory([frame], actual, meta);
+  });
+  assert.ok(rows.every(Boolean));
+  const { frame, actual, meta } = sample(12);
+  const run = async () => (await predict([frame], rows, async () => ({
+    proposal: { task: null, intents: [], actions: ['second'] }
+  }))).output;
+  assert.equal((await run()).next_actions[0].target_id, actual.target_id);
+  frame.action.region += '的另一项要求';
+  assert.equal(learnVerifiedMemory([frame], actual, meta), null);
+  assert.equal((await run()).next_actions[0].target_id, 'second');
+});

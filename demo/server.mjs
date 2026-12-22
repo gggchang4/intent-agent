@@ -1,6 +1,9 @@
 import { createServer } from 'node:http';
 import { predict, forecast } from './engine.mjs';
 import { toAgent2 } from './agent2.mjs';
+import { recordKey } from './identity.mjs';
+import { availablePrefix } from './observation.mjs';
+import { isNewer } from './snapshot.mjs';
 import { requestOptions } from './options.mjs';
 
 const host = '127.0.0.1';
@@ -40,7 +43,8 @@ function errorMessage(error) {
 }
 
 export function createAgent1Server(runPrediction = predict) {
-  let busy = false;
+  let busy = null;
+  const native = runPrediction === predict;
   return createServer(async (req, res) => {
     const path = req.url.split('?', 1)[0];
     const authority = host + ':' + req.socket.localPort;
@@ -64,7 +68,7 @@ export function createAgent1Server(runPrediction = predict) {
       return send(403, { error: '请使用同源 Origin 和 application/json' });
 
     const rejectBusy = () => send(429, { error: '已有推理请求，请稍后再试' });
-    if (!local && busy) return rejectBusy();
+    if (!local && busy && !native) return rejectBusy();
     try {
       const body = await readBody(req);
       if (body === null) {
@@ -79,32 +83,55 @@ export function createAgent1Server(runPrediction = predict) {
         const packet = forecast(body.frames, options);
         return send(200, include(packet, packet));
       }
-      // 上传期间不占推理名额，读完后重新检查，只有占用者能释放。
-      if (busy) return rejectBusy();
       if (res.destroyed) return;
+      // Only the native predictor guarantees synchronous forecast validation and cancellation.
+      // Coalesce identical work; a newer revision may supersede the same account's session.
+      const key = native && recordKey(body.frames, body.memory, options);
+      let job = busy;
       const stream = query.has('stream', '1');
-      const abort = new AbortController();
+      const early = output => {
+        const first = include({ stage: 'forecast', output }, output);
+        res.writeHead(200, { ...headers, 'content-type': 'application/x-ndjson; charset=utf-8' });
+        res.write(JSON.stringify(first) + '\n');
+      };
+      if (!job || !native || job.key !== key || job.abort.signal.aborted) {
+        const last = native && availablePrefix(body.frames, options.asOf)?.at(-1);
+        if (job && (!last || !isNewer(last, job.last) || last.context?.user_ref !== job.last.context.user_ref))
+          return rejectBusy();
+        const previous = job;
+        job = { key, last, abort: new AbortController(), clients: 0 };
+        options.signal = job.abort.signal;
+        if (native) options.onForecast = packet => {
+          // Invalid inputs cannot evict a valid in-flight job.
+          job.first = packet;
+          previous?.abort.abort();
+          busy = job;
+        };
+        else if (stream) options.onForecast = early;
+        job.result = runPrediction(body.frames, body.memory ?? [], undefined, options);
+        if (!native) busy = job;
+      }
+      job.clients++;
+      let connected = true;
       const disconnect = () => {
-        if (!res.writableEnded) abort.abort();
+        if (!connected) return;
+        connected = false;
+        if (--job.clients === 0) {
+          if (!res.writableEnded) job.abort.abort();
+          if (job === busy) busy = null;
+        }
       };
       res.once('close', disconnect);
-      options.signal = abort.signal;
-      if (stream)
-        options.onForecast = output => {
-          const first = include({ stage: 'forecast', output }, output);
-          res.writeHead(200, { ...headers, 'content-type': 'application/x-ndjson; charset=utf-8' });
-          res.write(JSON.stringify(first) + '\n');
-        };
-      busy = true;
       try {
-        const result = await runPrediction(body.frames, body.memory ?? [], undefined, options);
-        if (abort.signal.aborted) return;
+        if (stream && job.first) early(job.first);
+        const result = await job.result;
+        if (res.destroyed) return;
         const full = include(result, result.output);
         if (stream && res.headersSent) return res.end(JSON.stringify({ stage: 'result', ...full }) + '\n');
         return send(200, full);
       } finally {
         res.off('close', disconnect);
-        busy = false;
+        disconnect();
       }
     } catch (error) {
       return send(400, { error: errorMessage(error) });

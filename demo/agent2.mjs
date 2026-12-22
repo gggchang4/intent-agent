@@ -1,8 +1,9 @@
 import { hasAppDestinations, hasBehavior, hasForeground, withinWindow } from './snapshot.mjs';
 import { components, primaryIntent } from './intents.mjs';
 import { packetScope } from './identity.mjs';
+import { displayGoal } from './legacy.mjs';
 import { expanded, projectState } from './semantic-options.mjs';
-const {intents,labels,stages,tasks}=expanded;
+const {intents,stages,tasks}=expanded;
 
 const text = v => typeof v === 'string' && v.trim() ? v : null;
 const code = v => text(v) && /^[a-z][a-z0-9_]{0,63}$/.test(v) ? v : null;
@@ -14,21 +15,16 @@ function currentTask(task) {
   const type = task.task_type;
   const stage = stages.has(task.stage) ? task.stage : null;
   // The model's goal, why and micro_scene may quote memory or page content.
-  let goal = type === 'other' ? null : labels[type];
-  if (type === 'place_lookup') goal = stage === 'details' ? '查看地点详情' : '查找地点';
-  return {type, stage, goal};
+  return {type, stage, goal:displayGoal(type, stage)};
 }
 
 function legacyIntent(packet) {
   const first = primaryIntent(packet);
   const type = first?.intent_type;
   if (!intents.has(type)) return null;
-  let goal = type === 'other' ? null : labels[type];
-  if (type === 'share_location' && first.id && packet.next_tasks.some(t =>
-      t.intent_id === first.id && t.transition === 'resume' && t.task_type === 'group_chat')) {
-    goal = '把位置分享回原群聊';
-  }
-  return {type, goal};
+  const resume = first.id && packet.next_tasks.find(t =>
+    t.intent_id === first.id && t.transition === 'resume');
+  return {type, goal:displayGoal(type, null, resume?.task_type)};
 }
 
 function projectIntents(packet, actions, entities) {
@@ -141,6 +137,11 @@ export function toAgent2(packet) {
     conditional_tasks:conditional, app_forecast:appForecast(packet)
   };
   // Model ranks use ordinal weights. Keep provenance out of the model input.
+  const progress = packet.progress;
+  if (progress && (progress.active === null || nonnegative(progress.active)) &&
+      Array.isArray(progress.suspended) && progress.suspended.every(nonnegative)) {
+    semantic.progress = { active: progress.active, suspended: [...progress.suspended] };
+  }
   const candidates = projectIntents(packet, actions, entities);
   if (candidates.length) semantic.intent_candidates = candidates;
   projectState(semantic,packet.semantic_state);

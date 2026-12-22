@@ -1,9 +1,10 @@
-import { appPrefix } from './app-visits.mjs';
+import { appPrefix, isApp } from './app-visits.mjs';
+import { publicView } from './model-input.mjs';
 import { foreground, activeAction as action } from './capabilities.mjs';
 export { explicitRequest as linkedRequest, linkedObject as objectLink } from './requests.mjs';
 
 // Only stable, typed references can link two visits. Window-local IDs are reused.
-const refs = ['conversation_ref', 'order_ref', 'media_ref', 'object_ref', 'name_ref'];
+const refs = ['object_ref', 'order_ref', 'media_ref', 'name_ref', 'conversation_ref'];
 const closed = new Set(['cancel', 'task_cancelled', 'task_completed', 'order_cancelled', 'order_completed']);
 const text = x => typeof x === 'string' && x.trim().length > 0;
 const ends = f => closed.has(action(f)?.type);
@@ -55,13 +56,115 @@ export function taskContext(prefix) {
   };
 }
 
-export function openEvidence(prefix) {
-  // A state update can support a goal. Only a user action can anchor a resume.
-  const open = prefix.slice(prefix.findLastIndex(ends) + 1);
-  return {
-    liveEvents: new Set(open.map(f => f.seq)),
-    sources: new Set(open.filter(action).map(f => f.seq))
-  };
+// A tap belongs to the old tree. Never infer the operation from a reused target in the result.
+export function previousControl(previous, frame) {
+  const a = frame.action, view = previous?.current_view;
+  if (!view || !a || !['event_source', 'hdc_tree'].includes(a.match) || !a.target_id || !view.app_build ||
+      previous.seq + 1 !== frame.seq || !(Date.parse(previous.available_at) < Date.parse(frame.event_at)) ||
+      view.app_id !== foreground(previous) || view.app_id !== a.app_id ||
+      view.id !== a.view || view.window !== a.window || !Object.hasOwn(view.targets, a.target_id) ||
+      (frame.current_view?.app_id === view.app_id && frame.current_view.app_build !== view.app_build)) return null;
+  const control = view.targets[a.target_id];
+  if (!control.actions.includes(a.type) || !text(control.label) || control.label !== a.label) return null;
+  const entity = Object.hasOwn(view.entities, control.entity_ref) ? view.entities[control.entity_ref] : null;
+  if (refs.some(k => text(a[k]) && text(entity?.[k]) && a[k] !== entity[k])) return null;
+  return { control, entity };
+}
+
+function signature(f) {
+  const v = f.current_view;
+  return JSON.stringify([f.context, v?.window, v?.app_build, v?.page, v?.entities, v?.targets,
+    v?.visible_order, f.system_actions]);
+}
+
+// Rebuild from the normalized prefix. Ordinals live for one snapshot only; a revised or
+// withdrawn frame cannot leave behind an alias, task or vote in a process-global cache.
+export function sessionState(prefix, objects, entityRef) {
+  const ids = new Map(), tasks = new Map(), facts = new Map();
+  const liveEvents = new Set(), sources = new Set();
+  const last = prefix.at(-1);
+  let active = null;
+  function token(obj, fields = refs) {
+    const key = fields.find(k => text(obj?.[k]));
+    if (!key) return null;
+    const value = JSON.stringify([key, obj[key]]);
+    if (!ids.has(value)) ids.set(value, 'r' + (ids.size + 1));
+    return ids.get(value);
+  }
+
+  const signatures = prefix.map(signature);
+  const trajectory = prefix.map((frame, i) => {
+    const { seq } = frame, app = foreground(frame), a = action(frame), prev = prefix[i - 1];
+    const view = frame.current_view?.app_id === app ? frame.current_view : null;
+    const items = Object.values(view?.entities ?? {});
+    const shown = items.length === 1 ? token(items[0]) : null;
+    const hit = previousControl(prev, frame);
+    const acted = token(hit?.entity) ?? token(a);
+    const focus = shown ?? acted;
+    const tag = token(a, ['task_ref']) ?? token(frame.context, ['task_ref']);
+    const key = tag ?? (ends(frame) ? acted : focus);
+    const event = {
+      seq, app_id: frame.action?.app_id ?? app, kind: frame.action?.type ?? 'state_change',
+      fact: [frame.action?.label, frame.action?.region, view?.page && '当前页面为' + view.page]
+        .filter(Boolean).join(' · ') || '系统状态更新'
+    };
+    if (acted) event.acted = acted;
+    if (shown) event.shown = shown;
+    if (a?.conversation_ref) event.conversation_ref = token(a, ['conversation_ref']);
+    if (a?.order_ref) event.has_order = true;
+    if (frame === last && entityRef != null) event.object_id = objects[entityRef];
+    if (hit?.control.operation) event.operation = hit.control.operation;
+    if (prev && app !== foreground(prev)) event.effect = 'foreground';
+    else if (!view) event.effect = 'unknown';
+    else if (prev?.current_view && prev.current_view.page !== view.page) event.effect = 'page';
+    else if (prev && signatures[i - 1] !== signatures[i]) event.effect = 'update';
+
+    // A stable task id outranks its current object. With neither, stay within the
+    // current visit only. A close with an unknown explicit id must not cancel a peer.
+    let task = key ? tasks.get(key) : active;
+    if (ends(frame)) {
+      if (task) {
+        for (const n of task.evidence) { sources.delete(n); liveEvents.delete(n); }
+        tasks.delete(task.key);
+        if (task === active) active = null;
+        event.thread = task.start;
+      }
+      event.change = 'closed';
+    } else {
+      liveEvents.add(seq);
+      if (a && isApp(app)) sources.add(seq);
+      if (isApp(app) && (view || a)) {
+        if (!task || (!key && app !== task.app_id)) {
+          task = { key: key ?? seq, start: seq, evidence: [] };
+          tasks.set(task.key, task);
+          event.change = 'start';
+        } else if (task !== active) event.change = 'resume';
+        active = task;
+        task.app_id = app;
+        task.evidence.push(seq);
+        if (a) task.source = seq;
+        event.thread = task.start;
+      } else active = null;
+    }
+    facts.set(seq, { event, hit });
+    return { event, time: frame.event_at, foreground: app, page: view?.page ?? null };
+  });
+  const current = publicView(last.current_view?.app_id === foreground(last) ? last.current_view : null);
+  for (const entity of Object.values(current?.entities ?? {})) {
+    const ref = token(entity);
+    for (const k of refs) delete entity[k];
+    if (ref) entity.ref = ref;
+  }
+  const suspended = [...tasks.values()].filter(t => t !== active && t.source != null);
+  const previous = prefix.at(-2);
+  const unchanged = !!previous && !last.action && signatures.at(-2) === signatures.at(-1) &&
+    trajectory.at(-1).event.thread === trajectory.at(-2).event.thread;
+  // A source conversation can remain pending while its referenced object
+  // continues in a different app. This does not establish the recipient.
+  const origins = prefix.filter(f => sources.has(f.seq) && f.action.conversation_ref &&
+    foreground(f) !== foreground(last)).map(f => f.seq);
+  const progress = { active: active?.start ?? null, suspended: [...new Set([...suspended.map(t => t.source), ...origins])] };
+  return { trajectory, current, facts, active, progress, unchanged, liveEvents, sources };
 }
 
 // The compatibility server reconstructs branches independently. Apply the same

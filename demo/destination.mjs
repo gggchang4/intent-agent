@@ -7,6 +7,16 @@ const nonempty=s=>typeof s==='string'&&!!s.trim();
 const valid=(list,v)=>list.includes(v);
 const capabilities=['message','share','navigation','payment','media','call','meeting','edit','search','other','unknown'];
 
+export function appProfile(profiles, id) {
+  if(!profiles||typeof profiles!=='object'||Array.isArray(profiles))throw Error('Invalid appProfiles');
+  const p=Object.hasOwn(profiles,id)?profiles[id]:undefined;
+  if(p!==undefined&&(!p||typeof p!=='object'||Array.isArray(p)||
+      (p.name!==undefined&&!nonempty(p.name))||
+      (p.capabilities!==undefined&&(!Array.isArray(p.capabilities)||
+        !p.capabilities.every(v=>capabilities.includes(v))))))throw Error('Invalid app profile');
+  return p;
+}
+
 // Never reveal a prior score, row count or candidate position to the model.
 export function withChoices(ctx,profiles={},mode='dependency'){
   if(!['direct','dependency'].includes(mode))throw Error('Invalid destination mode');
@@ -15,11 +25,7 @@ export function withChoices(ctx,profiles={},mode='dependency'){
   const current=ctx.prefix.at(-1).context.foreground_app_id;
   const choices=(ctx.foregroundState?.pool??[])
     .filter(({app_id})=>isApp(app_id)&&app_id!==current).map(({app_id:id})=>{
-    const profile=Object.hasOwn(profiles,id)?profiles[id]:undefined;
-    if(profile!==undefined&&(!profile||typeof profile!=='object'||Array.isArray(profile)||
-        (profile.name!==undefined&&!nonempty(profile.name))||
-        (profile.capabilities!==undefined&&(!Array.isArray(profile.capabilities)||
-          !profile.capabilities.every(v=>capabilities.includes(v))))))throw Error('Invalid app profile');
+    const profile=appProfile(profiles,id);
     const observed=ctx.prefix.findLast(f=>f.current_view?.app_id===id)?.current_view?.app;
     return {id,name:profile?.name??observed??id,
       ...(profile?.capabilities?.length&&{capabilities:[...new Set(profile.capabilities)]})};

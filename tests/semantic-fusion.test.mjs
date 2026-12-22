@@ -1,3 +1,5 @@
+import { observedTap } from './fixtures/executed.mjs';
+import { intentVerb, intentObject } from '../demo/vocabulary.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {assemble, assembleBase, forecast, learnForegroundTransition, predict, prepare} from '../demo/engine.mjs';
@@ -310,6 +312,11 @@ const supported = {
   intent_support: 'supported'
 };
 
+function tapped(t, type) {
+  observedTap(t.frames[0], t.frames[1], intentVerb(type), intentObject(type));
+  return t;
+}
+
 function enhanced(t, change = {}, foregroundHistory = []) {
   return predict(t.frames, [], async () => ({ model, proposal: { ...supported, ...change } }), {
     semanticMode: 'enhanced',
@@ -318,7 +325,10 @@ function enhanced(t, change = {}, foregroundHistory = []) {
 }
 
 const confirmedHistory = () =>
-  verifiedHistory((t, second) => enhanced(t, second ? { intent: 'read_content' } : {}));
+  verifiedHistory((t, second) => {
+    const intent = second ? 'read_content' : 'check_messages';
+    return enhanced(tapped(t, intent), { intent });
+  });
 
 test('扩展词表的每个任务、阶段和意图都能投影、绑定和核验', async () => {
   const t = trial(0);
@@ -328,6 +338,10 @@ test('扩展词表的每个任务、阶段和意图都能投影、绑定和核�
     ['intent', addedIntents]
   ]) {
     for (const value of Object.keys(labels)) {
+      const unverified = trial(0);
+      const tentative = await enhanced(unverified, { [key]: value });
+      assert.equal(learn(unverified, tentative), null);
+      tapped(t, key === 'intent' ? value : 'check_messages');
       const prediction = await enhanced(t, { [key]: value });
       const { current_task, intent } = toAgent2(prediction.output).semantic;
       assert.equal({ task: current_task.type, stage: current_task.stage, intent: intent.type }[key], value);
@@ -349,7 +363,7 @@ test('增强任务、阶段与意图贯穿识别、核验和应用排序，标�
     ['check_messages', 'A'],
     ['read_content', 'C']
   ]) {
-    const result = await enhanced(t, { intent }, rows);
+    const result = await enhanced(tapped(t, intent), { intent }, rows);
     const { semantic } = toAgent2(result.output);
     assert.equal(semantic.current_task.type, supported.task);
     assert.equal(semantic.current_task.stage, supported.stage);
@@ -363,7 +377,10 @@ test('增强任务、阶段与意图贯穿识别、核验和应用排序，标�
 
 test('证据不足、无效或缺失时保留统计先验，不能写入语义记忆', async () => {
   const t = trial(21);
-  const rows = await verifiedHistory((sample, second) => enhanced(sample, second ? otherIntent : proposal));
+  const rows = await verifiedHistory((sample, second) => {
+    const p = second ? otherIntent : proposal;
+    return enhanced(tapped(sample, p.intent), p);
+  });
   const prior = baseline(t.frames, rows);
   assert.ok((await enhanced(t, proposal, rows)).fusion.top_changed);
   for (const change of [
@@ -403,7 +420,7 @@ test('有事件依据的推测可以匹配已核验历史，但不得把推测�
 
 test('写回重新校验可信度与事件绑定，独立核验的控件证据不受影响', async () => {
   const t = trial(21, 'A', 'left');
-  const strong = await enhanced(t, { ...proposal, evidence: [3] });
+  const strong = await enhanced(tapped(t, proposal.intent), { ...proposal, evidence: [2, 3] });
   assert.ok(learn(t, strong)?.semantic?.intent);
   const observed = learn(t);
   assert.ok(observed.transition);
@@ -456,7 +473,11 @@ test('新组合的记忆按动作、对象类别和目标关系隔离，无法�
     task: 'chat', stage: 'details', task_support: 'supported', evidence: [2],
     intents: [{ ...candidate, target }], actions: []
   });
-  const rows = await verifiedHistory((t, other) => run(t.frames, [], form(other ? 'group' : 'contact')));
+  const rows = await verifiedHistory((t, other) => {
+    const recipient = other ? 'group' : 'contact';
+    observedTap(t.frames[0], t.frames[1], 'share', 'file', recipient);
+    return run(t.frames, [], form(recipient));
+  });
   const t = trial(21);
   const result = await run(t.frames, rows, form('group'));
   assert.equal(result.output.user_intents[0].intent_type, 'other');
@@ -465,6 +486,9 @@ test('新组合的记忆按动作、对象类别和目标关系隔离，无法�
   assert.equal((await run(t.frames, rows, form('contact'))).output.foreground_forecast.destinations[0].app_id, 'A');
   assert.notEqual((await run(t.frames, rows, form('self'))).fusion.reason, 'applied');
   assert.doesNotMatch(JSON.stringify(rows), /contact|share|group|file/);
+  assert.equal(learn(t, result), null);
+  observedTap(t.frames[0], t.frames[1], 'share', 'file', 'group');
+  assert.equal(learn(t, await run(t.frames, [], form('contact'))), null);
   const prediction = await run(t.frames, [], form('group'));
   assert.ok(learn(t, prediction)?.semantic);
   for (const change of [

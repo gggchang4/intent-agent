@@ -1,5 +1,5 @@
 // I = visible observations, V = vocabulary, R = evidence-first reasoning.
-import { primaryIntent, semanticKey } from './intents.mjs';
+import { observedGoal, primaryIntent, semanticKey } from './intents.mjs';
 import { semanticMode } from './options.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { validateSignals } from './ui-signals.mjs';
@@ -135,7 +135,8 @@ export function semanticState(output, proposal, allowedStages = expanded.stages)
 
 // Standard adapters may opt in by returning grades. A replayed annotation
 // must pass through support() too, even if the caller switched modes.
-export function annotateSemantics(output, response, { features, requestInput } = {}) {
+export function annotateSemantics(output, response, ctx) {
+  const { features, requestInput } = ctx;
   const proposal = response.output ? undefined : response.proposal;
   if (response.output) {
     for (const row of output.user_intents) if (row.support) row.support = 'insufficient';
@@ -145,7 +146,8 @@ export function annotateSemantics(output, response, { features, requestInput } =
   if (features || proposal?.intents || response.output || (graded && recognized)) {
     output.semantic_state = semanticState(output, proposal, vocabularyFor(features, proposal).stages);
     // A flat label carries no object/recipient binding to corroborate a text request.
-    if (requestInput && !proposal?.intents && output.semantic_state.intent.status === 'supported')
+    if (!proposal?.intents && output.semantic_state.intent.status === 'supported' &&
+        (requestInput || !observedGoal(ctx, primaryIntent(output))))
       output.semantic_state.intent.status = 'inferred';
   }
 }

@@ -115,7 +115,7 @@ test('无效或缺失引用不补当前帧，不把无证据识别投影为直�
     evidence:[last.seq, 9999, last.seq], intent_support:'supported'
   }), config);
   assert.deepEqual(output.current_task.evidence, [last.seq]);
-  assert.equal(toAgent2(output).semantic.recognition.intent.status, 'supported');
+  assert.equal(toAgent2(output).semantic.recognition.intent.status, 'inferred');
 });
 
 test('当前任务起点之前的事件只支持意图，不自动绑定到当前任务', async () => {
@@ -125,7 +125,7 @@ test('当前任务起点之前的事件只支持意图，不自动绑定到当�
   assert.deepEqual(output.current_task.evidence, []);
   const {recognition} = toAgent2(output).semantic;
   assert.equal(recognition.task.status, 'insufficient');
-  assert.equal(recognition.intent.status, 'supported');
+  assert.equal(recognition.intent.status, 'inferred');
 });
 
 test('首选路线入口只提供条件分支，未知目标不会被改写为已识别的意图', async () => {

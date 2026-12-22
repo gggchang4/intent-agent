@@ -485,17 +485,18 @@ test('端到端组合提案只请求一次模型，流式和普通接口交付�
     const { messages } = JSON.parse(request.body);
     assert.match(messages[0].content, /"intents"/);
     const payload = JSON.parse(messages[1].content);
-    assert.ok(payload.branches.every(b => !b.goal && !b.type));
+    assert.ok(!Object.hasOwn(payload, 'branches'));
+    assert.ok(Object.hasOwn(payload, 'progress'));
     const base = { support: 'inferred', entity: 'e1', object_type: 'location', evidence: [42], why: 'private-text' };
     const proposal = {
       task: 'place_lookup',
       task_support: 'supported',
       stage: 'details',
       evidence: [42],
-      actions: ['r1', 's1'],
+      actions: ['K2', 'K1'],
       intents: [
-        { ...base, action: 'navigate', actions: ['r1'] },
-        { ...base, action: 'share', actions: ['s1'] }
+        { ...base, action: 'navigate', actions: ['K2'] },
+        { ...base, action: 'share', actions: ['K1'] }
       ]
     };
     return Response.json({ model: 'stub', choices: [{ message: { content: JSON.stringify(proposal) } }] });

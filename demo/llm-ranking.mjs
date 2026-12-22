@@ -12,6 +12,12 @@ function validate(order,pool,current){
   return 'valid';
 }
 
+export function ordinalForecast(forecast, order) {
+  const total=order.length*(order.length+1)/2;
+  const destinations=order.map((app_id,i)=>({app_id,rank_weight:(order.length-i)/total}));
+  return {...forecast, destinations, rank_source:'model', weight_kind:'ordinal'};
+}
+
 export function applyFinalOrder(output,state,answer,failure){
   const prior=state?.forecast.destinations??[];
   const count=state?.pool.length??0;
@@ -19,12 +25,7 @@ export function applyFinalOrder(output,state,answer,failure){
   const source=!count?'none':count===1?'single':reason==='valid'?'model':'fallback';
   const ranking={mode:'llm_final',source,reason,prior};
   if(!count)return ranking;
-  const f={...state.forecast,rank_source:source,weight_kind:'statistical'};
-  if(source==='model'){
-    const k=answer.order.length,denominator=k*(k+1)/2;
-    f.destinations=answer.order.map((app_id,i)=>({app_id,rank_weight:(k-i)/denominator}));
-    f.weight_kind='ordinal';
-  }
-  output.foreground_forecast=f;
+  output.foreground_forecast=source==='model' ? ordinalForecast(state.forecast,answer.order)
+    : {...state.forecast,rank_source:source,weight_kind:'statistical'};
   return ranking;
 }

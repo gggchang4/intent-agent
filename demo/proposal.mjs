@@ -130,7 +130,23 @@ function resolveEvidence({ liveEvents, memory }, p) {
   return { facts, cited, references };
 }
 
-function resolveSelection({ options, objects, branches }, p) {
+// Validate transitions against the selected step and the same open episode. A
+// model cannot invent a suspended task, an application id, a branch body or a control.
+function transition(ctx, p) {
+  const next = p.next;
+  if (!next) return p.branch && ctx.branches.find(b => b.key === p.branch && b.via === p.actions[0]);
+  const { via, type, seq, transition, evidence } = next;
+  if (!via || via !== p.actions[0] || !Array.isArray(evidence) || !evidence.length ||
+      !evidence.every(n => ctx.liveEvents.has(n)) || !vocabularyFor(ctx.features, p).tasks.has(type) ||
+      !evidence.some(n => ctx.state.active?.evidence.includes(n))) return null;
+  if (transition === 'resume') {
+    if (!ctx.state.progress.suspended.includes(seq) || !evidence.includes(seq)) return null;
+  } else if (transition !== 'new' || seq != null || type === p.task) return null;
+  return { via, type, transition, seq, key: 'next', evidence: [...new Set(evidence)] };
+}
+
+function resolveSelection(ctx, p) {
+  const { options, objects } = ctx;
   const byKey = new Map(options.map(option => [option.key, option]));
   const chosen = [...new Set(p.actions)].slice(0, 3).map(k => byKey.get(k));
   if (!chosen.every(Boolean)) throw new InvalidProposal('模型选择了候选集合外的操作');
@@ -141,16 +157,17 @@ function resolveSelection({ options, objects, branches }, p) {
     (keys.length === 1 ? keys[0] : null);
   const object_id = Object.hasOwn(objects, target) ? objects[target] : null;
   // Only the first action can activate its own branch. Ignore model-supplied task bodies.
-  const branch = branches.find(b => b.key === p.branch && b.via === p.actions[0]);
+  const branch = transition(ctx, p);
   return { chosen, target, object_id, branch };
 }
 
-function trackTasks({ prefix, last, sources, v }, p, { branch, target, object_id }, facts, allowed) {
+function trackTasks({ prefix, last, sources, v, state }, p, { branch, target, object_id }, facts, allowed) {
   const apps = new Map(prefix.filter(f => f.current_view).map(f => [f.current_view.app_id, f.current_view.app]));
   const source = branch?.transition === 'resume' ? branch : p.prior;
   const app_id = last.context.foreground_app_id;
   const suspended = [];
-  const prior = prefix.find(f => f.seq === source?.seq && f.seq < last.seq && sources.has(f.seq));
+  const prior = prefix.find(f => f.seq === source?.seq && f.seq < last.seq && sources.has(f.seq) &&
+    (branch?.transition === 'resume' || state.progress.suspended.includes(f.seq)));
   if (prior && allowed.tasks.has(source.type) && source.type !== 'other') {
     const id = prior.context.foreground_app_id;
     suspended.push({
@@ -164,15 +181,13 @@ function trackTasks({ prefix, last, sources, v }, p, { branch, target, object_id
       conversation_ref: prior.action?.conversation_ref ?? null
     });
   }
-  const after = prior?.seq ?? -1;
-  const active =
-    prefix.find(f => f.seq === p.start && f.seq > after) ??
-    prefix.find(f => f.context.foreground_app_id === app_id && f.seq > after) ??
-    last;
-  const activeFacts = facts.filter(n => n >= active.seq);
+  const episode = state.active;
+  const start = episode?.evidence.includes(p.start) ? p.start : episode?.start ?? last.seq;
+  const active = prior?.seq === start ? last.seq : start;
+  const activeFacts = facts.filter(n => n >= active && episode?.evidence.includes(n));
   const current = allowed.tasks.has(p.task)
     ? {
-        id: 't' + active.seq,
+        id: 't' + active,
         task_type: p.task,
         app_id,
         app: apps.get(app_id) ?? null,
@@ -205,7 +220,7 @@ function nextTasks({ branch, object_id }, { current, suspended }, { facts, refer
       app_id: trusted ? targetApp : null,
       goal: safeText(branch.goal) || labels[branch.type],
       object_id: top?.object_id ?? object_id,
-      evidence: facts,
+      evidence: branch.evidence ?? facts,
       memory_refs: references('personal_L2')
     }
   ];

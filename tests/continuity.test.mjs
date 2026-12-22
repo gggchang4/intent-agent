@@ -117,6 +117,8 @@ test('肯定和否定并存时完整保留原文，常规推理仍可支持未�
   const calls = t.mock.method(globalThis, 'fetch', async (_, req) => {
     const payload = JSON.parse(JSON.parse(req.body).messages[1].content);
     assert.ok(payload.trajectory[0].event.fact.includes(frames[0].action.region));
+    assert.equal(payload.controls.K2.operation, 'view_routes');
+    proposal.actions = proposal.intents[0].actions = ['K2'];
     return Response.json({ model: 'offline', choices: [{ message: { content: JSON.stringify(proposal) } }] });
   });
   for (const text of [

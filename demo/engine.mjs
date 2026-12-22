@@ -3,14 +3,14 @@ import { accountScope } from './identity.mjs';
 import { observedViewId, SnapshotError } from './snapshot.mjs';
 import { contextualPrediction } from './refine.mjs';
 import { learnHabit } from './habits.mjs';
-import { constrained, readDirectives } from './requests.mjs';
+import { readDirectives } from './requests.mjs';
 export { bindRequestEvidence } from './requests.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { foregroundState } from './foreground.mjs';
 import { semanticRecord } from './semantic-fusion.mjs';
 import { pageBehavior } from './behavior.mjs';
 import { invoke, interpret } from './model.mjs';
-import { normalize, prepareInput } from './observation.mjs';
+import { prepareInput } from './observation.mjs';
 import { assembleBase, InvalidProposal, snapshotReply } from './proposal.mjs';
 import { deadline, infer } from './inference.mjs';
 import { filterResumes } from './task-context.mjs';
@@ -19,7 +19,7 @@ import { annotateSemantics, featuresFor } from './semantic-options.mjs';
 import { predictionPlan, rankApplications, fallbackDiagnostics } from './ranking-policy.mjs';
 
 export { assembleBase };
-export const engineVersion = 9;
+export const engineVersion = 10;
 
 export function prepare(frames, history = [], { asOf, foregroundHistory, installedApps, prefixOnly = false, requestEvidence } = {}) {
   if (
@@ -37,8 +37,8 @@ export function prepare(frames, history = [], { asOf, foregroundHistory, install
 }
 
 export function learnVerifiedMemory(frames, actual, audit, { asOf } = {}) {
-  const prefix = normalize(frames, asOf);
-  return constrained(prefix) ? null : learnHabit(prefix, actual, audit);
+  const { prefix, state } = prepareInput(frames, [], asOf);
+  return learnHabit(prefix, actual, audit, { state });
 }
 
 export function learnForegroundTransition(frames, next, audit, { asOf, prediction, requestEvidence } = {}) {
@@ -74,12 +74,14 @@ function localForecast(ctx) {
     next_tasks: [],
     next_behavior: pageBehavior(ctx),
     task_context: ctx.taskContext,
+    progress: ctx.state.progress,
     foreground_forecast: ctx.foreground
   };
 }
 
-function finalize(ctx, raw, request) {
-  const result = contextualPrediction(ctx, raw, ctx.history);
+function finalize(ctx, raw, request, proposal) {
+  const result = contextualPrediction(ctx, raw, proposal);
+  result.progress = ctx.state.progress;
   if (ctx.taskContext) result.task_context = ctx.taskContext;
   if (ctx.foreground?.candidate_count) result.foreground_forecast = ctx.foreground;
   if (request) {
@@ -91,7 +93,7 @@ function finalize(ctx, raw, request) {
 }
 
 export function assemble(ctx, p) {
-  const output = finalize(ctx, assembleBase(ctx, p), false);
+  const output = finalize(ctx, assembleBase(ctx, p), false, p);
   annotateSemantics(output, { proposal: p }, ctx);
   return output;
 }
@@ -147,7 +149,7 @@ export async function predict(frames, history = [], call = invoke, options = {})
   const read = ctx.requestInput && !ctx.providedEvidence && !plan.local && reader;
   const [result, reading] = await Promise.all([
     plan.local ? { response: { proposal: plan.local, model: 'local', tokens: { input: 0, output: 0 } } }
-      : infer(ctx.features, plan.payload, call, until, signal),
+      : infer(ctx.features, call === invoke ? plan.payload : structuredClone(plan.payload), call, until, signal),
     read ? infer(null, structuredClone(ctx.requestInput), reader, until, signal) : null
   ]);
   if (ctx.requestInput) {
@@ -166,7 +168,7 @@ export async function predict(frames, history = [], call = invoke, options = {})
   const { raw, invalidSemantic } = decoded;
   let output;
   try {
-    output = finalize(ctx, raw, plan.request);
+    output = finalize(ctx, raw, plan.request, response.output || invalidSemantic ? null : response.proposal);
   } catch (error) {
     if (response.output && error instanceof SnapshotError) return fallback('malformed');
     throw error;
@@ -174,6 +176,7 @@ export async function predict(frames, history = [], call = invoke, options = {})
   if (!plan.request && plan.local?.actions?.length) output.basis.action = 'local_search';
   if (!invalidSemantic) annotateSemantics(output, response, ctx);
   const ranks = rankApplications(ctx, plan, raw, output, response, invalidSemantic);
+  if (plan.deferred) ranks.deferred = ctx.state.unchanged ? 'unchanged' : 'composing';
   if (signal?.aborted) return fallback('cancelled');
   if (performance.now() >= until) return fallback('timeout', true);
   const extra = reading?.response?.tokens;

@@ -216,7 +216,7 @@ test('默认预测从两个独立输入取得候选和语义，不将未验证�
   const calls = t.mock.method(globalThis, 'fetch', async (_, req) => {
     const input = JSON.parse(JSON.parse(req.body).messages[1].content);
     assert.doesNotMatch(JSON.stringify(input), /hidden/);
-    const result = input.trajectory ? proposal(frames, goal) : { directives: interpretations };
+    const result = input.trajectory ? proposal(frames, goal, 'K1') : { directives: interpretations };
     return Response.json({ model: 'stub', usage: { prompt_tokens: 10, completion_tokens: 3 },
       choices: [{ message: { content: JSON.stringify(result) } }] });
   });
@@ -255,7 +255,8 @@ test('无关联目标或事件的操作不能只靠按钮入选，只限制来�
   other.intents[0].entity = 'e2';
   other.intents[0].evidence = [42];
   const { output } = await predict(frames, [], reply(other), { interpret: reader(readings(frames, deny)) });
-  assert.equal(output.user_intents[0].support, 'supported');
+  assert.equal(output.user_intents[0].support, 'inferred');
+  assert.equal(output.user_intents[0].object_id, prepare(frames).objects.e2);
   assert.equal(output.next_actions[0].target_id, 'second');
 });
 

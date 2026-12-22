@@ -113,6 +113,7 @@ export function snapshot(input, state, memory, draft) {
       id: i.id,
       intent_type: i.intent_type,
       ...(components(i) && { ...components(i), support: i.support }),
+      ...(i.requires && { requires: i.requires }),
       goal: i.goal,
       object_id: i.object_id,
       evidence: i.evidence,
