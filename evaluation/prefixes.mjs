@@ -177,3 +177,27 @@ export function development() {
       gold: { choice, destination, local: !cap } };
   });
 }
+
+// Adversarial directory variants of the development set, never included in test scores.
+export function directoryControls() {
+  return development().slice(0, 6).flatMap(item => ['missing', 'competing', 'local', 'return'].map(mode => {
+    const { frames, id, options, gold, group } = structuredClone(item);
+    const { installedApps, appProfiles } = options;
+    const provider = appProfiles[gold.destination];
+    if (mode === 'missing') installedApps.splice(installedApps.indexOf(gold.destination), 1);
+    if (mode === 'competing') {
+      installedApps.push('second-provider');
+      appProfiles['second-provider'] = provider;
+    }
+    if (mode === 'local') appProfiles[frames.at(-1).current_view.app_id] = provider;
+    if (mode === 'return') {
+      frames[0].action.label = '打开引用';
+      frames[0].action.conversation_ref = 'source';
+      frames[2].action.label = '完成查阅';
+      frames[2].current_view.page = '预览结束';
+      const controls = Object.values(frames[2].current_view.targets);
+      controls.find(c => c.label === '收藏').label = '回到原讨论';
+    }
+    return { id: id + '-' + mode, group, frames, options, gold: { keep: true } };
+  }));
+}
