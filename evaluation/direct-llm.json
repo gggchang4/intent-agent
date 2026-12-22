@@ -1,0 +1,1618 @@
+{
+  "summary": {
+    "original": {
+      "n": 19,
+      "failed": 0,
+      "local": 2,
+      "task": {
+        "hits": 16,
+        "total": 19
+      },
+      "stage": {
+        "hits": 19,
+        "total": 19
+      },
+      "intent": {
+        "hits": 14,
+        "total": 19
+      },
+      "action": {
+        "hits": 15,
+        "total": 17
+      },
+      "action_top3": {
+        "hits": 17,
+        "total": 17
+      },
+      "abstention": {
+        "hits": 2,
+        "total": 2
+      },
+      "next_task": {
+        "hits": 8,
+        "total": 10
+      },
+      "next_task_abstention": {
+        "hits": 9,
+        "total": 9
+      },
+      "on_time": {
+        "hits": 15,
+        "total": 17
+      },
+      "p50_ms": 691,
+      "p95_ms": 1014,
+      "tokens": {
+        "input": 21233,
+        "output": 2675,
+        "missing": 0
+      }
+    },
+    "direct": {
+      "n": 19,
+      "failed": 0,
+      "local": 0,
+      "task": {
+        "hits": 16,
+        "total": 19
+      },
+      "stage": {
+        "hits": 19,
+        "total": 19
+      },
+      "intent": {
+        "hits": 16,
+        "total": 19
+      },
+      "action": {
+        "hits": 15,
+        "total": 17
+      },
+      "action_top3": {
+        "hits": 17,
+        "total": 17
+      },
+      "abstention": {
+        "hits": 1,
+        "total": 2
+      },
+      "next_task": {
+        "hits": 8,
+        "total": 10
+      },
+      "next_task_abstention": {
+        "hits": 9,
+        "total": 9
+      },
+      "on_time": {
+        "hits": 12,
+        "total": 17
+      },
+      "p50_ms": 951,
+      "p95_ms": 1428,
+      "tokens": {
+        "input": 20282,
+        "output": 4288,
+        "missing": 0
+      }
+    }
+  },
+  "holdout": {
+    "original": {
+      "n": 5,
+      "failed": 0,
+      "local": 0,
+      "task": {
+        "hits": 5,
+        "total": 5
+      },
+      "stage": {
+        "hits": 5,
+        "total": 5
+      },
+      "intent": {
+        "hits": 5,
+        "total": 5
+      },
+      "action": {
+        "hits": 5,
+        "total": 5
+      },
+      "action_top3": {
+        "hits": 5,
+        "total": 5
+      },
+      "abstention": {
+        "hits": 0,
+        "total": 0
+      },
+      "next_task": {
+        "hits": 2,
+        "total": 2
+      },
+      "next_task_abstention": {
+        "hits": 3,
+        "total": 3
+      },
+      "on_time": {
+        "hits": 5,
+        "total": 5
+      },
+      "p50_ms": 674,
+      "p95_ms": 772,
+      "tokens": {
+        "input": 6185,
+        "output": 722,
+        "missing": 0
+      }
+    },
+    "direct": {
+      "n": 5,
+      "failed": 0,
+      "local": 0,
+      "task": {
+        "hits": 5,
+        "total": 5
+      },
+      "stage": {
+        "hits": 5,
+        "total": 5
+      },
+      "intent": {
+        "hits": 5,
+        "total": 5
+      },
+      "action": {
+        "hits": 5,
+        "total": 5
+      },
+      "action_top3": {
+        "hits": 5,
+        "total": 5
+      },
+      "abstention": {
+        "hits": 0,
+        "total": 0
+      },
+      "next_task": {
+        "hits": 2,
+        "total": 2
+      },
+      "next_task_abstention": {
+        "hits": 3,
+        "total": 3
+      },
+      "on_time": {
+        "hits": 4,
+        "total": 5
+      },
+      "p50_ms": 904,
+      "p95_ms": 951,
+      "tokens": {
+        "input": 5300,
+        "output": 1078,
+        "missing": 0
+      }
+    }
+  },
+  "application": {
+    "expected": "a9",
+    "direct": {
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1273,
+        "output": 276
+      },
+      "latency_ms": 1151,
+      "error": null,
+      "top": "a9",
+      "source": "model",
+      "hit": true
+    },
+    "original": {
+      "model": "deepseek-flash",
+      "tokens": {
+        "input": 1105,
+        "output": 136
+      },
+      "latency_ms": 661,
+      "error": null,
+      "top": "a1",
+      "source": "original",
+      "hit": false
+    }
+  },
+  "cases": [
+    {
+      "id": "group-share",
+      "holdout": false,
+      "gold": {
+        "task_type": "place_lookup",
+        "stage": "details",
+        "intent": "share_location",
+        "action": {
+          "type": "tap",
+          "target_id": "s1"
+        },
+        "next_task_type": "group_chat",
+        "transition": "resume",
+        "observed_delay_ms": 3300
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1430,
+          "output": 200
+        },
+        "latency_ms": 922,
+        "error": null,
+        "task": "place_lookup",
+        "stage": "details",
+        "intent": null,
+        "action": {
+          "type": "tap",
+          "target_id": "s1"
+        },
+        "next_task_type": "group_chat",
+        "transition": "resume",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": false,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1253,
+          "output": 285
+        },
+        "latency_ms": 1211,
+        "error": null,
+        "task": "place_lookup",
+        "stage": "details",
+        "intent": null,
+        "action": {
+          "type": "tap",
+          "target_id": "s1"
+        },
+        "next_task_type": "chat",
+        "transition": "new",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": false,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": false,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "group-route",
+      "holdout": false,
+      "gold": {
+        "task_type": "place_lookup",
+        "stage": "details",
+        "intent": "check_route",
+        "action": {
+          "type": "tap",
+          "target_id": "r1"
+        },
+        "next_task_type": "route_planning",
+        "transition": "new",
+        "observed_delay_ms": 1400
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1215,
+          "output": 284
+        },
+        "latency_ms": 1018,
+        "error": null,
+        "task": "route_planning",
+        "stage": "details",
+        "intent": "check_route",
+        "action": {
+          "type": "tap",
+          "target_id": "r1"
+        },
+        "next_task_type": "route_planning",
+        "transition": "new",
+        "scores": {
+          "task": false,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1392,
+          "output": 208
+        },
+        "latency_ms": 1014,
+        "error": null,
+        "task": "place_lookup",
+        "stage": "details",
+        "intent": null,
+        "action": {
+          "type": "tap",
+          "target_id": "r1"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": false,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": false,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "agenda-route",
+      "holdout": false,
+      "gold": {
+        "task_type": "place_lookup",
+        "stage": "details",
+        "intent": "check_route",
+        "action": {
+          "type": "tap",
+          "target_id": "r1"
+        },
+        "next_task_type": "route_planning",
+        "transition": "new",
+        "observed_delay_ms": 1400
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1320,
+          "output": 193
+        },
+        "latency_ms": 876,
+        "error": null,
+        "task": "route_planning",
+        "stage": "details",
+        "intent": "check_route",
+        "action": {
+          "type": "tap",
+          "target_id": "r1"
+        },
+        "next_task_type": "route_planning",
+        "transition": "new",
+        "scores": {
+          "task": false,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1143,
+          "output": 259
+        },
+        "latency_ms": 1428,
+        "error": null,
+        "task": "route_planning",
+        "stage": "details",
+        "intent": "check_route",
+        "action": {
+          "type": "tap",
+          "target_id": "r1"
+        },
+        "next_task_type": "route_planning",
+        "transition": "new",
+        "scores": {
+          "task": false,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": false
+        }
+      }
+    },
+    {
+      "id": "group-call",
+      "holdout": false,
+      "gold": {
+        "task_type": "place_lookup",
+        "stage": "details",
+        "intent": "call_store",
+        "action": {
+          "type": "tap",
+          "target_id": "p1"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": 4300
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1265,
+          "output": 278
+        },
+        "latency_ms": 1114,
+        "error": null,
+        "task": "place_lookup",
+        "stage": "details",
+        "intent": "call_store",
+        "action": {
+          "type": "tap",
+          "target_id": "p1"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": true
+        }
+      },
+      "original": {
+        "model": "local",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_ms": 1,
+        "error": null,
+        "task": "place_lookup",
+        "stage": "details",
+        "intent": "call_store",
+        "action": {
+          "type": "tap",
+          "target_id": "p1"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "group-cold",
+      "holdout": false,
+      "gold": {
+        "task_type": "place_lookup",
+        "stage": "details",
+        "intent": "share_location",
+        "action": {
+          "type": "tap",
+          "target_id": "s1"
+        },
+        "next_task_type": "group_chat",
+        "transition": "resume",
+        "observed_delay_ms": 3300
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1292,
+          "output": 158
+        },
+        "latency_ms": 946,
+        "error": null,
+        "task": "place_lookup",
+        "stage": "details",
+        "intent": "other",
+        "action": {
+          "type": "tap",
+          "target_id": "r1"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": false,
+          "action": false,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": false,
+          "next_task_abstention": null,
+          "on_time": false
+        }
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1115,
+          "output": 272
+        },
+        "latency_ms": 1034,
+        "error": null,
+        "task": "place_lookup",
+        "stage": "details",
+        "intent": null,
+        "action": {
+          "type": "tap",
+          "target_id": "r1"
+        },
+        "next_task_type": "route_planning",
+        "transition": "new",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": false,
+          "action": false,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": false,
+          "next_task_abstention": null,
+          "on_time": false
+        }
+      }
+    },
+    {
+      "id": "no-tree",
+      "holdout": false,
+      "gold": {
+        "task_type": "place_lookup",
+        "stage": "details",
+        "intent": "check_route",
+        "action": null,
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": null
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 895,
+          "output": 223
+        },
+        "latency_ms": 1007,
+        "error": null,
+        "task": "place_lookup",
+        "stage": "details",
+        "intent": null,
+        "action": {
+          "type": "back",
+          "target_id": null
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": false,
+          "action": null,
+          "action_top3": null,
+          "abstention": false,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": null
+        }
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1072,
+          "output": 136
+        },
+        "latency_ms": 709,
+        "error": null,
+        "task": "place_lookup",
+        "stage": "details",
+        "intent": "other",
+        "action": null,
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": false,
+          "action": null,
+          "action_top3": null,
+          "abstention": true,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": null
+        }
+      }
+    },
+    {
+      "id": "address",
+      "holdout": false,
+      "gold": {
+        "task_type": "address_selection",
+        "stage": "results",
+        "intent": "select_address",
+        "action": {
+          "type": "tap",
+          "target_id": "d1"
+        },
+        "next_task_type": "product_purchase",
+        "transition": "resume",
+        "observed_delay_ms": 1900
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1182,
+          "output": 155
+        },
+        "latency_ms": 727,
+        "error": null,
+        "task": "address_selection",
+        "stage": "results",
+        "intent": "select_address",
+        "action": {
+          "type": "tap",
+          "target_id": "d1"
+        },
+        "next_task_type": "product_purchase",
+        "transition": "resume",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1005,
+          "output": 201
+        },
+        "latency_ms": 842,
+        "error": null,
+        "task": "address_selection",
+        "stage": "results",
+        "intent": "select_address",
+        "action": {
+          "type": "tap",
+          "target_id": "d1"
+        },
+        "next_task_type": "product_purchase",
+        "transition": "resume",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "revised",
+      "holdout": false,
+      "gold": {
+        "task_type": "place_lookup",
+        "stage": "details",
+        "intent": "check_route",
+        "action": {
+          "type": "tap",
+          "target_id": "alt"
+        },
+        "next_task_type": "route_planning",
+        "transition": "new",
+        "observed_delay_ms": 1200
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1093,
+          "output": 263
+        },
+        "latency_ms": 1086,
+        "error": null,
+        "task": "route_planning",
+        "stage": "details",
+        "intent": "check_route",
+        "action": {
+          "type": "tap",
+          "target_id": "alt"
+        },
+        "next_task_type": "route_planning",
+        "transition": "new",
+        "scores": {
+          "task": false,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1270,
+          "output": 193
+        },
+        "latency_ms": 905,
+        "error": null,
+        "task": "route_planning",
+        "stage": "details",
+        "intent": "check_route",
+        "action": {
+          "type": "tap",
+          "target_id": "alt"
+        },
+        "next_task_type": "route_planning",
+        "transition": "new",
+        "scores": {
+          "task": false,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "checkout-submit",
+      "holdout": false,
+      "gold": {
+        "task_type": "product_purchase",
+        "stage": "checkout",
+        "intent": "purchase",
+        "action": {
+          "type": "tap",
+          "target_id": "c4"
+        },
+        "next_task_type": "payment",
+        "transition": "new",
+        "observed_delay_ms": 4200
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1176,
+          "output": 138
+        },
+        "latency_ms": 600,
+        "error": null,
+        "task": "product_purchase",
+        "stage": "checkout",
+        "intent": "purchase",
+        "action": {
+          "type": "tap",
+          "target_id": "c4"
+        },
+        "next_task_type": "payment",
+        "transition": "new",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 999,
+          "output": 234
+        },
+        "latency_ms": 991,
+        "error": null,
+        "task": "product_purchase",
+        "stage": "checkout",
+        "intent": "purchase",
+        "action": {
+          "type": "tap",
+          "target_id": "c4"
+        },
+        "next_task_type": "payment",
+        "transition": "new",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "video-fullscreen",
+      "holdout": false,
+      "gold": {
+        "task_type": "video_watch",
+        "stage": "playing",
+        "intent": "watch_video",
+        "action": {
+          "type": "tap",
+          "target_id": "v5"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": 1450
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1014,
+          "output": 207
+        },
+        "latency_ms": 756,
+        "error": null,
+        "task": "video_watch",
+        "stage": "playing",
+        "intent": "watch_video",
+        "action": {
+          "type": "tap",
+          "target_id": "v3"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": false,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": false
+        }
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1191,
+          "output": 152
+        },
+        "latency_ms": 667,
+        "error": null,
+        "task": "video_watch",
+        "stage": "playing",
+        "intent": "watch_video",
+        "action": {
+          "type": "tap",
+          "target_id": "v3"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": false,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": false
+        }
+      }
+    },
+    {
+      "id": "parcel-duplicate-labels",
+      "holdout": false,
+      "gold": {
+        "task_type": "parcel_lookup",
+        "stage": "results",
+        "intent": "track_parcel",
+        "action": {
+          "type": "tap",
+          "target_id": "q3"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": 2800
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1218,
+          "output": 145
+        },
+        "latency_ms": 663,
+        "error": null,
+        "task": "parcel_lookup",
+        "stage": "results",
+        "intent": "other",
+        "action": {
+          "type": "tap",
+          "target_id": "q3"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": false,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": true
+        }
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1041,
+          "output": 150
+        },
+        "latency_ms": 843,
+        "error": null,
+        "task": "parcel_lookup",
+        "stage": "results",
+        "intent": "track_parcel",
+        "action": {
+          "type": "tap",
+          "target_id": "q3"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "music-and-chat",
+      "holdout": false,
+      "gold": {
+        "task_type": "chat",
+        "stage": "composing",
+        "intent": "send_message",
+        "action": {
+          "type": "tap",
+          "target_id": "m5"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": 900
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1136,
+          "output": 233
+        },
+        "latency_ms": 928,
+        "error": null,
+        "task": "chat",
+        "stage": "composing",
+        "intent": "send_message",
+        "action": {
+          "type": "tap",
+          "target_id": "m5"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": false
+        }
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1313,
+          "output": 142
+        },
+        "latency_ms": 691,
+        "error": null,
+        "task": "group_chat",
+        "stage": "composing",
+        "intent": "send_message",
+        "action": {
+          "type": "tap",
+          "target_id": "m5"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": false,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "calendar-meeting",
+      "holdout": false,
+      "gold": {
+        "task_type": "join_meeting",
+        "stage": "meeting_details",
+        "intent": "attend_meeting",
+        "action": {
+          "type": "tap",
+          "target_id": "d3"
+        },
+        "next_task_type": "video_call",
+        "transition": "new",
+        "observed_delay_ms": 2600
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1192,
+          "output": 133
+        },
+        "latency_ms": 628,
+        "error": null,
+        "task": "join_meeting",
+        "stage": "meeting_details",
+        "intent": "attend_meeting",
+        "action": {
+          "type": "tap",
+          "target_id": "d3"
+        },
+        "next_task_type": "video_call",
+        "transition": "new",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1015,
+          "output": 248
+        },
+        "latency_ms": 1016,
+        "error": null,
+        "task": "join_meeting",
+        "stage": "meeting_details",
+        "intent": "attend_meeting",
+        "action": {
+          "type": "tap",
+          "target_id": "d3"
+        },
+        "next_task_type": "video_call",
+        "transition": "new",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "idle-refresh",
+      "holdout": false,
+      "gold": {
+        "task_type": null,
+        "stage": null,
+        "intent": null,
+        "action": null,
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": null
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 793,
+          "output": 73
+        },
+        "latency_ms": 403,
+        "error": null,
+        "task": null,
+        "stage": null,
+        "intent": null,
+        "action": null,
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": null,
+          "action_top3": null,
+          "abstention": true,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": null
+        }
+      },
+      "original": {
+        "model": "local",
+        "tokens": {
+          "input": 0,
+          "output": 0
+        },
+        "latency_ms": 1,
+        "error": null,
+        "task": null,
+        "stage": null,
+        "intent": null,
+        "action": null,
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": null,
+          "action_top3": null,
+          "abstention": true,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": null
+        }
+      }
+    },
+    {
+      "id": "cart-invoice",
+      "holdout": true,
+      "gold": {
+        "task_type": "product_purchase",
+        "stage": "checkout",
+        "intent": "purchase",
+        "action": {
+          "type": "tap",
+          "target_id": "p31"
+        },
+        "next_task_type": "payment",
+        "transition": "new",
+        "observed_delay_ms": 3400
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1266,
+          "output": 155
+        },
+        "latency_ms": 651,
+        "error": null,
+        "task": "product_purchase",
+        "stage": "checkout",
+        "intent": "purchase",
+        "action": {
+          "type": "tap",
+          "target_id": "p31"
+        },
+        "next_task_type": "payment",
+        "transition": "new",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1089,
+          "output": 211
+        },
+        "latency_ms": 916,
+        "error": null,
+        "task": "product_purchase",
+        "stage": "checkout",
+        "intent": "purchase",
+        "action": {
+          "type": "tap",
+          "target_id": "p31"
+        },
+        "next_task_type": "payment",
+        "transition": "new",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "parcel-carrier-and-code",
+      "holdout": true,
+      "gold": {
+        "task_type": "parcel_lookup",
+        "stage": "results",
+        "intent": "track_parcel",
+        "action": {
+          "type": "tap",
+          "target_id": "k32"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": 3700
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1040,
+          "output": 164
+        },
+        "latency_ms": 781,
+        "error": null,
+        "task": "parcel_lookup",
+        "stage": "results",
+        "intent": "track_parcel",
+        "action": {
+          "type": "tap",
+          "target_id": "k32"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": true
+        }
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1217,
+          "output": 146
+        },
+        "latency_ms": 692,
+        "error": null,
+        "task": "parcel_lookup",
+        "stage": "results",
+        "intent": "track_parcel",
+        "action": {
+          "type": "tap",
+          "target_id": "k32"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "reminder-call",
+      "holdout": true,
+      "gold": {
+        "task_type": "join_meeting",
+        "stage": "meeting_details",
+        "intent": "attend_meeting",
+        "action": {
+          "type": "tap",
+          "target_id": "h22"
+        },
+        "next_task_type": "video_call",
+        "transition": "new",
+        "observed_delay_ms": 2100
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1207,
+          "output": 139
+        },
+        "latency_ms": 662,
+        "error": null,
+        "task": "join_meeting",
+        "stage": "meeting_details",
+        "intent": "attend_meeting",
+        "action": {
+          "type": "tap",
+          "target_id": "h22"
+        },
+        "next_task_type": "video_call",
+        "transition": "new",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1030,
+          "output": 251
+        },
+        "latency_ms": 904,
+        "error": null,
+        "task": "join_meeting",
+        "stage": "meeting_details",
+        "intent": "attend_meeting",
+        "action": {
+          "type": "tap",
+          "target_id": "h22"
+        },
+        "next_task_type": "video_call",
+        "transition": "new",
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": true,
+          "next_task_abstention": null,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "video-skip-intro",
+      "holdout": true,
+      "gold": {
+        "task_type": "video_watch",
+        "stage": "playing",
+        "intent": "watch_video",
+        "action": {
+          "type": "tap",
+          "target_id": "z31"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": 1250
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1050,
+          "output": 208
+        },
+        "latency_ms": 951,
+        "error": null,
+        "task": "video_watch",
+        "stage": "playing",
+        "intent": "watch_video",
+        "action": {
+          "type": "tap",
+          "target_id": "z31"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": true
+        }
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1227,
+          "output": 140
+        },
+        "latency_ms": 674,
+        "error": null,
+        "task": "video_watch",
+        "stage": "playing",
+        "intent": "watch_video",
+        "action": {
+          "type": "tap",
+          "target_id": "z31"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": true
+        }
+      }
+    },
+    {
+      "id": "direct-reply",
+      "holdout": true,
+      "gold": {
+        "task_type": "chat",
+        "stage": "composing",
+        "intent": "send_message",
+        "action": {
+          "type": "tap",
+          "target_id": "x41"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "observed_delay_ms": 820
+      },
+      "original": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1268,
+          "output": 142
+        },
+        "latency_ms": 772,
+        "error": null,
+        "task": "chat",
+        "stage": "composing",
+        "intent": "send_message",
+        "action": {
+          "type": "tap",
+          "target_id": "x41"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": true
+        }
+      },
+      "direct": {
+        "model": "deepseek-flash",
+        "tokens": {
+          "input": 1091,
+          "output": 244
+        },
+        "latency_ms": 860,
+        "error": null,
+        "task": "chat",
+        "stage": "composing",
+        "intent": "send_message",
+        "action": {
+          "type": "tap",
+          "target_id": "x41"
+        },
+        "next_task_type": null,
+        "transition": null,
+        "scores": {
+          "task": true,
+          "stage": true,
+          "intent": true,
+          "action": true,
+          "action_top3": true,
+          "abstention": null,
+          "next_task": null,
+          "next_task_abstention": true,
+          "on_time": false
+        }
+      }
+    }
+  ]
+}
