@@ -12,3 +12,18 @@ export const objectives = [
   '-', 'open/read', 'open/read', 'open/read', 'share/send', 'purchase', 'adjust', 'interact',
   'listen/play', 'listen/play', 'save/interact', 'purchase', 'send/share', 'read', '-', '-'
 ].map(s => s === '-' ? null : s.split('/'));
+
+// Post-hoc single annotation of AndroidControl terminal instructions. The order
+// is fixed by the tree digest in protocol.md. Coded without per-item predictions.
+export const treeObjectives = [
+  'check', 'browse', 'share/send', 'share/send', 'check', '-', '-', 'adjust',
+  'check', 'search', 'read', 'search', 'send/share', 'listen/play', 'search', 'navigate',
+  'search', 'share/send', 'search', 'open', 'browse', 'send/share', 'check/read', 'adjust',
+  'search', '-', '-', 'search', 'share/send', 'browse/search', 'search', 'search',
+  'send/share', 'transfer/save', '-', 'create', 'browse', 'search', 'edit', 'create',
+  'check/search', 'create', 'listen/play', '-', 'open', 'search', 'search', 'create',
+  'track', 'edit/adjust', 'adjust', 'search/check', 'search', 'search', 'edit/adjust', 'read/check',
+  'check', 'check/search', '-', 'share/send', 'search', '-', 'track', 'adjust',
+  '-', 'adjust/edit', 'save', 'search', 'navigate', 'read', 'search', 'share/send',
+  'create', 'adjust', 'track', 'share/send', 'edit', '-', 'create', 'edit/adjust'
+].map(s => s === '-' ? null : s.split('/'));
