@@ -83,7 +83,7 @@ export function sessionState(prefix, objects, entityRef) {
   const ids = new Map(), tasks = new Set(), facts = new Map();
   const liveEvents = new Set(), sources = new Set();
   const last = prefix.at(-1);
-  let active = null;
+  let active = null, justClosed = null;
   function token(obj, fields = refs) {
     const key = fields.find(k => text(obj?.[k]));
     if (!key) return null;
@@ -128,12 +128,16 @@ export function sessionState(prefix, objects, entityRef) {
     let task = tag ? open.find(t => t.tag === tag) : focus ? matches[0] : local;
     const ambiguous = (explicit && context && explicit !== context) || (!tag &&
       (matches.length > 1 || (closing && !focus && open.filter(t => t.app_id === app).length > 1)));
-    if (ambiguous) {
+    // A passive repeat of the closing view cannot resurrect it or resume a peer.
+    if (justClosed && (frame.action || (tag && tag !== justClosed.tag) || app !== foreground(prev) ||
+        JSON.stringify(frame.current_view) !== JSON.stringify(prev.current_view))) justClosed = null;
+    if (ambiguous || justClosed) {
       // Keep the observation in the trajectory, outside every task's evidence.
       event.change = 'unassigned';
-      if (!closing) active = null;
+      if (ambiguous && !closing) active = null;
     } else if (closing) {
       if (task) {
+        justClosed = task;
         for (const n of task.evidence) { sources.delete(n); liveEvents.delete(n); }
         tasks.delete(task);
         if (task === active) active = null;

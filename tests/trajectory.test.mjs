@@ -479,3 +479,26 @@ test('刷新不能延长在途请求的原始时限', { timeout: 5000 }, async t
   assert.equal(packet.error, 'timeout');
   assert.deepEqual(packet.output.next_actions, []);
 });
+
+test('结束后的同页刷新不能重建证据，新动作、独立任务和实际界面变化仍能开启进展', () => {
+  for (const kind of ['task_cancelled', 'task_completed']) {
+    const a = step(1), end = step(2, 'private-1', 'tool', kind);
+    a.action.task_ref = end.action.task_ref = 'A';
+    const b = refresh(3, end), c = refresh(4, end);
+    c.context.task_ref = 'A';
+    const frames = [a, end, b, c];
+    const ctx = prepare(frames);
+    assert.deepEqual(ctx.state.progress, { active: null, suspended: [] });
+    assert.deepEqual([...ctx.liveEvents], []);
+    assert.deepEqual([...ctx.sources], []);
+    const restart = refresh(5, end);
+    restart.context.task_ref = 'B';
+    const changed = refresh(5, end);
+    changed.current_view.entities.x.object_ref = 'other';
+    for (const start of [restart, changed, step(5)]) {
+      const updated = prepare([...frames, start]);
+      assert.deepEqual([...updated.liveEvents], [5]);
+      assert.equal(updated.state.progress.active, 5);
+    }
+  }
+});
