@@ -36,7 +36,7 @@ for (const name of versions) {
   const initial = './cache/trajectory-v10/d5d197d', old = './cache/trajectory-v10/7a08db6';
   const snapshot = trial === 'validation-users' ? '6600f35' : '89fc257';
   const base = { last: initial, v9_keys: old, v9: old, direct: './cache/trajectory-v10/8988430',
-    v10: initial, no_identity: initial, final: './cache/trajectory-v10/' + snapshot, view_only: '..', release: '..' }[name];
+    v10: initial, no_identity: initial, final: './cache/trajectory-v10/' + snapshot, view_only: './cache/trajectory-v10/b1fa15b', release: './cache/trajectory-v10/b1fa15b' }[name];
   if (!base) throw Error('unknown engine');
   const { predict, forecast } = await import(base + '/demo/engine.mjs');
   const { primaryIntent } = await import(base + '/demo/intents.mjs');

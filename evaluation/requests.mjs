@@ -48,7 +48,8 @@ function metrics(r, { output, error }) {
 }
 
 if (baseline && live) assert.ok(data.slice(130).every(r => previous.has('v9/' + r.k)), 'Run --live before --live --baseline');
-const modes = { baseline: { v9 }, release: { release: current }, current: { current: prior }, live: { v9, v10 } };
+const archived = live && release && !cached ? await import('./cache/trajectory-v10/b1fa15b/demo/engine.mjs') : current;
+const modes = { baseline: { v9 }, release: { release: archived }, current: { current: prior }, live: { v9, v10 } };
 const counts = {};
 for (const r of live && tag === 'live' ? data.slice(130) : data) {
   const { frames, proposal, wrong } = cases[r.k];

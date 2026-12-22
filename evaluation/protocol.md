@@ -85,7 +85,7 @@ node evaluation/motor-development.mjs
 ```powershell
 $cache = 'evaluation/cache/trajectory-v10'
 $null = New-Item -Force -ItemType Directory -Path $cache
-foreach ($ref in '7a08db6','8988430','d5d197d','6600f35','89fc257') {
+foreach ($ref in '7a08db6','8988430','d5d197d','6600f35','89fc257','b1fa15b') {
   git archive --format=zip -o "$cache/$ref.zip" $ref demo
   Expand-Archive -LiteralPath "$cache/$ref.zip" -DestinationPath "$cache/$ref" -Force
 }

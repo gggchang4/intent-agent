@@ -9,7 +9,7 @@ import { holdoutCases } from '../tests/fixtures/holdout.mjs';
 const scripts = [...primaryCases, ...extraCases, ...holdoutCases];
 const path = new URL('cache/trajectory-v10/fixtures.jsonl', import.meta.url);
 const rows = existsSync(path) ? readFileSync(path, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : [];
-const versions = { v9: './cache/trajectory-v10/7a08db6', final: './cache/trajectory-v10/89fc257', release: '..' };
+const versions = { v9: './cache/trajectory-v10/7a08db6', final: './cache/trajectory-v10/89fc257', release: './cache/trajectory-v10/b1fa15b' };
 for (const [i, { id, frames, memory, gold }] of scripts.entries()) {
   const trials = Object.entries(versions);
   for (const [version, base] of i % 2 ? trials.reverse() : trials) {
