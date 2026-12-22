@@ -31,5 +31,6 @@ export const treeObjectives = [
 // Frozen before any calls on the new public prefixes. These never enter the model payload.
 export const auditObjectives = {
   282: ['browse'], 382: ['browse', 'read'], 3792: ['share'], 5636: ['read'],
-  6640: ['create'], 7101: ['search'], 10809: ['browse', 'read'], 11935: ['search'], 12015: ['search']
+  6640: ['create'], 7101: ['search'], 10809: ['browse', 'read'], 11935: ['search'], 12015: ['search'],
+  62: ['listen', 'play'], 2507: ['search'], 2889: null, 10067: ['search'], 11091: null, 11373: ['search']
 };

@@ -16,7 +16,7 @@ const fingerprint = digest(cases);
 assert.equal(fingerprint, {
   fixtures: '4c3b91395b562d1b96aba036001eec5d762058bb1ef2e2313305d09d77c5d0ca',
   traces: '3b757e1af9da4f19ccf74046fd9964eeb590f1ec5ff70c50eab26dc6124919f8',
-  public: 'TBD'
+  public: '906a414bd4a0977e5147ab071569b2c16a45340be148511154b1565a5db27c4c'
 }[suite]);
 const folder = new URL('cache/trajectory-fix/', import.meta.url);
 const path = new URL(suite + '.jsonl', folder);

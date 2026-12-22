@@ -20,6 +20,8 @@ export function holdout(extra = true) {
   return rows;
 
   function collect(episodes, batch, prior) {
+    assert.equal(digest(episodes), batch === 1 ? '0182af8b864c2878e6fadbe8c1fdee9bc36a4e3a8750a3b3079bc2ace4ff618d'
+      : '194f570b7f7ea09d80224148b46e5a71acfabd188df637798a9ccdf8cc423633');
     const counts = new Map();
     const pool = episodes.filter(r => domain(r) || r.splits.includes('task_unseen'))
       .sort((a, b) => Number(domain(b)) - Number(domain(a)) || a.id - b.id);
