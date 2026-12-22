@@ -321,3 +321,54 @@ test('模型提交的后续任务只链接本轮首选控件，旧分支和无�
   assert.equal(shared.conditional_tasks[0].transition, 'resume');
   assert.equal(fake.mock.callCount(), 7);
 });
+
+test('中途丢失任务标识的点击或刷新仍属于唯一对象，关闭后不留下可引用的证据', () => {
+  for (const end of ['task_cancelled', 'task_completed']) {
+    for (const kind of ['tap', null]) {
+      const frames = [step(1), step(2, 'private-1', 'tool', kind), step(3), step(4, 'private-1', 'tool', end)];
+      frames[0].action.task_ref = frames[2].context.task_ref = frames[3].action.task_ref = 'T';
+      const middle = prepare(frames.slice(0, 3));
+      assert.deepEqual(middle.state.active.evidence, [1, 2, 3]);
+      assert.deepEqual(middle.events.map(e => e.change), ['start', undefined, undefined]);
+      const ctx = prepare(frames);
+      assert.deepEqual(ctx.events.map(e => e.thread), [1, 1, 1, 1]);
+      assert.deepEqual(ctx.state.progress, { active: null, suspended: [] });
+      assert.equal(ctx.liveEvents.size + ctx.sources.size, 0);
+      const goal = { action: 'edit', object_type: 'other', entity: 'x', actions: ['choose'],
+        support: 'supported', evidence: [2] };
+      const out = assemble(ctx, { ...empty, actions: ['choose'], intents: [goal] });
+      assert.deepEqual([out.user_intents, out.next_actions], [[], []]);
+    }
+  }
+});
+
+test('共享对象的并行任务不争用无归属证据，未指名的结束信号不能取消任何一方', () => {
+  const tagged = (n, tag, type = 'tap') => {
+    const f = step(n, 'private-1', 'tool', type);
+    if (tag) f.action.task_ref = tag;
+    return f;
+  };
+  const pair = [tagged(1, 'one'), tagged(2, 'two')];
+  const ambiguous = [...pair, tagged(3), tagged(4, null, 'task_cancelled')];
+  const ctx = prepare(ambiguous);
+  assert.deepEqual(ctx.state.progress, { active: null, suspended: [1, 2] });
+  assert.deepEqual([...ctx.liveEvents], [1, 2]);
+  assert.deepEqual([...ctx.sources], [1, 2]);
+  assert.equal(ctx.events[2].thread, undefined);
+  const unknown = prepare([...pair, tagged(3, 'unknown', 'task_cancelled')]);
+  assert.deepEqual(unknown.state.progress, { active: 2, suspended: [1] });
+  const conflicting = tagged(3, 'two', 'task_completed');
+  conflicting.context.task_ref = 'one';
+  assert.deepEqual([...prepare([...pair, conflicting]).liveEvents], [1, 2]);
+  const resumed = prepare([...ambiguous, tagged(5, 'one', 'task_completed'), tagged(6, 'two')]);
+  assert.deepEqual(resumed.state.active.evidence, [2, 6]);
+  assert.deepEqual([...resumed.liveEvents], [2, 6]);
+  assert.equal(resumed.events.at(-1).change, 'resume');
+
+  const prefix = [tagged(1), tagged(2, 'one'), tagged(3), tagged(4, 'one', 'task_completed')];
+  assert.equal(prepare(prefix).liveEvents.size, 0);
+  const correction = { ...tagged(3, 'two'), revision: 2, available_at: step(5).available_at };
+  const updated = prepare([...prefix, correction, tagged(6, 'two')]);
+  assert.deepEqual(updated.state.active.evidence, [3, 6]);
+  assert.deepEqual([...updated.liveEvents], [3, 6]);
+});

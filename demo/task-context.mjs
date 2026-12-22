@@ -80,7 +80,7 @@ function signature(f) {
 // Rebuild from the normalized prefix. Ordinals live for one snapshot only; a revised or
 // withdrawn frame cannot leave behind an alias, task or vote in a process-global cache.
 export function sessionState(prefix, objects, entityRef) {
-  const ids = new Map(), tasks = new Map(), facts = new Map();
+  const ids = new Map(), tasks = new Set(), facts = new Map();
   const liveEvents = new Set(), sources = new Set();
   const last = prefix.at(-1);
   let active = null;
@@ -100,9 +100,10 @@ export function sessionState(prefix, objects, entityRef) {
     const shown = items.length === 1 ? token(items[0]) : null;
     const hit = previousControl(prev, frame);
     const acted = token(hit?.entity) ?? token(a);
-    const focus = shown ?? acted;
-    const tag = token(a, ['task_ref']) ?? token(frame.context, ['task_ref']);
-    const key = tag ?? (ends(frame) ? acted : focus);
+    const closing = ends(frame);
+    const focus = closing ? acted : shown ?? acted;
+    const explicit = token(a, ['task_ref']), context = token(frame.context, ['task_ref']);
+    const tag = explicit ?? context;
     const event = {
       seq, app_id: frame.action?.app_id ?? app, kind: frame.action?.type ?? 'state_change',
       fact: [frame.action?.label, frame.action?.region, view?.page && '当前页面为' + view.page]
@@ -119,13 +120,22 @@ export function sessionState(prefix, objects, entityRef) {
     else if (prev?.current_view && prev.current_view.page !== view.page) event.effect = 'page';
     else if (prev && signatures[i - 1] !== signatures[i]) event.effect = 'update';
 
-    // A stable task id outranks its current object. With neither, stay within the
-    // current visit only. A close with an unknown explicit id must not cancel a peer.
-    let task = key ? tasks.get(key) : active;
-    if (ends(frame)) {
+    // A missing task id is not a new id. Only an unambiguous object can bridge
+    // a gap. A new explicit id must never close a different task by association.
+    const open = [...tasks];
+    const matches = focus ? open.filter(t => t.focus === focus) : [];
+    const local = active?.app_id === app ? active : null;
+    let task = tag ? open.find(t => t.tag === tag) : focus ? matches[0] : local;
+    const ambiguous = (explicit && context && explicit !== context) || (!tag &&
+      (matches.length > 1 || (closing && !focus && open.filter(t => t.app_id === app).length > 1)));
+    if (ambiguous) {
+      // Keep the observation in the trajectory, outside every task's evidence.
+      event.change = 'unassigned';
+      if (!closing) active = null;
+    } else if (closing) {
       if (task) {
         for (const n of task.evidence) { sources.delete(n); liveEvents.delete(n); }
-        tasks.delete(task.key);
+        tasks.delete(task);
         if (task === active) active = null;
         event.thread = task.start;
       }
@@ -134,13 +144,18 @@ export function sessionState(prefix, objects, entityRef) {
       liveEvents.add(seq);
       if (a && isApp(app)) sources.add(seq);
       if (isApp(app) && (view || a)) {
-        if (!task || (!key && app !== task.app_id)) {
-          task = { key: key ?? seq, start: seq, evidence: [] };
-          tasks.set(task.key, task);
+        if (!task && tag && matches.length === 1 && matches[0] === local && !local.tag) {
+          task = local;
+          task.tag = tag;
+        }
+        if (!task) {
+          task = { tag, start: seq, evidence: [] };
+          tasks.add(task);
           event.change = 'start';
         } else if (task !== active) event.change = 'resume';
         active = task;
         task.app_id = app;
+        if (focus) task.focus = focus;
         task.evidence.push(seq);
         if (a) task.source = seq;
         event.thread = task.start;
@@ -156,8 +171,8 @@ export function sessionState(prefix, objects, entityRef) {
     if (ref) entity.ref = ref;
   }
   // Unassigned gestures without an object or bound control are not resumable work.
-  const suspended = [...tasks.values()].filter(t => t !== active && t.source != null &&
-    (typeof t.key === 'string' || t.evidence.some(n => facts.get(n).hit)));
+  const suspended = [...tasks].filter(t => t !== active && t.source != null &&
+    (t.tag || t.focus || t.evidence.some(n => facts.get(n).hit)));
   const previous = prefix.at(-2);
   const unchanged = !!previous && !last.action && signatures.at(-2) === signatures.at(-1) &&
     trajectory.at(-1).event.thread === trajectory.at(-2).event.thread;
