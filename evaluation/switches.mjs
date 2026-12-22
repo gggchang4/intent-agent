@@ -7,7 +7,8 @@ import { forecast } from '../demo/engine.mjs';
 
 const logs = readFileSync(new URL('cache/lsapp.jsonl', import.meta.url), 'utf8').trim().split('\n').map(JSON.parse);
 const summary = {}, users = new Set();
-let different = 0, timed = 0, error = 0;
+let different = 0, by30 = 0, probability = 0, brier = 0;
+const errors = [];
 
 function count(name, id, known, prior, current, cold) {
   const row = summary[name] ??= { n: 0, in_pool: 0, v9: 0, v10: 0, top3: 0, no_memory: 0 };
@@ -46,9 +47,18 @@ for (const { user, events } of logs) {
     if (!visits.slice(0, i + 1).some(v => v.app === next)) flags.push('first_use');
     for (const name of flags) count(name, next, known, a, b, cold);
     if (b.timing) {
-      timed++;
-      error += Math.abs(b.timing.median_remaining_ms - (visits[i + 1].t - t));
+      const gap = visits[i + 1].t - t;
+      errors.push(Math.abs(b.timing.median_remaining_ms - gap));
+      const actual = Number(gap <= 30000);
+      const p = b.timing.cdf.find(row => row.seconds === 30).probability;
+      by30 += actual;
+      probability += p;
+      brier += (p - actual) ** 2;
     }
   }
 }
-console.log(JSON.stringify({ users: users.size, different, timed, mean_abs_error_ms: Math.round(error / timed), summary }, null, 2));
+const timed = errors.length;
+const timing = { timed, by30, expected_by30: Math.round(probability), brier: +(brier / timed).toFixed(4),
+  median_abs_error_ms: errors.sort((a, b) => a - b)[Math.floor(timed / 2)],
+  mean_abs_error_ms: Math.round(errors.reduce((a, b) => a + b, 0) / timed) };
+console.log(JSON.stringify({ users: users.size, different, timing, summary }, null, 2));

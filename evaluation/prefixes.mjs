@@ -19,6 +19,15 @@ function frame(i, app, page, action, entities = {}, targets = {}) {
 // Independent benchmarks cannot supply a live accessibility tree. Use a fixed motor-action
 // menu with no information from the next screen. No user, utterance, purpose or typed text.
 const motor = { CLICK: 'tap', TYPE: 'edit', SWIPE: 'swipe', PRESS_ENTER: 'enter', PRESS_BACK: 'back' };
+function motorMenu(last) {
+  last.current_view.targets = {
+    tap: { label: 'Click a control', actions: ['tap'] },
+    edit: { label: 'Type in a field', actions: ['edit'] },
+    swipe: { label: 'Swipe', actions: ['swipe'] }
+  };
+  last.system_actions = ['back', 'enter'];
+}
+
 export function publicPrefixes() {
   const dir = new URL('cache/capability/act2/ood/', import.meta.url);
   const meta = readFileSync(new URL('../midpoints.jsonl', dir), 'utf8').trim().split('\n')
@@ -42,13 +51,7 @@ export function publicPrefixes() {
       const key = digest(frames);
       if (seen.has(key)) continue;
       seen.add(key);
-      const last = frames.at(-1);
-      last.current_view.targets = {
-        tap: { label: 'Click a control', actions: ['tap'] },
-        edit: { label: 'Type in a field', actions: ['edit'] },
-        swipe: { label: 'Swipe', actions: ['swipe'] }
-      };
-      last.system_actions = ['back', 'enter'];
+      motorMenu(frames.at(-1));
       items.push({ id: key.slice(0, 12), app, group: app, frames, gold: { motor: motor[steps[cut].action.split('[')[0]] } });
     }
   }
@@ -200,4 +203,45 @@ export function directoryControls() {
     }
     return { id: id + '-' + mode, group, frames, options, gold: { keep: true } };
   }));
+}
+
+export function unseenApps() {
+  const dir = new URL('./cache/capability/act2/', import.meta.url);
+  const read = file => readFileSync(new URL(file, dir), 'utf8');
+  const lines = file => read(file).trim().split('\n').map(JSON.parse);
+  const seen = new Set(), images = new Set();
+  for (const split of ['id', 'ood']) {
+    for (const file of readdirSync(new URL(split, dir))) {
+      for (const item of JSON.parse(read(split + '/' + file)))
+        for (const step of item.steps) images.add(step.image_path);
+    }
+  }
+  const all = lines('../../trajectory-v10/amex-steps.jsonl');
+  for (const row of all) if (row.some(s => images.has(s.image))) for (const s of row) seen.add(s.app);
+  for (const m of lines('midpoints.jsonl')) {
+    seen.add(m.packageName);
+    m.prefixPackages.forEach(p => seen.add(p));
+  }
+  const byInput = new Map();
+  const gesture = { ...motor, TAP: 'tap' };
+  for (const row of all) {
+    if (row.some(s => images.has(s.image)) || row.at(-1)?.action !== 'TASK_COMPLETE') continue;
+    const cut = Math.floor((row.length - 1) / 2);
+    const app = row[cut - 1]?.app;
+    if (!app || seen.has(app) || !gesture[row[cut]?.action]) continue;
+    const visible = row.slice(0, cut);
+    const start = visible.findLastIndex(s => s.app !== app) + 1;
+    if (cut - start < 3 || cut - start > 32) continue;
+    const frames = visible.slice(start).map(({ action, zone }, i) =>
+      frame(i + 1, app, null, { type: gesture[action], label: gesture[action], region: zone }));
+    if (frames.some(f => !f.action.type)) continue;
+    motorMenu(frames.at(-1));
+    const id = digest(frames).slice(0, 12);
+    if (!byInput.has(id)) byInput.set(id, { id, app, frames, group: app, gold: { motor: gesture[row[cut].action] } });
+  }
+  const counts = new Map();
+  return [...byInput.values()].sort((a, b) => a.id.localeCompare(b.id)).filter(row => {
+    counts.set(row.app, (counts.get(row.app) ?? 0) + 1);
+    return counts.get(row.app) <= 6;
+  });
 }

@@ -1,9 +1,9 @@
 // Run from repo root. Only public/synthetic input frames and an optional directory go to predict().
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
-import { directoryControls, development, publicPrefixes, scripted, identityPairs, digest } from './prefixes.mjs';
+import { unseenApps, directoryControls, development, publicPrefixes, scripted, identityPairs, digest } from './prefixes.mjs';
 
 const [suite, trial, ...versions] = process.argv.slice(2);
-const cases = { controls: directoryControls, dev: development, public: publicPrefixes, synthetic: () => [...scripted(), ...identityPairs()] }[suite]();
+const cases = { amex: unseenApps, controls: directoryControls, dev: development, public: publicPrefixes, synthetic: () => [...scripted(), ...identityPairs()] }[suite]();
 const cache = 'evaluation/cache/trajectory-v10/';
 const path = cache + trial + '.jsonl';
 const engines = {};
@@ -43,6 +43,7 @@ const completed = new Set(existsSync(path) ? readFileSync(path, 'utf8').trim().s
   .filter(Boolean).map(JSON.parse).map(r => r.key) : []);
 const fingerprint = digest(cases);
 const frozen = {
+  amex: '7e2badb50dc42846fdbe468f88aa4489a8b5c3f367354f43b69069f40b0d7252',
   public: 'ba040849679f6313d2c3e2ccc5916b49c5088a0e30b045585bba4f68aed8b4e7',
   synthetic: '13d9421f6e0fe9f09e66ce65917a5084df071d5c933ec1617493f90bfa306609'
 };
