@@ -2,13 +2,15 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { withheldUsers, unseenApps, publicPrefixes, scripted, identityPairs, digest } from './prefixes.mjs';
+import { screens } from './screens.mjs';
 import { objectives } from './objectives.mjs';
 
 const read = file => readFileSync(new URL('cache/trajectory-v10/' + file, import.meta.url), 'utf8')
   .trim().split('\n').map(JSON.parse);
 const versions = ['v9', 'direct', 'v10'];
-const samples = [...scripted(), ...identityPairs()], actual = publicPrefixes();
-assert.equal(actual.length, objectives.length);
+const release = process.argv.includes('--release'), blind = process.argv.includes('--blind');
+const actual = blind ? [] : publicPrefixes();
+if (!blind) assert.equal(actual.length, objectives.length);
 const count = (rows, fn) => rows.filter(fn).length;
 const sum = (rows, fn) => rows.reduce((n, r) => n + fn(r), 0);
 const pct = (rows, p) => rows.slice().sort((a, b) => a - b)[Math.ceil(rows.length * p) - 1];
@@ -33,8 +35,12 @@ function checked(trial, cases, namesBySplit = null) {
       assert.ok(row, trial + ' incomplete at ' + c.id + '/' + name);
       assert.deepEqual(row.gold, c.gold);
       const published = !!c.gold.motor;
-      out.push({ ...row, published, target: c.gold.motor ?? c.gold.choice,
-        actions: published ? row.motor : row.choices, goals: published ? (cases === actual ? objectives[i] : null) : [c.gold.verb] });
+      const tree = Object.hasOwn(c.gold, 'control');
+      assert.equal(c.group, row.group);
+      if (c.split) assert.equal(c.split, row.split);
+      out.push({ ...row, published, tree, target: tree ? c.gold.control ?? 'unmatched' : c.gold.motor ?? c.gold.choice,
+        actions: tree ? row.selected : published ? row.motor : row.choices,
+        goals: cases === actual ? objectives[i] : c.gold.verb ? [c.gold.verb] : null });
     }
   }
   assert.equal(out.length, rows.length);
@@ -57,7 +63,7 @@ function summary(rows) {
     total_intents: sum(goals, r => r.verbs?.length ?? 0),
     all_three: count(rows, r => r.actions.length === 3), intent_any: count(goals, r => ok(r) && r.verbs?.some(v => r.goals.includes(v))),
     supported: count(goals, r => r.supported), incorrect_supported: count(goals, r => r.supported && !intention(r)),
-    ...(rows[0].published ? { by_motor: Object.fromEntries(Object.entries(Object.groupBy(rows, r => r.target))
+    ...(rows[0].tree ? { matched: count(rows, r => !!r.gold.control) } : rows[0].published ? { by_motor: Object.fromEntries(Object.entries(Object.groupBy(rows, r => r.target))
       .map(([type, list]) => [type, [count(list, action), list.length]])) } : {
       behavior: count(rows, r => ok(r) && r.behavior === r.gold.behavior),
       behavior_coverage: count(rows, r => ok(r) && r.behavior),
@@ -100,7 +106,6 @@ function report(rows, candidate = 'v10') {
   const stats = Object.fromEntries(Object.entries(Object.groupBy(rows, r => r.version)).map(([k, list]) => [k, summary(list)]));
   const comparisons = {};
   for (const prior of Object.keys(stats).filter(k => k !== candidate)) {
-    if (!stats[prior]) continue;
     comparisons[prior] = { top1: delta(rows, prior, action, candidate), timely: delta(rows, prior, timely(1500), candidate),
       intent: delta(rows.filter(r => r.goals), prior, intention, candidate),
       destination: delta(rows.filter(r => r.gold.destination), prior, app, candidate) };
@@ -108,36 +113,70 @@ function report(rows, candidate = 'v10') {
   return { stats, comparisons };
 }
 
-const synthetic = checked('formal-synthetic', samples);
-const result = { synthetic: report(synthetic.filter(r => r.version !== 'no_identity')) };
-for (const [k, group] of Object.entries(Object.groupBy(synthetic, r => r.split))) result[k] = report(group);
-result.public = report(checked('formal-public', actual));
-result.amex = report(checked('formal-amex', unseenApps()));
-const extra = checked('formal-diagnostics', samples, ['last', 'v9_keys']);
-result.diagnostics = {};
-for (const name of ['last', 'v9_keys']) {
-  const all = [...synthetic, ...extra.filter(r => r.version === name)];
-  result.diagnostics[name] = { hits: count(extra, r => r.version === name && action(r)),
-    top1: delta(all, name, action), first_listed: delta(all, name, r => r.verbs?.[0] === r.gold.verb) };
-}
-if (!process.argv.includes('--initial')) {
-  const cases = withheldUsers();
-  const rows = checked('validation-users', cases, ['v9', 'v10', 'final']);
-  // The pre-registered validation trial called the subsequently rejected candidate 'final'.
-  for (const row of rows) if (row.version === 'final') row.version = 'candidate';
-  result.users = report(rows, 'candidate');
-  result.users.fixed_tap = count(cases, c => c.gold.motor === 'tap');
-  result.users.repeat = count(cases, c => c.gold.motor === c.frames.at(-1).action.type);
-  result.users.overrides = count(rows, r => r.version === 'candidate' && r.basis === 'gesture_history');
-  if (!process.argv.includes('--users')) {
-    result.recheck_users = report([...rows, ...checked('recheck-users', cases, ['final'])], 'final');
-    for (const [set, data] of [['public', actual], ['amex', unseenApps()], ['synthetic', samples]]) {
-      const extra = checked('recheck-' + set, data, ['final']);
-      const prior = checked('formal-' + set, data).filter(r => r.version !== 'no_identity');
-      result['recheck_' + set] = report([...prior, ...extra], 'final');
+function comparePrior() {
+  const samples = [...scripted(), ...identityPairs()];
+  const suites = { synthetic: samples, public: actual, amex: unseenApps() };
+  const result = {};
+  if (!process.argv.includes('--initial')) suites.users = withheldUsers();
+  for (const [set, cases] of Object.entries(suites)) {
+    const users = set === 'users';
+    const trial = users ? checked('validation-users', cases, ['v9','v10','final']) : checked('formal-' + set, cases);
+    // In the validation trial 'final' referred to the rejected prefix-only fallback.
+    if (users) for (const row of trial) if (row.version === 'final') row.version = 'candidate';
+    const main = trial.filter(r => r.version !== 'no_identity');
+    const first = result[set] = report(main, users ? 'candidate' : 'v10');
+    if (users) first.overrides = count(main, r => r.version === 'candidate' && r.basis === 'gesture_history');
+    if (set !== 'synthetic') {
+      first.fixed_tap = count(cases, c => c.gold.motor === 'tap');
+      first.repeat = count(cases, c => c.gold.motor === c.frames.at(-1).action.type);
+    } else {
+      for (const [k, group] of Object.entries(Object.groupBy(trial, r => r.split))) result[k] = report(group);
+      const extra = checked('formal-diagnostics', cases, ['last', 'v9_keys']);
+      result.diagnostics = {};
+      for (const name of ['last', 'v9_keys']) {
+        const all = [...main, ...extra.filter(r => r.version === name)];
+        result.diagnostics[name] = { hits: count(extra, r => r.version === name && action(r)),
+          top1: delta(all, name, action), first_listed: delta(all, name, r => r.verbs?.[0] === r.gold.verb) };
+      }
+    }
+    if (process.argv.includes('--initial') || process.argv.includes('--users')) continue;
+    for (const [label, version] of [['recheck','final'], ...(release ? [['release','release']] : [])]) {
+      const rows = checked(label + '-' + set, cases, [version]);
+      main.push(...rows);
+      result[label + '_' + set] = report(main, version);
       if (set === 'synthetic')
-        for (const [split, group] of Object.entries(Object.groupBy(extra, r => r.split)))
-          result[split].stats.final = summary(group);
+        for (const [split, group] of Object.entries(Object.groupBy(rows, r => r.split)))
+          result[split].stats[version] = summary(group);
+    }
+  }
+  return result;
+}
+
+const result = blind ? {} : comparePrior();
+if (blind || release) {
+  for (const kind of ['tree','primitive']) {
+    const cases = screens(kind);
+    const rows = checked('blind-' + kind, cases, ['v9','final','release']);
+    const trial = result[kind] = report(rows, 'release');
+    const novel = rows.filter(r => r.split === 'unseen');
+    if (novel.length) trial.unseen = report(novel, 'release');
+    trial.apps = new Set(cases.map(c => c.group)).size;
+    trial.unseen_apps = new Set(novel.map(r => r.group)).size;
+    if (kind === 'tree') {
+      const options = c => Object.keys(c.frames.at(-1).current_view.targets);
+      trial.random = round(sum(cases, c => c.gold.control ? 1 / options(c).length : 0));
+      trial.first = count(cases, c => c.gold.control === options(c)[0]);
+      trial.median_choices = pct(cases.map(c => options(c).length), .5);
+      trial.matched = report(rows.filter(r => r.gold.control), 'release');
+      const baseline = rows.filter(r => r.version === 'v9');
+      const answered = new Set(baseline.filter(r => ok(r) && r.actions.length).map(r => r.id));
+      const full = rows.filter(r => r.version === 'release');
+      trial.previous_answers = count(full, r => answered.has(r.id) && action(r));
+      trial.previous_abstentions = count(full, r => !answered.has(r.id) && action(r));
+      if (release) result.view_only = report([...full, ...checked('ablation-tree', cases, ['view_only'])], 'release');
+    } else {
+      trial.fixed_tap = count(cases, c => c.gold.motor === 'tap');
+      trial.repeat = count(cases, c => c.gold.motor === c.frames.at(-1).action.type);
     }
   }
 }

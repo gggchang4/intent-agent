@@ -1,8 +1,9 @@
 // Explicit-language regression. Requires the saved V9 request audit cache, not the natural test set.
-import { readFileSync, appendFileSync } from 'node:fs';
+import { readFileSync, appendFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import * as v9 from './cache/trajectory-v10/7a08db6/demo/engine.mjs';
 import * as v10 from './cache/trajectory-v10/d5d197d/demo/engine.mjs';
+import * as prior from './cache/trajectory-v10/89fc257/demo/engine.mjs';
 import * as current from '../demo/engine.mjs';
 const read = name => JSON.parse(readFileSync(new URL('cache/request-evidence-20261222/' + name + '.json', import.meta.url)));
 const cases = read('audit-cases');
@@ -10,6 +11,17 @@ for (const sample of [...read('additional'), ...read('last-cases')])
   cases.push({ frames: sample.frames, proposal: sample.proposal, wrong: sample.bad });
 const data = read('audit-outcome');
 const live = process.argv.includes('--live'), recheck = process.argv.includes('--recheck');
+const release = process.argv.includes('--release');
+const file = 'evaluation/cache/trajectory-v10/requests-' + (release ? 'release' : recheck ? 'current' : 'live') + '.jsonl';
+const previous = new Map();
+if (live && existsSync(file)) {
+  for (const line of readFileSync(file, 'utf8').trim().split('\n').filter(Boolean)) {
+    const { key, id, bucket, ...row } = JSON.parse(line);
+    const token = key + '/' + id;
+    assert.equal(previous.has(token), false);
+    previous.set(token, row);
+  }
+}
 if (!live) globalThis.fetch = () => assert.fail('Unexpected network access');
 assert.equal(cases.length, data.length);
 
@@ -32,7 +44,7 @@ function metrics(r, { output, error }) {
 }
 
 const counts = {};
-for (const r of live && !recheck ? data.slice(130) : data) {
+for (const r of live && !recheck && !release ? data.slice(130) : data) {
   const { frames, proposal, wrong } = cases[r.k];
   assert.equal(r.text, frames[0].action.region);
   const bad = structuredClone(proposal);
@@ -40,18 +52,19 @@ for (const r of live && !recheck ? data.slice(130) : data) {
     bad.intents.unshift(...wrong.intents);
     bad.actions.unshift(...wrong.actions);
   }
-  const versions = Object.entries(!live ? { v9, v10, current } : recheck ? { current } : { v9, v10 });
+  const versions = Object.entries(!live ? { v9, v10, current } : release ? { release: current } : recheck ? { current: prior } : { v9, v10 });
   for (const [key, engine] of r.k % 2 ? versions.reverse() : versions) {
     const replay = (p, reader) => engine.predict(frames, [], async () => ({ model: 'replay', proposal: p }),
       reader ? { interpret: async () => ({ model: 'replay', proposal: r.raw.reading }) } : {});
-    const variants = live ? { live: await engine.predict(frames, [], undefined, { timeoutMs: 15000 }) } :
+    const saved = previous.get(key + '/' + r.k);
+    const variants = live ? { live: saved || await engine.predict(frames, [], undefined, { timeoutMs: 15000 }) } :
       { original: await replay(r.raw.proposal, true), injected: await replay(bad, true), withoutReader: await replay(bad, false) };
     for (const [name, result] of Object.entries(variants)) {
-      const row = metrics(r, result);
+      const row = saved ?? metrics(r, result);
       row.local = !!engine.prepare(frames).request;
       const entry = counts[key + '-' + name] ??= {};
       for (const [metric, value] of Object.entries(row)) entry[metric] = (entry[metric] ?? 0) + Number(value);
-      if (live) appendFileSync('evaluation/cache/trajectory-v10/' + (recheck ? 'requests-current' : 'requests-live') + '.jsonl',
+      if (live && !saved) appendFileSync(file,
         JSON.stringify({ id: r.k, bucket: r.bucket, key, ...row }) + '\n');
     }
   }

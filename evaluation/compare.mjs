@@ -10,6 +10,10 @@ const path = cache + trial + '.jsonl';
 const engines = {};
 const finalViews = new Map();
 function inputFor(version, c) {
+  if (version === 'view_only') {
+    const f = c.frames.at(-1);
+    return { ...c, frames: [{ ...f, kind: 'state_change', action: null }] };
+  }
   if (version === 'last') return { ...c, frames: c.frames.slice(-1) };
   if (version !== 'v9_keys') return c;
   const frames = structuredClone(c.frames);
@@ -32,7 +36,7 @@ for (const name of versions) {
   const initial = './cache/trajectory-v10/d5d197d', old = './cache/trajectory-v10/7a08db6';
   const snapshot = trial === 'validation-users' ? '6600f35' : '89fc257';
   const base = { last: initial, v9_keys: old, v9: old, direct: './cache/trajectory-v10/8988430',
-    v10: initial, no_identity: initial, final: './cache/trajectory-v10/' + snapshot, release: '..' }[name];
+    v10: initial, no_identity: initial, final: './cache/trajectory-v10/' + snapshot, view_only: '..', release: '..' }[name];
   if (!base) throw Error('unknown engine');
   const { predict, forecast } = await import(base + '/demo/engine.mjs');
   const { primaryIntent } = await import(base + '/demo/intents.mjs');

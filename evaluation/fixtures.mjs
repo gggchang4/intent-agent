@@ -9,7 +9,7 @@ import { holdoutCases } from '../tests/fixtures/holdout.mjs';
 const scripts = [...primaryCases, ...extraCases, ...holdoutCases];
 const path = new URL('cache/trajectory-v10/fixtures.jsonl', import.meta.url);
 const rows = existsSync(path) ? readFileSync(path, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : [];
-const versions = { v9: './cache/trajectory-v10/7a08db6', final: '..' };
+const versions = { v9: './cache/trajectory-v10/7a08db6', final: './cache/trajectory-v10/89fc257', release: '..' };
 for (const [i, { id, frames, memory, gold }] of scripts.entries()) {
   const trials = Object.entries(versions);
   for (const [version, base] of i % 2 ? trials.reverse() : trials) {
@@ -21,7 +21,7 @@ for (const [i, { id, frames, memory, gold }] of scripts.entries()) {
     const packet = readAgent2(toAgent2(output), frames.at(-1), { enabled: true, nowMs: 1, deadlineMs: 2 });
     assert.ok(packet);
     const task = packet.current_task, next = packet.next_tasks[0];
-    const hit = a => !!a && a.type === gold.action?.type && a.target_id === gold.action.target_id;
+    const hit = a => !!gold.action && a?.type === gold.action.type && a.target_id === gold.action.target_id;
     const row = { version, id, error: !!error, latency_ms,
       task: (task?.type ?? null) === gold.task_type, stage: (task?.stage ?? null) === gold.stage,
       primary: (packet.intent?.type ?? null) === gold.intent, needed: !!gold.action,
@@ -35,7 +35,7 @@ for (const [i, { id, frames, memory, gold }] of scripts.entries()) {
     rows.push(row);
   }
 }
-assert.equal(rows.length, scripts.length * 2);
+assert.equal(rows.length, scripts.length * Object.keys(versions).length);
 for (const version of Object.keys(versions)) {
   const subset = rows.filter(row => row.version === version);
   const count = fn => subset.filter(r => !r.error && fn(r)).length;

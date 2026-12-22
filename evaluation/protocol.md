@@ -40,3 +40,71 @@ synthetic  13d9421f6e0fe9f09e66ce65917a5084df071d5c933ec1617493f90bfa306609
 89fc257 在早先 19 条已知回归脚本上后续任务及转移为 0/10，低信息轨迹也退化，故另做一次通用模型输入输出契约修正。AndroidControl 推理尚未运行，在盲测中加入该修正，与 7a08db6、89fc257 轮换比较。仍按上面约定计分。另从同一批演示按事件中点抽取手势，剔除启动及等待，去除输入文本和包名，至少三步历史，按输入去重，每应用最多 3 条，最多 80 条。采用与 61 人留出集相同的固定手势菜单。该切片与控件试验部分同源，单独报告。两项以 V9 为参照，若修正未能同时在及时控件命中和手势命中上达到 V9，保留不建议直接切换默认生产版本的结论。严禁按测出的应用、对象或动作路径补规则。
 
 已验证脱敏提取结果 SHA-256 为 `435ecb7ab00ac50202a793cb9073a1d994cbb9d400910c1f56d845404f8d85da`。控件任务按原始树顺序，去除重复输入后 80 条，64 款应用，散列 `8296d3bc500be2a5167c70b7f3b6c89c2a34468e9f22446ad2c94425b374d18f`。手势任务 47 条，41 款应用，散列 `76ac88c3e17fbde44f00245f9adc7d2e11e65d63620b93144f0dd9a3c795f083`。未见子集只按包名排除 Act2 与本地 AMEX 原始元数据。先前手势试验中的 `final` 固定指向候选 6600f35，其余复测的 `final` 固定指向 89fc257。契约修正单独标为 `release`，修正后在原有样本上的结果仍是复测。
+
+### 补充诊断
+
+看到盲测控件结果后，在同一冻结版本、同一 80 个页面上额外运行只保留当前界面和前台、不保留任何历史动作的对照。比较全前缀能否超过只看控件的预测。此为事后诊断，不替代盲测。另用原开发集的 24 个能力目录反例检查误改首选（缺提供方、多个提供方、本地可满足、已有待恢复工作）。结果不再用于算法选择。
+
+### 终点目标补充标注
+
+AndroidControl 控件计分结束后，另行读取同一批演示的终点说明。仅已知上文的聚合控件结果，标注前未查看逐条预测动词。固定按控件集顺序描述明确的最终行为，最多接受两个同义或等价动词。不按前缀中的中间手段评分，账号设置类目标以改变设置为终点，保存与创建区分。无法映射、过于宽泛或冲突的复合目标留空，`other` 不当万能匹配。只做一次独立于运行时的标注，在查看分数之前冻结。此为单人事后探索，不代表用户在截点当时的唯一动机。目标原文不进入引擎或仓库。
+
+## 如何复核
+
+Node.js 24，仓库根目录运行。离线回归不依赖模型或评测缓存。以下第二条测试命令专门检查协议变化，按旧约定会有 16 项不符，详见[评测报告](report.md)。
+
+```powershell
+node --test
+$old = git ls-tree --name-only -r 7a08db6 tests | Where-Object { $_.EndsWith('.test.mjs') }
+node --import ./evaluation/legacy-suite.mjs --test $old
+```
+
+### 有本地缓存时
+
+原始数据、逐条日志和旧引擎副本均在被忽略的 `evaluation/cache/`。汇总只读本地数据。计分会检查输入散列、样本标识、分组、评分键和完整性。脚本以应用、情境或用户为单位重采样 5,000 次，报告配对差的百分位区间。手势任务按操作类型评分，控件任务按 Android 节点 ID 或脚本中唯一的可见标签评分。
+
+```powershell
+node evaluation/score.mjs --initial
+node evaluation/score.mjs --blind
+node evaluation/score.mjs --release
+node evaluation/fixtures.mjs
+node evaluation/requests.mjs
+node evaluation/switches.mjs
+node evaluation/motor-development.mjs
+```
+
+### 从源数据重新跑
+
+1. 使用本仓库的 Node 24 和 PowerShell 7。运行 `git archive` 只导出旧运行时，无需切换分支。线上结果以本分支 b1fa15b 的 `demo/` 为准。
+2. 输入缓存需另备。数据来源为 [Act2Intention](https://github.com/npuNancy/Act2Intention/tree/a6cc115a3bc8b0a15a328a2a6d9f1be66b6a4e2f/data/trajectory/test)、上面固定的 AMEX 和 PersonalAlign，以及 [LSApp](https://github.com/aliannejadi/LSApp/tree/c001713b5c9f56069d48ecb3128da53f0fdd9534)。清洗脚本见旧提交 `15f2c31` 的 `evaluation/prepare.py`、`evaluation/capability-act2.py` 和 `evaluation/androidintent.py`。本轮使用 `cache/lsapp.jsonl`、`cache/androidintent.jsonl`、`cache/capability/act2/{id,ood,midpoints.jsonl,amex-instruction.zip}`。请求专项另依赖本地历史审计包 `cache/request-evidence-20261222/`，缺失时无法还原那批模型提案。AndroidControl 由本分支脚本流式读取 [Google 公开分片](https://storage.googleapis.com/gresearch/android_control/android_control-00000-of-00020)，仅落盘脱敏节点和操作。
+3. 在线部分使用本地 `.env`，会调用已配置模型并产生用量。已完成的同名日志会复用。独立重跑请另用干净的评测目录并保留原始记录。即使温度为 0，服务端模型变化、输出波动和网络延迟也会影响结果。
+
+```powershell
+$cache = 'evaluation/cache/trajectory-v10'
+$null = New-Item -Force -ItemType Directory -Path $cache
+foreach ($ref in '7a08db6','8988430','d5d197d','6600f35','89fc257') {
+  git archive --format=zip -o "$cache/$ref.zip" $ref demo
+  Expand-Archive -LiteralPath "$cache/$ref.zip" -DestinationPath "$cache/$ref" -Force
+}
+& ./evaluation/amex.ps1
+node evaluation/android.mjs
+node --env-file=.env evaluation/compare.mjs synthetic formal-synthetic v9 direct v10 no_identity
+foreach ($s in 'public','amex') {
+  node --env-file=.env evaluation/compare.mjs $s "formal-$s" v9 direct v10
+}
+node --env-file=.env evaluation/compare.mjs synthetic formal-diagnostics last v9_keys
+node --env-file=.env evaluation/compare.mjs users validation-users v9 v10 final
+foreach ($s in 'tree','primitive') {
+  node --env-file=.env evaluation/compare.mjs $s "blind-$s" v9 final release
+}
+foreach ($s in 'synthetic','public','amex','users') {
+  node --env-file=.env evaluation/compare.mjs $s "recheck-$s" final
+  node --env-file=.env evaluation/compare.mjs $s "release-$s" release
+}
+node --env-file=.env evaluation/compare.mjs tree ablation-tree view_only
+node --env-file=.env evaluation/compare.mjs controls directory-release release
+node --env-file=.env evaluation/fixtures.mjs --live
+node --env-file=.env evaluation/requests.mjs --live
+node --env-file=.env evaluation/requests.mjs --live --recheck
+node --env-file=.env evaluation/requests.mjs --live --release
+```

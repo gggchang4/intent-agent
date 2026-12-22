@@ -282,3 +282,42 @@ test('内置模型两路只收匿名对象键，重复稳定引用不能充当�
   assert.deepEqual((await call()).user_intents, []);
   assert.equal(fake.mock.callCount(), 6);
 });
+
+test('模型提交的后续任务只链接本轮首选控件，旧分支和无效任务都不能挤掉当前操作', async t => {
+  t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });
+  const f = step(2);
+  const base = f.current_view.targets.choose;
+  // Local IDs deliberately collide with different wire aliases.
+  f.current_view.targets = { K2: base, K1: { ...base, label: '结束' } };
+  const frames = [step(1, 'earlier', 'source'), f];
+  const valid = { via: 'K1', transition: 'resume', type: 'content_browse', seq: 1, evidence: [1, 2] };
+  let next, intents = [];
+  const fake = t.mock.method(globalThis, 'fetch', async (_, { body }) => {
+    const { messages } = JSON.parse(body);
+    const data = JSON.parse(messages[1].content);
+    assert.equal(data.controls.K1.label, '转入');
+    assert.deepEqual(data.progress.suspended, [1]);
+    const p = { task: 'record_edit', evidence: [2], intents, actions: ['K1', 'K2'], next, branch: 'b1' };
+    return Response.json({ model: 'offline', choices: [{ message: { content: JSON.stringify(p) } }] });
+  });
+  const run = async step => {
+    next = step;
+    const { output, error } = await predict(frames);
+    assert.equal(error, null);
+    assert.equal(output.next_actions[0].target_id, 'K2');
+    return toAgent2(output).semantic;
+  };
+  const [resumed] = (await run(valid)).next_tasks;
+  assert.deepEqual([resumed.type, resumed.transition, resumed.app_id, resumed.via_action_rank],
+    ['content_browse', 'resume', 'source', 1]);
+  for (const change of [{ via: 'K2' }, { via: 'unknown' }, { seq: 2 }, { evidence: [1] }, { type: 'invalid' }]) {
+    assert.deepEqual((await run({ ...valid, ...change })).next_tasks, []);
+  }
+  intents = ['edit', 'share'].map(action => ({
+    action, entity: 'e1', object_type: 'other', evidence: [2], actions: ['K1'], support: 'inferred'
+  }));
+  const shared = await run(valid);
+  assert.deepEqual(shared.next_tasks, []);
+  assert.equal(shared.conditional_tasks[0].transition, 'resume');
+  assert.equal(fake.mock.callCount(), 7);
+});
