@@ -3,14 +3,10 @@ import assert from 'node:assert/strict';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { digest } from './prefixes.mjs';
 import { holdout } from './audit-data.mjs';
-import { traces } from './audit-traces.mjs';
-import { primaryCases } from '../tests/fixtures/cases.mjs';
-import { extraCases } from '../tests/fixtures/cases-extra.mjs';
-import { holdoutCases } from '../tests/fixtures/holdout.mjs';
+import { traces, scripts } from './audit-traces.mjs';
 import { invoke, systemPrompt } from '../demo/model.mjs';
 
 const suite = process.argv[2];
-const scripts = [...primaryCases, ...extraCases, ...holdoutCases];
 const cases = { traces, fixtures: () => scripts, public: holdout }[suite]();
 const fingerprint = digest(cases);
 assert.equal(fingerprint, {

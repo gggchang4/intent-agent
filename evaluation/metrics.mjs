@@ -27,21 +27,22 @@ export function delta(rows, before, measure, test = 'v10') {
 
 
 export function goals(rows) {
-  const accepted = [...new Set(rows.flatMap(r => r.goals))].sort();
   const groups = Object.values(Object.groupBy(rows, r => r.goals.slice().sort().join('/')));
   const hit = r => !r.error && r.goals.includes(r.verb);
   const emitted = r => !r.error && !!r.verb;
   const answers = count(rows, emitted), correct = count(rows, hit), errors = count(rows, r => r.error);
-  const perVerb = accepted.map(verb => {
+  const classes = new Set(rows.flatMap(r => emitted(r) ? [...r.goals, r.verb] : r.goals));
+  const perVerb = [...classes].sort().map(verb => {
     const supported = rows.filter(r => r.goals.includes(verb));
     const weight = sample => sum(sample, r => 1 / r.goals.length);
     const predicted = rows.filter(r => emitted(r) && r.verb === verb);
     return { verb, n: supported.length, accepted: count(supported, hit), weight: weight(supported),
-      weighted_hits: weight(supported.filter(hit)), predicted: predicted.length, exact: count(predicted, hit) };
+      weighted_hits: weight(supported.filter(hit)), predicted: predicted.length, exact: count(predicted, hit),
+      answered: count(supported, emitted), errors: count(supported, r => r.error) };
   });
   const mean = (items, fn) => items.length ? round(100 * sum(items, fn) / items.length) : null;
   return { n: rows.length, answers, correct, wrong: answers - correct, abstain: rows.length - errors - answers, errors,
     precision: answers ? round(100 * correct / answers) : null, coverage: mean(rows, r => Number(emitted(r))),
-    macro: mean(perVerb, t => t.weighted_hits / t.weight), macro_set: mean(groups, g => count(g, hit) / g.length),
+    macro: mean(perVerb.filter(t => t.weight > 0), t => t.weighted_hits / t.weight), macro_set: mean(groups, g => count(g, hit) / g.length),
     perVerb };
 }

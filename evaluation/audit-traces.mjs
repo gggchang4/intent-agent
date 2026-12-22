@@ -1,5 +1,10 @@
 // Controlled mechanism checks. Future choices and intended endpoints stay outside frames.
 import { frame } from './prefixes.mjs';
+import { primaryCases } from '../tests/fixtures/cases.mjs';
+import { extraCases } from '../tests/fixtures/cases-extra.mjs';
+import { holdoutCases } from '../tests/fixtures/holdout.mjs';
+
+export const scripts = [...primaryCases, ...extraCases, ...holdoutCases];
 
 export function traces(episodes = {}) {
   const rows = [];

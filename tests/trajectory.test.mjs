@@ -502,3 +502,45 @@ test('结束后的同页刷新不能重建证据，新动作、独立任务和�
     }
   }
 });
+
+test('同一对象连续五帧的所有标识缺省与刷新组合，结束后均无残留', () => {
+  for (const end of ['task_cancelled', 'task_completed']) {
+    for (const path of combinations(['tap', 'tagged', 'refresh', 'tagged-refresh'])) {
+      const frames = [taggedFrame(step(1), 'A')];
+      for (const mode of path) {
+        const n = frames.length + 1;
+        const f = mode.endsWith('refresh') ? refresh(n, frames.at(-1)) : step(n);
+        frames.push(mode.startsWith('tagged') ? taggedFrame(f, 'A') : f);
+      }
+      assert.ok(prepare(frames).events.every(e => e.thread === 1));
+      const ctx = prepare([...frames, taggedFrame(step(7, undefined, undefined, end), 'A')]);
+      assert.equal(ctx.liveEvents.size + ctx.sources.size, 0);
+      assert.deepEqual(ctx.state.progress, { active: null, suspended: [] });
+    }
+  }
+});
+
+test('同一对象上的两项任务任意交错，无归属的结束不影响另一方的证据', () => {
+  for (const end of ['task_cancelled', 'task_completed']) {
+    for (const path of combinations(['A', 'B', null])) {
+      const tags = ['A', 'B', ...path];
+      const frames = tags.map((id, i) => taggedFrame(step(i + 1), id));
+      frames.push(step(8, undefined, undefined, end), taggedFrame(step(9, undefined, undefined, end), 'A'));
+      const keep = tags.flatMap((id, i) => id === 'B' ? [i + 1] : []);
+      const ctx = prepare(frames);
+      assert.deepEqual([...ctx.liveEvents], keep);
+      assert.deepEqual([...ctx.sources], keep);
+    }
+  }
+});
+
+function combinations(values) {
+  let paths = [[]];
+  for (let i = 0; i < 5; i++) paths = paths.flatMap(p => values.map(v => [...p, v]));
+  return paths;
+}
+
+function taggedFrame(f, id) {
+  if (id) (f.action && f.seq % 2 ? f.action : f.context).task_ref = id;
+  return f;
+}
