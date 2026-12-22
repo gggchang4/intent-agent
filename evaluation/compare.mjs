@@ -2,8 +2,9 @@
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { withheldUsers, unseenApps, directoryControls, development, publicPrefixes, scripted, identityPairs, digest } from './prefixes.mjs';
 
+import { screens } from './screens.mjs';
 const [suite, trial, ...versions] = process.argv.slice(2);
-const cases = { users: withheldUsers, amex: unseenApps, controls: directoryControls, dev: development, public: publicPrefixes, synthetic: () => [...scripted(), ...identityPairs()] }[suite]();
+const cases = { tree: () => screens('tree'), primitive: () => screens('primitive'), users: withheldUsers, amex: unseenApps, controls: directoryControls, dev: development, public: publicPrefixes, synthetic: () => [...scripted(), ...identityPairs()] }[suite]();
 const cache = 'evaluation/cache/trajectory-v10/';
 const path = cache + trial + '.jsonl';
 const engines = {};
@@ -28,7 +29,10 @@ async function withoutIdentity(input, features, signal) {
   return invoke(input, features, signal);
 }
 for (const name of versions) {
-  const base = { last: './cache/trajectory-v10/d5d197d', v9_keys: './cache/trajectory-v10/7a08db6', v9: './cache/trajectory-v10/7a08db6', direct: './cache/trajectory-v10/8988430', v10: './cache/trajectory-v10/d5d197d', no_identity: './cache/trajectory-v10/d5d197d', final: suite === 'users' && trial === 'validation-users' ? './cache/trajectory-v10/6600f35' : '..' }[name];
+  const initial = './cache/trajectory-v10/d5d197d', old = './cache/trajectory-v10/7a08db6';
+  const snapshot = trial === 'validation-users' ? '6600f35' : '89fc257';
+  const base = { last: initial, v9_keys: old, v9: old, direct: './cache/trajectory-v10/8988430',
+    v10: initial, no_identity: initial, final: './cache/trajectory-v10/' + snapshot, release: '..' }[name];
   if (!base) throw Error('unknown engine');
   const { predict, forecast } = await import(base + '/demo/engine.mjs');
   const { primaryIntent } = await import(base + '/demo/intents.mjs');
@@ -45,6 +49,7 @@ for (const name of versions) {
     return { latency_ms, model, error, tokens, basis: output.basis?.action, prior: early.foreground_forecast?.destinations.map(d => d.app_id),
       apps: semantic.app_forecast?.destinations.map(d => d.app_id), transfer: transfer?.target, gate: transfer?.reason,
       verb: first?.action, supported: first?.support === 'supported', verbs: output.user_intents?.map(v => v.action),
+      ...(suite === 'tree' && { selected: output.next_actions.map(a => a.target_id) }),
       motor: output.next_actions.map(a => a.type), choices: output.next_actions.map(a => controls[a.target_id]?.label ?? null),
       behavior: semantic.next_behavior, task: semantic.current_task?.type, next: semantic.next_tasks[0]?.type };
   };
@@ -53,6 +58,8 @@ const completed = new Set(existsSync(path) ? readFileSync(path, 'utf8').trim().s
   .filter(Boolean).map(JSON.parse).map(r => r.key) : []);
 const fingerprint = digest(cases);
 const frozen = {
+  tree: '8296d3bc500be2a5167c70b7f3b6c89c2a34468e9f22446ad2c94425b374d18f',
+  primitive: '76ac88c3e17fbde44f00245f9adc7d2e11e65d63620b93144f0dd9a3c795f083',
   users: '14e44c85fc3ed70308fab512c525620fabba0d8b42de3b7a576c6d52fa3f04b5',
   amex: '7e2badb50dc42846fdbe468f88aa4489a8b5c3f367354f43b69069f40b0d7252',
   public: 'ba040849679f6313d2c3e2ccc5916b49c5088a0e30b045585bba4f68aed8b4e7',

@@ -6,7 +6,7 @@ export const digest = value => createHash('sha256').update(JSON.stringify(value)
 const ordered = rows => rows.sort((a, b) => digest(a).localeCompare(digest(b)));
 const stamp = i => new Date(Date.UTC(2026, 11, 1, 5, 0, i * 2)).toISOString();
 
-function frame(i, app, page, action, entities = {}, targets = {}) {
+export function frame(i, app, page, action, entities = {}, targets = {}) {
   return {
     schema_version: 1, session: 'trial', seq: i, revision: 1, event_at: stamp(i), available_at: stamp(i),
     kind: action ? 'user_action' : 'state_change',
@@ -19,7 +19,7 @@ function frame(i, app, page, action, entities = {}, targets = {}) {
 // Independent benchmarks cannot supply a live accessibility tree. Use a fixed motor-action
 // menu with no information from the next screen. No user, utterance, purpose or typed text.
 const motor = { CLICK: 'tap', TYPE: 'edit', SWIPE: 'swipe', PRESS_ENTER: 'enter', PRESS_BACK: 'back' };
-function motorMenu(last) {
+export function motorMenu(last) {
   last.current_view.targets = {
     tap: { label: 'Click a control', actions: ['tap'] },
     edit: { label: 'Type in a field', actions: ['edit'] },
@@ -268,9 +268,7 @@ export function withheldUsers() {
       const frames = actions.slice(0, cut).map((e, i) =>
         frame(i + 1, 'app-' + e.app, null, { type: gestures[e.y], label: gestures[e.y] }));
       const last = frames.at(-1);
-      motorMenu(last);
-      last.current_view.targets.hold = { actions: ['long_press'], label: 'Long press' };
-      last.system_actions = ['back', 'home', 'recent'];
+      extendedMenu(last);
       const id = digest(frames).slice(0, 12);
       if (!seen.has(id)) possible.push({ id, group: id, frames, gold: { motor: gestures[actions[cut].y] } });
     }
@@ -280,4 +278,10 @@ export function withheldUsers() {
     seen.add(possible[0].id);
   }
   return rows;
+}
+
+export function extendedMenu(last) {
+  motorMenu(last);
+  last.current_view.targets.hold = { actions: ['long_press'], label: 'Long press' };
+  last.system_actions = ['back', 'home', 'recent'];
 }
