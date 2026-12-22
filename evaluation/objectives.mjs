@@ -27,3 +27,9 @@ export const treeObjectives = [
   '-', 'adjust/edit', 'save', 'search', 'navigate', 'read', 'search', 'share/send',
   'create', 'adjust', 'track', 'share/send', 'edit', '-', 'create', 'edit/adjust'
 ].map(s => s === '-' ? null : s.split('/'));
+
+// Frozen before any calls on the new public prefixes. These never enter the model payload.
+export const auditObjectives = {
+  282: ['browse'], 382: ['browse', 'read'], 3792: ['share'], 5636: ['read'],
+  6640: ['create'], 7101: ['search'], 10809: ['browse', 'read'], 11935: ['search'], 12015: ['search']
+};
