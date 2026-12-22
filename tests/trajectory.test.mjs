@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createAgent1Server } from '../demo/server.mjs';
 import { assemble, forecast, predict, prepare } from '../demo/engine.mjs';
-import { toAgent2 } from '../demo/agent2.mjs';
+import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
 import { observedTap } from './fixtures/executed.mjs';
 
@@ -155,25 +155,70 @@ test('能力只在连续对象、活跃操作、同一需求且目录唯一时�
   }
 });
 
-test('无语义变化的树刷新和组词阶段不联网，真正新增可用操作仍触发推理', async t => {
+const gate = { enabled: true, nowMs: 1, deadlineMs: 2 };
+const reply = proposal => Response.json({ model: 'stub', choices: [{ message: { content: JSON.stringify(proposal) } }] });
+function refresh(n, from) {
+  const frame = step(n, 'private-1', 'tool', null);
+  frame.current_view = structuredClone(from.current_view);
+  return frame;
+}
+
+test('独立调用在连续刷新后给出新截点的有效操作，旧包、超时和跨账号包仍被拒收', async t => {
   t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });
-  const fake = t.mock.method(globalThis, 'fetch', async () => Response.json({
-    model: 'stub', choices: [{ message: { content: JSON.stringify(empty) } }]
-  }));
+  const fake = t.mock.method(globalThis, 'fetch', async () => reply({ ...empty, actions: ['K1'] }));
+  const frames = [step(1)];
+  let previous;
+  for (let n = 1; n <= 4; n++) {
+    if (n > 1) frames.push(refresh(n, frames[0]));
+    const last = frames.at(-1);
+    const result = await predict(frames);
+    const envelope = toAgent2(result.output);
+    assert.equal(result.error, null);
+    assert.equal(result.output.next_actions[0].target_id, 'choose');
+    assert.equal(readAgent2(envelope, last, gate).next_actions.length, 1);
+    if (previous) assert.equal(readAgent2(previous, last, gate), null);
+    assert.equal(readAgent2(envelope, last, { ...gate, nowMs: 2 }), null);
+    assert.equal(readAgent2(envelope, { ...last, revision: 2 }, gate), null);
+    assert.equal(readAgent2(envelope, { ...last, context: { ...last.context, user_ref: 'other' } }, gate), null);
+    previous = envelope;
+  }
+  assert.equal(fake.mock.callCount(), 4);
+});
+
+test('组词阶段不联网，视图版本或控件更新需要新推理', async t => {
+  t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });
+  const fake = t.mock.method(globalThis, 'fetch', async () => reply(empty));
   const frames = [step(1), step(2, 'private-1', 'tool', null)];
-  assert.equal((await predict(frames)).deferred, 'unchanged');
   const composing = step(3, 'private-1', 'tool', 'edit');
   composing.action.composing = true;
   assert.equal((await predict([composing])).deferred, 'composing');
   assert.equal(fake.mock.callCount(), 0);
-  frames[1].current_view.targets.extra = { actions: ['edit'] };
+  assert.equal(prepare(frames).state.unchanged, false);
   assert.equal((await predict(frames)).model, 'stub');
-  assert.equal(fake.mock.callCount(), 1);
+  frames[1] = refresh(2, frames[0]);
+  frames[1].current_view.targets.extra = { actions: ['edit'] };
+  assert.equal(prepare(frames).state.unchanged, false);
+  assert.equal((await predict(frames)).model, 'stub');
+  assert.equal(fake.mock.callCount(), 2);
 });
 
-test('默认服务复用同一截点，断开一个消费者不影响另一个，旧预测被更新截点取消', { timeout: 5000 }, async t => {
+async function streaming(t, provider) {
   t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });
   const originalFetch = globalThis.fetch;
+  t.mock.method(globalThis, 'fetch', (url, options) => url.origin === 'https://api.deepseek.com'
+    ? provider(url, options) : originalFetch(url, options));
+  const server = createAgent1Server();
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(() => { server.close(); server.closeAllConnections(); });
+  const origin = 'http://127.0.0.1:' + server.address().port;
+  return (frames, signal, options) => fetch(origin + '/api/predict?stream=1&include=agent2', {
+    method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ frames, ...options }), signal
+  });
+}
+const read = async res => (await res.text()).trim().split('\n').map(JSON.parse).at(-1);
+
+test('默认服务复用同一截点，断开一个消费者不影响另一个，旧预测被更新截点取消', { timeout: 5000 }, async t => {
   let waiting = true;
   const provider = t.mock.fn(async (_, { signal }) => {
     if (waiting) {
@@ -182,16 +227,7 @@ test('默认服务复用同一截点，断开一个消费者不影响另一个�
     }
     return Response.json({ model: 'stub', choices: [{ message: { content: JSON.stringify(empty) } }] });
   });
-  t.mock.method(globalThis, 'fetch', (url, options) => url.origin === 'https://api.deepseek.com'
-    ? provider(url, options) : originalFetch(url, options));
-  const server = createAgent1Server();
-  server.listen(0, '127.0.0.1');
-  await once(server, 'listening');
-  t.after(() => { server.close(); server.closeAllConnections(); });
-  const origin = 'http://127.0.0.1:' + server.address().port;
-  const post = (frames, signal) => fetch(origin + '/api/predict?stream=1', {
-    method: 'POST', headers: { origin, 'content-type': 'application/json' }, body: JSON.stringify({ frames }), signal
-  });
+  const post = await streaming(t, provider);
   const client = new AbortController();
   const first = await post([step(1)], client.signal);
   const same = await post([step(1)]);
@@ -203,7 +239,6 @@ test('默认服务复用同一截点，断开一个消费者不影响另一个�
   outsider.context.user_ref = 'other';
   assert.equal((await post([outsider])).status, 429);
   const newer = await post([step(1), step(2)]);
-  const read = async res => (await res.text()).trim().split('\n').map(JSON.parse).at(-1);
   assert.equal((await read(same)).error, 'cancelled');
   assert.equal((await read(newer)).output.through_seq, 2);
   assert.equal(provider.mock.callCount(), 2);
@@ -371,4 +406,76 @@ test('共享对象的并行任务不争用无归属证据，未指名的结束�
   const updated = prepare([...prefix, correction, tagged(6, 'two')]);
   assert.deepEqual(updated.state.active.evidence, [3, 6]);
   assert.deepEqual([...updated.liveEvents], [3, 6]);
+});
+
+test('在途推理跨连续等价刷新只调用一次，按最后一帧重验并投影，完成后不缓存', { timeout: 5000 }, async t => {
+  const upstream = Promise.withResolvers();
+  const fake = t.mock.fn(async () => { await upstream.promise; return reply({ ...empty, actions: ['K1'] }); });
+  const post = await streaming(t, fake);
+  const f = step(1), same = refresh(2, f), last = refresh(3, f);
+  const first = await post([f]), second = await post([f, same]), final = await post([f, same, last]);
+  assert.equal(fake.mock.callCount(), 1);
+  assert.equal((await read(first)).error, 'cancelled');
+  assert.equal((await read(second)).error, 'cancelled');
+  assert.equal(fake.mock.calls[0].arguments[1].signal.aborted, false);
+  upstream.resolve();
+  const result = await read(final);
+  assert.equal(result.error, null);
+  assert.equal(result.output.through_seq, 3);
+  assert.equal(result.output.as_of, last.available_at);
+  assert.equal(readAgent2(result.agent2, last, gate).next_actions.length, 1);
+  assert.equal(readAgent2(result.agent2, same, gate), null);
+  const later = await post([f, same, last, refresh(4, last)]);
+  assert.equal((await read(later)).error, null);
+  assert.equal(fake.mock.callCount(), 2);
+});
+
+test('刷新中对象、版本、页面、控件、历史修订或推理范围变化都会切断在途共享', { timeout: 8000 }, async t => {
+  let calls = 0;
+  const fake = t.mock.fn(async (_, { signal }) => {
+    if (++calls % 2) await new Promise((_, reject) =>
+      signal.addEventListener('abort', () => reject(signal.reason), { once: true }));
+    return reply(empty);
+  });
+  const post = await streaming(t, fake);
+  for (const mutate of [
+    (_, b) => { b.current_view.entities.x.object_ref = 'other'; },
+    (_, b) => { b.current_view.id = 'new'; },
+    (_, b) => { b.current_view.page = '另一页'; },
+    (_, b) => { b.current_view.targets.choose.actions = ['edit']; },
+    (_, b) => { b.revision++; },
+    (a, _) => { a.revision++; a.action.type = 'task_cancelled'; },
+    (a, _) => { a.action.region = 'revision'; },
+    (_, b, opts) => { opts.installedApps = ['tool', 'extra']; }
+  ]) {
+    const f = step(1), b = refresh(2, f), opts = {};
+    const old = await post([f]);
+    const count = fake.mock.callCount();
+    mutate(f, b, opts);
+    const next = await post([f, b], undefined, opts);
+    assert.equal((await read(old)).error, 'cancelled');
+    assert.equal(fake.mock.callCount(), count + 1);
+    assert.equal(fake.mock.calls[count - 1].arguments[1].signal.aborted, true);
+    assert.equal((await read(next)).error, null);
+  }
+});
+
+test('刷新不能延长在途请求的原始时限', { timeout: 5000 }, async t => {
+  let now = performance.now();
+  t.mock.method(performance, 'now', () => now);
+  const ready = Promise.withResolvers();
+  const fake = t.mock.fn(async () => { await ready.promise; return reply({ ...empty, actions: ['K1'] }); });
+  const post = await streaming(t, fake);
+  const f = step(1);
+  const opts = { timeoutMs: 3000 };
+  const old = await post([f], undefined, opts);
+  now += 1200;
+  const next = await post([f, refresh(2, f)], undefined, opts);
+  now += 2000;
+  ready.resolve();
+  assert.equal((await read(old)).error, 'cancelled');
+  const packet = await read(next);
+  assert.equal(fake.mock.callCount(), 1);
+  assert.equal(packet.error, 'timeout');
+  assert.deepEqual(packet.output.next_actions, []);
 });

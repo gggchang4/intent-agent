@@ -71,7 +71,7 @@ export function predictionPlan(ctx, options, allowShortcut) {
   const shortcut = allowShortcut && !ctx.features && !(finalOrder && multiple);
   const request = shortcut && options.resolveRequests !== false && ctx.request;
   const deferred = shortcut && !ctx.requestInput && !ctx.last.context.explicit_action &&
-    (ctx.state.unchanged || (ctx.last.action?.type === 'edit' && ctx.last.action.composing === true));
+    ctx.last.action?.type === 'edit' && ctx.last.action.composing === true;
   const local = request || (deferred ? { task: null, intents: [], actions: [] } : shortcut && localProposal(ctx));
   const query = dependency && multiple && !local && !ctx.request && !ctx.foreground.transition_evidence;
   const profile = ctx.foregroundState?.earlier.length ? 'personal' : options.installedApps ? 'directory' : 'prefix';

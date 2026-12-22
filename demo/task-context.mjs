@@ -174,8 +174,11 @@ export function sessionState(prefix, objects, entityRef) {
   const suspended = [...tasks].filter(t => t !== active && t.source != null &&
     (t.tag || t.focus || t.evidence.some(n => facts.get(n).hit)));
   const previous = prefix.at(-2);
-  const unchanged = !!previous && !last.action && signatures.at(-2) === signatures.at(-1) &&
-    trajectory.at(-1).event.thread === trajectory.at(-2).event.thread;
+  const unchanged = !!previous && !last.action && last.seq === previous.seq + 1 &&
+    last.revision === previous.revision && Date.parse(last.event_at) >= Date.parse(previous.event_at) &&
+    Date.parse(last.available_at) >= Date.parse(previous.available_at) && signatures.at(-2) === signatures.at(-1) &&
+    JSON.stringify(last.current_view) === JSON.stringify(previous.current_view) &&
+    !!active && trajectory.at(-1).event.thread === trajectory.at(-2).event.thread;
   // A source conversation can remain pending while its referenced object
   // continues in a different app. This does not establish the recipient.
   const origins = prefix.filter(f => sources.has(f.seq) && f.action.conversation_ref &&

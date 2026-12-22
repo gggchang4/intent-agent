@@ -147,9 +147,15 @@ export async function predict(frames, history = [], call = invoke, options = {})
   if (onForecast) onForecast(structuredClone(local));
   // Separate inputs and the same deadline. Custom adapters never trigger hidden network calls.
   const read = ctx.requestInput && !ctx.providedEvidence && !plan.local && reader;
+  // An unchanged frame still needs a new snapshot. The native server may share
+  // only pending inference. Decoding and all checks below always use this ctx.
+  const pending = call === invoke && !plan.local && !ctx.requestInput && !ctx.features &&
+    !ctx.last.context.explicit_action && options.pending?.(ctx, call, until);
+  const limit = Math.min(until, pending?.until ?? until);
   const [result, reading] = await Promise.all([
     plan.local ? { response: { proposal: plan.local, model: 'local', tokens: { input: 0, output: 0 } } }
-      : infer(ctx.features, call === invoke ? plan.payload : structuredClone(plan.payload), call, until, signal),
+      : infer(ctx.features, call === invoke ? plan.payload : structuredClone(plan.payload),
+        pending?.call ?? call, limit, signal),
     read ? infer(null, structuredClone(ctx.requestInput), reader, until, signal) : null
   ]);
   if (ctx.requestInput) {
@@ -176,9 +182,9 @@ export async function predict(frames, history = [], call = invoke, options = {})
   if (!plan.request && plan.local?.actions?.length) output.basis.action = 'local_search';
   if (!invalidSemantic) annotateSemantics(output, response, ctx);
   const ranks = rankApplications(ctx, plan, raw, output, response, invalidSemantic);
-  if (plan.deferred) ranks.deferred = ctx.state.unchanged ? 'unchanged' : 'composing';
+  if (plan.deferred) ranks.deferred = 'composing';
   if (signal?.aborted) return fallback('cancelled');
-  if (performance.now() >= until) return fallback('timeout', true);
+  if (performance.now() >= limit) return fallback('timeout', true);
   const extra = reading?.response?.tokens;
   const tokens = extra ? {
     input: (response.tokens?.input ?? 0) + (extra.input ?? 0),

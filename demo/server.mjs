@@ -42,6 +42,32 @@ function errorMessage(error) {
   return error?.message || '推理失败，请重试';
 }
 
+// Transfer one in-flight provider request to an equivalent refresh. A change
+// anywhere in the normalized prefix or prediction options forces a fresh call.
+// Work cannot outlive the original deadline, even through many refreshes.
+function pendingCall(job, prior, scope) {
+  return ({ prefix, state }, invoke, until) => {
+    const key = frames => recordKey(scope, frames);
+    const work = state.unchanged && prior?.work;
+    const reuse = work && !work.abort.signal.aborted && work.until > performance.now() &&
+      work.key === key(prefix.slice(0, -1));
+    const current = job.work = reuse ? work : { abort: new AbortController(), until };
+    current.key = key(prefix);
+    current.until = Math.min(current.until, until);
+    return {
+      until: current.until,
+      call(payload, features, signal) {
+        current.owner = signal;
+        signal.addEventListener('abort', () => {
+          if (current.owner === signal) current.abort.abort(signal.reason);
+        }, { once: true });
+        current.result ??= invoke(payload, features, current.abort.signal);
+        return current.result.finally(() => { if (job.work === current) job.work = null; });
+      }
+    };
+  };
+}
+
 export function createAgent1Server(runPrediction = predict) {
   let busy = null;
   const native = runPrediction === predict;
@@ -100,15 +126,17 @@ export function createAgent1Server(runPrediction = predict) {
           return rejectBusy();
         const previous = job;
         job = { key, last, abort: new AbortController(), clients: 0 };
+        if (native) options.pending = pendingCall(job, previous, recordKey(body.memory, { ...options, asOf: undefined }));
         options.signal = job.abort.signal;
         if (native) options.onForecast = packet => {
           // Invalid inputs cannot evict a valid in-flight job.
           job.first = packet;
-          previous?.abort.abort();
           busy = job;
         };
         else if (stream) options.onForecast = early;
         job.result = runPrediction(body.frames, body.memory ?? [], undefined, options);
+        // Register the new consumer before cancelling its predecessor.
+        if (native && busy === job) previous?.abort.abort();
         if (!native) busy = job;
       }
       job.clients++;
