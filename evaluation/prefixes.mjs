@@ -55,7 +55,7 @@ export function publicPrefixes() {
       items.push({ id: key.slice(0, 12), app, group: app, frames, gold: { motor: motor[steps[cut].action.split('[')[0]] } });
     }
   }
-  // Sample by input alone. Keep at most two unique prefixes per application.
+  // Frozen ordering hashes the whole row, including the label. Dedupe by input, cap by app.
   const counts = new Map();
   return ordered(items).filter(({ app }) => {
     counts.set(app, (counts.get(app) ?? 0) + 1);
@@ -205,7 +205,7 @@ export function directoryControls() {
   }));
 }
 
-export function unseenApps() {
+export function amexSource() {
   const dir = new URL('./cache/capability/act2/', import.meta.url);
   const read = file => readFileSync(new URL(file, dir), 'utf8');
   const lines = file => read(file).trim().split('\n').map(JSON.parse);
@@ -222,6 +222,11 @@ export function unseenApps() {
     seen.add(m.packageName);
     m.prefixPackages.forEach(p => seen.add(p));
   }
+  return { all, images, seen };
+}
+
+export function unseenApps() {
+  const { all, images, seen } = amexSource();
   const byInput = new Map();
   const gesture = { ...motor, TAP: 'tap' };
   for (const row of all) {

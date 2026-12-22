@@ -1,5 +1,5 @@
 import { activeAction, category } from './capabilities.mjs';
-import { describeBehavior, familyHistory, gestureChoice } from './behavior.mjs';
+import { describeBehavior, familyHistory } from './behavior.mjs';
 import { recentChoices } from './habits.mjs';
 import { constrained } from './requests.mjs';
 import { draftAction, packPrediction } from './proposal.mjs';
@@ -114,14 +114,6 @@ function reserveAlternative(ctx, out, memory, candidates) {
 }
 
 function rank(ctx, out, memory, history, choices) {
-  const gesture = !out.next_tasks.length && !out.user_intents.some(i => i.support === 'supported') &&
-    gestureChoice(ctx);
-  if (gesture && out.next_actions[0]?.type !== gesture.type) {
-    const chosen = out.next_actions.find(a => a.type === gesture.type) ?? draftAction('a_gesture', gesture);
-    out.next_actions = [chosen, ...out.next_actions.filter(a => a !== chosen)].slice(0, 3);
-    out.summary = '当前任务中重复出现同类操作。';
-    return 'gesture_history';
-  }
   if (!out.next_actions.length) return 'abstained';
   const ordered = out.next_actions.map(a => optionFor(ctx, a));
   if (!ordered.every(Boolean)) throw Error('当前页面无对应候选');

@@ -1,7 +1,7 @@
 // Aggregate only completed trials. Do not count a late or unavailable response as a hit.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { unseenApps, publicPrefixes, scripted, identityPairs, digest } from './prefixes.mjs';
+import { withheldUsers, unseenApps, publicPrefixes, scripted, identityPairs, digest } from './prefixes.mjs';
 import { objectives } from './objectives.mjs';
 
 const read = file => readFileSync(new URL('cache/trajectory-v10/' + file, import.meta.url), 'utf8')
@@ -96,14 +96,14 @@ function delta(rows, before, measure, test = 'v10') {
     points: round(100 * sum(pairs, r => r.d) / pairs.length), interval: [pct(boot, .025), pct(boot, .975)] };
 }
 
-function report(rows) {
+function report(rows, candidate = 'v10') {
   const stats = Object.fromEntries(Object.entries(Object.groupBy(rows, r => r.version)).map(([k, list]) => [k, summary(list)]));
   const comparisons = {};
-  for (const prior of ['v9', 'direct', 'no_identity']) {
+  for (const prior of Object.keys(stats).filter(k => k !== candidate)) {
     if (!stats[prior]) continue;
-    comparisons[prior] = { top1: delta(rows, prior, action), timely: delta(rows, prior, timely(1500)),
-      intent: delta(rows.filter(r => r.goals), prior, intention),
-      destination: delta(rows.filter(r => r.gold.destination), prior, app) };
+    comparisons[prior] = { top1: delta(rows, prior, action, candidate), timely: delta(rows, prior, timely(1500), candidate),
+      intent: delta(rows.filter(r => r.goals), prior, intention, candidate),
+      destination: delta(rows.filter(r => r.gold.destination), prior, app, candidate) };
   }
   return { stats, comparisons };
 }
@@ -119,5 +119,26 @@ for (const name of ['last', 'v9_keys']) {
   const all = [...synthetic, ...extra.filter(r => r.version === name)];
   result.diagnostics[name] = { hits: count(extra, r => r.version === name && action(r)),
     top1: delta(all, name, action), first_listed: delta(all, name, r => r.verbs?.[0] === r.gold.verb) };
+}
+if (!process.argv.includes('--initial')) {
+  const cases = withheldUsers();
+  const rows = checked('validation-users', cases, ['v9', 'v10', 'final']);
+  // The pre-registered validation trial called the subsequently rejected candidate 'final'.
+  for (const row of rows) if (row.version === 'final') row.version = 'candidate';
+  result.users = report(rows, 'candidate');
+  result.users.fixed_tap = count(cases, c => c.gold.motor === 'tap');
+  result.users.repeat = count(cases, c => c.gold.motor === c.frames.at(-1).action.type);
+  result.users.overrides = count(rows, r => r.version === 'candidate' && r.basis === 'gesture_history');
+  if (!process.argv.includes('--users')) {
+    result.recheck_users = report([...rows, ...checked('recheck-users', cases, ['final'])], 'final');
+    for (const [set, data] of [['public', actual], ['amex', unseenApps()], ['synthetic', samples]]) {
+      const extra = checked('recheck-' + set, data, ['final']);
+      const prior = checked('formal-' + set, data).filter(r => r.version !== 'no_identity');
+      result['recheck_' + set] = report([...prior, ...extra], 'final');
+      if (set === 'synthetic')
+        for (const [split, group] of Object.entries(Object.groupBy(extra, r => r.split)))
+          result[split].stats.final = summary(group);
+    }
+  }
 }
 console.log(JSON.stringify(result, null, 2));

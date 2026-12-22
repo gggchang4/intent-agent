@@ -209,7 +209,7 @@ test('默认服务复用同一截点，断开一个消费者不影响另一个�
   assert.equal(provider.mock.callCount(), 2);
 });
 
-test('同类型操作先验只在缺少界面语义时提供唯一手势，不能选择同类的多个控件', () => {
+test('连续手势本身不能覆盖当前操作提案或生成意图', () => {
   const sparse = kinds => kinds.map((type, i) => {
     const f = step(i + 1, null, 'reader', type);
     Object.assign(f.current_view, { page: null, entities: {}, targets: {
@@ -220,8 +220,8 @@ test('同类型操作先验只在缺少界面语义时提供唯一手势，不�
   const run = frames => assemble(prepare(frames), { ...empty, actions: ['y'] });
   const base = sparse(['swipe', 'tap', 'swipe']);
   const out = run(base);
-  assert.equal(out.basis.action, 'gesture_history');
-  assert.deepEqual(out.next_actions.map(a => a.type), ['swipe', 'tap']);
+  assert.deepEqual(out.next_actions.map(a => a.type), ['tap']);
+  assert.deepEqual(assemble(prepare(base), empty).next_actions, []);
   assert.equal(out.user_intents.length, 0);
   assert.equal(run(sparse(['tap', 'swipe'])).next_actions[0].type, 'tap');
   for (const mutate of [

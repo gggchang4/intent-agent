@@ -2,13 +2,14 @@
 import { readFileSync, appendFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import * as v9 from './cache/trajectory-v10/7a08db6/demo/engine.mjs';
-import * as v10 from '../demo/engine.mjs';
+import * as v10 from './cache/trajectory-v10/d5d197d/demo/engine.mjs';
+import * as current from '../demo/engine.mjs';
 const read = name => JSON.parse(readFileSync(new URL('cache/request-evidence-20261222/' + name + '.json', import.meta.url)));
 const cases = read('audit-cases');
 for (const sample of [...read('additional'), ...read('last-cases')])
   cases.push({ frames: sample.frames, proposal: sample.proposal, wrong: sample.bad });
 const data = read('audit-outcome');
-const live = process.argv.includes('--live');
+const live = process.argv.includes('--live'), recheck = process.argv.includes('--recheck');
 if (!live) globalThis.fetch = () => assert.fail('Unexpected network access');
 assert.equal(cases.length, data.length);
 
@@ -31,7 +32,7 @@ function metrics(r, { output, error }) {
 }
 
 const counts = {};
-for (const r of live ? data.slice(130) : data) {
+for (const r of live && !recheck ? data.slice(130) : data) {
   const { frames, proposal, wrong } = cases[r.k];
   assert.equal(r.text, frames[0].action.region);
   const bad = structuredClone(proposal);
@@ -39,7 +40,7 @@ for (const r of live ? data.slice(130) : data) {
     bad.intents.unshift(...wrong.intents);
     bad.actions.unshift(...wrong.actions);
   }
-  const versions = Object.entries({ v9, v10 });
+  const versions = Object.entries(!live ? { v9, v10, current } : recheck ? { current } : { v9, v10 });
   for (const [key, engine] of r.k % 2 ? versions.reverse() : versions) {
     const replay = (p, reader) => engine.predict(frames, [], async () => ({ model: 'replay', proposal: p }),
       reader ? { interpret: async () => ({ model: 'replay', proposal: r.raw.reading }) } : {});
@@ -50,7 +51,7 @@ for (const r of live ? data.slice(130) : data) {
       row.local = !!engine.prepare(frames).request;
       const entry = counts[key + '-' + name] ??= {};
       for (const [metric, value] of Object.entries(row)) entry[metric] = (entry[metric] ?? 0) + Number(value);
-      if (live) appendFileSync('evaluation/cache/trajectory-v10/requests-live.jsonl',
+      if (live) appendFileSync('evaluation/cache/trajectory-v10/' + (recheck ? 'requests-current' : 'requests-live') + '.jsonl',
         JSON.stringify({ id: r.k, bucket: r.bucket, key, ...row }) + '\n');
     }
   }

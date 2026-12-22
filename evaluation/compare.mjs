@@ -28,7 +28,7 @@ async function withoutIdentity(input, features, signal) {
   return invoke(input, features, signal);
 }
 for (const name of versions) {
-  const base = { last: './cache/trajectory-v10/d5d197d', v9_keys: './cache/trajectory-v10/7a08db6', v9: './cache/trajectory-v10/7a08db6', direct: './cache/trajectory-v10/8988430', v10: './cache/trajectory-v10/d5d197d', no_identity: './cache/trajectory-v10/d5d197d', final: '..' }[name];
+  const base = { last: './cache/trajectory-v10/d5d197d', v9_keys: './cache/trajectory-v10/7a08db6', v9: './cache/trajectory-v10/7a08db6', direct: './cache/trajectory-v10/8988430', v10: './cache/trajectory-v10/d5d197d', no_identity: './cache/trajectory-v10/d5d197d', final: suite === 'users' && trial === 'validation-users' ? './cache/trajectory-v10/6600f35' : '..' }[name];
   if (!base) throw Error('unknown engine');
   const { predict, forecast } = await import(base + '/demo/engine.mjs');
   const { primaryIntent } = await import(base + '/demo/intents.mjs');
