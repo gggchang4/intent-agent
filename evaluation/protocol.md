@@ -67,8 +67,11 @@ node --import ./evaluation/legacy-suite.mjs --test $old
 node evaluation/score.mjs --initial
 node evaluation/score.mjs --blind
 node evaluation/score.mjs --release
+node evaluation/score.mjs --release --csv
 node evaluation/fixtures.mjs
 node evaluation/requests.mjs
+node evaluation/requests.mjs --cached --baseline
+node evaluation/requests.mjs --cached --release
 node evaluation/switches.mjs
 node evaluation/motor-development.mjs
 ```
@@ -105,6 +108,7 @@ node --env-file=.env evaluation/compare.mjs tree ablation-tree view_only
 node --env-file=.env evaluation/compare.mjs controls directory-release release
 node --env-file=.env evaluation/fixtures.mjs --live
 node --env-file=.env evaluation/requests.mjs --live
+node --env-file=.env evaluation/requests.mjs --live --baseline
 node --env-file=.env evaluation/requests.mjs --live --recheck
 node --env-file=.env evaluation/requests.mjs --live --release
 ```

@@ -1,9 +1,9 @@
 // Aggregate only completed trials. Do not count a late or unavailable response as a hit.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { withheldUsers, unseenApps, publicPrefixes, scripted, identityPairs, digest } from './prefixes.mjs';
+import { directoryControls, withheldUsers, unseenApps, publicPrefixes, scripted, identityPairs, digest } from './prefixes.mjs';
 import { screens } from './screens.mjs';
-import { objectives } from './objectives.mjs';
+import { objectives, treeObjectives } from './objectives.mjs';
 
 const read = file => readFileSync(new URL('cache/trajectory-v10/' + file, import.meta.url), 'utf8')
   .trim().split('\n').map(JSON.parse);
@@ -40,7 +40,7 @@ function checked(trial, cases, namesBySplit = null) {
       if (c.split) assert.equal(c.split, row.split);
       out.push({ ...row, published, tree, target: tree ? c.gold.control ?? 'unmatched' : c.gold.motor ?? c.gold.choice,
         actions: tree ? row.selected : published ? row.motor : row.choices,
-        goals: cases === actual ? objectives[i] : c.gold.verb ? [c.gold.verb] : null });
+        goals: tree ? treeObjectives[i] : cases === actual ? objectives[i] : c.gold.verb ? [c.gold.verb] : null });
     }
   }
   assert.equal(out.length, rows.length);
@@ -153,9 +153,18 @@ function comparePrior() {
 }
 
 const result = blind ? {} : comparePrior();
+if (release) {
+  const rows = checked('directory-release', directoryControls(), ['release']);
+  result.directory = { n: rows.length, errors: count(rows, r => !ok(r)),
+    changed: count(rows, r => r.apps?.[0] !== r.prior?.[0]) };
+}
 if (blind || release) {
   for (const kind of ['tree','primitive']) {
     const cases = screens(kind);
+    if (kind === 'tree') {
+      assert.equal(cases.length, treeObjectives.length);
+      assert.equal(digest(cases), '8296d3bc500be2a5167c70b7f3b6c89c2a34468e9f22446ad2c94425b374d18f');
+    }
     const rows = checked('blind-' + kind, cases, ['v9','final','release']);
     const trial = result[kind] = report(rows, 'release');
     const novel = rows.filter(r => r.split === 'unseen');
@@ -180,4 +189,20 @@ if (blind || release) {
     }
   }
 }
-console.log(JSON.stringify(result, null, 2));
+// Compact, aggregate-only results can be reviewed without installing public datasets.
+if (process.argv.includes('--csv')) {
+  assert.ok(release && !blind, 'Use --release --csv');
+  const refs = { v9: '7a08db6', direct: '8988430', v10: 'd5d197d', candidate: '6600f35',
+    final: '89fc257', release: 'b1fa15b', view_only: 'b1fa15b', no_identity: 'd5d197d' };
+  const sets = { android_tree: result.tree, android_tree_unseen: result.tree.unseen, android_located: result.tree.matched,
+    android_primitive: result.primitive, android_primitive_unseen: result.primitive.unseen,
+    android_ablation: result.view_only, synthetic: result.release_synthetic, novel: result.novel, cross: result.cross,
+    noise: result.noise, reference: result.reference, act2: result.release_public, amex: result.release_amex,
+    personalalign: result.release_users };
+  console.log('cohort,variant,commit,n,errors,answered,top1,top3,under_1000_ms,under_1500_ms,under_3000_ms,intent_n,primary_answers,primary_hits,any_intent_hits,strong,wrong_strong,behavior_hits,app_n,app_hits,p50_ms,p95_ms,input_tokens,output_tokens');
+  for (const [name, {stats}] of Object.entries(sets)) {
+    for (const [variant, r] of Object.entries(stats)) console.log([name, variant === 'final' ? 'intermediate' : variant, refs[variant], r.n, r.errors,
+      r.answered, r.top1, r.top3, ...r.timely, r.intent_n, r.intent_answered, r.intent, r.intent_any, r.supported,
+      r.incorrect_supported, r.behavior, r.destination_n, r.destination, r.p50, r.p95, r.input, r.output].join(','));
+  }
+} else console.log(JSON.stringify(result, null, 2));

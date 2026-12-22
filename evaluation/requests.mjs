@@ -10,19 +10,23 @@ const cases = read('audit-cases');
 for (const sample of [...read('additional'), ...read('last-cases')])
   cases.push({ frames: sample.frames, proposal: sample.proposal, wrong: sample.bad });
 const data = read('audit-outcome');
-const live = process.argv.includes('--live'), recheck = process.argv.includes('--recheck');
-const release = process.argv.includes('--release');
-const file = 'evaluation/cache/trajectory-v10/requests-' + (release ? 'release' : recheck ? 'current' : 'live') + '.jsonl';
+const cached = process.argv.includes('--cached');
+const live = cached || process.argv.includes('--live'), recheck = process.argv.includes('--recheck');
+const release = process.argv.includes('--release'), baseline = process.argv.includes('--baseline');
+const tag = baseline ? 'baseline' : release ? 'release' : recheck ? 'current' : 'live';
+const file = 'evaluation/cache/trajectory-v10/requests-' + tag + '.jsonl';
 const previous = new Map();
-if (live && existsSync(file)) {
-  for (const line of readFileSync(file, 'utf8').trim().split('\n').filter(Boolean)) {
+const logs = baseline ? [file.replace('requests-baseline','requests-live'), file] : [file];
+for (const log of logs) {
+  if (!live || !existsSync(log)) continue;
+  for (const line of readFileSync(log, 'utf8').trim().split('\n').filter(Boolean)) {
     const { key, id, bucket, ...row } = JSON.parse(line);
     const token = key + '/' + id;
     assert.equal(previous.has(token), false);
     previous.set(token, row);
   }
 }
-if (!live) globalThis.fetch = () => assert.fail('Unexpected network access');
+if (!live || cached) globalThis.fetch = () => assert.fail('Unexpected network access');
 assert.equal(cases.length, data.length);
 
 function metrics(r, { output, error }) {
@@ -43,8 +47,10 @@ function metrics(r, { output, error }) {
   };
 }
 
+if (baseline && live) assert.ok(data.slice(130).every(r => previous.has('v9/' + r.k)), 'Run --live before --live --baseline');
+const modes = { baseline: { v9 }, release: { release: current }, current: { current: prior }, live: { v9, v10 } };
 const counts = {};
-for (const r of live && !recheck && !release ? data.slice(130) : data) {
+for (const r of live && tag === 'live' ? data.slice(130) : data) {
   const { frames, proposal, wrong } = cases[r.k];
   assert.equal(r.text, frames[0].action.region);
   const bad = structuredClone(proposal);
@@ -52,11 +58,12 @@ for (const r of live && !recheck && !release ? data.slice(130) : data) {
     bad.intents.unshift(...wrong.intents);
     bad.actions.unshift(...wrong.actions);
   }
-  const versions = Object.entries(!live ? { v9, v10, current } : release ? { release: current } : recheck ? { current: prior } : { v9, v10 });
+  const versions = Object.entries(live ? modes[tag] : { v9, v10, current });
   for (const [key, engine] of r.k % 2 ? versions.reverse() : versions) {
     const replay = (p, reader) => engine.predict(frames, [], async () => ({ model: 'replay', proposal: p }),
       reader ? { interpret: async () => ({ model: 'replay', proposal: r.raw.reading }) } : {});
     const saved = previous.get(key + '/' + r.k);
+    if (cached) assert.ok(saved, 'Incomplete request log at ' + key + '/' + r.k);
     const variants = live ? { live: saved || await engine.predict(frames, [], undefined, { timeoutMs: 15000 }) } :
       { original: await replay(r.raw.proposal, true), injected: await replay(bad, true), withoutReader: await replay(bad, false) };
     for (const [name, result] of Object.entries(variants)) {
