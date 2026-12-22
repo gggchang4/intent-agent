@@ -1,158 +1,193 @@
-import { isCurrent } from './snapshot.mjs';
-import { draftAction, packPrediction } from './proposal.mjs';
+import { activeAction, category } from './capabilities.mjs';
+import { describeBehavior, familyHistory } from './behavior.mjs';
 import { recentChoices } from './habits.mjs';
+import { constrained } from './requests.mjs';
+import { draftAction, packPrediction } from './proposal.mjs';
+import { isCurrent } from './snapshot.mjs';
 
-import { inView } from './scenes/controls.mjs';
-import {
-  alignSelection,
-  bindScene,
-  compatibleHabit,
-  contextualChoice,
-  queryPreference,
-  supportsFilters
-} from './scenes/policy.mjs';
-
-function canReorder(ctx, out) {
-  return (
-    !ctx.lockRanking &&
-    ctx.v &&
-    out.next_actions.length &&
-    !out.next_tasks.length &&
-    !ctx.last.context.explicit_action &&
-    !ctx.prefix.some(
-      f =>
-        f.action?.conversation_ref ||
-        f.action?.type === 'copy' ||
-        /请|帮我|需要|务必|不要/.test(f.action?.region ?? '')
-    )
+function optionFor(ctx, a) {
+  return ctx.options.find(
+    c => c.type === a.type && c.target_id === a.target_id && c.operation === a.operation && c.object_id === a.object_id
   );
 }
-function habitChoice(ctx, out, ranking) {
-  const cue = queryPreference(ctx, out, ranking);
-  if (cue) return cue;
-  const hit = ranking.leader?.hit;
-  if (!hit) return;
-  const option = ctx.options.find(c => c.key === hit.key);
-  if (!compatibleHabit(out, option)) return;
-  return { hit, option, ranking, reason: ranking.leader.stable ? 'verified_habit' : 'recent_habit' };
-}
 
-// 没有明确领先者时，只用同一对象上的竞争性偏好补全备选，保留模型首选。
-function reserveFilters(ctx, out, mem, choices) {
-  if (!choices || choices.leader || !supportsFilters(out.user_intents[0]?.intent_type)) return;
-  const { candidates } = choices;
-  const pair = candidates.filter(
-    c => c.hit.operation === 'filter' && c.hit.support >= 2 && c.hit.total >= 6 && c.recent >= 0.25
-  );
-  if (pair.length !== 2) return;
-  const opts = pair.map(c => ctx.options.find(o => o.key === c.hit.key));
+// Context can break ties inside an existing list. A position on a different
+// page, a stale control or a different object is not evidence for this step.
+function contextChoice(ctx, ordered) {
+  const { v, last } = ctx;
+  const a = activeAction(last);
+  const top = ordered[0];
+  if (!a || a.window !== v.window || ordered.length < 2) return null;
   if (
-    !opts[0]?.object_id ||
-    opts[0].object_id !== opts[1]?.object_id ||
-    out.next_actions.slice(1).some(a => a.intent_ids.length || a.memory_refs.length || a.expected_result)
+    a.type === 'back' &&
+    category(top) === 'browse' &&
+    top.object_id &&
+    ctx.entityRef !== null &&
+    top.object_id === ctx.objects[ctx.entityRef]
+  ) {
+    const alternative = ordered.find(
+      c => c.object_id === top.object_id && c.operation && c.operation !== top.operation
+    );
+    if (alternative) return { option: alternative, reason: 'avoid_reopen' };
+  }
+  const prev = ctx.prefix.at(-2)?.current_view;
+  if (
+    a.type !== 'tap' ||
+    !prev ||
+    prev.id !== a.view ||
+    prev.window !== v.window ||
+    prev.app_id !== v.app_id ||
+    prev.app_build !== v.app_build ||
+    prev.page !== v.page ||
+    prev.id === v.id ||
+    !Array.isArray(prev.visible_order) ||
+    !Array.isArray(v.visible_order) ||
+    !top.operation ||
+    !ordered.every(c => c.operation === top.operation)
   )
-    return;
-  const items = out.next_actions.slice();
-  for (const [i, c] of opts.entries()) {
-    if (items.some(a => a.target_id === c.target_id)) continue;
-    const hit = pair[i].hit;
-    const slot = items.findLastIndex((a, j) => j > 0 && !opts.some(o => o.target_id === a.target_id));
-    if (items.length === 3 && slot < 1) break;
-    if (items.length === 3) items.splice(slot, 1);
-    items.push(draftAction('a_filter_' + i, c, [hit.id]));
-    mem.records.push(hit);
-  }
-  if (items.some((a, i) => a !== out.next_actions[i])) {
-    mem.version = 'adaptive_v1';
-    out.next_actions = items;
-    return 'competing_habits';
-  }
+    return null;
+  const control = prev.targets[a.target_id];
+  if (
+    !control ||
+    control.label !== a.label ||
+    !control.actions.includes('tap') ||
+    prev.visible_order.includes(a.target_id) ||
+    !v.visible_order.includes(top.target_id)
+  )
+    return null;
+
+  // Only a proven change in the order of the same list justifies using position.
+  // Do not treat a new page of results or a reused target ID as a demotion.
+  const before = prev.targets[prev.visible_order[0]];
+  if (!before) return null;
+  const prior = prev.entities[before.entity_ref];
+  const current = v.entities[top.entity_ref];
+  if (!prior || !current || before.operation !== top.operation || prior.type !== current.type) return null;
+  const ref = prior.object_ref || current.object_ref ? 'object_ref' : 'name';
+  if (
+    !current[ref] ||
+    prior[ref] !== current[ref] ||
+    [prev, v].some(view => Object.values(view.entities).filter(e => e[ref] === current[ref]).length !== 1)
+  )
+    return null;
+  const first = ordered.find(c => c.target_id === v.visible_order[0]);
+  if (first && first !== top && typeof first.label === 'string' && first.label.trim())
+    return { option: first, reason: 'sorted_position' };
 }
 
-// 只在同一组筛选控件里补充一个真实出现过的备选。保留模型首选和已绑定的动作。
-function keepAlternative(ctx, out, habit, mem) {
-  if (habit.option.operation !== 'filter') return;
-  const a = habit.ranking.candidates.find(
-    c =>
-      c.hit.key !== habit.option.key &&
-      c.hit.operation === 'filter' &&
-      c.recent >= 0.04 &&
-      ctx.options.some(o => o.key === c.hit.key && o.object_id === habit.option.object_id)
-  );
-  if (!a || mem.records.some(m => m.id === a.hit.id)) return;
-  const opt = ctx.options.find(c => c.key === a.hit.key);
-  if (out.next_actions.some(c => c.target_id === opt.target_id)) return;
-  if (out.next_actions.length === 3 && out.next_actions[2].intent_ids.length) return;
-  mem.records.push(a.hit);
-  mem.version = 'adaptive_v1';
-  out.next_actions = out.next_actions.slice(0, 2);
-  out.next_actions.push(draftAction('a_backup', opt, [a.hit.id]));
+function personalChoice(ctx, history, top, { leader, candidates }) {
+  if (!candidates.length) return null;
+  const option = hit => ctx.options.find(c => c.key === hit.key);
+  if (leader)
+    return { option: option(leader.hit), hit: leader.hit, reason: leader.stable ? 'verified_habit' : 'recent_habit' };
+  const family = familyHistory(ctx, history);
+  if (!family || family.type === category(top)) return null;
+  const matches = ctx.options.filter(c => c.type === 'tap' && category(c) === family.type);
+  // Category votes cannot pick an object. Require an independently verified
+  // button preference on the same object and preserve the previous alternative.
+  if (!matches[0]?.object_id || matches.some(c => c.object_id !== matches[0].object_id)) return null;
+  const ranked = candidates.filter(c => c.hit.support >= 2 && matches.includes(option(c.hit)));
+  if (!ranked.length || ranked[0].recent === ranked[1]?.recent) return null;
+  const { hit } = ranked[0];
+  return { option: option(hit), hit, reason: 'behavior_history' };
 }
 
-function promote(out, c, kind) {
-  const idx = out.next_actions.findIndex(a => a.target_id === c.target_id && a.type === c.type);
-  if (idx === 0) return;
-  const first = idx > 0 ? out.next_actions.splice(idx, 1)[0] : draftAction('a_local', c);
-  const former = out.next_actions[0];
-  if (former && former.object_id === first.object_id) {
-    first.intent_ids = former.intent_ids;
-    former.intent_ids = [];
-  }
-  out.next_actions = [first, ...out.next_actions].slice(0, 3);
-  out.summary =
-    {
-      habit: '参考相似页面的已核验操作，',
-      query: '根据刚提交的搜索词，',
-      sort: '列表刚按用户选择重新排序，',
-      return: '从详情返回列表后，'
-    }[kind] +
-    '预计点击“' +
-    c.label +
-    '”。';
+// Reserve at most one slot for a recurring alternative to an observed choice.
+// No votes across objects, no replacement of the original first choice or a linked action.
+function reserveAlternative(ctx, out, memory, candidates) {
+  const top = out.next_actions[0];
+  if (!top.object_id || out.user_intents.some(i => i.action)) return;
+  const repeated = candidates
+    .filter(c => c.hit.support >= 2)
+    .map(c => ({ hit: c.hit, option: ctx.options.find(o => o.key === c.hit.key) }))
+    .filter(c => c.option.object_id === top.object_id && category(c.option) === category(top));
+  if (!repeated.some(c => c.option.target_id === top.target_id)) return;
+  const rival = repeated.find(c => c.option.target_id !== top.target_id);
+  if (!rival || out.next_actions.some(a => a.target_id === rival.option.target_id)) return;
+  const slot = Math.min(out.next_actions.length, 2);
+  const prior = out.next_actions[slot];
+  if (prior && (prior.intent_ids.length || prior.memory_refs.length || prior.expected_result)) return;
+  out.next_actions[slot] = draftAction('a_alternative', rival.option, [rival.hit.id]);
+  memory.records.push(rival.hit);
+  memory.version = 'adaptive_v1';
+  return 'competing_habits';
 }
 
-function rankActions(ctx, out, history) {
-  const { last } = ctx;
-  const ordered = out.next_actions.map(a => inView(ctx, a));
+function rank(ctx, out, memory, history, choices) {
+  if (!out.next_actions.length) return 'abstained';
+  const ordered = out.next_actions.map(a => optionFor(ctx, a));
   if (!ordered.every(Boolean)) throw Error('当前页面无对应候选');
-  const allowed = canReorder(ctx, out);
-  // Button evidence is valid for this input and history only. Reuse it across the three ranking passes.
-  const choices = allowed
-    ? history.length
-      ? recentChoices(ctx, history)
-      : { leader: null, candidates: [] }
-    : null;
-  const habit = allowed && habitChoice(ctx, out, choices);
-  const canAdjust = !habit && !out.next_tasks.length && !last.context.explicit_action;
-  const choice = canAdjust && contextualChoice(ctx, out, ordered);
-  const mem = structuredClone(ctx.memory);
-  // snapshot reattaches UI rules after ranking. Only carry personal references between passes.
-  const rules = new Set(mem.records.filter(m => m.source === 'ui_transition').map(m => m.id));
-  for (const a of out.next_actions) a.memory_refs = a.memory_refs.filter(id => !rules.has(id));
-  let ranking = 'model';
-  if (habit && (!habit.hit || !mem.records.some(m => m.id === habit.hit.id))) {
-    promote(out, habit.option, habit.hit ? 'habit' : 'query');
-    if (habit.hit) {
-      mem.records.push(habit.hit);
-      mem.version = 'adaptive_v1';
-      out.next_actions[0].memory_refs.push(habit.hit.id);
-    }
-    keepAlternative(ctx, out, habit, mem);
-    ranking = habit.reason;
-  } else if (choice) {
-    promote(out, choice.option, choice.kind);
-    ranking = choice.reason;
+  if (
+    !ctx.v ||
+    !ordered[0].target_id ||
+    out.next_tasks.length ||
+    constrained(ctx.prefix) ||
+    out.next_actions.some(a => a.memory_refs.length || a.expected_result)
+  )
+    return 'model';
+
+  const choice = personalChoice(ctx, history, ordered[0], choices) ?? contextChoice(ctx, ordered);
+  if (!choice) return 'model';
+  const { option, reason, hit } = choice;
+  const index = ordered.indexOf(option);
+  const first = out.next_actions[0];
+  const selected = out.next_actions[index];
+  // Never manufacture a link to a new goal. Structured candidates may only be
+  // re-ordered within the same evidence group; object assignments never move.
+  if (
+    out.user_intents.some(i => i.action) &&
+    (!selected ||
+      first.object_id !== selected.object_id ||
+      JSON.stringify(first.intent_ids) !== JSON.stringify(selected.intent_ids))
+  )
+    return 'model';
+  const top = selected ?? draftAction('a_memory', option);
+  if (hit) {
+    memory.records.push(hit);
+    memory.version = 'adaptive_v1';
+    top.memory_refs.push(hit.id);
   }
-  return { ranking, mem, allowed, choices };
+  if (index !== 0) {
+    out.next_actions = [top, ...out.next_actions.filter(a => a !== top)].slice(0, 3);
+    out.summary = '根据当前操作与可用证据调整了下一步候选顺序。';
+  }
+  return reason;
 }
 
-export function finalizePrediction(ctx, base, history, ranker) {
-  if (!isCurrent(base, ctx.last)) throw Error('模型返回过期的页面版本');
-  const { last } = ctx;
-  const out = structuredClone(base);
+// A visible transition can only be an alternative unless the proposal selected
+// its branch explicitly. It cannot rewrite the task, object or intent.
+function alternatives(ctx, out) {
+  if (out.next_tasks.length || out.user_intents.some(i => i.intent_type !== 'other' || i.action)) return [];
+  return out.next_actions.flatMap(a => {
+    const option = optionFor(ctx, a);
+    const branches = ctx.branches.filter(b => b.via === option?.key);
+    if (branches.length !== 1 || branches[0].transition !== 'new' || !option.object_id) return [];
+    const b = branches[0];
+    return [
+      {
+        id: b.key,
+        state: 'candidate',
+        intent_id: null,
+        via_action_id: a.id,
+        transition: 'new',
+        resume_task_id: null,
+        task_type: b.type,
+        app_id: b.app_id,
+        object_id: option.object_id,
+        goal: b.goal,
+        evidence: [ctx.last.seq],
+        memory_refs: []
+      }
+    ];
+  });
+}
+
+export function contextualPrediction(ctx, raw, history = ctx.history) {
+  if (!isCurrent(raw, ctx.last)) throw Error('模型返回过期的页面版本');
+  const out = structuredClone(raw);
   if (
     !ctx.v &&
-    !last.context.explicit_action &&
+    !ctx.last.context.explicit_action &&
     out.next_actions.length &&
     out.next_actions.every(a => ['back', 'switch_app'].includes(a.type))
   ) {
@@ -160,22 +195,23 @@ export function finalizePrediction(ctx, base, history, ranker) {
     out.next_tasks = [];
     out.summary = '当前页面尚未就绪，等待控件树更新。';
   }
-  const { ranking, mem, allowed, choices } = rankActions(ctx, out, history);
-  alignSelection(ctx, out, ranking);
-  const alternatives = ranking === 'model' && reserveFilters(ctx, out, mem, choices);
-  const decision = ranker(out, mem, ranking, allowed, choices);
-  const action = decision.action || ranking;
-  const { conditional, transition, phase } = bindScene(ctx, out, action, canReorder(ctx, out));
-  const result = packPrediction(ctx, mem, out, conditional);
-  result.conditional_tasks = result.next_tasks.splice(out.next_tasks.length).map((t, i) => ({ ...t, rank: i + 1 }));
-  if (phase) result.scene.phase = phase;
-  result.basis = { action: result.next_actions.length ? action : 'abstained', transition };
-  if (alternatives) result.basis.alternatives = alternatives;
-  result.next_behavior = decision.behavior;
-  result.next_actions.forEach(a => (a.behavior_type = decision.category(a)));
-  if (result.next_behavior)
-    result.next_behavior.action_ids = result.next_actions
-      .filter(a => a.behavior_type === result.next_behavior.type)
-      .map(a => a.id);
+  const memory = structuredClone(ctx.memory);
+  const rules = new Set(memory.records.filter(m => m.source === 'ui_transition').map(m => m.id));
+  for (const a of out.next_actions) a.memory_refs = a.memory_refs.filter(id => !rules.has(id));
+  const eligible = ctx.allowHistory && !constrained(ctx.prefix) ? history : [];
+  const choices = eligible.length && out.next_actions.length ? recentChoices(ctx, eligible) : { candidates: [] };
+  const action = rank(ctx, out, memory, eligible, choices);
+  const backup =
+    !out.next_tasks.length && choices.candidates.length && reserveAlternative(ctx, out, memory, choices.candidates);
+  const conditional = alternatives(ctx, out);
+  // A shared step alone cannot resolve which task will follow it.
+  const shared = out.next_actions[0]?.intent_ids.length > 1;
+  const result = packPrediction(ctx, memory, out, conditional);
+  result.conditional_tasks = result.next_tasks
+    .splice(shared ? 0 : out.next_tasks.length)
+    .map((t, i) => ({ ...t, rank: i + 1 }));
+  result.basis = { action, transition: result.next_tasks.length ? 'model' : null };
+  if (backup) result.basis.alternatives = backup;
+  result.next_behavior = describeBehavior(ctx, result, eligible);
   return result;
 }

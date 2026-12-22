@@ -1,5 +1,7 @@
 import { accountScope, packetScope } from './identity.mjs';
 import { isApp } from './app-visits.mjs';
+import { behaviorLabels } from './capabilities.mjs';
+import { components } from './intents.mjs';
 
 // 在 Runtime 已完成事件对齐、任务跟踪器已生成上下文后，校验排序结果并组装快照。
 // 首版只绑定已确认的前台可交互窗口。前台未知或不一致时跳过具体控件。
@@ -40,6 +42,7 @@ export function candidates(input, objects) {
       type,
       target_id,
       label: node.label,
+      ...(type === 'tap' && Object.hasOwn(behaviorLabels, node.behavior) && { behavior: node.behavior }),
       operation: type === 'tap' ? (node.operation ?? null) : null,
       object_id:
         Object.hasOwn(view.entities, node.entity_ref) && Object.hasOwn(objects, node.entity_ref)
@@ -57,16 +60,15 @@ export function candidates(input, objects) {
   return [...controls, ...system];
 }
 
+export class SnapshotError extends Error {}
+
 function check(ok, message) {
-  if (!ok) throw new Error(message);
+  if (!ok) throw new SnapshotError(message);
 }
 
 function uniqueIds(rows) {
   const ids = rows.map(r => r.id);
-  check(
-    ids.every(id => typeof id === 'string' && id.length > 0) && ids.length === new Set(ids).size,
-    'ID 缺失或重复'
-  );
+  check(ids.every(id => typeof id === 'string' && id.length > 0) && ids.length === new Set(ids).size, 'ID 缺失或重复');
 }
 
 // 模型返回的是候选建议。会话、观测、对象、应用和控件能力由程序提供。
@@ -109,6 +111,8 @@ export function snapshot(input, state, memory, draft) {
   const intents = ranked(
     draft.intents.map(i => ({
       id: i.id,
+      intent_type: i.intent_type,
+      ...(components(i) && { ...components(i), support: i.support }),
       goal: i.goal,
       object_id: i.object_id,
       evidence: i.evidence,
@@ -168,10 +172,7 @@ export function snapshot(input, state, memory, draft) {
         '任务引用旧操作'
       );
       const prior = state.suspended.find(x => x.id === t.resume_task_id);
-      check(
-        t.transition === 'resume' ? prior : t.transition === 'new' && t.resume_task_id === null,
-        '恢复目标无效'
-      );
+      check(t.transition === 'resume' ? prior : t.transition === 'new' && t.resume_task_id === null, '恢复目标无效');
       const app_id = prior?.app_id ?? t.app_id ?? null;
       check(app_id === null || apps.has(app_id), '未知目标应用');
       const foreground_change =

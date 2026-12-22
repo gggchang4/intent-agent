@@ -1,8 +1,8 @@
 import { candidates, isNewer } from './snapshot.mjs';
-import { lookupPlaceMemory, placeEvent } from './scenes/places.mjs';
-import { branches } from './scenes/controls.mjs';
+import { observedEntity, matchesContext } from './requests.mjs';
+import { branches } from './capabilities.mjs';
 import { currentSession } from './app-visits.mjs';
-import { linkedRequest, openSources, taskContext } from './task-context.mjs';
+import { linkedRequest, objectLink, openSources, taskContext } from './task-context.mjs';
 import { publicContext, publicMemory, publicView } from './model-input.mjs';
 
 function requireValue(condition, reason) {
@@ -85,6 +85,8 @@ export function normalize(frames, asOf) {
           'region',
           'conversation_ref',
           'name_ref',
+          'order_ref',
+          'object_ref',
           'target_id',
           'view',
           'window'
@@ -102,7 +104,7 @@ export function normalize(frames, asOf) {
           Object.values(v.targets).every(
             t =>
               record(t) &&
-              scalarFields(t, ['label', 'operation', 'entity_ref']) &&
+              scalarFields(t, ['label', 'operation', 'entity_ref', 'behavior']) &&
               Array.isArray(t.actions) &&
               t.actions.every(x => typeof x === 'string')
           )),
@@ -144,11 +146,7 @@ function actionOptions(frame, view, objects) {
 
 const matchesForeground = f => f.current_view?.app_id === f.context.foreground_app_id;
 
-function describeEvent(frame, page, objects) {
-  if (objects) {
-    const matched = placeEvent(frame, objects);
-    if (matched?.kind === 'place_details_opened') return matched;
-  }
+function describeEvent(frame, page, object_id) {
   const a = frame.action;
   const event = {
     seq: frame.seq,
@@ -158,24 +156,34 @@ function describeEvent(frame, page, objects) {
   };
   if (a?.conversation_ref) event.conversation_ref = a.conversation_ref;
   if (a?.name_ref) event.name_ref = a.name_ref;
-  if (a?.type === 'copy' && a.name_ref && a.conversation_ref) event.kind = 'place_name_copied';
-  if (a?.type === 'submit' && a.name_ref) event.kind = 'place_searched';
+  if (a?.order_ref) event.has_order = true;
+  if (object_id) event.object_id = object_id;
   return event;
 }
 
-function placeMemory(last, events, sources, objects, history) {
-  const searched = events.findLast(e => e.kind === 'place_searched' && sources.has(e.seq));
-  const copied = events.findLast(
-    e => e.kind === 'place_name_copied' && sources.has(e.seq) && e.seq < searched?.seq
-  );
-  const entity_ref = Object.keys(objects).find(k => objects[k] === events.at(-1).object_id) ?? null;
-  const records = history.filter(m => m.source !== 'verified_habit').map(publicMemory);
-  requireValue(records.length <= 24, '页面与任务记忆最多 24 条');
-  return lookupPlaceMemory(
-    last,
-    { session: last.session, copied, searched, entity_ref },
-    { version: records.length ? 'demo_1' : null, records }
-  );
+function contextMemory(ctx, link) {
+  const { last, v } = ctx;
+  const summaries = ctx.history.filter(row => row.source !== 'verified_habit').map(publicMemory);
+  requireValue(summaries.length <= 24, '页面与任务记忆最多 24 条');
+  const records = summaries
+    .filter(row => {
+      if (row.source !== 'ui_transition') return matchesContext(row, ctx, link);
+      return (
+        v &&
+        row.app_id === v.app_id &&
+        row.app_build === v.app_build &&
+        row.page === v.page &&
+        ctx.options.some(c => c.type === 'tap' && c.operation === row.operation)
+      );
+    })
+    .map(({ scope, ...row }) => row);
+  return {
+    session: last.session,
+    seq: last.seq,
+    revision: last.revision,
+    version: records.length ? 'context_v1' : null,
+    records
+  };
 }
 
 function scopedHistory(history, owner, allowed) {
@@ -197,16 +205,12 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false } 
   const allowHistory = !prefixOnly && prefix.every(f => f.context.personalization !== false);
   history = scopedHistory(history, last.context.user_ref ?? null, allowHistory);
   const v = matchesForeground(last) ? last.current_view : null;
-  const objects = Object.fromEntries(
-    Object.entries(v?.entities ?? {}).map(([key, entity], i) => [
-      key,
-      (entity.type === '餐厅门店' ? 'place_' : 'obj_') + (i + 1)
-    ])
-  );
+  const objects = Object.fromEntries(Object.keys(v?.entities ?? {}).map((key, i) => [key, 'obj_' + (i + 1)]));
+  const entityRef = observedEntity(last, v);
   const trajectory = prefix.map(f => {
     const page = matchesForeground(f) ? f.current_view?.page : null;
     return {
-      event: describeEvent(f, page, f === last ? objects : null),
+      event: describeEvent(f, page, f === last && entityRef !== null ? objects[entityRef] : null),
       time: f.event_at,
       action_type: f.action?.type,
       foreground: f.context.foreground_app_id,
@@ -215,34 +219,36 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false } 
   });
   const events = trajectory.map(step => step.event);
   const sources = openSources(prefix);
-  const memory = placeMemory(last, events, sources, objects, history);
   const options = actionOptions(last, v, objects);
   // Assign branch IDs before filtering. Older snapshots refer to the original keys.
-  const paths = branches(options, events, last.context.foreground_app_id).filter(
+  const paths = branches(options, trajectory, last.context.foreground_app_id).filter(
     b => b.transition !== 'resume' || sources.has(b.seq)
   );
-  const payload = {
-    trajectory,
-    context: publicContext(last.context, allowHistory),
-    current_view: publicView(v),
-    candidates: options,
-    branches: paths,
-    memory: memory.records
-  };
   const ctx = {
     prefix,
     last,
     v,
     objects,
+    entityRef,
     events,
-    memory,
     options,
-    payload,
     history,
     allowHistory,
+    sources,
     taskContext: taskContext(prefix),
-    sources
+    branches: paths
   };
-  ctx.request = linkedRequest(ctx);
+  const link = objectLink(ctx);
+  ctx.memory = contextMemory(ctx, link);
+  ctx.payload = {
+    trajectory,
+    context: publicContext(last.context, allowHistory),
+    current_view: publicView(v),
+    candidates: options,
+    // Keep speculative task labels and goals local in all inference modes.
+    branches: paths.map(({ key, via, transition, seq }) => ({ key, via, transition, ...(seq != null && { seq }) })),
+    memory: ctx.memory.records
+  };
+  ctx.request = linkedRequest(ctx, link);
   return ctx;
 }

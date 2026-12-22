@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {forecast,predict,prepare} from '../demo/engine.mjs';
 import {readAgent2,toAgent2} from '../demo/agent2.mjs';
-import {localProposal} from '../demo/scenes/policy.mjs';
+import {localProposal} from '../demo/requests.mjs';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import explicit from './fixtures/forecast.json' with {type:'json'};
 import {systemPrompt} from '../demo/model.mjs';

@@ -1,4 +1,5 @@
 import { hasAppDestinations, hasBehavior, hasForeground, withinWindow } from './snapshot.mjs';
+import { components, primaryIntent } from './intents.mjs';
 import { packetScope } from './identity.mjs';
 import { expanded, projectState } from './semantic-options.mjs';
 const {intents,labels,stages,tasks}=expanded;
@@ -18,8 +19,8 @@ function currentTask(task) {
   return {type, stage, goal};
 }
 
-function primaryIntent(packet) {
-  const first = packet.user_intents?.[0];
+function legacyIntent(packet) {
+  const first = primaryIntent(packet);
   const type = first?.intent_type;
   if (!intents.has(type)) return null;
   let goal = type === 'other' ? null : labels[type];
@@ -28,6 +29,20 @@ function primaryIntent(packet) {
     goal = '把位置分享回原群聊';
   }
   return {type, goal};
+}
+
+function projectIntents(packet, actions, entities) {
+  const fields = [];
+  for (const row of packet.user_intents?.slice(0, 3) ?? []) {
+    const parts = components(row);
+    if (!parts) continue;
+    const action_ranks = packet.next_actions.filter(a => a.intent_ids?.includes(row.id))
+      .map(a => actions.byId.get(a.id)).filter(Boolean);
+    const support = ['supported', 'inferred'].includes(row.support) && row.evidence?.length
+      ? row.support : 'insufficient';
+    fields.push({ ...parts, object_rank:entities.get(row.object_id) ?? null, support, action_ranks:unique(action_ranks) });
+  }
+  return fields;
 }
 
 function scene({observed, scene}) {
@@ -106,20 +121,28 @@ export function toAgent2(packet) {
   const ranked = prediction_status === 'ranked';
   const suspended = references(packet.suspended_tasks ?? [], t =>
     ({type:tasks.has(t.task_type) ? t.task_type : null, app_id:text(t.app_id)}));
-  const actions = references(ranked ? packet.next_actions : [], a =>
-    ({type:code(a.type), operation:code(a.operation), expected_foreground_app_id:text(a.expected_foreground_app_id)}));
+  const entities = new Map();
+  for (const row of packet.user_intents ?? []) {
+    if (components(row) && row.object_id && !entities.has(row.object_id)) entities.set(row.object_id, entities.size + 1);
+  }
+  const actions = references(ranked ? packet.next_actions : [], a => ({
+    type:code(a.type), operation:code(a.operation), expected_foreground_app_id:text(a.expected_foreground_app_id),
+    ...(entities.has(a.object_id) && {object_rank:entities.get(a.object_id)})
+  }));
   const links = rows => ranked ? taskLinks(rows, actions, suspended) : [];
   const next = links(packet.next_tasks);
   const conditional = links(packet.conditional_tasks ?? []).filter(link =>
     !next.some(primary => JSON.stringify(primary) === JSON.stringify(link)));
   const semantic = {
-    scene:scene(packet), current_task:currentTask(packet.current_task), intent:primaryIntent(packet),
+    scene:scene(packet), current_task:currentTask(packet.current_task), intent:legacyIntent(packet),
     suspended_tasks:suspended.items,
     next_behavior:hasBehavior(packet) ? code(packet.next_behavior.type) : null,
     next_actions:actions.items, next_tasks:next,
     conditional_tasks:conditional, app_forecast:appForecast(packet)
   };
   // Model ranks use ordinal weights. Keep provenance out of the model input.
+  const candidates = projectIntents(packet, actions, entities);
+  if (candidates.length) semantic.intent_candidates = candidates;
   projectState(semantic,packet.semantic_state);
   const f = packet.foreground_forecast, source = f?.rank_source;
   if ((semantic.app_forecast ? ['model','fallback','single'].includes(source) : source === 'none') &&

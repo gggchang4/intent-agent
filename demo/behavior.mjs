@@ -1,88 +1,11 @@
+import { behaviorLabels, category, numericKeyboard } from './capabilities.mjs';
 import { eligibleHistory } from './habits.mjs';
 
-export const behaviorLabels = {
-  search: '提交检索',
-  filter: '筛选或排序',
-  open_media: '打开媒体内容',
-  browse: '浏览详情',
-  plan_route: '查看路线',
-  mode: '切换出行方式',
-  tab: '切换功能页',
-  input: '输入内容',
-  calculate: '执行计算',
-  share: '分享',
-  communicate: '沟通',
-  checkout: '结算或支付',
-  exit: '离开当前页',
-  switch_app: '切换应用',
-  scroll: '滚动浏览',
-  playback: '控制播放',
-  meeting: '加入会议',
-  tracking: '查看物流',
-  other: '其他操作'
-};
-const ops = {
-  search: 'search',
-  suggestion: 'search',
-  nearby_search: 'search',
-  filter: 'filter',
-  open_video: 'open_media',
-  open_place: 'browse',
-  view_routes: 'plan_route',
-  route_option: 'mode',
-  tab: 'tab',
-  digit: 'input',
-  decimal: 'input',
-  operator: 'calculate',
-  evaluate: 'calculate',
-  open_share_panel: 'share',
-  open_conversation: 'communicate',
-  call_store: 'communicate',
-  submit_order: 'checkout',
-  select_address: 'checkout',
-  edit_address: 'checkout',
-  fullscreen: 'playback',
-  enter_fullscreen: 'playback',
-  skip_intro: 'playback',
-  play: 'playback',
-  pause: 'playback',
-  start_playback: 'playback',
-  show_player_controls: 'playback',
-  cast: 'playback',
-  change_speed: 'playback',
-  send_message: 'communicate',
-  compose: 'input',
-  choose_emoji: 'input',
-  quote_message: 'communicate',
-  forward: 'share',
-  attach_image: 'input',
-  join_conference: 'meeting',
-  open_meeting_details: 'browse',
-  view_tracking: 'tracking',
-  open_shipments: 'tracking',
-  search_shipments: 'search',
-  edit_remark: 'input',
-  select_coupon: 'checkout',
-  edit_delivery_time: 'checkout',
-  invoice_settings: 'checkout',
-  save_invoice: 'checkout'
-};
-export function category(a) {
-  if (!a) return null;
-  if (a.type === 'back') return 'exit';
-  if (a.type === 'switch_app') return 'switch_app';
-  if (['edit', 'input', 'type'].includes(a.type)) return 'input';
-  if (a.type === 'swipe') return 'scroll';
-  if (a.operation === 'filter') {
-    if (['番剧', '综合', '直播', '用户', '影视', '图文'].includes(a.label)) return 'tab';
-    if (a.label === '搜索') return 'search';
-  }
-  return Object.hasOwn(ops, a.operation) ? ops[a.operation] : 'other';
-}
+export { category };
 
-export function familyHistory(ctx, history) {
+export function familyHistory(ctx, history, transfer = false) {
   if (!history.length) return null;
-  const rows = eligibleHistory(ctx, history)?.records ?? [];
+  const rows = eligibleHistory(ctx, history, { behaviorOnly: transfer })?.records ?? [];
   const sessions = new Map();
   for (const { behavior: b, session, at } of rows) {
     if (!b || !Array.isArray(b.offered) || !b.offered.includes(b.selected)) continue;
@@ -107,32 +30,67 @@ export function familyHistory(ctx, history) {
         positive += w;
       }
     }
+    // A transferable preference needs independent evidence across providers.
+    if (
+      transfer &&
+      new Set(
+        votes
+          .filter(v => v.selected === type)
+          .map(v => v.provider)
+          .filter(Boolean)
+      ).size < 2
+    )
+      continue;
     if (support >= 4 && support / votes.length >= 0.65 && positive / weight >= 0.65)
       leaders.push({ type, support, total: votes.length, recent_share: Number((positive / weight).toFixed(4)) });
   }
   return leaders.length === 1 ? leaders[0] : null;
 }
 
-// Shared by the local forecast and the full predictor when no specific action is available.
+function coarse(type, basis) {
+  return { type, label: behaviorLabels[type], specificity: 'behavior_only', basis, action_ids: [] };
+}
+
+// Both local and full forecasts may report a behavior with no concrete action.
 export function pageBehavior(ctx) {
   if (!ctx.v || ctx.last.context.explicit_action) return null;
   const controls = ctx.options.filter(o => o.type === 'tap');
-  let type = null;
+  const action = ctx.last.action;
+  if ((!action || action.type === 'tap') && numericKeyboard(controls)) return coarse('input', 'page_affordance');
+  const prev = ctx.prefix.at(-2)?.current_view;
   if (
-    controls.length >= 3 &&
-    controls.every(c => c.operation === 'tab') &&
-    ctx.last.action?.type === 'tap' &&
-    ctx.prefix.at(-2)?.current_view?.id === ctx.last.action.view &&
-    ctx.prefix.at(-2)?.current_view?.targets[ctx.last.action.target_id]?.operation === 'tab'
+    controls.length < 2 ||
+    action?.type !== 'tap' ||
+    !prev ||
+    action.app_id !== ctx.v.app_id ||
+    prev.app_id !== ctx.v.app_id ||
+    prev.window !== action.window ||
+    prev.id !== action.view ||
+    prev.app_build !== ctx.v.app_build
   )
-    type = 'tab';
-  if (
-    new Set(controls.filter(c => c.operation === 'digit' && /^\d$/.test(c.label)).map(c => c.label)).size === 10 &&
-    controls.every(c => ['digit', 'decimal', 'operator', 'evaluate'].includes(c.operation)) &&
-    (!ctx.last.action || ctx.last.action?.type === 'tap')
-  )
-    type = 'input';
-  return type
-    ? { type, label: behaviorLabels[type], specificity: 'behavior_only', basis: 'page_affordance', action_ids: [] }
-    : null;
+    return null;
+  const type = category(prev.targets[action.target_id]);
+  return type && type !== 'other' && controls.every(c => category(c) === type) ? coarse(type, 'page_affordance') : null;
+}
+
+export function describeBehavior(ctx, out, history) {
+  for (const action of out.next_actions) action.behavior_type = category(action);
+  const type = out.next_actions[0]?.behavior_type;
+  if (!type) {
+    const page = pageBehavior(ctx);
+    if (page || !history.length) return page;
+    const exact = familyHistory(ctx, history);
+    if (exact) return coarse(exact.type, 'behavior_history');
+    const shared = familyHistory(ctx, history, true);
+    return shared ? coarse(shared.type, 'shared_behavior') : null;
+  }
+  if (type === 'other') return null;
+  const basis = out.basis.action;
+  return {
+    type,
+    label: behaviorLabels[type],
+    basis,
+    specificity: basis === 'behavior_history' ? 'family_first' : 'ranked',
+    action_ids: out.next_actions.filter(a => a.behavior_type === type).map(a => a.id)
+  };
 }

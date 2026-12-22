@@ -76,7 +76,7 @@ test('系统动作、同名控件和多动作复合键可以逐项还原到原�
   assert.equal(ctx.options.find(o => o.key === 'back').target_id, null);
   assert.equal(ctx.options.find(o => o.key === 'tap@search').object_id, null);
   const route = ctx.options.find(o => o.target_id === 'back');
-  assert.ok(ctx.payload.branches.some(b => b.via === route.key && b.type === 'route_planning'));
+  assert.ok(ctx.branches.some(b => b.via === route.key && b.type === 'route_planning'));
   for (const option of ctx.options) {
     const out = assembleBase(ctx, {actions:[option.key], task:null, intent:null});
     assert.equal(out.next_actions[0].type, option.type);

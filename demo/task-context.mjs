@@ -1,6 +1,6 @@
 import { appPrefix } from './app-visits.mjs';
-import { foreground, activeAction as action } from './scenes/controls.mjs';
-import { requestedPlace } from './scenes/places.mjs';
+import { foreground, activeAction as action } from './capabilities.mjs';
+import { explicitRequest, linkedObject } from './requests.mjs';
 
 // Only stable, typed references can link two visits. Window-local IDs are reused.
 const refs = ['conversation_ref', 'order_ref', 'media_ref', 'object_ref', 'name_ref'];
@@ -55,8 +55,12 @@ export function taskContext(prefix) {
   };
 }
 
-export function linkedRequest(ctx) {
-  return requestedPlace(ctx, visits(ctx.prefix));
+export function objectLink(ctx) {
+  return linkedObject(ctx, visits(ctx.prefix));
+}
+
+export function linkedRequest(ctx, link = objectLink(ctx)) {
+  return explicitRequest(ctx, link);
 }
 
 export function openSources(prefix) {

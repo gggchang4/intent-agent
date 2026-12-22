@@ -1,16 +1,16 @@
 import { accountScope, packetScope } from './identity.mjs';
 import { isCurrent, snapshot } from './snapshot.mjs';
 import { publicContext, publicEntity } from './model-input.mjs';
-import { success, vocabularyFor } from './vocabulary.mjs';
+import { vocabularyFor } from './vocabulary.mjs';
+import { primaryIntent, resolveIntents, safeText } from './intents.mjs';
 
-const safeText = s => (typeof s === 'string' ? s.trim().slice(0, 180) : '');
 const list = a => (Array.isArray(a) ? a : []);
 
 // Invalid model fields are recoverable. Errors in our snapshot invariants are not.
 export class InvalidProposal extends Error {}
 
 // A custom adapter may return a snapshot. Verify its provenance before ranking.
-export function validSnapshotReply({ last, events }, packet) {
+function validSnapshotReply({ last, events }, packet) {
   if (!isCurrent(packet, last) || packet.as_of !== last.available_at) return false;
   const scope = packetScope(packet);
   if (scope && scope !== accountScope(last.session, last.context.user_ref)) return false;
@@ -21,8 +21,55 @@ export function validSnapshotReply({ last, events }, packet) {
   const tracked = [packet.current_task, ...packet.suspended_tasks, ...packet.user_intents, ...packet.next_tasks];
   return (
     tracked.every(row => !row || (Array.isArray(row.evidence) && row.evidence.every(seq => known.has(seq)))) &&
+    packet.user_intents.length <= 3 &&
+    packet.next_actions.length <= 3 &&
+    [...packet.user_intents, ...packet.next_tasks].every(row => Array.isArray(row.memory_refs)) &&
     packet.next_actions.every(row => Array.isArray(row.intent_ids) && Array.isArray(row.memory_refs))
   );
+}
+
+// V8 used a separate ID prefix for some entities. Migrate only an in-range
+// ordinal on the same snapshot. A bound control must still match its object.
+export function snapshotReply(ctx, packet) {
+  if (!validSnapshotReply(ctx, packet)) return null;
+  const draft = structuredClone(packet);
+  const ids = new Set(Object.values(ctx.objects));
+  const remap = id => (typeof id === 'string' ? id.replace(/^place_([1-9]\d*)$/, 'obj_$1') : id);
+  const object = draft.current_task?.object;
+  if (object != null) {
+    if (typeof object !== 'object' || !ids.has(remap(object.id))) return null;
+    object.id = remap(object.id);
+  }
+  const { user_intents, next_actions, next_tasks } = draft;
+  for (const row of [...user_intents, ...next_actions, ...next_tasks]) {
+    if (row.object_id == null) continue;
+    row.object_id = remap(row.object_id);
+    if (!ids.has(row.object_id)) return null;
+  }
+  for (const action of next_actions) {
+    if (
+      !ctx.options.some(
+        c =>
+          c.type === action.type &&
+          c.target_id === action.target_id &&
+          c.operation === action.operation &&
+          c.object_id === action.object_id
+      )
+    )
+      return null;
+    if (
+      user_intents.some(
+        i =>
+          i.action &&
+          action.intent_ids.includes(i.id) &&
+          i.object_id &&
+          action.object_id &&
+          i.object_id !== action.object_id
+      )
+    )
+      return null;
+  }
+  return draft;
 }
 
 export function draftAction(id, { type, target_id, operation, object_id }, memory_refs = []) {
@@ -58,9 +105,7 @@ export function packPrediction(ctx, memory, packet, conditional = []) {
     actions: packet.next_actions,
     tasks: [...packet.next_tasks, ...conditional]
   };
-  const result = snapshot(snapshotFrame(ctx), state, memory, draft);
-  result.user_intents.forEach((row, i) => (row.intent_type = packet.user_intents[i].intent_type));
-  return result;
+  return snapshot(snapshotFrame(ctx), state, memory, draft);
 }
 
 function resolveEvidence({ events, memory }, p) {
@@ -72,18 +117,18 @@ function resolveEvidence({ events, memory }, p) {
   return { facts, cited, references };
 }
 
-function resolveSelection({ options, objects, payload }, p) {
+function resolveSelection({ options, objects, branches }, p) {
   const byKey = new Map(options.map(option => [option.key, option]));
   const chosen = [...new Set(p.actions)].slice(0, 3).map(k => byKey.get(k));
   if (!chosen.every(Boolean)) throw new InvalidProposal('模型选择了候选集合外的操作');
   const keys = Object.keys(objects);
   const target =
     keys.find(k => k === p.entity || objects[k] === p.entity) ??
-    chosen[0]?.entity_ref ??
+    (p.intents ? null : chosen[0]?.entity_ref) ??
     (keys.length === 1 ? keys[0] : null);
   const object_id = Object.hasOwn(objects, target) ? objects[target] : null;
   // Only the first action can activate its own branch. Ignore model-supplied task bodies.
-  const branch = payload.branches.find(b => b.key === p.branch && b.via === p.actions[0]);
+  const branch = branches.find(b => b.key === p.branch && b.via === p.actions[0]);
   return { chosen, target, object_id, branch };
 }
 
@@ -139,7 +184,7 @@ function nextTasks({ branch, object_id }, { current, suspended }, { facts, refer
     {
       id: branch.key,
       state: 'candidate',
-      intent_id: top?.intent_ids[0] ?? null,
+      intent_id: top?.intent_ids.length === 1 ? top.intent_ids[0] : null,
       via_action_id: top?.id ?? null,
       transition: branch.transition,
       resume_task_id: resume ? suspended[0].id : null,
@@ -160,32 +205,22 @@ export function assembleBase(ctx, p) {
     Array.isArray(p) ||
     !Array.isArray(p.actions) ||
     !Object.hasOwn(p, 'task') ||
-    !Object.hasOwn(p, 'intent')
+    (Object.hasOwn(p, 'intents')
+      ? !Array.isArray(p.intents) || p.intents.length > 3 || Object.hasOwn(p, 'intent')
+      : !Object.hasOwn(p, 'intent'))
   )
     throw new InvalidProposal('模型返回的字段不完整');
   const evidence = resolveEvidence(ctx, p);
   const selection = resolveSelection(ctx, p);
-  const { facts, cited, references } = evidence;
-  const { chosen, object_id } = selection;
-  const allowed = vocabularyFor(ctx.features);
+  const { facts, references } = evidence;
+  const { chosen } = selection;
+  const allowed = vocabularyFor(ctx.features, p);
+  const actions = chosen.map((c, i) => draftAction('a' + (i + 1), c));
+  const first = actions[0];
+  const intentRows = resolveIntents(ctx, p, selection, evidence, allowed, actions);
+  if (actions[0] !== first) selection.branch = null;
+  else if (first) first.memory_refs = references('personal_L3');
   const tracked = trackTasks(ctx, p, selection, facts, allowed);
-  const intent = allowed.intents.has(p.intent) ? p.intent : null;
-  const intentRows = !intent
-    ? []
-    : [
-        {
-          id: 'i1',
-          goal: safeText(p.why) || allowed.labels[intent],
-          object_id,
-          evidence: facts,
-          memory_refs: cited,
-          unconfirmed: '用户尚未确认最终目的',
-          success_event: success[intent] ?? null,
-          intent_type: intent
-        }
-      ];
-  const actions = chosen.map((c, i) => draftAction('a' + (i + 1), c, i ? [] : references('personal_L3')));
-  if (intent && actions.length) actions[0].intent_ids.push('i1');
   return packPrediction(ctx, ctx.memory, {
     current_task: tracked.current,
     suspended_tasks: tracked.suspended,
@@ -194,7 +229,7 @@ export function assembleBase(ctx, p) {
       macro_scene: null,
       micro_scene: tracked.current?.goal ?? null,
       interaction: ctx.last.action?.type ?? null,
-      unresolved: intent ? [] : ['目标尚不明确']
+      unresolved: primaryIntent({ user_intents: intentRows }) ? [] : ['目标尚不明确']
     },
     user_intents: intentRows,
     next_actions: actions,

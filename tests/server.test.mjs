@@ -301,12 +301,7 @@ test('无效 JSON、超时、网络错误或校验失败均返回约定消息，
     if (failures.length) throw failures.shift();
     return { ok: true };
   });
-  const messages = [
-    '输入不是有效 JSON',
-    '模型响应超时，请重试',
-    '模型连接失败或输入格式不完整，请检查',
-    '检查会话'
-  ];
+  const messages = ['输入不是有效 JSON', '模型响应超时，请重试', '模型连接失败或输入格式不完整，请检查', '检查会话'];
   for (const [i, error] of messages.entries()) {
     const res = await post(i === 0 ? '{' : '{"frames":[]}');
     assert.equal(res.status, 400);
@@ -356,10 +351,7 @@ test('最多 4096 条历史单独计入请求限制，固定长度和分块上�
   chunked.req.write(body.slice(0, 65000));
   chunked.req.end(body.slice(65000));
   assert.equal(await chunked.status, 200);
-  assert.equal(
-    (await post(JSON.stringify({ ...input, foregroundHistory: [...foregroundHistory, {}] }))).status,
-    400
-  );
+  assert.equal((await post(JSON.stringify({ ...input, foregroundHistory: [...foregroundHistory, {}] }))).status, 400);
   assert.equal((await post(JSON.stringify({ ...input, extra: 'x'.repeat(64000) }))).status, 413);
   const excessive = JSON.stringify({ frames, foregroundHistory: [{ s: 'x'.repeat(4 * 1024 * 1024) }] });
   assert.equal((await post(excessive)).status, 413);
@@ -473,4 +465,65 @@ test('客户端断开后，服务终止当前推理并释放名额', { timeout: 
   const next = await post(JSON.stringify({ frames: primaryCases[0].frames, timeoutMs: 40 }));
   assert.equal(next.status, 200);
   assert.equal((await next.json()).error, 'timeout');
+});
+
+test('端到端组合提案只请求一次模型，流式和普通接口交付相同的受控候选', async t => {
+  const { frames } = primaryCases[0];
+  const { origin, headers } = await start(t, predict);
+  const network = globalThis.fetch;
+  const env = { DEEPSEEK_API_KEY: process.env.DEEPSEEK_API_KEY, DEEPSEEK_API_URL: process.env.DEEPSEEK_API_URL };
+  t.after(() => {
+    for (const [key, value] of Object.entries(env)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  });
+  process.env.DEEPSEEK_API_KEY = 'offline-test';
+  process.env.DEEPSEEK_API_URL = 'https://api.deepseek.com';
+  const fake = t.mock.method(globalThis, 'fetch', async (url, request) => {
+    assert.equal(url.origin, 'https://api.deepseek.com');
+    const { messages } = JSON.parse(request.body);
+    assert.match(messages[0].content, /"intents"/);
+    const payload = JSON.parse(messages[1].content);
+    assert.ok(payload.branches.every(b => !b.goal && !b.type));
+    const base = { support: 'inferred', entity: 'e1', object_type: 'location', evidence: [42], why: 'private-text' };
+    const proposal = {
+      task: 'place_lookup',
+      task_support: 'supported',
+      stage: 'details',
+      evidence: [42],
+      actions: ['r1', 's1'],
+      intents: [
+        { ...base, action: 'navigate', actions: ['r1'] },
+        { ...base, action: 'share', actions: ['s1'] }
+      ]
+    };
+    return Response.json({ model: 'stub', choices: [{ message: { content: JSON.stringify(proposal) } }] });
+  });
+  let prior;
+  for (const stream of [0, 1]) {
+    const res = await network(origin + '/api/predict?include=agent2&stream=' + stream, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ frames })
+    });
+    assert.equal(res.status, 200);
+    const lines = (await res.text())
+      .trim()
+      .split('\n')
+      .map(row => JSON.parse(row));
+    assert.equal(lines.length, stream + 1);
+    if (stream) assert.equal(lines[0].stage, 'forecast');
+    const { output, agent2 } = lines.at(-1);
+    assert.deepEqual(
+      output.user_intents.map(i => i.intent_type),
+      ['check_route', 'share_location']
+    );
+    assert.equal(agent2.semantic.intent, null);
+    assert.equal(agent2.semantic.intent_candidates.length, 2);
+    assert.doesNotMatch(JSON.stringify(agent2), /private-text|e1"|obj_1/);
+    if (prior) assert.deepEqual(agent2, prior);
+    prior = agent2;
+    assert.equal(fake.mock.callCount(), stream + 1);
+  }
 });

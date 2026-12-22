@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assemble, forecast, learnVerifiedMemory, predict, prepare } from '../demo/engine.mjs';
-import { localProposal } from '../demo/scenes/policy.mjs';
+import { localProposal } from '../demo/requests.mjs';
 import { at, observation } from './fixtures/observation.mjs';
 
 const tap = (label, operation, entity_ref) => ({ label, operation, entity_ref, actions: ['tap'] });
@@ -48,6 +48,10 @@ test('排序只提升同页已召回、能识别的首张视频卡片', () => {
   current.action.view = 'stale';
   assert.equal(first(), 'c');
   current.action.view = v.id;
+  const previousName = v.entities.c.name;
+  v.entities.c.name = '另一条记录';
+  assert.equal(first(), 'c');
+  v.entities.c.name = previousName;
   for (const label of [undefined, null, 7]) {
     current.current_view.targets.a.label = label;
     assert.equal(first(), 'c');
@@ -71,7 +75,11 @@ test('三次独立核验可调整过滤顺序，历史和用户标识不进入�
   const ranked = await infer(history);
   assert.equal(ranked.next_actions[0].target_id, 'k5');
   assert.equal(ranked.memory_evidence[0].support, 3);
-  assert.equal(ranked.user_intents[0].object_id, ranked.next_actions[0].object_id);
+  const original = (await infer([])).user_intents[0];
+  assert.deepEqual(ranked.user_intents[0], original);
+  assert.equal(ranked.next_actions[1].object_id, original.object_id);
+  assert.deepEqual(ranked.next_actions[1].intent_ids, [original.id]);
+  assert.deepEqual(ranked.next_actions[0].intent_ids, []);
   frame.context.user_ref = 'other';
   assert.equal((await infer(history)).next_actions[0].target_id, 'a');
 });
@@ -94,8 +102,18 @@ test('导航主任务和条件任务只绑定各自候选地点，返回列表�
   assert.equal(alt.conditional_tasks[0].intent_id, null);
   assert.equal(rank(['open', 'other'], 'call_store').conditional_tasks.length, 0);
   const direct = rank(['route']);
-  assert.equal(direct.next_tasks[0].task_type, 'route_planning');
-  assert.equal(direct.user_intents[0].intent_type, 'check_route');
+  assert.deepEqual(direct.next_tasks, []);
+  assert.equal(direct.conditional_tasks[0].task_type, 'route_planning');
+  assert.equal(direct.user_intents[0].intent_type, 'other');
+  const ctx = prepare([frame]);
+  const requested = assemble(ctx, {
+    task: 'place_lookup',
+    intent: 'check_route',
+    actions: ['route'],
+    branch: ctx.branches.find(b => b.via === 'route').key
+  });
+  assert.equal(requested.next_tasks[0].task_type, 'route_planning');
+  assert.equal(requested.next_tasks[0].intent_id, requested.user_intents[0].id);
   Object.assign(frame.action, { type: 'back', view: 'detail' });
   assert.equal(rank(['open', 'route']).next_actions[0].target_id, 'route');
   frame.action.region = '别处';

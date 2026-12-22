@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createHash} from 'node:crypto';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import {allFeatures,bindSignals,checkedSignals,featuresFor,semanticInput} from '../demo/semantic-options.mjs';
 import {predict,prepare} from '../demo/engine.mjs';
@@ -16,15 +15,19 @@ const order=prepare(frames,[],config).foregroundState.pool.slice(-3).reverse().m
 const answer=(fields={})=>({model:'fixture',proposal:{task:'message_review',stage:'browsing',intent:'check_messages',
   task_support:'supported',intent_support:'inferred',actions:[],destination:{order},...fields}});
 
-test('开关相互独立，旧提示、原分支和候选不变',()=>{
+test('各模式都使用组合意图，词表和观测开关独立，不把候选分支的推测目标发给模型',()=>{
   const original=systemPrompt('llm_final');
-  assert.equal(createHash('sha256').update(original).digest('hex'),
-    '9b64ff8fb3adfab4f028874bf72af01cbdea44e20ac0422609e332f6e855c6e0');
+  assert.match(original, /"intents":\[\{"action"/);
+  assert.match(original, /"task_support"/);
+  const real=prepare(primaryCases[0].frames);
+  assert.ok(real.branches.some(b=>b.goal));
+  assert.ok(real.payload.branches.length);
+  assert.ok(real.payload.branches.every(b=>!('goal' in b) && !('type' in b)));
   assert.equal(featuresFor({semanticFeatures:{input:false}}),null);
   assert.throws(()=>featuresFor({semanticFeatures:{reasoning:1}}));
   assert.throws(()=>featuresFor({semanticFeatures:{learning:true}}));
   const ctx={prefix:[{seq:5,action:{source:'hit_test',type:'tap',target:'分享',zone:'bottom'}}]};
-  const branch={key:'x',via:'a',transition:'new',goal:'继续对话',type:'chat'};
+  const branch={key:'x',via:'a',transition:'new'};
   const p={branches:[branch],app_choices:[{id:'a'}]};
   assert.equal(semanticInput(p,ctx,null,signals),p);
   const i=semanticInput(p,ctx,{input:true},signals);
@@ -35,10 +38,11 @@ test('开关相互独立，旧提示、原分支和候选不变',()=>{
   assert.equal(r.observations,undefined);
   assert.deepEqual(r.branches,[{key:'x',via:'a',transition:'new'}]);
   assert.deepEqual(r.app_choices,p.app_choices);
-  assert.equal(p.branches[0].goal,'继续对话');
-  assert.doesNotMatch(systemPrompt('llm_final',{reasoning:true}),/message_review/);
-  assert.match(systemPrompt('llm_final',{vocabulary:true}),/message_review/);
-  assert.doesNotMatch(systemPrompt('llm_final',{vocabulary:true}),/task_support/);
+  assert.deepEqual(p.branches,[branch]);
+  assert.match(original,/message_review/);
+  assert.doesNotMatch(systemPrompt('llm_final',{reasoning:true}),/message_review=/);
+  assert.match(systemPrompt('llm_final',{vocabulary:true}),/message_review=/);
+  assert.match(systemPrompt('llm_final',{vocabulary:true}),/task_support/);
 });
 
 test('校验用户、会话、截点和来源，拒绝过期或跨应用观测',async t=>{
@@ -124,15 +128,17 @@ test('当前任务起点之前的事件只支持意图，不自动绑定到当�
   assert.equal(recognition.intent.status, 'supported');
 });
 
-test('规则根据路线入口改写意图时只能给出推测，Agent 2 不继承旧类型的支持等级', async () => {
+test('首选路线入口只提供条件分支，未知目标不会被改写为已识别的意图', async () => {
   const item = primaryCases.find(c => c.id === 'group-cold');
   const {output} = await predict(item.frames, [], async () => answer({
     task:'place_lookup', intent:'other', stage:'details', evidence:[42],
     intent_support:'supported', actions:['r1']
   }), {semanticFusion:'grounded'});
-  assert.equal(output.user_intents[0].intent_type, 'check_route');
-  assert.equal(output.semantic_state.intent.source, 'rule');
+  assert.equal(output.user_intents[0].intent_type, 'other');
+  assert.equal(output.next_tasks.length, 0);
+  assert.equal(output.conditional_tasks[0].task_type, 'route_planning');
   const {recognition} = toAgent2(output).semantic;
   assert.equal(recognition.task.status, 'supported');
-  assert.equal(recognition.intent.status, 'inferred');
+  assert.equal(recognition.intent.mapping, 'unmapped');
+  assert.equal(toAgent2(output).semantic.intent.goal, null);
 });

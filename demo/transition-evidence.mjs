@@ -1,10 +1,20 @@
 import {recordKey as digest, validKey} from './identity.mjs';
+import {category} from './capabilities.mjs';
+import {projectIntent, expanded} from './vocabulary.mjs';
 import {appPrefix,isApp,openingClock} from './app-visits.mjs';
 
 const text=x=>typeof x==='string'&&!!x.trim();
 const maxAge=30*86400000;
-const knownOps=new Set(['tab','filter','view_routes','open_share_panel','open_video','join_conference',
-  'submit_order','edit_address','select_address','call_store','open_place','open_conversation','play','pause']);
+// Keep the old key for exact legacy request types. New combinations are never
+// pooled under one catch-all label.
+function requestKey(request) {
+  if (!request.intents) return expanded.intents.has(request.intent) && request.intent !== 'other' ? request.intent : null;
+  if (!Array.isArray(request.intents) || request.intents.length !== 1) return null;
+  const [goal] = request.intents;
+  if (!goal || goal.support !== 'supported' || goal.action === 'other' || goal.object_type === 'other') return null;
+  const label = projectIntent(goal.action,goal.object_type,expanded);
+  return label !== 'other' ? label : [goal.action, goal.object_type, goal.target];
+}
 
 // Reconstruct the selected capability from the previous tree. Do not use the
 // new window's target IDs or persist the title of a video, shop or conversation.
@@ -17,7 +27,10 @@ function evidence(prefix,request){
     last.context.explicit_action)return null;
   const path=digest('transition-v2',user,before.app,app,v.app_build);
   // Only an observed and bound goal, never the LLM's predicted intent.
-  if(request)return {path,key:digest(path,'request',request.intent),kind:'request'};
+  if (request) {
+    const signal = requestKey(request);
+    return signal ? {path,key:digest(path,'request',signal),kind:'request'} : null;
+  }
   const a=last.action,prev=prefix.at(-2),old=prev.current_view;
   if(a?.type!=='tap'||a.app_id!==app||!['hdc_tree','event_source'].includes(a.match)||
     prev.seq+1!==last.seq||prev.context.foreground_app_id!==app||old?.app_id!==app||
@@ -25,8 +38,9 @@ function evidence(prefix,request){
     !(Date.parse(prev.available_at)<Date.parse(last.event_at))||
     !Object.hasOwn(old.targets,a.target_id))return null;
   const target=old.targets[a.target_id],op=target.operation;
-  if(!knownOps.has(op)||!target.actions.includes('tap')||!text(target.label)||a.label!==target.label)return null;
-  const scoped=op==='tab'||op==='filter';
+  const role=category(target);
+  if(role==='other'||!text(op)||!target.actions.includes('tap')||!text(target.label)||a.label!==target.label)return null;
+  const scoped=role==='tab'||role==='filter';
   if(scoped&&Object.values(old.targets).filter(t=>t.operation===op&&t.label===target.label).length!==1)return null;
   const key=digest(path,'control',op,scoped?target.label:null);
   return {path,key,kind:'control'};

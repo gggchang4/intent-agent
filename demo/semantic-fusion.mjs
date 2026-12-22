@@ -1,5 +1,6 @@
 import {recordKey as hash, validKey as key} from './identity.mjs';
 import {isCurrent} from './snapshot.mjs';
+import {primaryIntent, semanticKey} from './intents.mjs';
 import {expanded} from './vocabulary.mjs';
 import {isApp} from './app-visits.mjs';
 
@@ -17,12 +18,14 @@ function pathOf({prefix,last,v,taskContext}, packet) {
       prefix.some(f => f.context.user_ref !== user || f.context.personalization === false)) return null;
   // Legacy rows have no support information. Never use them as verified
   // semantic evidence for a graded prediction. App visits remain usable.
-  const version = packet?.semantic_state === undefined ? 'semantic-v2' : 'semantic-v3';
+  // Flat labels and compositions must not become negative examples of one another.
+  const version = packet?.user_intents?.some(i => i.action) ? 'semantic-v4'
+    : packet?.semantic_state === undefined ? 'semantic-v2' : 'semantic-v3';
   return hash(version,user,taskContext.from_app_id,app,v.app_build);
 }
 
 function signal(path, packet, view, ignoreIntent = false) {
-  const task = packet.current_task, intent = packet.user_intents?.[0]?.intent_type;
+  const task = packet.current_task, intent = semanticKey(primaryIntent(packet));
   if (!known(tasks,task?.task_type) || !known(stages,task.stage) ||
       task.app_id !== packet.observed.foreground_app_id) return null;
   // A repeated content screen can be classified as either results or details.
@@ -31,13 +34,15 @@ function signal(path, packet, view, ignoreIntent = false) {
   const screen = ['details','results'].includes(task.stage) && text(view.page) && ops.length
     ? hash(path,'screen',task.task_type,view.page,ops) : null;
   return {path, task:hash(path,task.task_type,task.stage), screen,
-    intent:!ignoreIntent && known(intents,intent) ? hash(path,intent) : null};
+    intent:!ignoreIntent && (Array.isArray(intent) || known(intents,intent)) ? hash(path,intent) : null};
 }
 
 // Task and intent each require a valid event after proposal filtering.
 // An inference may consult verified history but cannot train it.
 function semanticAccess(packet) {
-  const state = packet.semantic_state;
+  const state = packet.semantic_state, intent = primaryIntent(packet);
+  if (packet.user_intents?.length > 1) return 'none';
+  if (intent?.action && (!state || state.intent?.status !== intent.support || semanticKey(intent) === 'other')) return 'none';
   if (state === undefined) return 'learn'; // Standard V8 has no support fields.
   const eligible = (label, row) =>
     label?.mapping === 'mapped' &&
@@ -45,13 +50,14 @@ function semanticAccess(packet) {
     ['supported', 'inferred'].includes(label.status) &&
     Array.isArray(row?.evidence) &&
     row.evidence.length > 0;
-  if (!eligible(state?.task, packet.current_task) || !eligible(state?.intent, packet.user_intents?.[0]))
+  if (!eligible(state?.task, packet.current_task) || !eligible(state?.intent, intent))
     return 'none';
   return state.task.status === 'supported' && state.intent.status === 'supported' ? 'learn' : 'read';
 }
 
 function binding(tag, p) {
-  const evidence = p.semantic_state ? [p.current_task.evidence, p.user_intents[0].evidence] : [];
+  const intent = primaryIntent(p);
+  const evidence = p.semantic_state ? [p.current_task.evidence, intent.evidence, intent.object_id, intent.intent_type] : [];
   return hash(tag, p.session, p.through_seq, p.revision, p.as_of, p.observed.view, ...evidence);
 }
 
@@ -151,13 +157,12 @@ export function fuseForeground(ctx, raw, output, {model,local,mode='adaptive',po
   if (!isCurrent(raw,ctx.last) || raw.as_of !== ctx.last.available_at)
     return {source:'derived',reason:'stale_prediction'};
   if (ctx.memory.records.some(r => r.source !== 'ui_transition') ||
-      ['recent_habit','verified_habit','family_rank','trajectory_history'].includes(output.basis?.action) ||
-      output.basis?.memory_gate) return {source:'memory',reason:'personal_rerank'};
+      ['recent_habit','verified_habit','behavior_history'].includes(output.basis?.action)) return {source:'memory',reason:'personal_rerank'};
   if (raw.basis || raw.current_task?.task_type !== output.current_task?.task_type ||
       raw.current_task?.stage !== output.current_task?.stage) return {source:'derived',reason:'changed_task'};
   const permission = semanticAccess(output);
   if (permission === 'none') return {source:'model',mode,intent_usable:false,reason:'insufficient_evidence'};
-  const changed = raw.user_intents[0]?.intent_type !== output.user_intents[0]?.intent_type;
+  const changed = JSON.stringify(semanticKey(primaryIntent(raw))) !== JSON.stringify(semanticKey(primaryIntent(output)));
   const cue = signal(path,output,ctx.v,changed);
   if (!cue) return {source:'model',reason:'unknown_task'};
   const info = {source:'model',mode,intent_usable:!!cue.intent};

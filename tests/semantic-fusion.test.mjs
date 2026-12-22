@@ -447,3 +447,49 @@ test('自定义适配器不能通过标准模式或回传预组装包绕过显�
   assert.deepEqual(replay.output.foreground_forecast, baseline(t.frames, rows));
   assert.equal(learn(t, replay), null);
 });
+
+test('新组合的记忆按动作、对象类别和目标关系隔离，无法从旧标签 other 借用历史', async () => {
+  const candidate = { action: 'share', object_type: 'file', target: 'group', support: 'supported', evidence: [2] };
+  const form = target => ({
+    task: 'chat', stage: 'details', task_support: 'supported', evidence: [2],
+    intents: [{ ...candidate, target }], actions: []
+  });
+  const rows = await verifiedHistory((t, other) => run(t.frames, [], form(other ? 'group' : 'contact')));
+  const t = trial(21);
+  const result = await run(t.frames, rows, form('group'));
+  assert.equal(result.output.user_intents[0].intent_type, 'other');
+  assert.equal(result.fusion.reason, 'applied');
+  assert.equal(result.output.foreground_forecast.destinations[0].app_id, 'C');
+  assert.equal((await run(t.frames, rows, form('contact'))).output.foreground_forecast.destinations[0].app_id, 'A');
+  assert.notEqual((await run(t.frames, rows, form('self'))).fusion.reason, 'applied');
+  assert.doesNotMatch(JSON.stringify(rows), /contact|share|group|file/);
+  const prediction = await run(t.frames, [], form('group'));
+  assert.ok(learn(t, prediction)?.semantic);
+  for (const change of [
+    row => row.target = 'contact', row => row.action = 'edit', row => row.object_type = 'other',
+    row => row.support = 'inferred', row => row.evidence = [], row => row.object_id = 'fake'
+  ]) {
+    const altered = structuredClone(prediction);
+    change(altered.output.user_intents[0]);
+    assert.equal(learn(t, altered), null);
+  }
+  const replay = await predict(t.frames, [], async () => prediction, { foregroundHistory: rows });
+  assert.equal(toAgent2(replay.output).semantic.intent_candidates[0].support, 'insufficient');
+  assert.equal(learn(t, replay), null);
+});
+
+test('不确定或并存的目标不能重排应用或写入语义历史，实际控件回执仍可独立学习', async () => {
+  const t = trial(21, 'A', 'left');
+  const ready = { action: 'navigate', object_type: 'location', evidence: [3], support: 'supported' };
+  for (const intents of [
+    [], [{ ...ready, object_type: 'other' }], [{ ...ready, evidence: [9999] }],
+    [ready, { ...ready, action: 'compare' }], [ready, { ...ready, action: 'compare', support: 'inferred' }]
+  ]) {
+    const p = { task: 'place_lookup', stage: 'details', evidence: [3], task_support: 'supported', actions: [], intents };
+    const result = await run(t.frames, [], p);
+    assert.equal(result.fusion.reason, 'insufficient_evidence');
+    assert.equal(result.fusion.binding, undefined);
+    assert.deepEqual(learn(t, result), learn(t));
+    assert.ok(learn(t, result).transition);
+  }
+});

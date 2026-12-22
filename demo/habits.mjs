@@ -1,3 +1,4 @@
+import { category } from './capabilities.mjs';
 import { recordKey as hash } from './identity.mjs';
 import { availablePrefix, eventTime as time } from './observation.mjs';
 
@@ -34,12 +35,19 @@ function scope(frames, asOfLimit) {
   for (const [id,t] of Object.entries(v.targets)) {
     const type = v.entities[t.entity_ref]?.type;
     if (!t.actions?.includes('tap') || ![type,t.operation,t.label].every(text)) continue;
-    const key = hash(scene,type,t.operation,t.label);
+    const key = hash(scene,type,t.operation,t.label,...(t.behavior ? [category(t)] : []));
     // 同一语义控件对应多个对象时，不按位置或旧的控件 ID 猜测。
     unique.set(key,unique.has(key) ? null : id);
   }
   const choices = new Map([...unique].filter(([,id])=>id));
-  return {owner,session,scene,asOf,v,choices};
+  const offered = [...new Set(Object.values(v.targets)
+    .filter(t => t.actions.includes('tap')).map(category))].sort();
+  // Coarse transfer has no button, label, identifier or query. It is never used
+  // to retrieve an exact control or to infer a goal.
+  const steps = prefix.filter(f => f.action).slice(-3).map(({action:a}) =>
+    [a.type, a.app_id === v.app_id, !!a.conversation_ref]);
+  const pattern = hash(owner,'behavior-v1',steps,offered);
+  return {owner,session,scene,asOf,v,choices,offered,pattern,provider:hash(owner,v.app_id)};
 }
 
 function receiptInOrder(row, observed, verified) {
@@ -68,17 +76,19 @@ export function learnHabit(frames, actual, meta, {asOf} = {}) {
   // 无法唯一定位的点击仍是其他按钮的一次未选中机会。
   const selected = [...choices].find(([,id])=>id===actual.target_id)?.[0] ?? null;
   return {source:'verified_habit',owner,session,scene,observed_at:new Date(s.asOf).toISOString(),verified_at:meta.verified_at,
-    receipt:hash(owner,meta.receipt_id),offered:[...choices.keys()],selected};
+    receipt:hash(owner,meta.receipt_id),offered:[...choices.keys()],selected,
+    behavior:{offered:s.offered,selected:category(target),pattern:s.pattern,provider:s.provider}};
 }
 
 // 每个可见动作单独计分。重复回执不增票，同一会话最多贡献一票。
-export function eligibleHistory(ctx, history) {
+export function eligibleHistory(ctx, history, { behaviorOnly = false } = {}) {
   if (!ctx?.v || !Array.isArray(history) || !Array.isArray(ctx.options)) return null;
   const s = scope(ctx.prefix);
   if (!s || s.v.id !== ctx.v.id || s.v.window !== ctx.v.window || s.v.app_id !== ctx.v.app_id) return null;
   const records = [], receipts = new Map();
   for (const row of history) {
-    if (row?.source !== 'verified_habit' || row.owner !== s.owner || row.scene !== s.scene ||
+    if (row?.source !== 'verified_habit' || row.owner !== s.owner ||
+        (behaviorOnly ? row.behavior?.pattern !== s.pattern : row.scene !== s.scene) ||
         !text(row.session) || row.session === s.session || !text(row.receipt) ||
         !Array.isArray(row.offered) || (row.selected !== null && !row.offered.includes(row.selected))) continue;
     // 按机会发生时间计算时效，延迟核验不让旧习惯重新变新。
@@ -86,7 +96,8 @@ export function eligibleHistory(ctx, history) {
     if (!receiptInOrder(row,at,verified) || !(verified < s.asOf && s.asOf - at <= maxAge)) continue;
     const prev = receipts.get(row.receipt);
     if (prev) {
-      if (prev.session !== row.session || prev.selected !== row.selected) return null;
+      if (prev.session !== row.session || prev.selected !== row.selected ||
+          prev.behavior?.selected !== row.behavior?.selected || prev.scene !== row.scene) return null;
       continue;
     }
     receipts.set(row.receipt,row);

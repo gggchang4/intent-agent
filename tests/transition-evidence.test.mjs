@@ -107,3 +107,17 @@ test('同一控件页可按已绑定的请求检索，历史不保存地点、�
   assert.equal(p.destinations[0].app_id,'dialer');
   assert.equal(rank(example(8,0,'unused').frames,rows).transition_evidence,undefined);
 });
+
+test('未见操作通过能力声明参与切换核验，无角色或引用冲突时不计票', () => {
+  const sample = trial(2);
+  const view = sample.frames[1].current_view;
+  const target = view.targets.picked;
+  target.operation = 'organize';
+  assert.equal(entry(sample), null);
+  target.behavior = 'tab';
+  const row = entry(sample);
+  assert.equal(row.transition.kind, 'control');
+  assert.doesNotMatch(JSON.stringify(row), /organize|first|private title/);
+  view.targets.copy = structuredClone(target);
+  assert.equal(entry(sample), null);
+});

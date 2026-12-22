@@ -1,14 +1,16 @@
 import { performance } from 'node:perf_hooks';
 import { accountScope } from './identity.mjs';
-import { observedViewId } from './snapshot.mjs';
-import { contextualPrediction, learnScoped } from './contextual.mjs';
+import { observedViewId, SnapshotError } from './snapshot.mjs';
+import { contextualPrediction } from './refine.mjs';
+import { learnHabit } from './habits.mjs';
+import { constrained } from './requests.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { foregroundState } from './foreground.mjs';
 import { semanticRecord } from './semantic-fusion.mjs';
 import { pageBehavior } from './behavior.mjs';
 import { invoke } from './model.mjs';
 import { normalize, prepareInput } from './observation.mjs';
-import { assembleBase, InvalidProposal, validSnapshotReply } from './proposal.mjs';
+import { assembleBase, InvalidProposal, snapshotReply } from './proposal.mjs';
 import { deadline, infer } from './inference.mjs';
 import { filterResumes } from './task-context.mjs';
 import { transitionRecord } from './transition-evidence.mjs';
@@ -16,7 +18,7 @@ import { annotateSemantics, featuresFor } from './semantic-options.mjs';
 import { predictionPlan, rankApplications, fallbackDiagnostics } from './ranking-policy.mjs';
 
 export { assembleBase };
-export const engineVersion = 8;
+export const engineVersion = 9;
 
 export function prepare(frames, history = [], { asOf, foregroundHistory, installedApps, prefixOnly = false } = {}) {
   if (
@@ -34,7 +36,8 @@ export function prepare(frames, history = [], { asOf, foregroundHistory, install
 }
 
 export function learnVerifiedMemory(frames, actual, audit, { asOf } = {}) {
-  return learnScoped(normalize(frames, asOf), actual, audit);
+  const prefix = normalize(frames, asOf);
+  return constrained(prefix) ? null : learnHabit(prefix, actual, audit);
 }
 
 export function learnForegroundTransition(frames, next, audit, { asOf, prediction } = {}) {
@@ -87,13 +90,15 @@ function finalize(ctx, raw, request) {
 }
 
 export function assemble(ctx, p) {
-  return finalize(ctx, assembleBase(ctx, p), false);
+  const output = finalize(ctx, assembleBase(ctx, p), false);
+  annotateSemantics(output, { proposal: p }, ctx.features);
+  return output;
 }
 
 function decode(ctx, response, plan) {
   if (response?.output) {
-    if (!validSnapshotReply(ctx, response.output)) return null;
-    return { raw: filterResumes(ctx, response.output) };
+    const packet = snapshotReply(ctx, response.output);
+    return packet && { raw: filterResumes(ctx, packet) };
   }
   try {
     return { raw: assembleBase(ctx, response?.proposal) };
@@ -142,7 +147,13 @@ export async function predict(frames, history = [], call = invoke, options = {})
   const decoded = decode(ctx, response, plan);
   if (!decoded) return fallback('malformed');
   const { raw, invalidSemantic } = decoded;
-  const output = finalize(ctx, raw, plan.request);
+  let output;
+  try {
+    output = finalize(ctx, raw, plan.request);
+  } catch (error) {
+    if (response.output && error instanceof SnapshotError) return fallback('malformed');
+    throw error;
+  }
   if (!plan.request && plan.local?.actions?.length) output.basis.action = 'local_search';
   if (!invalidSemantic) annotateSemantics(output, response, ctx.features);
   const ranks = rankApplications(ctx, plan, raw, output, response, invalidSemantic);

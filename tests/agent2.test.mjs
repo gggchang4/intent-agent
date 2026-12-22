@@ -15,7 +15,7 @@ function row(id) {
   const { frames, memory, gold } = structuredClone(cases.find(c => c.id === id));
   const ctx = prepare(frames, memory);
   const action = ctx.options.find(o => o.target_id === gold.action?.target_id && o.type === gold.action?.type);
-  const branch = ctx.payload.branches.find(b => b.via === action?.key && b.type === gold.next_task_type);
+  const branch = ctx.branches.find(b => b.via === action?.key && b.type === gold.next_task_type);
   const output = assemble(ctx, {
     task: gold.task_type,
     stage: gold.stage,
