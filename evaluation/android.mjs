@@ -6,10 +6,12 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { digest } from './prefixes.mjs';
 
-const holdout = process.argv.includes('--holdout');
+const supplement = process.argv.includes('--supplement');
+const holdout = supplement || process.argv.includes('--holdout');
+const file = name => (supplement ? 'extra-' : '') + name + '.json';
 const root = 'https://storage.googleapis.com/gresearch/android_control/';
-const url = root + (holdout ? 'android_control-00001-of-00020' : 'android_control-00000-of-00020');
-const bytesTotal = holdout ? 2381590403 : 2492987829;
+const url = root + 'android_control-0000' + (supplement ? 2 : Number(holdout)) + '-of-00020';
+const bytesTotal = supplement ? 2524501320 : holdout ? 2381590403 : 2492987829;
 const cache = new URL(holdout ? 'cache/trajectory-fix/' : 'cache/trajectory-v10/', import.meta.url);
 mkdirSync(cache, { recursive: true });
 const block = 16 * 1024 ** 2;
@@ -138,7 +140,7 @@ for await (const bytes of examples()) {
 assert.ok(records.some(r => r.views.some(v => v.controls.length > 1)), 'No clickable nodes');
 if (holdout) {
   assert.equal(new Set(records.map(r => r.id)).size, records.length);
-  writeFileSync(new URL('instructions.json', cache), JSON.stringify(instructions));
+  writeFileSync(new URL(file('instructions'), cache), JSON.stringify(instructions));
 }
-writeFileSync(new URL('android.json', cache), JSON.stringify(records));
+writeFileSync(new URL(file('android'), cache), JSON.stringify(records));
 console.log(records.length, digest(records));
