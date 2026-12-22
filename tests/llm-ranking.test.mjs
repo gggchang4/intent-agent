@@ -5,6 +5,7 @@ import {readAgent2,toAgent2} from '../demo/agent2.mjs';
 import {localProposal} from '../demo/requests.mjs';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import explicit from './fixtures/forecast.json' with {type:'json'};
+import { observed, share } from './fixtures/request-evidence.mjs';
 import {systemPrompt} from '../demo/model.mjs';
 
 const input=structuredClone(routingExample);
@@ -118,6 +119,7 @@ test('不读取未来帧，旧模式和旧提示词保持独立',async()=>{
 
 test('明确请求可进入先验，但生产调用仍由大模型最终排序，并且只调用一次',async t=>{
   const {frames,memory=[],...opts}=explicit;
+  Object.assign(opts, observed(frames, share));
   const ctx=prepare(frames,memory,opts);
   assert.ok(ctx.request);
   const rank=ids(ctx.foregroundState.pool).reverse().slice(0,3);

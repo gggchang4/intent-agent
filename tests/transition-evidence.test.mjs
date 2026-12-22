@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {forecast,learnForegroundTransition,predict} from '../demo/engine.mjs';
 import {pairedCases} from './fixtures/cases.mjs';
+import {observed, route, share, phone} from './fixtures/request-evidence.mjs';
 
 const at=t=>new Date(t).toISOString();
 const owner='same-user';
@@ -19,8 +20,8 @@ function trial(i,choice='first',destination='C'){
   last.action={app_id:'B',type:'tap',window:'win',view:b.current_view.id,target_id:'picked',label:choice,match:'event_source'};
   return {frames:[a,b,last],next,audit:{verified:true,receipt_id:'verif-'+i}};
 }
-function entry({frames,next,audit}){
-  return learnForegroundTransition(frames,next,audit);
+function entry({frames,next,audit,options}){
+  return learnForegroundTransition(frames,next,audit,options);
 }
 function history(){
   return Array.from({length:6},(_,i)=>entry(trial(i,i%2?'second':'first',i%2?'A':'C')));
@@ -98,14 +99,15 @@ test('同一控件页可按已绑定的请求检索，历史不保存地点、�
     const last=frames.at(-1),t=Date.parse(last.available_at)+500;
     const next={...last,seq:last.seq+1,context:{...last.context,foreground_app_id:app},event_at:at(t),available_at:at(t+40),
       kind:'state_change',action:null,current_view:null};
-    return {frames,next,audit:{verified:true,receipt_id:'v-'+i}};
+    return {frames,next,audit:{verified:true,receipt_id:'v-'+i},options:observed(frames,[route,share,phone][index])};
   }
   const rows=Array.from({length:6},(_,i)=>entry(example(i,i%2?1:2,i%2?'app_chat':'dialer')));
   assert.ok(!JSON.stringify(rows).includes('餐厅'));
-  const p=rank(example(7,2,'unused').frames,rows);
+  const withRequest = ({frames,options}) => forecast(frames,{...options,foregroundHistory:rows}).foreground_forecast;
+  const p=withRequest(example(7,2,'unused'));
   assert.equal(p.transition_evidence.source,'request');
   assert.equal(p.destinations[0].app_id,'dialer');
-  assert.equal(rank(example(8,0,'unused').frames,rows).transition_evidence,undefined);
+  assert.equal(withRequest(example(8,0,'unused')).transition_evidence,undefined);
 });
 
 test('未见操作通过能力声明参与切换核验，无角色或引用冲突时不计票', () => {

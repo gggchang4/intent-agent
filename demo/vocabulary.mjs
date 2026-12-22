@@ -84,6 +84,7 @@ const extraIntents = [
 export const addedIntents = Object.fromEntries(extraIntents);
 
 const projections = [...intentNames, ...extraIntents];
+export const intentVerb = type => projections.find(row => row[0] === type)?.[3];
 export const verbs = new Set([
   ...projections.map(row => row[3]),
   'compare',

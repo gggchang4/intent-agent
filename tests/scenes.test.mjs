@@ -16,6 +16,12 @@ test('搜索只在查询与唯一入口一致时走本地路径', async t => {
   const { model, output } = await predict([frame]);
   assert.equal(model, 'local');
   assert.equal(output.next_actions[0].target_id, 'go');
+  const prior = structuredClone(frame);
+  prior.seq = 0;
+  prior.action = { ...prior.action, type: 'instruction', region: 'An independent instruction.' };
+  const unresolved = prepare([prior, frame]);
+  assert.ok(unresolved.requestInput);
+  assert.equal(localProposal(unresolved), null);
   v.targets.duplicate = structuredClone(v.targets.go);
   assert.equal(localProposal(prepare([frame])), null);
   delete v.targets.duplicate;
@@ -80,6 +86,18 @@ test('三次独立核验可调整过滤顺序，历史和用户标识不进入�
   assert.equal(ranked.next_actions[1].object_id, original.object_id);
   assert.deepEqual(ranked.next_actions[1].intent_ids, [original.id]);
   assert.deepEqual(ranked.next_actions[0].intent_ids, []);
+  for (const text of ['暂时无需按播放量排序', '无须排序', '不用按播放量排序', '先别按播放量排序']) {
+    const sample = results(5);
+    sample.frame.action.region = text;
+    assert.equal(learnVerifiedMemory([sample.frame], sample.actual, sample.meta), null, text);
+    const result = assemble(prepare([sample.frame], history), video(['a']));
+    assert.equal(result.next_actions[0].target_id, 'a', text);
+  }
+  const ordinary = results(5);
+  ordinary.frame.action.region = '语音识别';
+  assert.equal(learnVerifiedMemory([ordinary.frame], ordinary.actual, ordinary.meta), null);
+  ordinary.v.entities.item.name = ordinary.actual.region = ordinary.frame.action.region;
+  assert.ok(learnVerifiedMemory([ordinary.frame], ordinary.actual, ordinary.meta));
   frame.context.user_ref = 'other';
   assert.equal((await infer(history)).next_actions[0].target_id, 'a');
 });

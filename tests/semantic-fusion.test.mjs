@@ -5,6 +5,7 @@ import {fuseForeground} from '../demo/semantic-fusion.mjs';
 import {toAgent2} from '../demo/agent2.mjs';
 import {addedTasks,addedStages,addedIntents} from '../demo/vocabulary.mjs';
 import {pairedCases} from './fixtures/cases.mjs';
+import {observed, share} from './fixtures/request-evidence.mjs';
 
 const iso = ms => new Date(ms).toISOString();
 const model = 'offline-stub';
@@ -121,9 +122,10 @@ test('已核验控件只计一次，明确请求和旧接口仍按原路径处�
 
   const {frames} = pairedCases()[1];
   for (const f of frames) f.context.user_ref = 'owner';
-  assert.ok(prepare(frames).request);
+  const options = observed(frames, share);
+  assert.ok(prepare(frames, [], options).request);
   testContext.mock.method(globalThis,'fetch',() => assert.fail('明确请求不应调用远端模型'));
-  const linked = await predict(frames,[],undefined,{foregroundHistory:log});
+  const linked = await predict(frames,[],undefined,{foregroundHistory:log,...options});
   assert.equal(linked.model,'local');
   assert.equal(linked.fusion.reason,'explicit_request');
   assert.deepEqual(linked.output.foreground_forecast,baseline(frames,log));

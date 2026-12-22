@@ -1,3 +1,5 @@
+import { verbs } from './vocabulary.mjs';
+
 // Boundary between provider operations and reusable behavior categories.
 // Providers can describe a new tap with a known behavior instead of adding an app rule.
 export const behaviorLabels = {
@@ -80,6 +82,7 @@ export function category(a) {
 
 // Providers can expose the same operation under a different key.
 export function requestedVerb(choice) {
+  if (verbs.has(choice.operation) && choice.operation !== 'other') return choice.operation;
   if (category(choice) === 'share') return 'share';
   if (category(choice) === 'plan_route') return 'navigate';
   if (choice.operation === 'call_store') return 'call';

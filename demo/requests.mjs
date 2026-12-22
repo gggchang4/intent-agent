@@ -1,5 +1,7 @@
 import { activeAction, foreground, requestedVerb } from './capabilities.mjs';
-import { objectTypes } from './vocabulary.mjs';
+import { recordKey } from './identity.mjs';
+import { components } from './intents.mjs';
+import { publicEntity } from './model-input.mjs';
 
 const clean = value => (typeof value === 'string' ? value.replace(/\s+/g, '') : '');
 const name = entity => clean(entity.name) + clean(entity.branch);
@@ -18,106 +20,133 @@ export function observedEntity(frame, view) {
   return matches.length === 1 ? matches[0][0] : null;
 }
 
-// An explicit request can follow an object across two applications. A bare copy
-// has the same provenance, but provides no evidence about the intended operation.
-export function linkedObject(ctx, path) {
-  const { v, last, sources, entityRef } = ctx;
-  const opened = activeAction(last);
-  if (entityRef === null || !v || opened?.type !== 'tap' || path.length < 2) return null;
-  const entity = v.entities[entityRef];
-  const source = path.at(-2).frames.at(-1);
-  const copy = activeAction(source);
-  const steps = path.at(-1).frames.filter(f => f.action);
-  const search = steps[0];
-  const query = search && activeAction(search);
-  if (
-    steps.length !== 2 ||
-    steps[1] !== last ||
-    !sources.has(source.seq) ||
-    copy?.type !== 'copy' ||
-    !clean(copy.conversation_ref) ||
-    query?.type !== 'submit' ||
-    ![copy, query, opened].every(a => a.match === 'event_source') ||
-    !(
-      Date.parse(source.event_at) < Date.parse(search.event_at) &&
-      Date.parse(search.event_at) < Date.parse(last.event_at)
-    ) ||
-    !clean(entity.name) ||
-    clean(query.region) !== clean(entity.name)
-  )
-    return null;
-  const ref = ['object_ref', 'name_ref'].find(k => clean(entity[k]) && entity[k] === copy[k] && entity[k] === query[k]);
-  if (
-    !ref ||
-    [copy, query, opened].some(a =>
-      ['object_ref', 'name_ref'].some(k => a[k] != null && entity[k] != null && a[k] !== entity[k])
-    )
-  )
-    return null;
-  return { source, search, entity, copy, ref: entityRef };
+// A source can outlive a change of page, app or control IDs. Only stable,
+// typed references participate in a cross-view identity check.
+const refs = ['object_ref', 'name_ref'];
+const conflicts = (a, entity) => refs.some(k => clean(a[k]) && clean(entity[k]) && a[k] !== entity[k]);
+const references = (a, entity) => !conflicts(a, entity) && refs.some(k => clean(a[k]) && a[k] === entity[k]);
+const utterance = a => a && (a.conversation_ref || a.type === 'copy' || a.type === 'instruction');
+
+export function linkedObject(ctx) {
+  const entity = ctx.v?.entities[ctx.entityRef];
+  if (!entity) return null;
+  const source = ctx.prefix.findLast(f => {
+    const a = activeAction(f);
+    return ctx.sources.has(f.seq) && f.seq < ctx.last.seq && a?.conversation_ref && references(a, entity);
+  });
+  return source ? { source, entity, ref: ctx.entityRef } : null;
 }
 
-// Conservative language adapter for explicit instructions. Unknown wording,
-// negation, multiple goals and ambiguous controls go through normal inference.
-const requests = [
-  ['share', /(?:发|分享|转).{0,6}(?:回|本|原|这个)群/],
-  ['navigate', /查.{0,4}(?:路线|怎么走|怎么去)|规划.{0,3}路线|导航到|怎么走/],
-  ['call', /打(?:个)?电话|致电|拨打.{0,5}电话/]
-];
-export function explicitRequest(ctx, link) {
-  if (!link || ctx.last.context.explicit_action) return null;
-  const { source, search, entity, copy, ref } = link;
-  const text = clean(copy.region).replaceAll('·', '');
-  const subject = name(entity);
-  if (!subject || !text.includes(subject) || text.length > 120 || !/请|麻烦|帮|我要|我想/.test(text)) return null;
-  const instruction = text.replaceAll(subject, '');
-  if (/[不没别否或？?]|取消|放弃|已经|改为|改成|然后|再去|先.{1,20}再/.test(instruction.replaceAll('有没有', '')))
-    return null;
-  const matches = requests.filter(([, pattern]) => pattern.test(instruction));
-  if (matches.length !== 1) return null;
-  const action = matches[0][0];
-  const share = action === 'share';
-  if (share && source.current_view?.app_id !== foreground(source)) return null;
-  const controls = ctx.options.filter(c => c.entity_ref === ref && c.type === 'tap');
-  const targets = controls.filter(c => requestedVerb(c) === action);
-  if (targets.length !== 1) return null;
-  const key = targets[0].key;
-  const branch = ctx.branches.find(
-    b => b.via === key && (share ? b.transition === 'resume' && b.seq === source.seq : b.transition === 'new')
-  );
-  if ((share || action === 'navigate') && !branch) return null;
-  const kind =
-    action === 'call'
-      ? 'store'
-      : action === 'navigate' || /位置|地址|定位/.test(instruction)
-        ? 'location'
-        : objectTypes.has(entity.type)
-          ? entity.type
-          : 'other';
-  const location = kind === 'location' || kind === 'store';
-  const evidence = [source.seq, search.seq, ctx.last.seq];
+// Share a vocabulary, not the predictor's ranking, proposed answers or history.
+export function requestInput(ctx) {
+  const entities = Object.entries(ctx.v?.entities ?? {});
+  const events = [];
+  if (!entities.length) return null;
+  for (const frame of ctx.prefix) {
+    const a = activeAction(frame);
+    if (!ctx.sources.has(frame.seq) || !utterance(a) || !clean(a.region)) continue;
+    const text = clean(a.region);
+    if (entities.some(([, e]) => text === clean(e.name) || text === name(e))) continue;
+    const objects = entities.filter(([, e]) => !conflicts(a, e) &&
+      (references(a, e) || (name(e) && text.includes(name(e))) || !refs.some(k => clean(a[k]))));
+    if (!objects.length) continue;
+    events.push({ seq: frame.seq, text: a.region, source: !!a.conversation_ref, objects: objects.map(([k]) => k) });
+  }
+  if (!events.length) return null;
+  const objects = Object.fromEntries(entities.map(([key, entity]) => {
+    const { name, branch, type } = publicEntity(entity);
+    const capabilities = ctx.options.filter(c => c.entity_ref === key && requestedVerb(c))
+      .map(c => ({ action: requestedVerb(c), label: c.label })).sort((a,b) => a.action.localeCompare(b.action));
+    return [key, { name, branch, type, capabilities }];
+  }));
+  return { events, objects };
+}
+
+// Caller-provided structured observations are separate from model proposals.
+// Binding detects stale data, it does not authenticate a caller.
+export function bindRequestEvidence(ctx, directives) {
+  const origins = ctx.prefix.filter(f => ctx.requestInput?.events.some(e => e.seq === f.seq))
+    .map(f => [f.seq, f.revision, f.event_at, f.available_at, f.action]);
+  const scope = recordKey(ctx.last.session, ctx.last.context.user_ref, origins, ctx.v?.app_id, ctx.v?.entities);
+  return { scope, directives };
+}
+
+const states = new Set(['affirm', 'deny', 'withdraw', 'uncertain']);
+export function readDirectives(ctx, directives) {
+  if (!ctx.requestInput || !Array.isArray(directives) || directives.length > 32) return null;
+  const rows = [];
+  for (const row of directives) {
+    const event = ctx.requestInput.events.find(e => e.seq === row?.seq);
+    const parts = components(row);
+    if (!event || !parts || !states.has(row.state) || !event.objects.includes(row.entity) ||
+        !clean(row.quote) || !event.text.includes(row.quote)) continue;
+    // Resolve a linguistic reference only against unambiguous live sources.
+    const origins = ctx.requestInput.events.filter(e => e.source && e.seq <= event.seq && e.objects.includes(row.entity));
+    const reference = row.reference ?? 'unknown';
+    if (!['prior', 'distinct', 'unknown'].includes(reference)) continue;
+    const recipient_seq = row.recipient_seq ?? (parts.target === 'source' ? event.seq :
+      parts.target && reference === 'prior' && origins.length === 1 ? origins[0].seq : null);
+    if (recipient_seq != null && (!parts.target || reference === 'distinct' || !origins.some(e => e.seq === recipient_seq))) continue;
+    rows.push({ ...parts, recipient_seq, reference, state: row.state, seq: row.seq, object: ctx.objects[row.entity], entity: row.entity });
+  }
+  rows.sort((a, b) => a.seq - b.seq);
+  if (rows.length === directives.length) return rows;
+  // An incomplete reading cannot authorize a shortcut or certify a positive.
+  const constraints = rows.filter(row => row.state === 'deny' || row.state === 'withdraw');
+  return constraints.length ? constraints : null;
+}
+
+// The same identity and capability checks apply to both paths.
+function groundedRequest(ctx) {
+  const affirmations = ctx.directives?.filter(d => d.state === 'affirm');
+  if (affirmations?.length !== 1 || ctx.last.context.explicit_action) return null;
+  const [row] = affirmations;
+  const { action, object_type, target, entity, seq } = row;
+  const source = ctx.prefix.find(f => f.seq === seq);
+  const object = ctx.v.entities[entity];
+  // A split decision on one operation needs corroboration of the recipient
+  // from the predictor. The reader alone cannot introduce that step.
+  if (action === 'other' || entity !== ctx.entityRef ||
+      ctx.directives.some(d => d !== row && d.seq >= seq && d.object === row.object && d.action === action) ||
+      source.current_view?.app_id !== foreground(source) || !references(source.action, object)) return null;
+  const evidence = [];
+  for (const f of ctx.prefix) {
+    const a = activeAction(f);
+    if (!a || f.seq < seq) continue;
+    if (conflicts(a, object)) return null;
+    if (!references(a, object) && f !== ctx.last) continue;
+    if (a.match !== 'event_source') return null;
+    evidence.push(f.seq);
+  }
+  const choices = ctx.options.filter(c => c.entity_ref === entity && requestedVerb(c) === action);
+  if (choices.length !== 1) return null;
+  const actions = [choices[0].key];
+  const branch = ctx.branches.find(b => b.via === actions[0] &&
+    (row.recipient_seq != null ? b.transition === 'resume' && b.seq === row.recipient_seq : b.transition === 'new'));
+  if (row.recipient_seq != null && !branch) return null;
   return {
-    task: location ? 'place_lookup' : 'other',
-    stage: 'details',
-    start: search.seq,
-    entity: ref,
-    intents: [
-      {
-        action,
-        object_type: kind,
-        entity: ref,
-        target: share ? 'source' : null,
-        evidence,
-        support: 'supported',
-        actions: [key]
-      }
-    ],
-    task_support: 'inferred',
-    actions: [key],
-    branch: branch?.key,
-    evidence,
-    summary: '用户明确请求了与当前对象关联的操作。'
+    task: null, entity, actions, evidence, branch: branch?.key,
+    intents: [{ action, object_type, entity, target, evidence, support: ctx.providedEvidence ? 'supported' : 'inferred', actions }],
+    summary: '已关联到有结构化依据的明确请求。'
   };
+}
+
+// Only bound observations may skip the prediction call.
+export function explicitRequest(ctx) {
+  return ctx.providedEvidence && ctx.directives.length === 1 ? groundedRequest(ctx) : null;
+}
+
+// A self-reported support grade has not been validated at this point.
+// Preserve existing guesses and steps, without inferring a task or a branch.
+export function supplementRequest(ctx, proposal) {
+  const { intents, actions } = proposal;
+  if (!Array.isArray(intents) || intents.length >= 3) return proposal;
+  const request = groundedRequest(ctx);
+  if (!request) return proposal;
+  const [goal] = request.intents;
+  if ((proposal.entity != null && proposal.entity !== goal.entity) || (actions.length && actions[0] !== request.actions[0]) ||
+      intents.some(i => i?.action === goal.action && (i.entity == null || i.entity === goal.entity))) return proposal;
+  return { ...proposal, intents: [...intents, goal], ...(!actions.length && { actions: request.actions, branch: null }) };
 }
 
 // Interpret old, externally supplied context summaries only on matching evidence.
@@ -134,7 +163,8 @@ export function matchesContext(row, ctx, link) {
 }
 
 // Incomplete typing and a visible search box can predict a step, not a final goal.
-export function localProposal({ prefix, v, last, options }) {
+export function localProposal({ prefix, v, last, options, requestInput }) {
+  if (requestInput) return null;
   const controls = options.filter(c => c.target_id !== null);
   if (
     !prefix.some(f => f.action) &&
@@ -169,13 +199,15 @@ export function localProposal({ prefix, v, last, options }) {
   };
 }
 
-// Never let a routine override an explicit instruction or teach a negated preference.
+// Free-form source text is not a habitual choice. A tap may describe an
+// unverified utterance if its region is unrelated to the displayed objects.
 export function constrained(prefix) {
-  return prefix.some(
-    f =>
-      f.context.explicit_action ||
-      f.action?.type === 'copy' ||
-      f.action?.conversation_ref ||
-      /请|帮我|需要|务必|不要|不想|不按|别按|排除/.test(f.action?.region ?? '')
-  );
+  return prefix.some(f => {
+    const a = activeAction(f);
+    if (f.context.explicit_action || utterance(a)) return true;
+    if (a?.type !== 'tap' || !clean(a.region) || a.label === a.region) return false;
+    const entities = Object.values(f.current_view?.entities ?? {});
+    return entities.length > 0 && !entities.some(e => references(a, e) || clean(a.region) === clean(e.name) ||
+      clean(a.region).replaceAll('·', '') === name(e));
+  });
 }

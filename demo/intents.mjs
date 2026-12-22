@@ -1,4 +1,5 @@
-import { objectTypes, projectIntent, success, targets, verbs } from './vocabulary.mjs';
+import { requestedVerb } from './capabilities.mjs';
+import { intentVerb, objectTypes, projectIntent, success, targets, verbs } from './vocabulary.mjs';
 
 export const safeText = s => (typeof s === 'string' ? s.trim().slice(0, 180) : '');
 const level = row => (row.support === 'supported' ? 2 : row.support === 'inferred' ? 1 : 0);
@@ -40,28 +41,117 @@ function intentRow(id, type, object_id, evidence, memory_refs, why, allowed) {
   };
 }
 
+// Event order resolves revisions of the same instruction. A broader recipient
+// label cannot prove a different destination. Require its own affirmative evidence.
+function directiveFor(ctx, verb, object, target = null, linked = null) {
+  const relevant = ctx.directives?.filter(d => d.action === verb && (!object || d.object === object));
+  if (!relevant?.length) return null;
+  const matches = d => d.target === target || (target === 'source' && d.recipient_seq != null);
+  const last = relevant.findLast(d => d.object === object && matches(d));
+  const positive = last?.state === 'affirm' && verb !== 'other' ? last : null;
+  const blocked = relevant.some(d => {
+    if (d.state !== 'deny' && d.state !== 'withdraw') return false;
+    if (positive && d.seq < positive.seq) return false;
+    if (!d.target || matches(d)) return true;
+    // A step can serve a different goal. Only explicit, distinct recipients
+    // separate their scopes when the operation and the goal differ.
+    if (positive) return d.recipient_seq != null && d.recipient_seq === positive.recipient_seq;
+    return !linked?.target || !((d.reference === 'distinct' && linked.recipient_seq != null) ||
+      (linked.reference === 'distinct' && d.recipient_seq != null));
+  });
+  if (blocked) return false;
+  return positive ?? null;
+}
+
+// Distinguish a known, closed source from a malformed reference.
+const expired = (ctx, row) => Array.isArray(row?.evidence) &&
+  row.evidence.some(n => !ctx.liveEvents.has(n) && ctx.events.some(e => e.seq === n));
+const affected = (ctx, object, evidence = []) => ctx.requestInput?.events.some(e =>
+  !object || evidence.includes(e.seq) || e.objects.some(key => ctx.objects[key] === object));
+const stepVerb = (ctx, step) => {
+  const choice = ctx.options.find(c => c.type === step.type && c.target_id === step.target_id);
+  return choice && requestedVerb(choice);
+};
+function recipient(ctx, row, object, action = row?.action) {
+  if (!row?.target) return null;
+  const fact = directiveFor(ctx, action, object, row.target);
+  return fact && row.evidence.includes(fact.seq) ? fact : null;
+}
+
+// A destination category cannot identify a particular previous conversation.
+export function canResumeRequest(ctx, step, rows, seq) {
+  const object = step.object_id;
+  const verb = stepVerb(ctx, step);
+  if (!affected(ctx, object) || !verb) return true;
+  return rows.some(row => {
+    if (!step.intent_ids.includes(row.id)) return false;
+    // Destination evidence for the step cannot certify a different end goal.
+    const fact = recipient(ctx, row, object) ?? recipient(ctx, row, object, verb);
+    return fact?.recipient_seq === seq;
+  });
+}
+
+// A prediction cannot certify its own interpretation of free text. Preserve
+// hypotheses and independent steps when no separate reading is available.
+export function guardRequests(ctx, rows, actions, facts = [], staleSteps) {
+  if (!ctx.requestInput && ctx.liveEvents.size === ctx.events.length) return rows;
+  const removed = new Set();
+  const kept = rows.filter(row => {
+    const object = row.object_id ?? actions.find(a => a.intent_ids.includes(row.id))?.object_id;
+    const verb = row.action ?? intentVerb(row.intent_type);
+    const fact = directiveFor(ctx, verb, object, row.target);
+    if (fact === false || expired(ctx, row)) {
+      removed.add(row.id);
+      return false;
+    }
+    if (row.support === 'supported' && affected(ctx, object, row.evidence) &&
+        (!fact || !row.evidence.includes(fact.seq) || row.object_type !== fact.object_type)) row.support = 'inferred';
+    return true;
+  });
+  for (let i = actions.length - 1; i >= 0; i--) {
+    const step = actions[i];
+    const verb = stepVerb(ctx, step);
+    const allowed = row => directiveFor(ctx, verb, step.object_id, row?.target, recipient(ctx, row, step.object_id)) !== false;
+    const ids = step.intent_ids.filter(id => !removed.has(id) && allowed(kept.find(g => g.id === id)));
+    // An uncertain reading can corroborate a predicted step, never establish
+    // a goal or resume a conversation. Explicit denials still take precedence.
+    const ungrounded = verb && step.object_id && !facts.length && affected(ctx, step.object_id) &&
+      !ctx.directives?.some(d => d.action === verb && d.object === step.object_id);
+    if (!ids.length && (step.intent_ids.length || staleSteps?.has(step) || !allowed(null) || ungrounded)) actions.splice(i, 1);
+    else step.intent_ids = ids;
+  }
+  return kept.sort((a, b) => level(b) - level(a));
+}
+
 // Actions refer to current candidate keys. An intent may have no immediate action,
 // and the same action can advance several different goals.
 export function resolveIntents(ctx, proposal, selection, evidence, allowed, actions) {
   const { chosen, object_id } = selection;
   if (!Array.isArray(proposal.intents)) {
     const type = proposal.intent;
-    if (!allowed.intents.has(type)) return [];
-    if (actions.length) actions[0].intent_ids.push('i1');
-    return [intentRow('i1', type, object_id, evidence.facts, evidence.cited, proposal.why, allowed)];
+    const rows = allowed.intents.has(type)
+      ? [intentRow('i1', type, object_id, evidence.facts, evidence.cited, proposal.why, allowed)] : [];
+    if (rows.length && expired(ctx, proposal)) {
+      actions.shift();
+      return [];
+    }
+    if (rows.length && actions.length) actions[0].intent_ids.push('i1');
+    return guardRequests(ctx, rows, actions, evidence.facts);
   }
 
-  const events = new Set(ctx.events.map(e => e.seq));
   const byKey = new Map(chosen.map((c, i) => [c.key, actions[i]]));
   const unique = new Map();
+  const staleSteps = new Set();
   for (const candidate of proposal.intents) {
     const parts = components(candidate);
+    if (expired(ctx, candidate) && Array.isArray(candidate.actions))
+      for (const key of candidate.actions) staleSteps.add(byKey.get(key));
     if (
       !parts ||
       !level(candidate) ||
       !Array.isArray(candidate.evidence) ||
       !candidate.evidence.length ||
-      !candidate.evidence.every(n => events.has(n))
+      !candidate.evidence.every(n => ctx.liveEvents.has(n))
     )
       continue;
     const { entity, support, actions: keys = [] } = candidate;
@@ -82,7 +172,7 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
   }
 
   // Do not add evidence from duplicated guesses or let duplicate actions vote twice.
-  const rows = [...unique.values()]
+  const candidates = [...unique.values()]
     .sort((a, b) => level(b) - level(a))
     .map((row, i) => {
       const id = 'i' + (i + 1);
@@ -94,6 +184,7 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
         support: row.support
       };
     });
+  const rows = guardRequests(ctx, candidates, actions, evidence.facts, staleSteps);
   // Prefer the step of a uniquely supported goal over an inferred rival.
   // An unlinked immediate step is independent and must not be displaced.
   const primary = primaryIntent({ user_intents: rows });

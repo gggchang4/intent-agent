@@ -1,6 +1,6 @@
 import { appPrefix } from './app-visits.mjs';
 import { foreground, activeAction as action } from './capabilities.mjs';
-import { explicitRequest, linkedObject } from './requests.mjs';
+export { explicitRequest as linkedRequest, linkedObject as objectLink } from './requests.mjs';
 
 // Only stable, typed references can link two visits. Window-local IDs are reused.
 const refs = ['conversation_ref', 'order_ref', 'media_ref', 'object_ref', 'name_ref'];
@@ -55,23 +55,13 @@ export function taskContext(prefix) {
   };
 }
 
-export function objectLink(ctx) {
-  return linkedObject(ctx, visits(ctx.prefix));
-}
-
-export function linkedRequest(ctx, link = objectLink(ctx)) {
-  return explicitRequest(ctx, link);
-}
-
-export function openSources(prefix) {
-  // A completed or cancelled flow must not remain a resume candidate.
-  const cutoff = prefix.findLastIndex(ends);
-  return new Set(
-    prefix
-      .slice(cutoff + 1)
-      .filter(f => action(f))
-      .map(f => f.seq)
-  );
+export function openEvidence(prefix) {
+  // A state update can support a goal. Only a user action can anchor a resume.
+  const open = prefix.slice(prefix.findLastIndex(ends) + 1);
+  return {
+    liveEvents: new Set(open.map(f => f.seq)),
+    sources: new Set(open.filter(action).map(f => f.seq))
+  };
 }
 
 // The compatibility server reconstructs branches independently. Apply the same

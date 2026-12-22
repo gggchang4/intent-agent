@@ -3,12 +3,13 @@ import { accountScope } from './identity.mjs';
 import { observedViewId, SnapshotError } from './snapshot.mjs';
 import { contextualPrediction } from './refine.mjs';
 import { learnHabit } from './habits.mjs';
-import { constrained } from './requests.mjs';
+import { constrained, readDirectives } from './requests.mjs';
+export { bindRequestEvidence } from './requests.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { foregroundState } from './foreground.mjs';
 import { semanticRecord } from './semantic-fusion.mjs';
 import { pageBehavior } from './behavior.mjs';
-import { invoke } from './model.mjs';
+import { invoke, interpret } from './model.mjs';
 import { normalize, prepareInput } from './observation.mjs';
 import { assembleBase, InvalidProposal, snapshotReply } from './proposal.mjs';
 import { deadline, infer } from './inference.mjs';
@@ -20,14 +21,14 @@ import { predictionPlan, rankApplications, fallbackDiagnostics } from './ranking
 export { assembleBase };
 export const engineVersion = 9;
 
-export function prepare(frames, history = [], { asOf, foregroundHistory, installedApps, prefixOnly = false } = {}) {
+export function prepare(frames, history = [], { asOf, foregroundHistory, installedApps, prefixOnly = false, requestEvidence } = {}) {
   if (
     typeof prefixOnly !== 'boolean' ||
     (prefixOnly && (history?.length || foregroundHistory?.length || installedApps !== undefined))
   ) {
     throw Error('prefixOnly 必须单独使用，不能携带跨会话记忆、历史或应用目录');
   }
-  const ctx = prepareInput(frames, history, asOf, { prefixOnly });
+  const ctx = prepareInput(frames, history, asOf, { prefixOnly, requestEvidence });
   if (prefixOnly) installedApps = appPrefix(ctx.prefix).map(v => v.app);
   ctx.foregroundState = foregroundState(ctx.prefix, foregroundHistory, ctx.request, installedApps);
   ctx.foreground = ctx.foregroundState?.forecast ?? null;
@@ -40,8 +41,8 @@ export function learnVerifiedMemory(frames, actual, audit, { asOf } = {}) {
   return constrained(prefix) ? null : learnHabit(prefix, actual, audit);
 }
 
-export function learnForegroundTransition(frames, next, audit, { asOf, prediction } = {}) {
-  const ctx = prepareInput(frames, [], asOf);
+export function learnForegroundTransition(frames, next, audit, { asOf, prediction, requestEvidence } = {}) {
+  const ctx = prepareInput(frames, [], asOf, { requestEvidence });
   const semantic = prediction ? semanticRecord(ctx, prediction, next, audit) : null;
   return transitionRecord(ctx, next, audit, semantic);
 }
@@ -91,7 +92,7 @@ function finalize(ctx, raw, request) {
 
 export function assemble(ctx, p) {
   const output = finalize(ctx, assembleBase(ctx, p), false);
-  annotateSemantics(output, { proposal: p }, ctx.features);
+  annotateSemantics(output, { proposal: p }, ctx);
   return output;
 }
 
@@ -120,8 +121,12 @@ export async function predict(frames, history = [], call = invoke, options = {})
   ctx.features = featuresFor(options);
   const plan = predictionPlan(ctx, options, call === invoke);
   const local = localForecast(ctx);
+  const reader = options.interpret ?? (call === invoke ? interpret : null);
+  if (reader != null && typeof reader !== 'function') throw Error('语义解析适配器必须是函数');
+  let interpretation;
   const complete = result => ({
     ...result,
+    ...(interpretation && { interpretation }),
     engine_version: engineVersion,
     latency_ms: Math.round(performance.now() - start)
   });
@@ -138,9 +143,21 @@ export async function predict(frames, history = [], call = invoke, options = {})
   const { signal, onForecast } = options;
   if (signal?.aborted) return fallback('cancelled');
   if (onForecast) onForecast(structuredClone(local));
-  const result = plan.local
-    ? { response: { proposal: plan.local, model: 'local', tokens: { input: 0, output: 0 } } }
-    : await infer(ctx.features, plan.payload, call, until, signal);
+  // Separate inputs and the same deadline. Custom adapters never trigger hidden network calls.
+  const read = ctx.requestInput && !ctx.providedEvidence && !plan.local && reader;
+  const [result, reading] = await Promise.all([
+    plan.local ? { response: { proposal: plan.local, model: 'local', tokens: { input: 0, output: 0 } } }
+      : infer(ctx.features, plan.payload, call, until, signal),
+    read ? infer(null, structuredClone(ctx.requestInput), reader, until, signal) : null
+  ]);
+  if (ctx.requestInput) {
+    const directives = reading?.response?.proposal?.directives;
+    if (reading) ctx.directives = readDirectives(ctx, directives);
+    let status = ctx.providedEvidence ? 'provided' : 'missing';
+    if (reading) status = reading.error ?? (!ctx.directives ? 'malformed' :
+      ctx.directives.length === directives.length ? 'parsed' : 'partial');
+    interpretation = { status, count: ctx.directives?.length ?? 0, model: reading?.response?.model ?? null };
+  }
   if (result.error) return fallback(result.error, result.retryable);
 
   const { response } = result;
@@ -155,9 +172,14 @@ export async function predict(frames, history = [], call = invoke, options = {})
     throw error;
   }
   if (!plan.request && plan.local?.actions?.length) output.basis.action = 'local_search';
-  if (!invalidSemantic) annotateSemantics(output, response, ctx.features);
+  if (!invalidSemantic) annotateSemantics(output, response, ctx);
   const ranks = rankApplications(ctx, plan, raw, output, response, invalidSemantic);
   if (signal?.aborted) return fallback('cancelled');
   if (performance.now() >= until) return fallback('timeout', true);
-  return complete({ output, model: response.model, tokens: response.tokens, error: null, ...ranks });
+  const extra = reading?.response?.tokens;
+  const tokens = extra ? {
+    input: (response.tokens?.input ?? 0) + (extra.input ?? 0),
+    output: (response.tokens?.output ?? 0) + (extra.output ?? 0)
+  } : response.tokens;
+  return complete({ output, model: response.model, tokens, error: null, ...ranks });
 }

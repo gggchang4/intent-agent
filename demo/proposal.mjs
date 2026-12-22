@@ -2,7 +2,8 @@ import { accountScope, packetScope } from './identity.mjs';
 import { isCurrent, snapshot } from './snapshot.mjs';
 import { publicContext, publicEntity } from './model-input.mjs';
 import { vocabularyFor } from './vocabulary.mjs';
-import { primaryIntent, resolveIntents, safeText } from './intents.mjs';
+import { canResumeRequest, guardRequests, primaryIntent, resolveIntents, safeText } from './intents.mjs';
+import { supplementRequest } from './requests.mjs';
 
 const list = a => (Array.isArray(a) ? a : []);
 
@@ -69,6 +70,19 @@ export function snapshotReply(ctx, packet) {
     )
       return null;
   }
+  if (ctx.requestInput || ctx.liveEvents.size !== ctx.events.length) {
+    const facts = draft.current_task?.evidence.filter(n => ctx.liveEvents.has(n));
+    draft.user_intents = guardRequests(ctx, user_intents, next_actions, facts);
+    draft.next_tasks = draft.next_tasks.filter(t => {
+      if (t.evidence.some(seq => !ctx.liveEvents.has(seq))) return false;
+      if (t.intent_id && !draft.user_intents.some(i => i.id === t.intent_id)) return false;
+      const step = next_actions.find(a => a.id === t.via_action_id);
+      if (!step) return !t.via_action_id;
+      if (t.transition !== 'resume') return true;
+      const prior = draft.suspended_tasks.find(p => p.id === t.resume_task_id);
+      return prior?.evidence.some(seq => canResumeRequest(ctx, step, draft.user_intents, seq));
+    });
+  }
   return draft;
 }
 
@@ -108,9 +122,8 @@ export function packPrediction(ctx, memory, packet, conditional = []) {
   return snapshot(snapshotFrame(ctx), state, memory, draft);
 }
 
-function resolveEvidence({ events, memory }, p) {
-  const known = new Set(events.map(e => e.seq));
-  const facts = [...new Set(list(p.evidence).filter(n => known.has(n)))];
+function resolveEvidence({ liveEvents, memory }, p) {
+  const facts = [...new Set(list(p.evidence).filter(n => liveEvents.has(n)))];
   const available = new Set(memory.records.filter(m => m.source !== 'ui_transition').map(m => m.id));
   const cited = [...new Set(list(p.memory).filter(k => available.has(k)))];
   const references = source => cited.filter(k => memory.records.some(m => m.id === k && m.source === source));
@@ -210,6 +223,7 @@ export function assembleBase(ctx, p) {
       : !Object.hasOwn(p, 'intent'))
   )
     throw new InvalidProposal('模型返回的字段不完整');
+  p = supplementRequest(ctx, p);
   const evidence = resolveEvidence(ctx, p);
   const selection = resolveSelection(ctx, p);
   const { facts, references } = evidence;
@@ -218,7 +232,8 @@ export function assembleBase(ctx, p) {
   const actions = chosen.map((c, i) => draftAction('a' + (i + 1), c));
   const first = actions[0];
   const intentRows = resolveIntents(ctx, p, selection, evidence, allowed, actions);
-  if (actions[0] !== first) selection.branch = null;
+  if (actions[0] !== first || (selection.branch?.transition === 'resume' &&
+      !canResumeRequest(ctx, first, intentRows, selection.branch.seq))) selection.branch = null;
   else if (first) first.memory_refs = references('personal_L3');
   const tracked = trackTasks(ctx, p, selection, facts, allowed);
   return packPrediction(ctx, ctx.memory, {

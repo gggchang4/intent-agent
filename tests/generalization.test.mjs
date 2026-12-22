@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { assemble, learnVerifiedMemory, predict, prepare } from '../demo/engine.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
 import { pairedCases, primaryCases } from './fixtures/cases.mjs';
+import { observed, route, share, phone } from './fixtures/request-evidence.mjs';
 import { observation } from './fixtures/observation.mjs';
 
 const changeIds = row =>
@@ -18,9 +19,10 @@ const changeIds = row =>
   );
 
 test('只替换应用、版本和文案仍能关联同一对象，明确请求随证据变化', async () => {
-  for (const original of [primaryCases[0], ...pairedCases()]) {
+  for (const [i, original] of [primaryCases[0], ...pairedCases()].entries()) {
     const { frames, memory, gold } = changeIds(original);
-    const ctx = prepare(frames, memory);
+    const options = i === 0 ? {} : observed(frames, [route, share, phone][i - 1]);
+    const ctx = prepare(frames, memory, options);
     assert.ok(ctx.events.at(-1).object_id);
     assert.equal(ctx.events.at(-1).object_id, ctx.options[0].object_id);
     assert.deepEqual(
@@ -30,7 +32,7 @@ test('只替换应用、版本和文案仍能关联同一对象，明确请求�
     if (memory.length) assert.equal(ctx.request, null);
     else {
       assert.ok(ctx.request);
-      const { output, model } = await predict(frames);
+      const { output, model } = await predict(frames, [], undefined, options);
       assert.equal(model, 'local');
       assert.equal(output.user_intents[0].intent_type, gold.intent);
       assert.equal(output.next_actions[0].target_id, gold.action.target_id);
@@ -150,10 +152,12 @@ test('新应用里的文件和未分类对象都能关联原对话，普通复�
     detail.action.label = '打开';
     assert.equal(prepare(frames, memory).request, null);
     source.action.region = '请帮我把星图分享回原群';
-    const ctx = prepare(frames, memory);
+    assert.equal(prepare(frames, memory).request, null);
+    const options = observed(frames, { ...share, entity: 'item', object_type: type === 'file' ? type : 'other' });
+    const ctx = prepare(frames, memory, options);
     assert.ok(ctx.request);
     assert.ok(!ctx.memory.records.some(r => r.source.startsWith('personal')));
-    const result = await predict(frames, memory);
+    const result = await predict(frames, memory, undefined, options);
     assert.equal(result.model, 'local');
     const { semantic } = toAgent2(result.output);
     assert.equal(semantic.next_actions[0].operation, 'relay');
@@ -163,7 +167,7 @@ test('新应用里的文件和未分类对象都能关联原对话，普通复�
     assert.equal(semantic.next_tasks[0].transition, 'resume');
     assert.doesNotMatch(JSON.stringify(semantic), /星图|linked-document|星表|place_lookup|share_location/);
     query.action.object_ref = 'another-document';
-    assert.equal(prepare(frames).request, null);
+    assert.equal(prepare(frames, [], options).request, null);
   }
 });
 

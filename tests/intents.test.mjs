@@ -163,6 +163,22 @@ test('强证据换首选后清除原分支，不能恢复已经结束的任务',
   assert.deepEqual(closed.suspended_tasks, []);
 });
 
+test('任务关闭后旧证据不能单独支持当前目标，后续新事件仍可独立支持', () => {
+  const { frames } = structuredClone(primaryCases[0]);
+  const goal = { action: 'navigate', object_type: 'location', entity: 'e1', support: 'supported' };
+  const run = (ctx, evidence) => assemble(ctx, {
+    task: 'place_lookup', task_support: 'supported', evidence: [42], actions: [], intents: [{ ...goal, evidence }]
+  });
+  assert.equal(run(prepare(frames), [40]).semantic_state.intent.status, 'supported');
+  for (const type of ['cancel', 'task_cancelled', 'task_completed']) {
+    frames[1].action.type = type;
+    const ctx = prepare(frames);
+    assert.deepEqual(run(ctx, [40]).user_intents, [], type);
+    assert.deepEqual(run(ctx, [41]).user_intents, [], type);
+    assert.equal(run(ctx, [42]).semantic_state.intent.status, 'supported', type);
+  }
+});
+
 test('新旧协议不混用，最多三项，空意图不会自动推断用户目标', async () => {
   const { frame, proposal, first, second } = example();
   for (const patch of [

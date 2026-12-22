@@ -1,8 +1,8 @@
 import { candidates, isNewer } from './snapshot.mjs';
-import { observedEntity, matchesContext } from './requests.mjs';
+import { observedEntity, matchesContext, requestInput, bindRequestEvidence, readDirectives } from './requests.mjs';
 import { branches } from './capabilities.mjs';
 import { currentSession } from './app-visits.mjs';
-import { linkedRequest, objectLink, openSources, taskContext } from './task-context.mjs';
+import { linkedRequest, objectLink, openEvidence, taskContext } from './task-context.mjs';
 import { publicContext, publicMemory, publicView } from './model-input.mjs';
 
 function requireValue(condition, reason) {
@@ -198,7 +198,7 @@ function scopedHistory(history, owner, allowed) {
   });
 }
 
-export function prepareInput(frames, history = [], asOf, { prefixOnly = false } = {}) {
+export function prepareInput(frames, history = [], asOf, { prefixOnly = false, requestEvidence } = {}) {
   requireValue(Array.isArray(history) && history.length <= 512 && history.every(record), '记忆必须是记录数组');
   const prefix = normalize(frames, asOf);
   const last = prefix.at(-1);
@@ -218,12 +218,8 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false } 
     };
   });
   const events = trajectory.map(step => step.event);
-  const sources = openSources(prefix);
+  const { sources, liveEvents } = openEvidence(prefix);
   const options = actionOptions(last, v, objects);
-  // Assign branch IDs before filtering. Older snapshots refer to the original keys.
-  const paths = branches(options, trajectory, last.context.foreground_app_id).filter(
-    b => b.transition !== 'resume' || sources.has(b.seq)
-  );
   const ctx = {
     prefix,
     last,
@@ -231,14 +227,23 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false } 
     objects,
     entityRef,
     events,
+    liveEvents,
     options,
     history,
     allowHistory,
     sources,
-    taskContext: taskContext(prefix),
-    branches: paths
+    taskContext: taskContext(prefix)
   };
   const link = objectLink(ctx);
+  ctx.requestInput = requestInput(ctx);
+  ctx.directives = null;
+  if (ctx.requestInput && requestEvidence && requestEvidence.scope === bindRequestEvidence(ctx).scope)
+    ctx.directives = readDirectives(ctx, requestEvidence.directives);
+  ctx.providedEvidence = ctx.directives !== null;
+  // Assign stable branch IDs before filtering. A branch is not evidence of a request.
+  ctx.branches = branches(options, trajectory, last.context.foreground_app_id).filter(
+    b => b.transition !== 'resume' || sources.has(b.seq)
+  );
   ctx.memory = contextMemory(ctx, link);
   ctx.payload = {
     trajectory,
@@ -246,9 +251,9 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false } 
     current_view: publicView(v),
     candidates: options,
     // Keep speculative task labels and goals local in all inference modes.
-    branches: paths.map(({ key, via, transition, seq }) => ({ key, via, transition, ...(seq != null && { seq }) })),
+    branches: ctx.branches.map(({ key, via, transition, seq }) => ({ key, via, transition, ...(seq != null && { seq }) })),
     memory: ctx.memory.records
   };
-  ctx.request = linkedRequest(ctx, link);
+  ctx.request = linkedRequest(ctx);
   return ctx;
 }

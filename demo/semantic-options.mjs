@@ -135,7 +135,7 @@ export function semanticState(output, proposal, allowedStages = expanded.stages)
 
 // Standard adapters may opt in by returning grades. A replayed annotation
 // must pass through support() too, even if the caller switched modes.
-export function annotateSemantics(output, response, features) {
+export function annotateSemantics(output, response, { features, requestInput } = {}) {
   const proposal = response.output ? undefined : response.proposal;
   if (response.output) {
     for (const row of output.user_intents) if (row.support) row.support = 'insufficient';
@@ -144,6 +144,9 @@ export function annotateSemantics(output, response, features) {
   const recognized = output.current_task || output.user_intents.length;
   if (features || proposal?.intents || response.output || (graded && recognized)) {
     output.semantic_state = semanticState(output, proposal, vocabularyFor(features, proposal).stages);
+    // A flat label carries no object/recipient binding to corroborate a text request.
+    if (requestInput && !proposal?.intents && output.semantic_state.intent.status === 'supported')
+      output.semantic_state.intent.status = 'inferred';
   }
 }
 

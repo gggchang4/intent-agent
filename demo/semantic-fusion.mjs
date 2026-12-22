@@ -153,6 +153,7 @@ export function fuseForeground(ctx, raw, output, {model,local,mode='adaptive',po
   const path = pathOf(ctx,output);
   if (!path) return null;
   if (ctx.request) return {source:'request',reason:'explicit_request'};
+  if (ctx.requestInput) return {source:'request',reason:'language_evidence'};
   if (local || !text(model) || model === 'local') return {source:'local',reason:'not_model'};
   if (!isCurrent(raw,ctx.last) || raw.as_of !== ctx.last.available_at)
     return {source:'derived',reason:'stale_prediction'};
