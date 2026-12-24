@@ -15,7 +15,8 @@ const bridgeMs=5000;
 export function isApp(id){
   if(typeof id!=='string')return false;
   id=id.trim();
-  return !!id && !homes.has(id) && !overlays.has(id) && !boundaries.has(id);
+  // Legacy collectors used this sentinel for a readable tree with no confirmed package.
+  return !!id && id !== 'unresolved.app' && !homes.has(id) && !overlays.has(id) && !boundaries.has(id);
 }
 
 // End a run of system overlays at the first non-overlay event. A change
@@ -42,7 +43,7 @@ export function openingClock(){
     const app=event.app.trim();
     if(t<previous?.t || t===previous?.t && (s!==previous.s || app!==previous.app))
       throw Error('Unordered app observations');
-    if(boundary(app,s,t))start=undefined;
+    if(boundary(app,s,t)||app==='unresolved.app')start=undefined;
     previous={app,s,t};
     if(!isApp(app) || start?.app===app)return null;
     if(!start)segment++;
@@ -77,7 +78,10 @@ export function currentSession(prefix){
 export function appPrefix(prefix){
   const visits=[],opening=openingClock();
   if(!isApp(prefix.at(-1)?.context.foreground_app_id))return visits;
-  for(const f of prefix){
+  // Unknown identity cuts the app path without erasing visible evidence for recognition.
+  const gap=prefix.findLastIndex(f=>f.context.foreground_app_id==null ||
+    f.context.foreground_app_id?.trim?.()==='unresolved.app');
+  for(const f of prefix.slice(gap+1)){
     const event={app:f.context.foreground_app_id,t:Date.parse(f.event_at),s:f.session};
     let visit;
     try{visit=opening(event);}catch{return [];}

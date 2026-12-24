@@ -4,6 +4,7 @@ import { legacyBranches, matchesContext } from './legacy.mjs';
 import { currentSession } from './app-visits.mjs';
 import { linkedRequest, objectLink, sessionState, taskContext } from './task-context.mjs';
 import { publicContext, publicMemory } from './model-input.mjs';
+import { interactionContext, readSurfaces } from './interaction-context.mjs';
 
 function requireValue(condition, reason) {
   if (!condition) throw new Error(reason);
@@ -188,6 +189,7 @@ function scopedHistory(history, owner, allowed) {
 export function prepareInput(frames, history = [], asOf, { prefixOnly = false, requestEvidence } = {}) {
   requireValue(Array.isArray(history) && history.length <= 512 && history.every(record), '记忆必须是记录数组');
   const prefix = normalize(frames, asOf);
+  const surfaces = readSurfaces(prefix);
   const last = prefix.at(-1);
   const allowHistory = !prefixOnly && prefix.every(f => f.context.personalization !== false);
   history = scopedHistory(history, last.context.user_ref ?? null, allowHistory);
@@ -200,6 +202,7 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false, r
   const options = actionOptions(last, v, objects);
   let branches;
   const ctx = {
+    structured: !!surfaces,
     get branches() {
       return branches ??= legacyBranches(options, trajectory, last.context.foreground_app_id)
         .filter(b => b.transition !== 'resume' || sources.has(b.seq));
@@ -229,6 +232,7 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false, r
     trajectory,
     context: publicContext(last.context, allowHistory),
     current_view: state.current,
+    ...(surfaces && interactionContext(surfaces, state)),
     progress: state.progress,
     candidates: options,
     get branches() {

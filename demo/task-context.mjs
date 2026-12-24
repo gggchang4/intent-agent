@@ -1,6 +1,7 @@
 import { appPrefix, isApp } from './app-visits.mjs';
 import { publicView } from './model-input.mjs';
 import { foreground, activeAction as action } from './capabilities.mjs';
+import { allowsDeviceControl } from './ui-observation.mjs';
 export { explicitRequest as linkedRequest, linkedObject as objectLink } from './requests.mjs';
 
 // Only stable, typed references can link two visits. Window-local IDs are reused.
@@ -59,6 +60,8 @@ export function taskContext(prefix) {
 // A tap belongs to the old tree. Never infer the operation from a reused target in the result.
 export function previousControl(previous, frame) {
   const a = frame.action, view = previous?.current_view;
+  // Image timestamps and synthetic ordinals cannot certify a device event.
+  if (!allowsDeviceControl(previous, frame)) return null;
   if (!view || !a || !['event_source', 'hdc_tree'].includes(a.match) || !a.target_id || !view.app_build ||
       previous.seq + 1 !== frame.seq || !(Date.parse(previous.available_at) < Date.parse(frame.event_at)) ||
       view.app_id !== foreground(previous) || view.app_id !== a.app_id ||

@@ -19,7 +19,7 @@ import { annotateSemantics, featuresFor } from './semantic-options.mjs';
 import { predictionPlan, rankApplications, fallbackDiagnostics } from './ranking-policy.mjs';
 
 export { assembleBase };
-export const engineVersion = 10;
+export const engineVersion = 11;
 
 export function prepare(frames, history = [], { asOf, foregroundHistory, installedApps, prefixOnly = false, requestEvidence } = {}) {
   if (
@@ -149,7 +149,7 @@ export async function predict(frames, history = [], call = invoke, options = {})
   const read = ctx.requestInput && !ctx.providedEvidence && !plan.local && reader;
   // An unchanged frame still needs a new snapshot. The native server may share
   // only pending inference. Decoding and all checks below always use this ctx.
-  const pending = call === invoke && !plan.local && !ctx.requestInput && !ctx.features &&
+  const pending = call === invoke && !plan.local && !ctx.requestInput && !ctx.features && !ctx.structured &&
     !ctx.last.context.explicit_action && options.pending?.(ctx, call, until);
   const limit = Math.min(until, pending?.until ?? until);
   const [result, reading] = await Promise.all([
