@@ -4,7 +4,9 @@ import assert from 'node:assert/strict';
 import * as v9 from './cache/trajectory-v10/7a08db6/demo/engine.mjs';
 import * as v10 from './cache/trajectory-v10/d5d197d/demo/engine.mjs';
 import * as prior from './cache/trajectory-v10/89fc257/demo/engine.mjs';
-import * as current from '../demo/engine.mjs';
+// Only the offline injection test inspects current *internal* action choices.
+// Those choices are not part of V11's public prediction or Agent 2 message.
+import * as current from '../demo/pipeline.mjs';
 const read = name => JSON.parse(readFileSync(new URL('cache/request-evidence-20261222/' + name + '.json', import.meta.url)));
 const cases = read('audit-cases');
 for (const sample of [...read('additional'), ...read('last-cases')])
@@ -48,7 +50,7 @@ function metrics(r, { output, error }) {
 }
 
 if (baseline && live) assert.ok(data.slice(130).every(r => previous.has('v9/' + r.k)), 'Run --live before --live --baseline');
-const archived = live && release && !cached ? await import('./cache/trajectory-v10/b1fa15b/demo/engine.mjs') : current;
+const archived = live && release ? await import('./cache/trajectory-v10/b1fa15b/demo/engine.mjs') : null;
 const modes = { baseline: { v9 }, release: { release: archived }, current: { current: prior }, live: { v9, v10 } };
 const counts = {};
 for (const r of live && tag === 'live' ? data.slice(130) : data) {
@@ -59,7 +61,7 @@ for (const r of live && tag === 'live' ? data.slice(130) : data) {
     bad.intents.unshift(...wrong.intents);
     bad.actions.unshift(...wrong.actions);
   }
-  const versions = Object.entries(live ? modes[tag] : { v9, v10, current });
+  const versions = Object.entries(live ? modes[tag] : { v9, v10, v11_internal: current });
   for (const [key, engine] of r.k % 2 ? versions.reverse() : versions) {
     const replay = (p, reader) => engine.predict(frames, [], async () => ({ model: 'replay', proposal: p }),
       reader ? { interpret: async () => ({ model: 'replay', proposal: r.raw.reading }) } : {});

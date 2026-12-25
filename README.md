@@ -1,113 +1,140 @@
-# Agent 1 · V11 结构化观测实验
+# Agent 1 · V11
 
-本分支从 V10 的 `f367349` 派生。运行时仅需 `demo/` 和 Node.js 24，无第三方依赖。引擎版本为 11，快照和 Agent 2 信封版本仍为 1。原有报告记录基线结果，见 [V10 复查](evaluation/audit.md) 和 [原重构报告](evaluation/report.md)。
+Agent 1 根据截至当前可见的手机交互，分别描述**现在正在做什么、最终可能想达成什么、如果继续切换应用会去哪里**。每项都有中文描述和可供程序核对的结构化字段。
 
-提供 [结构化观测 `frame.ui`](evaluation/v11-observation.md) 时，引擎按操作前页面、已执行动作、操作后证据组织输入，优先识别当前任务、阶段和用户目的。几何候选与设备核验分开，下一应用仍由原有统计路径处理。未提供 `ui` 的前缀沿用旧输入格式。下文关于下一操作、本地搜索和刷新请求共享的说明适用于旧路径，V11 适用范围和例外见接口说明。
+**V11 的输出协议 v3 与 v1、v2 不兼容。** 原生输入帧仍用 `schema_version: 1`，可选的 `ui.version` 仍为 1。两种输入共用 `engine_version: 11`、`schema_version: 3` 的快照。Agent 2 信封也采用版本 3。
 
-## 直接调用
+[结构化观测](evaluation/v11-observation.md) · [会话状态](evaluation/v11-state.md) · [引擎接口](demo/engine.mjs) · [输出生成](demo/output.mjs) · [Agent 2 接口](demo/agent2.mjs)
 
-在仓库根目录用 `node --test` 运行离线回归。以下示例只做本地计算，可保存为根目录下的 `.mjs` 文件运行。
+## 先看输出
 
-```js
-import { forecast } from './demo/engine.mjs';
-import { readAgent2, toAgent2 } from './demo/agent2.mjs';
-import input from './tests/fixtures/forecast.json' with { type: 'json' };
+运行时只需 Node.js 24 和 `demo/`，无第三方依赖。在仓库根目录可离线运行示例和回归测试。
 
-const deadlineMs = performance.now() + 3000;
-const packet = forecast(input.frames, input);
-const latest = input.frames.at(-1);
-const semantic = readAgent2(toAgent2(packet), latest, {
-  enabled: true, nowMs: performance.now(), deadlineMs
-});
-console.log(semantic?.app_forecast);
+```powershell
+node evaluation/v11-output-example.mjs --macro
+node evaluation/v11-output-example.mjs --macro --trace
+node evaluation/v11-output-example.mjs
+node evaluation/v11-output-example.mjs --agent2
+node evaluation/v11-output-example.mjs --browse
+node evaluation/v11-output-example.mjs --query --agent2
+node --test
 ```
 
-- [引擎](demo/engine.mjs) 的 `forecast(frames, options)` 只在本地预判。完整推理用 `await predict(frames, memory, undefined, options)`。先检查 `error`，模型不可用或超时时，`output` 仍包含本地预判。
-- `frames` 为同一会话的 1 至 32 帧。`asOf` 限制观测截点，`foregroundHistory` 提供前台历史，`installedApps` 提供应用目录。经核验的实际操作和应用切换可分别用 `learnVerifiedMemory`、`learnForegroundTransition` 生成记录，由调用方保存。
-- [Agent 2 接口](demo/agent2.mjs) 在消费时用最新帧和单调时钟校验快照。校验失败返回 `null`。对于异步预测，收到结果时应重新读取最新帧。
-- 完整推理可能将筛选后的页面文字、轨迹、记忆和应用候选发送至 DeepSeek。使用脱敏输入，按需配置 `DEEPSEEK_API_KEY` 和 `DEEPSEEK_API_MODEL`。本地预判和测试无需密钥。
+**场景描述眼前的活动，意图描述这些活动服务的整体目标。** 例如，用户在群聊讨论聚餐地点，随后切到地图查看餐厅详情、评价和环境。每次看到的页面都在变，可能仍是在为同一次聚餐选址。
 
-## 自然轨迹
+`--macro` 逐轮打印聚餐选址、云南自驾和项目汇报三个场景下 Agent 2 实际收到的文本。加 `--trace` 可对照每轮预设的原始提案和 v3 快照。每轮模型都要给出完整的当前判断。新依据支持的候选取代旧候选，换种说法不会多算一个目标。若同一轮确有不同结果，保留多项，证据同级时不强选主答。详见[连续性回归](tests/macro-continuity.test.mjs)。
 
-1. [会话状态](demo/task-context.mjs) 按可见前缀重建。点击只与前一帧可核对的应用、树、窗口、控件、版本和时间绑定。当前页面提供结果线索。对象引用按类型在本次输入内匿名编号，同名不自动合并。发往内置模型的实体键替换成 `e1` 等临时编号。同一稳定对象只在任务唯一时衔接缺失的任务标识。歧义事件不进入任务证据。结束后的原样刷新保持关闭。两项实体引用冲突时不自动绑定。自定义适配器仍会收到调用方提供的键。
-2. 可用 `action.task_ref` 或 `context.task_ref` 区分同一对象上的多件事。任务标识中途缺省时，稳定对象只关联唯一匹配的未结束任务。同一对象关联多个任务或两个任务标识冲突时，保留观察但不作为任何任务的证据，不据此取消任务。没有对象线索时仅在当前访问内延续。完成或取消关闭对应任务。快照和 Agent 2 的 `progress.active` 是暂定起点事件号，`progress.suspended` 是可供核对的来源事件号列表。标识只在本次前缀中有效，截断的历史不会凭空恢复。
-3. 普通输入默认最多请求一次模型。`action.type = 'edit'` 且 `action.composing = true` 时可只返回本地结果，标为 `deferred: 'composing'`。新截点不再因界面相同而直接空答。原生 HTTP 服务只在完整可见前缀和配置匹配、末帧为连续等价刷新且仍在原时限内时，共享尚未完成的模型请求。新截点独立核验提案并生成快照。已经完成的推理和独立的 `predict` 调用之间不缓存结果，可能增加刷新时的调用量。使用 `options.onForecast` 先消费同一截点的本地快照。无控件或目的难以区分时，仍可给出粗粒度行为。
-4. 默认预测只将目录中的可用外部能力名称发给模型，不上传完整目录或排序。若 `installedApps` 和 `appProfiles` 都已提供，且与首选操作关联的各目标都需要同一项外部能力、首选动作与连续对象证据一致、目录中只有一个外部提供方，冷启动时可将该应用提前。当前应用已声明该能力、有未完来源、已观察历史或控制证据时保留原有排序。诊断见 `transfer`。序位权重不可作概率使用。切换时机仍以会话中确实会发生下一次切换为条件。
+完整推理从 `result.output` 读取快照。下表是无参数示例的输出。示例中的场景和意图来自离线模拟回复，应用来自本地预测。
 
-当前任务描述正在做的事。顶层 `actions` 独立预测用户紧接着的操作。任务未知时仍可以有行为和动作。若多个目标同等可信，`intent_candidates` 保留各自与步骤的关联，`intent` 为空。由多个目的共用的首选操作无法确定后续任务时，使用 `conditional_tasks`。未验证的目标不能据此写入分级语义记忆。
+| 交付项 | 中文描述 | 程序读取 |
+| --- | --- | --- |
+| `scene` | 用户在高德地图搜索了 A 餐厅，正在查看东门店的详情。 | `task_type`、`stage`、`evidence` |
+| `intent` | 用户可能想把 A 餐厅东门店的位置发回刚才的微信项目讨论群。 | `primary_rank`、`candidates` |
+| `next_app` | 如果本次会话继续切换应用，最可能打开「微信」。 | `app_ids`、`candidate_count` |
 
-## 推理边界
+- 三项分别读取 `status` 和 `description`。场景和意图都可能为 `pending`、`available`、`insufficient` 或 `failed`。仅知道任务或阶段时，场景为 `partial`。有候选但没有唯一主答时，意图为 `candidates`，`primary_rank` 为 `null`。
+- 意图最多三条，数组顺序表示名次。`primary_rank` 从 1 开始，指向证据等级唯一最高的候选，也可能是第 2 或第 3 项。`supported` 强于 `inferred`，两者都不能证明用户已完成目标。
+- 每条候选含 `action`、`object_type`、`support` 和 `evidence`。明确接收方时附 `target`，沿用上轮证据时附 `origin: "retained"`。**主答文字只在 `intent.description` 出现一次**，其余候选有各自的 `description`。并列时所有候选均保留文字，意图总述说明不确定性。
+- 下一应用状态为 `available`、`unknown_foreground`、`no_candidates` 或 `failed`。预测以同一会话继续切换应用为条件，`app_ids` 按顺序列出前三个不同应用。完整候选池大小见 `candidate_count`，可能大于 3。名称用于生成句子，排序权重留在内部。
 
-- [观测](demo/observation.mjs) 先按时间、版本和账号截取可见前缀。[能力适配](demo/capabilities.mjs) 将操作映射为行为。新控件可通过 `targets[id].behavior` 声明已知行为类别，原有操作码优先。未识别控件仍可作为动作候选。
-- [请求证据](demo/requests.mjs) 由仍有效的对话、复制内容或指令与当前对象关联。用稳定引用和对象名称限定作用范围，不依赖一组固定的中间操作。仅凭文本不会在本地判定用户明确要求了某项操作。
-- [意图校验](demo/intents.mjs) 接收 0 到 3 个目标。明确排除或撤回的目标及其独占操作会被过滤。更换接收方标签需要对应的独立肯定证据。同一对象的后续确认可以更新约束，任务结束或取消会使先前证据过期。新提案与快照回放都要经过校验。[排序](demo/refine.mjs) 保留其他有效目标及其共享控件。
-- [应用预测](demo/foreground.mjs) 单独计算下一款不同前台的条件排序。它与下一次点击、即时前台、后续任务各自独立。
+### 从 v2 迁移
 
-## 请求证据
+| 原字段 | 当前读取方式 |
+| --- | --- |
+| `intent.primary_id`、候选 `id` 和 `rank` | 读取 `intent.primary_rank`，取 `candidates[primary_rank - 1]` 前先检查是否为 `null`。跨轮假设 ID 仍可在本地会话的 `inspect()` 核查 |
+| `next_app.candidates[].app_id` | `next_app.app_ids` 的每个元素直接为字符串 |
+| `next_app.current_app_id`、`given_next_in_session` | 从 `observed.foreground_app_id` 读取当前前台。条件预测为固定语义 |
+| `observed.session/seq/revision` | 统一读取快照顶层的 `session/through_seq/revision`。观测内保留页面、前台和可选的账号范围 |
+| `predict()` 外层的 `engine_version`、Agent 2 的 `meta.version` | 分别读取 `output.engine_version` 和 `meta.schema_version` |
 
-默认 `predict` 遇到可关联的来源文本时，会并行请求行为预测和语义解析，共用超时预算。解析器只看到来源文本、对象及可用动作语义，不读取预测结果、控件排序或个人记忆。此时通常调用模型两次，`tokens` 汇总两次返回的用量，`interpretation` 标明解析状态和有效条数。普通轨迹不增加解析调用。
+旧的动作建议、诊断、原始轨迹和记忆均不随公开快照交付。评分端独立进行类别归一。
 
-解析结果按事件号、原文片段、对象、动作、对象类型和接收方核对。只有明确肯定且与预测证据相符的请求才可保留 `supported`。若只有解析器识别出一个肯定目标，且对象引用一致、控件唯一、没有竞争首选操作或接收方冲突，可补入 `inferred` 候选。该候选不会自行创建任务或分支。不确定的读数最多能保留预测器已提出的相关步骤。两个调用默认使用同一个模型，仍可能共同误读原文。事件号和引文只能证明来源存在。
+## 进程内调用
 
-自定义预测适配器不会隐式联网。可通过 `options.interpret(input, features, signal)` 提供独立解析，返回 `{ model, proposal: { directives } }`。每项包含 `seq`、`quote`、`entity`、`action`、`object_type`、`target` 和 `state`，状态为 `affirm`、`deny`、`withdraw` 或 `uncertain`。缺少解析时，受影响的自报意图至多保留为推测，无法保证过滤冲突操作。同步的 `prepare` 和 `assemble` 也有此限制。
-
-接收方的类别和身份分开校验。解析器用 `reference` 标注回指（`prior`）、另有所指（`distinct`）或未知（`unknown`）。只有同一对象恰有一个有效来源时，程序才自动解析回指。上游也可用 `recipient_seq` 明确关联具体会话事件，或用 `target: 'source'` 指向本条消息的来源。仅有接收方类别不足以恢复某个具体会话。
-
-若上游已有可信的结构化观测，可在进程内用 `bindRequestEvidence(prepare(frames), directives)` 生成 `options.requestEvidence`，两个函数均从 `demo/engine.mjs` 导出。绑定用于识别账号、会话、来源修订和对象变化，不提供身份认证。仅当观测明确肯定一项目标且对象、控件和来源依据都可核实时，才允许直接走本地请求路径。局部请求不会自动确定当前任务和阶段。
-
-## 组合提案
-
-下面用本地适配器模拟两个候选，运行时无需密钥。
+下面的示例可保存为仓库根目录下的 `.mjs` 文件运行。示例没有外部模型调用，不代表模型识别成绩。
 
 ```js
 import { predict } from './demo/engine.mjs';
-import { toAgent2 } from './demo/agent2.mjs';
-import frame from './tests/fixtures/map.json' with { type: 'json' };
+import { readAgent2, toAgent2 } from './demo/agent2.mjs';
+import { primaryCases } from './tests/fixtures/cases.mjs';
 
-const goal = { object_type: 'location', entity: 'e1', support: 'inferred', evidence: [42] };
+const { frames } = primaryCases.find(c => c.id === 'group-share');
 const proposal = {
-  task: 'place_lookup', stage: 'details', task_support: 'supported', evidence: [42],
-  actions: ['s1', 'r1'],
-  intents: [
-    { ...goal, action: 'share', target: 'contact', actions: ['s1'] },
-    { ...goal, action: 'navigate', actions: ['r1'] }
-  ]
+  task: 'place_lookup', stage: 'details', entity: 'e1', task_support: 'supported', evidence: [41, 42],
+  scene_description: '用户在高德地图搜索了 A 餐厅，正在查看东门店的详情。',
+  intents: [{
+    action: 'share', object_type: 'location', target: 'source', entity: 'e1',
+    support: 'inferred', evidence: [40, 41, 42], actions: ['s1'],
+    description: '用户可能想把 A 餐厅东门店的位置发回刚才的微信项目讨论群。'
+  }],
+  actions: ['s1']
 };
-const { output } = await predict([frame], [], async () => ({ model: 'offline', proposal }));
-const { semantic } = toAgent2(output);
-console.log(semantic.intent, semantic.intent_candidates);
+const deadlineMs = performance.now() + 3000;
+const adapter = async () => ({ model: 'offline', proposal });
+const { output, error } = await predict(frames, [], adapter, { timeoutMs: 3000 });
+console.log(error, output.scene.description, output.intent.description, output.next_app.description);
+
+const latest = frames.at(-1);
+const envelope = JSON.parse(JSON.stringify(toAgent2(output)));
+const received = readAgent2(envelope, latest, {
+  enabled: true, nowMs: performance.now(), deadlineMs
+});
+if (received) {
+  console.log(received.intent.primary_rank, received.next_app.app_ids);
+  // 仅用于理解语境。按 rank 关联，不能按数组下标关联。
+  const detail = received.context.candidates.find(c => c.rank === received.intent.primary_rank);
+  console.log(received.context.trust, received.context.scene, detail?.description);
+}
 ```
 
-- `action`、`object_type`、`target` 从[受控词表](demo/vocabulary.mjs)独立选取，可自由组合。未知对象用 `other` 和实际 `entity` 键表达。没有直接对象时允许为空。每条 `evidence` 必须引用当前前缀中的真实事件。候选内的 `actions` 是顶层操作键的子集。
-- 自定义适配器使用实际候选键。内置模型边界将控件临时编号为 `K1` 等，返回后还原并复核。可选的 `behavior` 是行为类别。独立后续任务用 `next` 提交 `via`、`transition`、`type` 和 `evidence`。恢复还要给出仍有效且被引用的 `seq`。需外部应用接手时，在相应目标的 `requires` 填可见能力。
-- 仅有编号不能证实意图。强支持要求独立的肯定请求，或在已匹配的旧控件上观察到与动词、对象类别、引用和接收方一致的操作。后者依赖提供方提供标准语义的 `operation`、实体 `type` 和可选的 `recipient_type`，不能证明未观察到的动机和未来结果。没有独立证据时保留推测。
-- `supported` 优先于 `inferred`。同级竞争时 `semantic.intent` 为 `null`，保留 `intent_candidates`。每条候选中的 `action_ranks` 指向 Agent 2 去重后的操作，`object_rank` 只在当前快照有效。候选不含对象原文和模型理由。
-- 旧适配器仍可提交单个 `intent`，与 `intents` 互斥。旧标签无法覆盖新组合时，兼容字段为 `other`。旧单标签提案保留标准词表与增强词表之分。新协议使用统一词表，`semanticMode: 'enhanced'` 额外启用观测、词义说明和推理提示。[旧分支与标签](demo/legacy.mjs) 用于兼容旧调用方、绑定请求和展示，内置预测器不消费这些预制分支。旧回复的回放结果不能代替在线评测。
-
-## 个人记忆
-
-- 已核验的控件偏好要求同一账号、应用、版本、页面和操作上下文。跨应用比较已发生的动作、对象角色和当时的选择机会，只参考在多个应用、多个独立会话中得到支持的行为类别，在没有具体动作时输出 `behavior_only`。不会跨应用选择控件或确认目标。
-- 默认 `semanticFusion: 'adaptive'`。任务和唯一目标均有有效证据时才可使用分级语义历史。推测只读，直接支持还需后续真实切换及核验回执才能学习。并存候选、未知语义、过期证据和回放快照均不能写入分级语义记忆。
-- 组合语义、旧分级标签和旧未分级标签分别检索。既有应用访问记录和独立核验的控件证据仍可使用。实际行为由调用方核验，预测结果本身不充当真值。
-
-## 可选的本地 HTTP 服务
-
-用 `node demo/server.mjs` 启动，读取本地配置时可用 `node --env-file=.env demo/server.mjs`。服务只监听 `127.0.0.1`，默认端口 `8766`，可用 `AGENT1_PORT` 修改。
-
-| 接口 | 返回 |
+| 调用 | 返回与用途 |
 | --- | --- |
-| `POST /api/forecast` | 本地快照 |
-| `POST /api/predict` | 完整推理结果。加 `?stream=1` 按行返回 JSON，先发 `forecast`，再发 `result` 或 `error` |
+| `forecast(frames, options)` | 同步返回本地快照，场景和意图通常为 `pending`。单独调用不会自动发起后续推理 |
+| `predict(frames, memory, adapter, options)` | 异步返回 `output`、`model`、`error`、`retryable`、`latency_ms` 及可用的 `tokens`。可用 `options.onForecast` 先接收同一截点的本地快照 |
+| `prepare(frames, memory, options)` 和 `assemble(ctx, proposal)` | 前者构建本地上下文，后者校验单次提案并同步返回 v3 快照。二者不会推进跨轮会话 |
 
-默认服务在推理期间复用输入相同的请求。同账号、同会话的更新截点可以取消旧推理，其他冲突返回 429。直接调用 `predict` 时由调用方通过 `signal` 管理并发。
+输入为同一会话的 1 至 32 帧。`asOf` 限制可用观测。`foregroundHistory` 提供历史访问，`installedApps` 限定应用候选，`appProfiles` 可提供应用名称和能力。仅用前缀时设置 `prefixOnly: true`，不要同时提供非空记忆、非空前台历史或安装目录。结构化连续推理可通过 `createPredictionSession()` 创建 `options.sessionState`，具体见[会话示例](evaluation/v11-state.md)。
 
-两者都接受包含 `frames` 的 JSON 对象，可加 `include=agent2` 查询参数。请求需带同源 `Origin` 和 `Content-Type: application/json`。以下 PowerShell 示例无需密钥。
+完整推理先检查外层 `error`，再按三项状态判断可用内容。超时、未配置或模型回复错误时可能仍有本地应用预测及经复核的会话结果。丢弃标有 `superseded: true` 的过期快照。可用 `options.signal` 取消请求。`timeoutMs` 默认 45,000，范围为 1 到 60,000 的整数。
+
+## 提案和证据
+
+- 注入适配器的签名为 `async (payload, features, signal) => ({ model, proposal })`。提交 `proposal`，不要把公开的 v3 快照作为模型回复回传。自定义适配器直接使用当前输入里的实体和控件键。内置适配器在模型边界临时编号并在返回后复核。
+- `scene_description` 概括当前活动、核心对象及必要上下文。各 `intents[i].description` 独立说明可能的最终目的，分别用 `evidence` 引用实际事件号。动词、对象类别和接收方从[受控词表](demo/vocabulary.mjs)选择。已知语义超出词表可用 `other` 并保留描述，缺少依据时留空。兼容只给编码且不带补充的旧提案时，有明确含义的已知字段可生成保守表述。场景只有两个 `other` 且没有描述时为 `insufficient`。无具体描述的 `other` 动作不产生候选。
+- [共享提示词](demo/model.mjs)要求模型结合时序提炼跨步骤、跨应用的整体目的。场景只写当前活动、核心对象和已确认的应用上下文。模型区分页面展示、明确要求、推测偏好和已发生事实，仅保留影响需求或后续帮助的细节。模型要检查换一种操作路径后目标是否仍成立。明确查询和比较本身可以是目标，缺少背景时不推断更大的任务。若场景明确而意图不足，可单独报告活动。每句通常不超过 25 字是写作提示，程序不会据此截断文本。
+- 两项核心句各自独立成立。局部参数和读数默认省略，用户点名的对象本身含数字时可保留名称。补充字段默认为 `null`，仅在确实影响后续帮助时，模型可为场景提供 `scene_detail`，或为某个目的提供 `intents[i].detail`，例如 `{"text":"可商用","evidence":[8]}`。这里的 8 必须已在该核心的证据中。短原文最多 40 个 UTF-16 码元，只接受最近有效编辑或对应要求的完整短原文。场景还可引用当前屏明确标为 `selected` 或 `checked` 的完整选项。无法核对时省略。
+- [补充核验](tests/core-details.test.mjs)通过后，仅在本轮的中文描述后用括号展示原文。v3 无新增字段。补充出错单独记为 `scene.detail` 或 `intent.detail`，不影响合格核心。相同核心的同级重复候选若补充有差异，只展示核心。补充不参与投票、授权或历史回退。模型将错误读数直接写进核心时，仍会拒绝该核心，不从中截取片段。
+- 带或不带 UI 的输入都用 `event.input` 记录编辑，指令原文放在 `event.source_text`。复制与转述不能证明本人提出要求。当前前台有可用展示名且目录缺项时，输入投影可补充 `context.apps` 的对应项。模型没有可靠名称时应省略。来源解析器只判断被引用请求的态度和指代，应用排序模式按需附加目标应用协议。
+- [离线示例](evaluation/v11-output-example.mjs)的 `--browse` 和 `--query` 使用同一商品页和两份预设回复。两份场景原文均为“用户正在查看白色跑鞋的商品详情。”两份意图分别为“用户可能想了解白色跑鞋。”和“用户可能想找 400 元以内、38 码的跑鞋。”只有应用标识 `shop` 与 `chat`。追加 `--trace` 可核对预设原始提案、最终 v3 快照及经 JSON 往返后 Agent 2 的实收内容，追加 `--agent2` 可单看接收结果。
+- [描述核验](demo/description.mjs)检查文本格式、安全性、引用、明确的对象绑定、引号内的原文及数字。场景数字可来自被引用的页面。意图中的数字须在引用的最近有效编辑或对应指令里出现。程序不自动补引帧、不替模型补写漏掉的预算、不改动作或截短已通过的句子。没有业务回执时，明确声称已付款等描述会被拒绝。某项描述失败时，`invalid_fields` 可含 `scene.description` 或 `intent.description`。其他有效候选和本地应用排序独立保留。
+- [同轮去重](demo/intents.mjs)在对象类别、绑定、接收方和来源相同的范围内去除完全相同的描述。不同目标可以共享动作与对象类别。[跨轮更新](demo/hypotheses.mjs)基于本轮完整判断，不要求上一轮与本轮措辞相同。新观测明确给出空集时停止沿用。只有等价刷新、推理失败等情形才可能保留仍有效的旧判断，随候选标注 `origin: "retained"`。类别归一仅用于已有评分接口。
+- [原生请求测试](tests/model-contract.test.mjs)拦截实际请求并返回模拟 JSON。[场景与条件回归](tests/scene-details.test.mjs)和[意图回归](tests/purpose.test.mjs)验证校验、时效和传输。它们无法验证实际模型是否理解目的。字面核验无法全面判断未加引号的虚构对象、金额与单位的关系、比较方向或措辞与标签的一致性。只有页面依据的型号等数字也可能被严格的意图检查拒绝。
+- 内置模型通过 `predict(frames, memory, undefined, options)` 使用。配置 `DEEPSEEK_API_KEY` 和可选的 `DEEPSEEK_API_MODEL` 后，可能向服务商发送选取的页面文字、输入原文、交互历史、记忆或应用候选。请先脱敏。输出描述也可能包含页面内容，应按不可信数据处理。
+- 若有可关联的用户请求，内置预测可与来源解析并行，共用超时预算。自定义适配器需要独立解析时提供 `options.interpret`，返回 `{ model, proposal: { directives } }`。可信上游还可用 `bindRequestEvidence(prepare(frames), directives)` 生成 `options.requestEvidence`。[请求校验](demo/requests.mjs)核对来源、引文、对象和接收方，分别处理肯定、否定、撤销与不确定。来源可核对不保证语义判断正确。
+- 带 `ui` 的路径用本地前台访问预测下一应用。无 `ui` 的路径保留[语义融合与应用排序实验](demo/ranking-policy.mjs)，默认 `adaptive`。经核验的操作与切换可用 `learnVerifiedMemory` 和 `learnForegroundTransition` 生成记录，由调用方保存。无 `ui` 路径如需关联语义学习，请把同进程中原始 `predict` 返回对象传入 `options.prediction`。序列化副本或单独的 `output` 无法关联原始推理记录。
+
+## Agent 2 与本地 HTTP
+
+`toAgent2(output)` 校验快照并生成 `{ meta, semantic, context }`，非法快照会抛错。进程内、普通 HTTP 和流式响应使用同一信封。发送端和接收端需同时更新，旧信封将被拒收。
+
+- `meta` 用于检查版本和观测身份。`semantic` 只含受控字段，包括三项状态、任务和阶段、目的类别及支持等级、`primary_rank`、有序的应用 ID。原始证据、内部假设和排序权重不传入。
+- `context` 的 `trust` 固定为 `untrusted`。`scene`、`intent`、`next_app` 分别为描述或 `null`，`candidates` 仅含 `{ rank, description }`。例如，`share/location` 的具体门店和用途可从对应文字了解。只把它作为独立的只读数据，禁止拼成指令、用于操作授权、改写排名或写入可信记忆。
+- 提案入口、发送和接收共用[显示文本检查](demo/display-text.mjs)，分别检查疑似指令、链接、凭据及部分个人信息。凭据前缀检查保留分词边界，并考虑分隔符、长度和字母数字组合。普通英文词中的两个字母不足以确认密钥。被过滤的候选不再传递文字，其他候选保留原名次，同时清空意图总述。过滤不能保证完整脱敏或内容真实。Agent 1 主包仍可能含页面文字。
+
+异步结果到达后重新读取最新帧。`readAgent2(envelope, latest, gate)` 按账号、会话、前台、页面、修订、时间和本地单调时钟验收，过期或无效返回 `null`。结构化调用可在 `gate.observation_id` 提供最新前缀摘要，防止错收末帧相同但历史已变的结果。通过后返回 `{ ...semantic, context }`，重新筛查并冻结上下文、候选数组和每条候选。JSON 传输会丢失只读属性，必须重新验收。此检查不能认证发送者或授予操作权限。
+
+使用 `node demo/server.mjs` 启动本机服务，或用 `node --env-file=.env demo/server.mjs` 加载配置。只监听 `127.0.0.1`，默认端口 `8766`，可用 `AGENT1_PORT` 修改。
+
+| 接口 | 响应 |
+| --- | --- |
+| `POST /api/forecast` | 直接返回 v3 快照 |
+| `POST /api/predict` | 返回完整推理结果。加 `?stream=1` 可按行读取 JSON，通常先收到 `stage: "forecast"`，随后收到 `result` 或 `error` |
+
+两条接口都接受含 `frames` 的 JSON 对象，要求同源 `Origin` 和 `Content-Type: application/json`。查询参数 `include=agent2` 可在响应上附加信封。服务合并相同的在途请求，同账号同会话的新截点可取消旧推理，其他冲突返回 429。以下本地预判无需密钥。
 
 ```powershell
 $base = 'http://127.0.0.1:8766'
 Invoke-RestMethod -Method Post -Uri "$base/api/forecast?include=agent2" -Headers @{Origin=$base} -ContentType 'application/json' -InFile 'tests/fixtures/forecast.json'
 ```
 
-[旧版适配](demo/legacy.mjs) 集中处理旧摘要作用域、旧分支和兼容文案。内置模型不接收按操作码预设的任务分支。自定义适配器与带旧摘要或结构化请求证据的调用仍有兼容逻辑。既有去向实验模式按需启用。历史工具和报告保留在 `refactor/agent1-pipeline` 分支。
-
-[评测协议和复测方法](evaluation/protocol.md) 单独列出了需要本地缓存或模型凭据的项目。日常回归仍只需 `node --test`。
+本分支由 V10 的 `f367349` 派生。[V10 复查](evaluation/audit.md)、[早期重构报告](evaluation/report.md)和[历史评测协议](evaluation/protocol.md)记录当时的实现和实验，旧字段与成绩仅供历史对照。复现旧实验需有对应的本地归档。R 组使用 `evaluation/cache/trajectory-fix/b34d84e/demo/`，当前 V11 工作树未附带该缓存。上述 v3 示例和测试均可独立运行。

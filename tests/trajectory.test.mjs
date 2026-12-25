@@ -1,11 +1,14 @@
+import { present } from '../demo/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createAgent1Server } from '../demo/server.mjs';
-import { assemble, forecast, predict, prepare } from '../demo/engine.mjs';
+import { assemble, forecast, predict, prepare } from '../demo/pipeline.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
 import { observedTap } from './fixtures/executed.mjs';
+import { category } from '../demo/capabilities.mjs';
+import { systemPrompt } from '../demo/model.mjs';
 
 function step(seq, object = 'private-1', app_id = 'tool', type = 'tap') {
   const time = new Date(Date.UTC(2026, 8, 15, 3, 1, seq)).toISOString();
@@ -33,14 +36,14 @@ test('同名异物、跨应用接续、恢复和失效修订都由截点前的�
   const ctx = prepare([a, b, c, d]);
   assert.equal(ctx.events.at(-1).change, 'resume');
   assert.deepEqual(ctx.state.active.evidence, [1, 2, 4]);
-  assert.deepEqual(forecast([a, b, c, d]).progress, { active: 1, suspended: [3] });
+  assert.deepEqual(prepare([a, b, c, d]).state.progress, { active: 1, suspended: [3] });
   const replacement = { ...step(3), revision: 2, available_at: step(5).available_at };
   assert.deepEqual(prepare([a, b, replacement, c, d]).payload, ctx.payload);
   assert.deepEqual(prepare([a, b, replacement, c, d, step(6)]).state.active.evidence, [1, 2, 3, 4, 6]);
   const out = assemble(ctx, { ...empty, task: 'other', start: 3, evidence: [1, 2, 3, 4] });
   assert.deepEqual(out.current_task.evidence, [1, 2, 4]);
   assert.equal(out.current_task.id, 't1');
-  assert.deepEqual(toAgent2(out).semantic.progress, out.progress);
+  assert.equal(toAgent2(present(out)).semantic.progress, undefined);
 });
 
 test('完成或取消只影响对应任务，已关闭的来源不能挂起，同一实体的两件事仍可分离', () => {
@@ -81,7 +84,7 @@ test('同一浏览动作不能为相互竞争的目的背书，仍保留可执�
     const goal = { action, object_type, support: 'supported', evidence: [42], entity: 'e1', actions: [key] };
     const result = assemble(ctx, { task: 'place_lookup', intents: [goal], actions: [key] });
     assert.equal(result.user_intents[0].support, 'inferred');
-    assert.equal(toAgent2(result).semantic.recognition.intent.status, 'inferred');
+    assert.equal(toAgent2(present(result)).semantic.intent.candidates[0].support, 'inferred');
     assert.equal(result.next_actions[0].target_id, key);
   }
 });
@@ -107,15 +110,33 @@ test('只有绑定旧树、真实动作、同一对象且及时的观测才独�
   }
 });
 
-test('行为可独立于目标和按钮给出，过期引用和不合法行为不得通过投影', () => {
-  const ctx = prepare([step(1)]);
-  const p = { ...empty, evidence: [1], behavior: 'input' };
-  assert.equal(toAgent2(assemble(ctx, p)).semantic.next_behavior, 'input');
-  const out = assemble(ctx, { ...p, actions: ['choose'] });
-  assert.equal(out.next_actions[0].behavior_type, 'input');
-  assert.equal(out.user_intents.length, 0);
-  for (const patch of [{ evidence: [42] }, { evidence: [] }, { behavior: 'secret' }])
-    assert.equal(toAgent2(assemble(ctx, { ...p, ...patch })).semantic.next_behavior, null);
+test('控件类别取自可见输入，模型的旧行为字段不能覆盖控件或生成输出', () => {
+  for (const structured of [false, true]) {
+    assert.doesNotMatch(systemPrompt(undefined, undefined, structured), /behavior/);
+  }
+  const frame = step(1);
+  const target = frame.current_view.targets.choose;
+  for (const value of ['browse', 'secret', 'constructor', undefined]) {
+    target.behavior = value;
+    const ctx = prepare([frame]);
+    const candidate = ctx.payload.candidates[0];
+    assert.equal(candidate.behavior, value === 'browse' ? 'browse' : undefined);
+    assert.equal(category(candidate), value === 'browse' ? 'browse' : 'other');
+    const p = { ...empty, actions: ['choose'], evidence: [1] };
+    const expected = assemble(ctx, p);
+    for (const behavior of ['input', 'secret']) {
+      assert.deepEqual(assemble(ctx, { ...p, behavior }), expected);
+    }
+    assert.equal(expected.next_actions[0].target_id, 'choose');
+    assert.deepEqual(expected.user_intents, []);
+    assert.doesNotMatch(JSON.stringify(expected), /next_behavior|behavior_type|secret/);
+    const stale = assemble(ctx, { ...empty, behavior: 'input', evidence: [42] });
+    assert.deepEqual(stale.next_actions, []);
+    assert.deepEqual(stale.user_intents, []);
+  }
+  target.operation = 'digit';
+  target.behavior = 'browse';
+  assert.equal(category(prepare([frame]).options[0]), 'input');
 });
 
 test('能力只在连续对象、活跃操作、同一需求且目录唯一时改变冷启动排序', async () => {
@@ -133,8 +154,8 @@ test('能力只在连续对象、活跃操作、同一需求且目录唯一时�
   const out = await run();
   assert.equal(forecast(frames, opts).foreground_forecast.destinations[0].app_id, 'origin');
   assert.equal(out.transfer.reason, 'applied');
-  assert.equal(toAgent2(out.output).semantic.app_forecast.destinations[0].app_id, 'editor');
-  assert.equal(toAgent2(out.output).meta.app_weight_kind, 'ordinal');
+  assert.equal(toAgent2(present(out.output)).semantic.next_app.app_ids[0], 'editor');
+  assert.equal(out.output.foreground_forecast.weight_kind, 'ordinal');
   const other = { ...intent, action: 'watch' };
   assert.equal((await run(frames, opts, [intent, other])).transfer.reason, 'applied');
   const guards = [
@@ -172,10 +193,10 @@ test('独立调用在连续刷新后给出新截点的有效操作，旧包、�
     if (n > 1) frames.push(refresh(n, frames[0]));
     const last = frames.at(-1);
     const result = await predict(frames);
-    const envelope = toAgent2(result.output);
+    const envelope = toAgent2(present(result.output));
     assert.equal(result.error, null);
     assert.equal(result.output.next_actions[0].target_id, 'choose');
-    assert.equal(readAgent2(envelope, last, gate).next_actions.length, 1);
+    assert.ok(readAgent2(envelope, last, gate));
     if (previous) assert.equal(readAgent2(previous, last, gate), null);
     assert.equal(readAgent2(envelope, last, { ...gate, nowMs: 2 }), null);
     assert.equal(readAgent2(envelope, { ...last, revision: 2 }, gate), null);
@@ -340,11 +361,11 @@ test('模型提交的后续任务只链接本轮首选控件，旧分支和无�
     const { output, error } = await predict(frames);
     assert.equal(error, null);
     assert.equal(output.next_actions[0].target_id, 'K2');
-    return toAgent2(output).semantic;
+    return output;
   };
   const [resumed] = (await run(valid)).next_tasks;
-  assert.deepEqual([resumed.type, resumed.transition, resumed.app_id, resumed.via_action_rank],
-    ['content_browse', 'resume', 'source', 1]);
+  assert.deepEqual([resumed.task_type, resumed.transition, resumed.app_id, resumed.via_action_id],
+    ['content_browse', 'resume', 'source', 'a1']);
   for (const change of [{ via: 'K2' }, { via: 'unknown' }, { seq: 2 }, { evidence: [1] }, { type: 'invalid' }]) {
     assert.deepEqual((await run({ ...valid, ...change })).next_tasks, []);
   }
@@ -353,7 +374,7 @@ test('模型提交的后续任务只链接本轮首选控件，旧分支和无�
   }));
   const shared = await run(valid);
   assert.deepEqual(shared.next_tasks, []);
-  assert.equal(shared.conditional_tasks[0].transition, 'resume');
+  assert.equal(shared.next_actions[0].intent_ids.length, 2);
   assert.equal(fake.mock.callCount(), 7);
 });
 
@@ -423,7 +444,7 @@ test('在途推理跨连续等价刷新只调用一次，按最后一帧重验�
   assert.equal(result.error, null);
   assert.equal(result.output.through_seq, 3);
   assert.equal(result.output.as_of, last.available_at);
-  assert.equal(readAgent2(result.agent2, last, gate).next_actions.length, 1);
+  assert.ok(readAgent2(result.agent2, last, gate));
   assert.equal(readAgent2(result.agent2, same, gate), null);
   const later = await post([f, same, last, refresh(4, last)]);
   assert.equal((await read(later)).error, null);
@@ -477,7 +498,8 @@ test('刷新不能延长在途请求的原始时限', { timeout: 5000 }, async t
   const packet = await read(next);
   assert.equal(fake.mock.callCount(), 1);
   assert.equal(packet.error, 'timeout');
-  assert.deepEqual(packet.output.next_actions, []);
+  assert.equal(packet.output.intent.status, 'failed');
+  assert.deepEqual(packet.output.intent.candidates, []);
 });
 
 test('结束后的同页刷新不能重建证据，新动作、独立任务和实际界面变化仍能开启进展', () => {

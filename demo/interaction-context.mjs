@@ -1,5 +1,6 @@
 import { isApp } from './app-visits.mjs';
 import { continuous, executed, readSurface } from './ui-observation.mjs';
+import { organizeActivity } from './activity.mjs';
 
 // A transport frame holds compact node tuples. The model receives named fields,
 // occurrence-local node numbers and app identity independent of hit confidence.
@@ -28,6 +29,7 @@ function item(n, detailed) {
   return {
     node: n.node,
     ...(n.parent != null && { parent: n.parent }),
+    ...(n.ancestor != null && { ancestor: n.ancestor }),
     ...(detailed && { role: n.role, box: n.box }),
     ...n.fields,
     ...(n.state.length && { state: n.state }),
@@ -128,7 +130,7 @@ export function interactionContext(surfaces, state) {
     const prior = surfaces[i - 1];
     const before = continuous(prior, s) ? prior : null;
     const fact = state.facts.get(frame.seq);
-    const { seq, app_id, thread, change, acted, shown, conversation_ref, has_order } = fact.event;
+    const { seq, app_id, thread, change, acted, shown, conversation_ref, has_order, operation } = fact.event;
     const event = {
       seq,
       app_id,
@@ -138,7 +140,8 @@ export function interactionContext(surfaces, state) {
       acted,
       shown,
       conversation_ref,
-      has_order
+      has_order,
+      ...(operation && { operation })
     };
     const detailed = s === last;
     let after;
@@ -158,6 +161,7 @@ export function interactionContext(surfaces, state) {
     }
     return {
       event,
+      page: frame.current_view.page ?? null,
       foreground: ui.app_id,
       clock: ui.clock,
       ...(ui.clock === 'ordinal' ? {} : { time: frame.event_at }),
@@ -167,7 +171,12 @@ export function interactionContext(surfaces, state) {
       ...(!before && (prior || ui.before) && { discontinuity: true })
     };
   });
-  return { observation_version: 1, current_view: current, trajectory };
+  // One event per seq, shared by the verifier, local state and model projection.
+  // The compatibility thread and its strong device receipt remain separate.
+  state.current = current;
+  state.trajectory = trajectory;
+  organizeActivity(state, surfaces);
+  return { observation_version: 1, current_view: current, trajectory, local_activity: state.activity };
 }
 
 // A separate provider budget, not the HTTP body limit and not a token estimate.

@@ -61,8 +61,11 @@ function transferCandidate(ctx, plan, output, proposal) {
 // Resolve once, before invoking the model. The historical "grounded" preset
 // turns on both enhanced recognition and final ranking; either can run alone.
 export function predictionPlan(ctx, options, allowShortcut) {
-  const mode = rankingMode(options);
-  if (!modes.has(mode)) throw Error('未知语义融合模式');
+  const requested = rankingMode(options);
+  if (!modes.has(requested)) throw Error('未知语义融合模式');
+  // Structured recognition never asks the LLM for a destination or reorders
+  // the local forecast from hypotheses. Keep legacy experiments independent.
+  const mode = ctx.structured ? 'off' : requested;
   // Custom V9 adapters can still inspect branches. The V10 model never consumes them.
   if (allowShortcut) delete ctx.payload.branches;
   const finalOrder = mode === 'llm_final';
@@ -113,6 +116,7 @@ function projectDependency(ctx, output, proposal, plan) {
 // Only one strategy may replace the prior. Even with fusion off, a verified
 // observation may later be bound to the prediction for learning.
 export function rankApplications(ctx, plan, raw, output, response, invalidSemantic) {
+  if (ctx.structured) return {};
   const { mode, finalOrder, dependency, query, local } = plan;
   const { model, proposal } = response;
   const fusion = fuseForeground(ctx, raw, output, {

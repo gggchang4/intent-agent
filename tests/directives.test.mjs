@@ -1,6 +1,7 @@
+import { present } from '../demo/output.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, predict, prepare } from '../demo/engine.mjs';
+import { assemble, predict, prepare } from '../demo/pipeline.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
 import { pairedCases } from './fixtures/cases.mjs';
 import { observed, readings, share, phone, route } from './fixtures/request-evidence.mjs';
@@ -30,7 +31,7 @@ test('预测提案不能自证。缺少独立读数、原文不符或引用越�
     assert.equal(error, null);
     assert.equal(output.user_intents[0].support, 'inferred');
     assert.equal(output.next_actions[0].target_id, 's1');
-    assert.equal(toAgent2(output).semantic.recognition.intent.status, 'inferred');
+    assert.equal(toAgent2(present(output)).semantic.intent.candidates[0].support, 'inferred');
   }
   const legacy = { task: null, intent: 'share_location', intent_support: 'supported', evidence: [40,42], actions: ['s1'] };
   assert.equal(assemble(prepare(frames), legacy).semantic_state.intent.status, 'inferred');
@@ -52,7 +53,7 @@ test('解析只读取当前来源、对象和可用语义，顺序独立于预�
     assert.equal(output.user_intents[0].support, goal === share ? 'supported' : 'inferred');
     assert.equal(output.next_actions[0].target_id, key);
     assert.equal(tokens.input, 30);
-    assert.doesNotMatch(JSON.stringify(toAgent2(output)), /directives|quote|name_1|麻烦|scope_key/);
+    assert.doesNotMatch(JSON.stringify(toAgent2(present(output))), /directives|quote|name_1|麻烦|scope_key/);
   }
   assert.deepEqual(calls[0], calls[1]);
 });
@@ -303,7 +304,7 @@ test('回指只能绑定唯一来源，多个同对象来源需点明序号，�
   const differentGoal = { ...proposal(frames, { ...share, action: 'send' }), branch };
   const shared = await predict(frames, [], reply(differentGoal), { interpret: reader(readings(frames, target)) });
   assert.deepEqual(shared.output.next_tasks, []);
-  assert.equal(shared.output.conditional_tasks[0].transition, 'resume');
+  assert.equal(shared.output.next_actions[0].intent_ids.length, 2);
   const { output } = await predict(frames, [], reply(differentGoal), { interpret: reader(readings(frames, target, phone)) });
   assert.equal(output.user_intents[0].support, 'inferred');
   assert.equal(output.next_tasks[0].transition, 'resume');

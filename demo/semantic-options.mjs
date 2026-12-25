@@ -3,6 +3,7 @@ import { observedGoal, primaryIntent, semanticKey } from './intents.mjs';
 import { semanticMode } from './options.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { validateSignals } from './ui-signals.mjs';
+import { suppressText } from './model-input.mjs';
 import { expanded, vocabularyFor, addedTasks, addedStages } from './vocabulary.mjs';
 
 export { expanded };
@@ -33,10 +34,9 @@ const vocabularyText =
   describe(addedStages) +
   '。composing 专指编辑消息，details 包括各类详情页。';
 const reasoningText = `
-先判读实际事件、所在页面和可确定的阶段，再分别判断正在处理的任务与希望达成的结果，最后才选操作与后续分支。页面控件、弱标识和可选分支不证明用户已执行。不得根据 branch 反推目的。分清查看与发送、音乐与视频、检索与购买。阶段可单独确定。已知语义但类别不覆盖用 other 并简写目标；证据不足填 null。不要为具体标签编造事实。
-只有当前任务起点之后的证据能支持当前任务。不能把同一个动作对应的多个目标当成相互支持的证据。`;
+先核实当前任务起点及之后的行为，再评估目的。区分查看与发送、音乐与视频、检索与购买。共享一步操作的不同目的不能互相作证。`;
 const transferText = `
-决定去向前，先区分已完成与尚缺的步骤。按实际线索分别检查恢复来源、转交第三应用、独立启动三个解释。回到来源需要仍有待办或路径支持；转交需具体对象或功能衔接，不能仅因某应用常见就猜它。若当前任务可在本应用完成，仍独立预测下一不同前台，缺少区别性线索时参考历史。保留所有候选的竞争资格。`;
+返回来源需有待办或路径支持，转交需有对象或功能衔接。即使当前任务可在本应用完成，也要独立预测下一不同前台。`;
 
 export function augmentPrompt(base, mode, features) {
   if (!features) return base;
@@ -52,6 +52,7 @@ function boundActions(prefix) {
   return prefix
     .filter(f => f.action)
     .slice(-8)
+    .filter(f => !['edit', 'instruction'].includes(f.action.type) && !suppressText(f))
     .map(f => {
       const a = f.action,
         label = typeof a.label === 'string' ? a.label : '';
@@ -65,7 +66,7 @@ export function semanticInput(payload, ctx, features, observation) {
   if (!features) return payload;
   const request = { ...payload };
   if (features.input) {
-    const executed = boundActions(ctx.prefix);
+    const executed = ctx.structured ? [] : boundActions(ctx.prefix);
     if (observation || executed.length)
       request.observations = {
         ...(observation && { signals: observation }),
@@ -150,18 +151,4 @@ export function annotateSemantics(output, response, ctx) {
         (requestInput || !observedGoal(ctx, primaryIntent(output))))
       output.semantic_state.intent.status = 'inferred';
   }
-}
-
-// Project only validated enums. Never expose a model's free-form goal, rationale
-// or an object copied from the page to the downstream controller.
-export function projectState(semantic, state) {
-  if (!state) return;
-  const { current_task: task, intent } = semantic;
-  const primary = primaryIntent({ user_intents: semantic.intent_candidates });
-  if (task) Object.assign(task, expanded.components[task.type]);
-  semantic.recognition = {
-    task: evidence(task?.type, state.task?.status),
-    intent: evidence(semanticKey(primary) ?? intent?.type, state.intent?.status),
-    stage: task?.stage ?? (expanded.stages.has(state.stage) ? state.stage : null)
-  };
 }

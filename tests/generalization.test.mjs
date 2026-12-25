@@ -1,6 +1,10 @@
+import { present } from '../demo/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, learnVerifiedMemory, predict, prepare } from '../demo/engine.mjs';
+import { assemble, learnVerifiedMemory, predict, prepare } from '../demo/pipeline.mjs';
+import { category } from '../demo/capabilities.mjs';
+import { eligibleHistory, recentChoices } from '../demo/habits.mjs';
+import { familyHistory } from '../demo/behavior.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
 import { pairedCases, primaryCases } from './fixtures/cases.mjs';
 import { observed, route, share, phone } from './fixtures/request-evidence.mjs';
@@ -68,12 +72,18 @@ function unfamiliar(day) {
   return row;
 }
 
-test('陌生控件可以声明通用行为，精确控件不跨应用，弱偏好只用于行为层', async () => {
+function familyFor(frame, history) {
+  const ctx = prepare([frame], history);
+  return familyHistory(ctx.options, eligibleHistory(ctx, ctx.history)?.records ?? []);
+}
+
+test('陌生控件可以声明通用类别，跨应用记录不会生成控件或意图', async () => {
   const history = [1, 2, 3, 4, 5].map(day => {
     const { frame, actual, meta } = unfamiliar(day);
     return learnVerifiedMemory([frame], actual, meta);
   });
   const { frame } = unfamiliar(9);
+  const stats = () => familyFor(frame, history);
   const run = async () =>
     (
       await predict([frame], history, async () => ({
@@ -81,16 +91,49 @@ test('陌生控件可以声明通用行为，精确控件不跨应用，弱偏�
       }))
     ).output;
   const out = await run();
-  assert.equal(out.next_behavior?.type, 'filter');
-  assert.equal(out.next_behavior.specificity, 'behavior_only');
+  assert.equal(stats(), null);
+  assert.equal(history[0].behavior.selected, 'filter');
+  assert.deepEqual(Object.keys(history[0].behavior).sort(), ['offered', 'selected']);
+  assert.equal(Object.hasOwn(out, 'next_behavior'), false);
   assert.deepEqual(out.next_actions, []);
   assert.deepEqual(out.user_intents, []);
-  assert.deepEqual(out.memory_evidence, []);
   frame.context.personalization = false;
-  assert.equal((await run()).next_behavior, null);
+  assert.equal(stats(), null);
+  assert.deepEqual(prepare([frame], history).history, []);
   frame.context.personalization = true;
   frame.context.user_ref = 'different';
-  assert.equal((await run()).next_behavior, null);
+  assert.equal(stats(), null);
+  assert.deepEqual((await run()).next_actions, []);
+});
+
+test('同类控件按独立历史和近期权重重排，类别票不能选择其他对象或绕过个性化开关', () => {
+  const example = (day, label) => {
+    const row = observation(day, label);
+    row.v.targets.inspect = {
+      actions: ['tap'], operation: 'inspect', behavior: 'browse', label: '详情', entity_ref: 'item'
+    };
+    return row;
+  };
+  const history = ['播放多', '播放多', '新发布', '新发布'].map((label, i) => {
+    const { frame, actual, meta } = example(i + 1, label);
+    return learnVerifiedMemory([frame], actual, meta);
+  });
+  const { frame, v } = example(6);
+  const run = () => assemble(prepare([frame], history), { task: null, intents: [], actions: ['inspect'] });
+  const out = run();
+  assert.equal(out.basis.action, 'behavior_history');
+  assert.deepEqual(out.next_actions.slice(0, 2).map(a => a.target_id), ['second', 'inspect']);
+  const { candidates, family } = recentChoices(prepare([frame]), history);
+  assert.equal(candidates[0].hit.support, 2);
+  assert.ok(candidates[0].hit.recent_share > 0.5);
+  assert.deepEqual(family, { type: 'filter', support: 4, total: 4, recent_share: 1 });
+  assert.deepEqual(out.user_intents, []);
+  frame.context.personalization = false;
+  assert.equal(run().next_actions[0].target_id, 'inspect');
+  frame.context.personalization = true;
+  v.entities.another = { ...v.entities.item, name: '另一个查询' };
+  v.targets.second.entity_ref = 'another';
+  assert.equal(run().next_actions[0].target_id, 'inspect');
 });
 
 test('同一探索动作可服务于多个目标，歧义不升级为唯一主意图，Agent 2 只接收结构字段', async () => {
@@ -119,17 +162,16 @@ test('同一探索动作可服务于多个目标，歧义不升级为唯一主�
     output.next_actions[0].intent_ids,
     output.user_intents.map(i => i.id)
   );
-  assert.equal(output.next_actions[0].behavior_type, 'browse');
-  const { semantic } = toAgent2(output);
-  assert.equal(semantic.intent, null);
-  assert.equal(semantic.recognition.intent.status, 'insufficient');
-  assert.deepEqual(
-    semantic.intent_candidates.map(i => [i.action, i.object_type, i.target, i.action_ranks]),
-    [
-      ['share', 'record', 'contact', [1]],
-      ['edit', 'record', null, [1]]
-    ]
-  );
+  const selected = prepare([frame]).options.find(c => c.target_id === output.next_actions[0].target_id);
+  assert.equal(category(selected), 'browse');
+  assert.ok(!Object.hasOwn(output.next_actions[0], 'behavior_type'));
+  const { semantic } = toAgent2(present(output));
+  assert.equal(semantic.intent.primary_rank, null);
+  assert.equal(semantic.intent.status, 'candidates');
+  assert.deepEqual(semantic.intent.candidates, [
+    { action: 'share', object_type: 'record', target: 'contact', support: 'inferred' },
+    { action: 'edit', object_type: 'record', support: 'inferred' }
+  ]);
   assert.doesNotMatch(JSON.stringify(semantic), /private-text|星表索引|obj_1|local_user/);
 });
 
@@ -159,40 +201,33 @@ test('新应用里的文件和未分类对象都能关联原对话，普通复�
     assert.ok(!ctx.memory.records.some(r => r.source.startsWith('personal')));
     const result = await predict(frames, memory, undefined, options);
     assert.equal(result.model, 'local');
-    const { semantic } = toAgent2(result.output);
-    assert.equal(semantic.next_actions[0].operation, 'relay');
-    assert.equal(semantic.intent_candidates[0].action, 'share');
-    assert.equal(semantic.intent_candidates[0].object_type, type === 'file' ? type : 'other');
-    assert.equal(semantic.intent_candidates[0].target, 'source');
-    assert.equal(semantic.next_tasks[0].transition, 'resume');
+    const { semantic } = toAgent2(present(result.output));
+    assert.equal(result.output.next_actions[0].operation, 'relay');
+    assert.equal(semantic.intent.candidates[0].action, 'share');
+    assert.equal(semantic.intent.candidates[0].object_type, type === 'file' ? type : 'other');
+    assert.equal(semantic.intent.candidates[0].target, 'source');
+    assert.equal(result.output.next_tasks[0].transition, 'resume');
     assert.doesNotMatch(JSON.stringify(semantic), /星图|linked-document|星表|place_lookup|share_location/);
     query.action.object_ref = 'another-document';
     assert.equal(prepare(frames, [], options).request, null);
   }
 });
 
-test('同一种行为迁移需要不同提供方的独立核验，不跨操作路径，不选具体控件', async () => {
-  const build = day => {
-    const { frame, actual, meta } = unfamiliar(day);
-    frame.context.foreground_app_id = frame.current_view.app_id = frame.action.app_id = actual.app_id = 'same-app';
+test('同一场景按不同会话计票，旧偏好摘要不跨应用或路径', () => {
+  const records = [1, 2, 3, 4, 5].map(day => {
+    const { frame, actual, meta } = observation(day);
     return learnVerifiedMemory([frame], actual, meta);
-  };
-  const records = [1, 2, 3, 4, 5].map(build);
-  const { frame } = unfamiliar(10);
-  const forecast = async rows =>
-    (
-      await predict([frame], rows, async () => ({
-        proposal: { task: null, intents: [], actions: [] }
-      }))
-    ).output;
-  assert.equal((await forecast(records)).next_behavior, null);
+  });
+  const { frame } = observation(10);
+  const stats = rows => familyFor(frame, rows);
+  const [a, b, c, d] = records;
+  assert.equal(stats([a, b, c, c, { ...d, session: c.session }]), null);
   const other = unfamiliar(6);
   const added = learnVerifiedMemory([other.frame], other.actual, other.meta);
-  assert.equal((await forecast([added, added, added, records[0]])).next_behavior, null);
-  assert.equal((await forecast([...records, added])).next_behavior.basis, 'shared_behavior');
+  assert.deepEqual(stats([...records, added]), { type: 'filter', support: 5, total: 5, recent_share: 1 });
   frame.action.type = 'back';
-  assert.equal((await forecast([...records, added])).next_behavior, null);
-  assert.doesNotMatch(JSON.stringify(records), /星表|星图|cluster|整理|same-app|local_user/);
+  assert.equal(stats(records), null);
+  assert.doesNotMatch(JSON.stringify([records, added]), /星表|星图|cluster|整理|video|local_user/);
 });
 
 test('通用搜索入口只预测步骤，不将检索对象自动升级为最终目标', async () => {
@@ -201,7 +236,8 @@ test('通用搜索入口只预测步骤，不将检索对象自动升级为最�
   v.targets = { submit: { label: '执行', operation: 'search', entity_ref: 'item', actions: ['tap'] } };
   const { model, output } = await predict([frame]);
   assert.equal(model, 'local');
-  assert.equal(output.next_behavior.type, 'search');
+  assert.equal(output.next_actions[0].target_id, 'submit');
+  assert.equal(category(output.next_actions[0]), 'search');
   assert.equal(output.current_task, null);
   assert.deepEqual(output.user_intents, []);
 });
@@ -226,22 +262,23 @@ test('历史摘要遵守显式作用域，复制的正文不能把私聊升级�
   assert.ok(ctx.branches.some(b => b.type === 'product_purchase'));
 });
 
-test('可比较的任务允许工具栏有额外选项，缺少共同竞争机会时不迁移行为', async () => {
+test('额外工具不影响同页统计，目标控件消失时不能沿用类别', async () => {
   const history = Array.from({ length: 5 }, (_, i) => {
-    const { frame, actual, meta } = unfamiliar(i + 1);
+    const { frame, actual, meta } = observation(i + 1);
     return learnVerifiedMemory([frame], actual, meta);
   });
-  const { frame, v } = unfamiliar(10);
+  const { frame, v } = observation(10);
   const run = async () => (await predict([frame], history, async () => ({
     proposal: { task: null, intents: [], actions: [] }
   }))).output;
   v.targets.different = { label: '保留', operation: 'archive', actions: ['tap'], behavior: 'share' };
   const out = await run();
-  assert.equal(out.next_behavior?.basis, 'shared_behavior');
+  assert.equal(familyFor(frame, history)?.type, 'filter');
   assert.deepEqual(out.next_actions, []);
   assert.deepEqual(out.user_intents, []);
   delete v.targets.second;
-  assert.equal((await run()).next_behavior, null);
+  delete v.targets.k10;
+  assert.equal(familyFor(frame, history), null);
 });
 
 test('公开学习入口对复制对象名称和含请求文字采用一致的读写边界', async () => {

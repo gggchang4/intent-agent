@@ -2,7 +2,8 @@ import { observedTap } from './fixtures/executed.mjs';
 import { intentVerb, intentObject } from '../demo/vocabulary.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {assemble, assembleBase, forecast, learnForegroundTransition, predict, prepare} from '../demo/engine.mjs';
+import {assemble, assembleBase, forecast, learnForegroundTransition, predict, prepare} from '../demo/pipeline.mjs';
+import {present} from '../demo/output.mjs';
 import {fuseForeground} from '../demo/semantic-fusion.mjs';
 import {toAgent2} from '../demo/agent2.mjs';
 import {addedTasks,addedStages,addedIntents} from '../demo/vocabulary.mjs';
@@ -286,8 +287,8 @@ test('同路径历史跨桌面检索，重复回执只投一次，去向仍与�
   assert.equal(result.fusion.reason,'applied');
   assert.equal(result.fusion.matched,10);
   assert.equal(result.fusion.comparison,10);
-  assert.deepEqual(toAgent2(result.output).semantic.app_forecast.destinations,
-    result.output.foreground_forecast.destinations);
+  assert.deepEqual(toAgent2(present(result.output)).semantic.next_app.app_ids,
+    result.output.foreground_forecast.destinations.map(r => r.app_id));
   const changing=structuredClone(rows);
   const frozen=await predict(frames,[],async()=>{
     for(const row of changing)row.semantic.predicted_at=iso(row.t);
@@ -343,9 +344,12 @@ test('扩展词表的每个任务、阶段和意图都能投影、绑定和核�
       assert.equal(learn(unverified, tentative), null);
       tapped(t, key === 'intent' ? value : 'check_messages');
       const prediction = await enhanced(t, { [key]: value });
-      const { current_task, intent } = toAgent2(prediction.output).semantic;
-      assert.equal({ task: current_task.type, stage: current_task.stage, intent: intent.type }[key], value);
-      assert.ok(current_task.action && current_task.object_type, value);
+      const { scene, intent } = toAgent2(present(prediction.output)).semantic;
+      assert.equal(scene.task_type, key === 'task' ? value : supported.task);
+      assert.equal(scene.stage, key === 'stage' ? value : supported.stage);
+      const label = key === 'intent' ? value : supported.intent;
+      assert.equal(intent.candidates[0].action, intentVerb(label));
+      assert.equal(intent.candidates[0].object_type, intentObject(label));
       assert.ok(learn(t, prediction)?.semantic?.intent, value);
     }
   }
@@ -364,13 +368,14 @@ test('增强任务、阶段与意图贯穿识别、核验和应用排序，标�
     ['read_content', 'C']
   ]) {
     const result = await enhanced(tapped(t, intent), { intent }, rows);
-    const { semantic } = toAgent2(result.output);
-    assert.equal(semantic.current_task.type, supported.task);
-    assert.equal(semantic.current_task.stage, supported.stage);
-    assert.equal(semantic.intent.type, intent);
+    const { semantic } = toAgent2(present(result.output));
+    assert.equal(semantic.scene.task_type, supported.task);
+    assert.equal(semantic.scene.stage, supported.stage);
+    assert.equal(semantic.intent.candidates[0].action, intentVerb(intent));
+    assert.equal(semantic.intent.candidates[0].object_type, intentObject(intent));
     assert.equal(result.fusion.reason, 'applied');
     assert.equal(result.fusion.matched, 10);
-    assert.equal(semantic.app_forecast.destinations[0].app_id, winner);
+    assert.equal(semantic.next_app.app_ids[0], winner);
     assert.deepEqual(learn(t, result).semantic.intent, rows[winner === 'A' ? 0 : 1].semantic.intent);
   }
 });
@@ -462,7 +467,7 @@ test('自定义适配器不能通过标准模式或回传预组装包绕过显�
   const replay = await predict(t.frames, [], async () => ({ model, output: snapshot }), {
     foregroundHistory: rows
   });
-  assert.equal(toAgent2(replay.output).semantic.recognition.intent.status, 'insufficient');
+  assert.equal(toAgent2(present(replay.output)).semantic.intent.status, 'insufficient');
   assert.deepEqual(replay.output.foreground_forecast, baseline(t.frames, rows));
   assert.equal(learn(t, replay), null);
 });
@@ -500,7 +505,8 @@ test('新组合的记忆按动作、对象类别和目标关系隔离，无法�
     assert.equal(learn(t, altered), null);
   }
   const replay = await predict(t.frames, [], async () => prediction, { foregroundHistory: rows });
-  assert.equal(toAgent2(replay.output).semantic.intent_candidates[0].support, 'insufficient');
+  assert.equal(replay.output.user_intents[0].support, 'insufficient');
+  assert.deepEqual(toAgent2(present(replay.output)).semantic.intent.candidates, []);
   assert.equal(learn(t, replay), null);
 });
 
@@ -518,4 +524,18 @@ test('不确定或并存的目标不能重排应用或写入语义历史，实�
     assert.deepEqual(learn(t, result), learn(t));
     assert.ok(learn(t, result).transition);
   }
+});
+
+test('公开预测只以同一进程中的原始回执关联已核验语义，展示文案不能成为记忆', async () => {
+  const api = await import('../demo/engine.mjs');
+  const { frames, next, audit } = trial(4, 'C', 'left');
+  const result = await api.predict(frames, [], async () => ({ model, proposal }));
+  const remember = prediction => api.learnForegroundTransition(frames, next, audit, { prediction });
+  const saved = remember(result);
+  assert.ok(saved.semantic);
+  assert.equal(result.fusion, undefined);
+  result.output.intent.description = '伪造的个人历史';
+  assert.deepEqual(remember(result), saved);
+  assert.doesNotMatch(JSON.stringify(saved), /伪造/);
+  assert.equal(remember(structuredClone(result)).semantic, undefined);
 });

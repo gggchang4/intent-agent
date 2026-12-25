@@ -1,9 +1,11 @@
 import { accountScope, packetScope } from './identity.mjs';
 import { isCurrent, snapshot } from './snapshot.mjs';
-import { publicContext, publicEntity } from './model-input.mjs';
+import { publicEntity } from './model-input.mjs';
 import { vocabularyFor } from './vocabulary.mjs';
-import { canResumeRequest, guardRequests, primaryIntent, resolveIntents, safeText } from './intents.mjs';
+import { canResumeRequest, guardRequests, resolveIntents } from './intents.mjs';
 import { supplementRequest } from './requests.mjs';
+import { isApp } from './app-visits.mjs';
+import { visibleEvidence } from './activity.mjs';
 
 const list = a => (Array.isArray(a) ? a : []);
 
@@ -14,7 +16,8 @@ export class InvalidProposal extends Error {}
 function validSnapshotReply({ last, events }, packet) {
   if (!isCurrent(packet, last) || packet.as_of !== last.available_at) return false;
   const scope = packetScope(packet);
-  if (scope && scope !== accountScope(last.session, last.context.user_ref)) return false;
+  if (scope !== accountScope(last.session, last.context.user_ref) ||
+      (packet.observed.user_ref != null && packet.observed.user_ref !== last.context.user_ref)) return false;
   for (const field of ['suspended_tasks', 'user_intents', 'next_actions', 'next_tasks']) {
     if (!Array.isArray(packet[field]) || packet[field].some(row => !row || typeof row !== 'object')) return false;
   }
@@ -33,13 +36,43 @@ function validSnapshotReply({ last, events }, packet) {
 // ordinal on the same snapshot. A bound control must still match its object.
 export function snapshotReply(ctx, packet) {
   if (!validSnapshotReply(ctx, packet)) return null;
-  const draft = structuredClone(packet);
+  if (ctx.structured && (packet.superseded || packet.observation_id !== ctx.version.id ||
+      (packet.current_task && (!visibleEvidence(ctx, packet.current_task.evidence, true) ||
+        packet.current_task.app_id !== (isApp(ctx.last.ui.app_id) ? ctx.last.ui.app_id : null))) ||
+      packet.user_intents.some(row => !visibleEvidence(ctx, row.evidence)))) return null;
+  // Only copy the fields used to check the replay. Never accept its descriptions,
+  // control labels, injected branch bodies or derived UI transition references.
+  const task = packet.current_task;
+  const rules = new Set(ctx.memory.records.filter(m => m.source === 'ui_transition').map(m => m.id));
+  if (packet.next_tasks.some(t => t.state != null && t.state !== 'candidate')) return null;
+  const draft = {
+    basis: !!packet.basis,
+    current_task: task ? {
+      id: task.id, app_id: task.app_id, app: ctx.v?.app ?? null, task_type: task.task_type, stage: task.stage,
+      source_task_id: task.source_task_id, evidence: [...task.evidence], object: null
+    } : null,
+    suspended_tasks: packet.suspended_tasks.map(({ id, task_type, app_id, evidence }) =>
+      ({ id, task_type, app_id, evidence: [...evidence] })),
+    user_intents: packet.user_intents.map(({ description, detail, ...row }) =>
+      ({ ...row, evidence: [...row.evidence], memory_refs: [...row.memory_refs] })),
+    next_actions: packet.next_actions.map(a => ({
+      ...draftAction(a.id, a), intent_ids: [...a.intent_ids], memory_refs: a.memory_refs.filter(id => !rules.has(id)),
+      ...(a.expected_result && { expected_result: true })
+    })),
+    next_tasks: packet.next_tasks.map(t => ({
+      id: t.id, intent_id: t.intent_id, via_action_id: t.via_action_id, transition: t.transition,
+      resume_task_id: t.resume_task_id, task_type: t.task_type, object_id: t.object_id,
+      app_id: t.app_id ?? null, evidence: [...t.evidence], memory_refs: [...t.memory_refs]
+    }))
+  };
   const ids = new Set(Object.values(ctx.objects));
   const remap = id => (typeof id === 'string' ? id.replace(/^place_([1-9]\d*)$/, 'obj_$1') : id);
-  const object = draft.current_task?.object;
+  const object = task?.object;
   if (object != null) {
     if (typeof object !== 'object' || !ids.has(remap(object.id))) return null;
-    object.id = remap(object.id);
+    const id = remap(object.id);
+    const ref = Object.keys(ctx.objects).find(k => ctx.objects[k] === id);
+    draft.current_task.object = { ...publicEntity(ctx.v.entities[ref]), id };
   }
   const { user_intents, next_actions, next_tasks } = draft;
   for (const row of [...user_intents, ...next_actions, ...next_tasks]) {
@@ -86,40 +119,8 @@ export function snapshotReply(ctx, packet) {
   return draft;
 }
 
-export function draftAction(id, { type, target_id, operation, object_id }, memory_refs = []) {
-  return { id, type, target_id, operation, object_id, intent_ids: [], memory_refs, expected_result: null };
-}
-
-// Keep the existing local V8 envelope for opted-in callers. A closed or
-// ambiguous scope must not echo personal history, even in the full packet.
-function snapshotFrame({ last, allowHistory }) {
-  const { user_ref, personalization } = last.context;
-  const context = publicContext(last.context, allowHistory);
-  if (allowHistory) {
-    if (user_ref != null) context.user_ref = user_ref;
-    if (personalization !== undefined) context.personalization = personalization;
-  } else if (user_ref != null) {
-    context.account_scope = accountScope(last.session, user_ref);
-  }
-  return { ...last, context };
-}
-
-// Both the initial proposal and the re-ranked packet must pass the same reference checks.
-export function packPrediction(ctx, memory, packet, conditional = []) {
-  const { last, events, objects } = ctx;
-  const version = { session: last.session, seq: last.seq, revision: last.revision };
-  const task = packet.current_task;
-  const current = task?.object ? { ...task, object: { ...publicEntity(task.object), id: task.object.id } } : task;
-  const state = { ...version, current, suspended: packet.suspended_tasks, events, objects };
-  const draft = {
-    ...version,
-    summary: packet.summary,
-    scene: packet.scene,
-    intents: packet.user_intents,
-    actions: packet.next_actions,
-    tasks: [...packet.next_tasks, ...conditional]
-  };
-  return snapshot(snapshotFrame(ctx), state, memory, draft);
+export function draftAction(id, { type, target_id, operation, object_id }) {
+  return { id, type, target_id, operation, object_id, intent_ids: [], memory_refs: [] };
 }
 
 function resolveEvidence({ liveEvents, memory }, p) {
@@ -154,17 +155,18 @@ function resolveSelection(ctx, p) {
   const target =
     keys.find(k => k === p.entity || objects[k] === p.entity) ??
     (p.intents ? null : chosen[0]?.entity_ref) ??
-    (keys.length === 1 ? keys[0] : null);
+    (!ctx.structured && keys.length === 1 ? keys[0] : null);
   const object_id = Object.hasOwn(objects, target) ? objects[target] : null;
   // Only the first action can activate its own branch. Ignore model-supplied task bodies.
   const branch = transition(ctx, p);
   return { chosen, target, object_id, branch };
 }
 
-function trackTasks({ prefix, last, sources, v, state }, p, { branch, target, object_id }, facts, allowed) {
-  const apps = new Map(prefix.filter(f => f.current_view).map(f => [f.current_view.app_id, f.current_view.app]));
+function trackTasks(ctx, p, { branch, target, object_id }, facts, allowed) {
+  const { prefix, last, sources, v, state, structured } = ctx;
   const source = branch?.transition === 'resume' ? branch : p.prior;
-  const app_id = last.context.foreground_app_id;
+  const identified = !structured || isApp(last.context.foreground_app_id);
+  const app_id = identified ? last.context.foreground_app_id : null;
   const suspended = [];
   const prior = prefix.find(f => f.seq === source?.seq && f.seq < last.seq && sources.has(f.seq) &&
     (branch?.transition === 'resume' || state.progress.suspended.includes(f.seq)));
@@ -174,27 +176,22 @@ function trackTasks({ prefix, last, sources, v, state }, p, { branch, target, ob
       id: 't' + prior.seq,
       task_type: source.type,
       app_id: id,
-      app: apps.get(id) ?? null,
-      goal: allowed.labels[source.type],
-      stage: prior.current_view?.page ?? null,
-      evidence: [prior.seq],
-      conversation_ref: prior.action?.conversation_ref ?? null
+      evidence: [prior.seq]
     });
   }
-  const episode = state.active;
+  const episode = structured ? state.activity : state.active;
   const start = episode?.evidence.includes(p.start) ? p.start : episode?.start ?? last.seq;
   const active = prior?.seq === start ? last.seq : start;
   const activeFacts = facts.filter(n => n >= active && episode?.evidence.includes(n));
-  const current = allowed.tasks.has(p.task)
+  const current = allowed.tasks.has(p.task) && (!structured || activeFacts.length)
     ? {
         id: 't' + active,
         task_type: p.task,
         app_id,
-        app: apps.get(app_id) ?? null,
-        goal: safeText(p.goal) || allowed.labels[p.task],
-        object: object_id ? { ...v.entities[target], id: object_id } : null,
+        app: identified ? prefix.findLast(f => f.current_view?.app_id === app_id)?.current_view.app ?? null : null,
+        description: p.scene_description ?? null,
+        object: identified && object_id ? { ...publicEntity(v.entities[target]), id: object_id } : null,
         stage: allowed.stages.has(p.stage) ? p.stage : null,
-        status: 'active',
         source_task_id: suspended[0]?.id ?? null,
         evidence: activeFacts
       }
@@ -202,7 +199,7 @@ function trackTasks({ prefix, last, sources, v, state }, p, { branch, target, ob
   return { current, suspended };
 }
 
-function nextTasks({ branch, object_id }, { current, suspended }, { facts, references }, top, { tasks, labels }) {
+function nextTasks({ branch, object_id }, { current, suspended }, { facts, references }, top, { tasks }) {
   if (!tasks.has(branch?.type) || !['new', 'resume'].includes(branch.transition)) return [];
   const resume = branch.transition === 'resume';
   if (resume && suspended[0]?.task_type !== branch.type) return [];
@@ -211,14 +208,12 @@ function nextTasks({ branch, object_id }, { current, suspended }, { facts, refer
   return [
     {
       id: branch.key,
-      state: 'candidate',
       intent_id: top?.intent_ids.length === 1 ? top.intent_ids[0] : null,
       via_action_id: top?.id ?? null,
       transition: branch.transition,
       resume_task_id: resume ? suspended[0].id : null,
       task_type: branch.type,
       app_id: trusted ? targetApp : null,
-      goal: safeText(branch.goal) || labels[branch.type],
       object_id: top?.object_id ?? object_id,
       evidence: branch.evidence ?? facts,
       memory_refs: references('personal_L2')
@@ -247,20 +242,14 @@ export function assembleBase(ctx, p) {
   const actions = chosen.map((c, i) => draftAction('a' + (i + 1), c));
   const first = actions[0];
   const intentRows = resolveIntents(ctx, p, selection, evidence, allowed, actions);
-  if (actions[0] !== first || (selection.branch?.transition === 'resume' &&
+  // A shared step cannot establish a unique continuation.
+  if (actions[0] !== first || first?.intent_ids.length > 1 || (selection.branch?.transition === 'resume' &&
       !canResumeRequest(ctx, first, intentRows, selection.branch.seq))) selection.branch = null;
-  else if (first) first.memory_refs = references('personal_L3');
+  if (first && actions[0] === first) first.memory_refs = references('personal_L3');
   const tracked = trackTasks(ctx, p, selection, facts, allowed);
-  return packPrediction(ctx, ctx.memory, {
+  return snapshot(ctx, {
     current_task: tracked.current,
     suspended_tasks: tracked.suspended,
-    summary: safeText(p.summary),
-    scene: {
-      macro_scene: null,
-      micro_scene: tracked.current?.goal ?? null,
-      interaction: ctx.last.action?.type ?? null,
-      unresolved: primaryIntent({ user_intents: intentRows }) ? [] : ['目标尚不明确']
-    },
     user_intents: intentRows,
     next_actions: actions,
     next_tasks: nextTasks(selection, tracked, evidence, actions[0], allowed)

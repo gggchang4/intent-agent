@@ -1,6 +1,7 @@
+import { present } from '../demo/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { predict, forecast } from '../demo/engine.mjs';
+import { predict, forecast } from '../demo/pipeline.mjs';
 import { toAgent2, readAgent2 } from '../demo/agent2.mjs';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import { allFeatures } from '../demo/semantic-options.mjs';
@@ -62,7 +63,7 @@ test('增强语义可独立使用统计排名，旧 grounded 与显式组合等�
     assert.equal(requests.at(-1).payload.app_choices, undefined);
     assert.deepEqual(requests.at(-1).features, allFeatures);
     assert.deepEqual(run.output.foreground_forecast, forecast(frames, params).foreground_forecast);
-    assert.equal(toAgent2(run.output).semantic.recognition.task.status, 'supported');
+    assert.equal(run.output.semantic_state.task.status, 'supported');
   }
   const a = await predict(frames, [], call, { ...params, semanticFusion: 'llm_final' });
   const b = await predict(frames, [], call, { installedApps, appProfiles, semanticFusion: 'grounded' });
@@ -96,7 +97,10 @@ test('所有策略在无、单个和多个候选下统一处理超时与连接�
         assert.equal(run.retryable, true);
         assert.equal(run.model, null);
         assert.doesNotMatch(JSON.stringify(run), /private data/);
-        assert.deepEqual(toAgent2(run.output).semantic, toAgent2(prior).semantic);
+        const delivered = toAgent2(present(run.output, { error: run.error })).semantic;
+        assert.equal(delivered.scene.status, 'failed');
+        assert.equal(delivered.intent.status, 'failed');
+        assert.deepEqual(delivered.next_app, toAgent2(present(prior)).semantic.next_app);
         assert.deepEqual(run.output.foreground_forecast?.destinations, prior.foreground_forecast?.destinations);
         if (run.dependency) assert.equal(run.dependency.reason, expected);
       }
@@ -159,8 +163,8 @@ test('本地结果先交付一次，调用方修改原始轨迹、配置和初�
       run.dependency?.mode,
       ['dependency', 'shadow'].includes(semanticFusion) ? semanticFusion : undefined
     );
-    assert.equal(readAgent2(toAgent2(run.output), log.at(-1), gate), null);
-    assert.ok(readAgent2(toAgent2(run.output), frames.at(-1), gate));
+    assert.equal(readAgent2(toAgent2(present(run.output)), log.at(-1), gate), null);
+    assert.ok(readAgent2(toAgent2(present(run.output)), frames.at(-1), gate));
   }
 });
 

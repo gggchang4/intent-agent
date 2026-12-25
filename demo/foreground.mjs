@@ -52,7 +52,7 @@ export function foregroundState(prefix,history=[],request=null,installedApps){
   const visits=appPrefix(prefix);
   if(!visits.length)return null;
   const baseline=model.openUser({installedApps:catalog}).prime([...earlier,...visits]);
-  const rank=rankWithEvidence(baseline,prefix,earlier,request);
+  const rank=prefix.at(-1).ui ? baseline : rankWithEvidence(baseline,prefix,earlier,request);
   // Historical control votes can include apps no longer installed.
   if(catalog&&rank.evidence){
     const mass=rank.destinations.reduce((sum,c)=>sum+c.score,0);

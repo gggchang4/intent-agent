@@ -7,8 +7,10 @@ import { screens, actions } from './screens.mjs';
 import { digest } from './prefixes.mjs';
 import { count, sum, round, pct, goals, delta } from './metrics.mjs';
 import { auditObjectives, treeObjectives } from './objectives.mjs';
-import { prepare, assemble } from '../demo/engine.mjs';
-import { toAgent2 } from '../demo/agent2.mjs';
+// Repeat the historical control-projection probe with R's original action
+// contract. V11 has no downstream action list to compare or score.
+import { prepare, assemble } from './cache/trajectory-fix/b34d84e/demo/engine.mjs';
+import { toAgent2 } from './cache/trajectory-fix/b34d84e/demo/agent2.mjs';
 
 const versions = ['v9', 'pre', 'R', 'D', 'S', 'I'];
 const read = (name, old) => readFileSync(new URL('cache/trajectory-' + (old ? 'v10/' : 'fix/') + name + '.jsonl',

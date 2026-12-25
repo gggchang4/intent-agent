@@ -1,10 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepare, predict, forecast, assemble } from '../demo/engine.mjs';
+import { prepare, predict, forecast, assemble } from '../demo/pipeline.mjs';
 import { linkedRequest } from '../demo/task-context.mjs';
 import { pairedCases, primaryCases } from './fixtures/cases.mjs';
 import { phone, route, share, observed, readings } from './fixtures/request-evidence.mjs';
-import { canUsePrediction, canUseForeground, isCurrent } from '../demo/snapshot.mjs';
+import { withinWindow, canUseForeground, isCurrent } from '../demo/snapshot.mjs';
 
 const path = () => pairedCases()[1].frames;
 const requests = [route, share, phone];
@@ -55,7 +55,8 @@ test('同一应用路径的三项明确请求按对象、操作、意图和任�
   assert.equal(o.basis.action, 'linked_request');
   assert.equal(o.suspended_tasks[0].id, o.next_tasks[0].resume_task_id);
   assert.deepEqual(o.user_intents[0].evidence, [40, 41, 42]);
-  assert.ok(canUsePrediction(o, path().at(-1), { enabled: true, nowMs: 1, deadlineMs: 2 }));
+  assert.ok(withinWindow(o, path().at(-1), { enabled: true, nowMs: 1, deadlineMs: 2 }));
+  assert.equal(o.next_tasks[0].via_action_id, o.next_actions[0].id);
 });
 
 test('改写的肯定请求仍能定位控件，后到的否定修订只影响新截点', () => {
@@ -241,7 +242,7 @@ test('应用返回只报告同类引用，区分内容切换、未确认和取�
     ]) {
       const frames = returnFrames(kind, 'x', value);
       const packet = forecast(frames);
-      assert.equal(packet.task_context.return_state, state);
+      assert.equal(prepare(frames).taskContext.return_state, state);
       assert.equal(packet.next_tasks.length, 0);
       assert.ok(isCurrent(packet, frames.at(-1)));
       assert.equal(isCurrent(packet, { ...frames.at(-1), revision: 9 }), false);
@@ -249,7 +250,7 @@ test('应用返回只报告同类引用，区分内容切换、未确认和取�
   }
   const frames = returnFrames('order_ref', 'order', 'order');
   frames[0].action.type = 'order_cancelled';
-  assert.equal(forecast(frames).task_context.return_state, 'closed');
+  assert.equal(prepare(frames).taskContext.return_state, 'closed');
 });
 
 test('已结束的来源不能再次挂起或进入恢复候选', () => {
@@ -337,7 +338,7 @@ test('应用候选独立检查有效期、当前前台和额外名额', () => {
     gate = { enabled: true, nowMs: 5, deadlineMs: 10 };
   const packet = forecast(frames, { foregroundHistory: history() });
   assert.equal(canUseForeground(packet, last, gate), true);
-  assert.equal(canUsePrediction(packet, last, gate), false);
+  assert.deepEqual(packet.next_actions, []);
   assert.equal(canUseForeground(packet, last, { ...gate, nowMs: 10 }), false);
   assert.equal(canUseForeground(packet, { ...last, revision: 2 }, gate), false);
   const f = packet.foreground_forecast;

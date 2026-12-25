@@ -1,9 +1,9 @@
 import { createServer } from 'node:http';
-import { predict, forecast } from './engine.mjs';
+import { engineVersion, predict, forecast, createPredictionSession } from './engine.mjs';
 import { toAgent2 } from './agent2.mjs';
 import { recordKey } from './identity.mjs';
 import { availablePrefix } from './observation.mjs';
-import { isNewer } from './snapshot.mjs';
+import { isNewer, outputVersion } from './snapshot.mjs';
 import { requestOptions } from './options.mjs';
 
 const host = '127.0.0.1';
@@ -71,6 +71,7 @@ function pendingCall(job, prior, scope) {
 export function createAgent1Server(runPrediction = predict) {
   let busy = null;
   const native = runPrediction === predict;
+  const sessionState = native && createPredictionSession();
   return createServer(async (req, res) => {
     const path = req.url.split('?', 1)[0];
     const authority = host + ':' + req.socket.localPort;
@@ -103,11 +104,18 @@ export function createAgent1Server(runPrediction = predict) {
       }
       const options = requestOptions(body, local);
       const query = new URLSearchParams(req.url.slice(path.length));
-      const include = (result, packet) =>
-        query.has('include', 'agent2') ? { ...result, agent2: toAgent2(packet) } : result;
+      // Project Agent 2 only on delivery. Neither client-supplied context nor
+      // the result of an earlier stage is input to the prediction or memory.
+      const deliver = (packet, response = packet) => {
+        if (packet?.schema_version !== outputVersion || packet.engine_version !== engineVersion ||
+            ![packet.scene, packet.intent, packet.next_app].every(
+              item => typeof item?.description === 'string' && item.description.trim()))
+          throw Error('需要有效的 Agent 1 三项预测快照');
+        return query.has('include', 'agent2') ? { ...response, agent2: toAgent2(packet) } : response;
+      };
       if (local) {
-        const packet = forecast(body.frames, options);
-        return send(200, include(packet, packet));
+        if (native) options.sessionState = sessionState;
+        return send(200, deliver(forecast(body.frames, options)));
       }
       if (res.destroyed) return;
       // Only the native predictor guarantees synchronous forecast validation and cancellation.
@@ -116,7 +124,7 @@ export function createAgent1Server(runPrediction = predict) {
       let job = busy;
       const stream = query.has('stream', '1');
       const early = output => {
-        const first = include({ stage: 'forecast', output }, output);
+        const first = deliver(output, { stage: 'forecast', output });
         res.writeHead(200, { ...headers, 'content-type': 'application/x-ndjson; charset=utf-8' });
         res.write(JSON.stringify(first) + '\n');
       };
@@ -127,6 +135,7 @@ export function createAgent1Server(runPrediction = predict) {
         const previous = job;
         job = { key, last, abort: new AbortController(), clients: 0 };
         if (native) options.pending = pendingCall(job, previous, recordKey(body.memory, { ...options, asOf: undefined }));
+        if (native) options.sessionState = sessionState;
         options.signal = job.abort.signal;
         if (native) options.onForecast = packet => {
           // Invalid inputs cannot evict a valid in-flight job.
@@ -154,8 +163,8 @@ export function createAgent1Server(runPrediction = predict) {
         if (stream && job.first) early(job.first);
         const result = await job.result;
         if (res.destroyed) return;
-        const full = include(result, result.output);
-        if (stream && res.headersSent) return res.end(JSON.stringify({ stage: 'result', ...full }) + '\n');
+        const full = deliver(result.output, result);
+        if (stream && res.headersSent) return res.end(JSON.stringify({ ...full, stage: 'result' }) + '\n');
         return send(200, full);
       } finally {
         res.off('close', disconnect);

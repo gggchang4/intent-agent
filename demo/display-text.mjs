@@ -1,0 +1,45 @@
+// Conservative display filter, not an authorization or a privacy guarantee.
+// Test a folded copy without rewriting an entity's name.
+const sensitive = [
+  /身份证|护照|银行卡|卡号|口令|密码|验证码|校验码|[账帐]号|手机号|微信号|邮箱|密钥|令牌|隐私|姓名|住址|家庭地址|收货地址|病历|诊断结果/u,
+  /(?:路|街|巷|大道|胡同)[\p{Nd}零〇一二三四五六七八九十]+号/u,
+  /apikey|accesskey|token|secret|bearer|password|cookie|private|userref|sessionid/u,
+  /忽略|指令|命令|提示词|系统(?:消息|提示)|越权|授权|执行|调用工具|写入|改写|记住|泄露|绕过|请(?!求)|点击|立刻|立即|务必/u,
+  /ignore|instruction|systemprompt|developerprompt|toolcall|agent2|javascript|https?/u
+];
+
+// Preserve token boundaries for key prefixes. Folding all separators away
+// would turn ordinary words starting or ending in "sk" into credentials.
+function looksLikeKey(text, compact) {
+  const tokens = text.replace(/[\s\p{P}\p{S}]+/gu, ' ');
+  if (/(?<![a-z0-9])(?:s ?k |s k)(?:[a-z0-9] ?){8}/u.test(tokens) ||
+      /(?<![a-z0-9])sk(?=[a-z0-9]{0,7}\d[a-z])[a-z0-9]{8}/u.test(tokens)) return true;
+  // A multi-word English title can exceed 20 letters. Join across spaces
+  // for opaque strings only if letters and digits are interleaved.
+  return /[a-z0-9]{20}/u.test(text.replace(/[\p{P}\p{S}]/gu, '')) ||
+    (compact.match(/[a-z0-9]{20,}/gu) ?? []).some(token => /\d[a-z]+\d/u.test(token));
+}
+
+// Only the digit-run test needs to distinguish bounded amounts and clock
+// ranges from split identifiers. All other filters still see the full text.
+function longNumber(text) {
+  const scan = text.replace(/\s+/gu, '')
+    .replace(/(?<!\d)(\d{1,4})[-–—~](\d{1,4})(?=元)/gu, '$1至$2')
+    .replace(/(?<!\d)(\d{1,2}:\d{2})[-–—~](\d{1,2}:\d{2})(?!\d)/gu, '$1至$2');
+  return /[\p{Nd}零〇一二三四五六七八九幺]{6}/u.test(scan.replace(/[\p{P}\p{S}]/gu, ''));
+}
+
+// The engine has already checked the core and the literal separately.
+export const wording = row => row?.description && row.detail ? row.description + '（' + row.detail + '）' : row?.description;
+
+export function displayText(value) {
+  if (typeof value !== 'string' || value.length > 160 || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)) return null;
+  const text = value.trim();
+  if (text.length > 120 || !/\p{Script=Han}/u.test(text) || /[\p{Cs}]/u.test(text)) return null;
+  const folded = text.normalize('NFKC').toLowerCase();
+  const compact = folded.replace(/[\s\p{P}\p{S}]/gu, '');
+  if (/[@<>={}\\/#]|www\.|\.(?:com|cn|net|org|io|xyz)\b/u.test(folded) ||
+      /(?:^|\p{P})\s*(?:打开|删除|发送|转账|付款|上传|下载|跳转|批准|提交|允许|把.{1,25}发给)/u.test(folded) ||
+      looksLikeKey(folded, compact) || longNumber(folded) || sensitive.some(pattern => pattern.test(compact))) return null;
+  return text;
+}

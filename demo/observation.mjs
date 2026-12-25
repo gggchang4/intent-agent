@@ -1,10 +1,11 @@
 import { candidates, isNewer } from './snapshot.mjs';
 import { observedEntity, requestInput, bindRequestEvidence, readDirectives } from './requests.mjs';
 import { legacyBranches, matchesContext } from './legacy.mjs';
-import { currentSession } from './app-visits.mjs';
+import { currentSession, isApp } from './app-visits.mjs';
 import { linkedRequest, objectLink, sessionState, taskContext } from './task-context.mjs';
-import { publicContext, publicMemory } from './model-input.mjs';
+import { publicContext, publicMemory, displayName } from './model-input.mjs';
 import { interactionContext, readSurfaces } from './interaction-context.mjs';
+import { versionOf } from './session.mjs';
 
 function requireValue(condition, reason) {
   if (!condition) throw new Error(reason);
@@ -169,7 +170,6 @@ function contextMemory(ctx, link) {
     session: last.session,
     seq: last.seq,
     revision: last.revision,
-    version: records.length ? 'context_v1' : null,
     records
   };
 }
@@ -197,6 +197,7 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false, r
   const objects = Object.fromEntries(Object.keys(v?.entities ?? {}).map((key, i) => [key, 'obj_' + (i + 1)]));
   const entityRef = observedEntity(last, v);
   const state = sessionState(prefix, objects, entityRef);
+  const interaction = surfaces && interactionContext(surfaces, state);
   const { trajectory, sources, liveEvents } = state;
   const events = trajectory.map(step => step.event);
   const options = actionOptions(last, v, objects);
@@ -228,11 +229,16 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false, r
     ctx.directives = readDirectives(ctx, requestEvidence.directives);
   ctx.providedEvidence = ctx.directives !== null;
   ctx.memory = contextMemory(ctx, link);
+  const context = publicContext(last.context, allowHistory);
+  // A matched foreground view may supply a name when the catalog has none.
+  const title = isApp(v?.app_id) && displayName(v.app);
+  if (title && title !== v.app_id && !Object.hasOwn(context.apps ?? {}, v.app_id))
+    context.apps = { ...context.apps, [v.app_id]: title };
   ctx.payload = {
     trajectory,
-    context: publicContext(last.context, allowHistory),
+    context,
     current_view: state.current,
-    ...(surfaces && interactionContext(surfaces, state)),
+    ...interaction,
     progress: state.progress,
     candidates: options,
     get branches() {
@@ -241,5 +247,6 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false, r
     memory: ctx.memory.records
   };
   ctx.request = linkedRequest(ctx);
+  if (surfaces) ctx.version = versionOf(ctx);
   return ctx;
 }

@@ -1,8 +1,9 @@
+import { present } from '../demo/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import {allFeatures,bindSignals,checkedSignals,featuresFor,semanticInput} from '../demo/semantic-options.mjs';
-import {predict,prepare} from '../demo/engine.mjs';
+import {predict,prepare} from '../demo/pipeline.mjs';
 import {systemPrompt} from '../demo/model.mjs';
 import {toAgent2} from '../demo/agent2.mjs';
 import {primaryCases} from './fixtures/cases.mjs';
@@ -13,14 +14,14 @@ const last=frames.at(-1);
 const signals={source:{app:'a1',last:{visible:['消息']}},current:{regions:[{zone:'middle',tap:['搜索']}]}};
 const order=prepare(frames,[],config).foregroundState.pool.slice(-3).reverse().map(a=>a.app_id);
 const answer=(fields={})=>({model:'fixture',proposal:{task:'message_review',stage:'browsing',intent:'check_messages',
-  task_support:'supported',intent_support:'inferred',actions:[],destination:{order},...fields}});
+  task_support:'supported',intent_support:'inferred',evidence:[last.seq],actions:[],destination:{order},...fields}});
 
 test('各模式都使用组合意图，词表和观测开关独立，不把候选分支的推测目标发给模型',()=>{
   const original=systemPrompt('llm_final');
   assert.match(original, /"intents":\[\{"action"/);
   assert.match(original, /"task_support"/);
   const real=prepare(primaryCases[0].frames);
-  assert.ok(real.branches.some(b=>b.goal));
+  assert.ok(real.branches.length && real.branches.every(b=>b.via && !('goal' in b)));
   assert.ok(real.payload.branches.length);
   assert.ok(real.payload.branches.every(b=>!('goal' in b) && !('type' in b)));
   assert.equal(featuresFor({semanticFeatures:{input:false}}),null);
@@ -75,29 +76,30 @@ test('增强模式只调一次，候选与先验完全一致，Agent 2 仅接收
   assert.equal(queries[0].payload.observations,undefined);
   assert.deepEqual(queries[1].payload.observations.signals,signals);
   assert.equal(plain.output.current_task,null);
-  assert.equal(toAgent2(plain.output).semantic.recognition,undefined);
+  assert.equal(toAgent2(present(plain.output)).semantic.scene.task_type,null);
   assert.deepEqual(ablated.output,enhanced.output);
-  const a=toAgent2(enhanced.output);
-  assert.equal(a.meta.app_rank_source,'model');
-  assert.deepEqual(a.semantic.app_forecast.destinations.map(x=>x.app_id),order);
-  assert.equal(a.semantic.current_task.action,'read');
-  assert.equal(a.semantic.current_task.object_type,'messages');
-  assert.equal(a.semantic.intent.type,'check_messages');
-  assert.deepEqual(a.semantic.recognition.intent,{status:'inferred',mapping:'mapped'});
+  const a=toAgent2(present(enhanced.output));
+  assert.equal(enhanced.output.foreground_forecast.rank_source,'model');
+  assert.deepEqual(a.semantic.next_app.app_ids,order);
+  assert.equal(a.semantic.scene.task_type,'message_review');
+  const [choice] = a.semantic.intent.candidates;
+  assert.equal(choice.action,'read');
+  assert.equal(choice.object_type,'message');
+  assert.equal(choice.support,'inferred');
   assert.doesNotMatch(JSON.stringify(a),/private-|task_support|observations/);
 });
 
 test('阶段独立、无法分类与证据不足分开，词表关闭后不可越界',async()=>{
   const call=async()=>answer({task:null,stage:'editing',intent:'other',intent_support:'unsupported'});
-  const {semantic:s}=toAgent2((await predict(frames,[],call,config)).output);
-  assert.deepEqual(s.recognition,{task:{status:'insufficient'},intent:{mapping:'unmapped'},stage:'editing'});
+  const {output:s}=await predict(frames,[],call,config);
+  assert.deepEqual(s.semantic_state,{task:{status:'insufficient'},intent:{mapping:'unmapped'},stage:'editing'});
   const run=await predict(frames,[],call,{...config,semanticFeatures:{reasoning:true}});
-  assert.equal(toAgent2(run.output).semantic.recognition.stage,null);
+  assert.equal(present(run.output).scene.stage,null);
   const bad=await predict(frames,[],async()=>answer({actions:['out_of_bounds']}),config);
   assert.equal(bad.ranking.semantic_invalid,true);
   assert.equal(bad.ranking.source,'model');
-  assert.equal(toAgent2(bad.output).semantic.current_task,null);
-  assert.equal(toAgent2(bad.output).semantic.recognition,undefined);
+  assert.equal(present(bad.output).scene.task_type,null);
+  assert.equal(bad.output.semantic_state,undefined);
 });
 
 test('无效或缺失引用不补当前帧，不把无证据识别投影为直接支持', async () => {
@@ -107,7 +109,7 @@ test('无效或缺失引用不补当前帧，不把无证据识别投影为直�
     }), config);
     assert.deepEqual(output.current_task.evidence, []);
     assert.deepEqual(output.user_intents[0].evidence, []);
-    const {recognition} = toAgent2(output).semantic;
+    const recognition = output.semantic_state;
     assert.equal(recognition.task.status, 'insufficient');
     assert.equal(recognition.intent.status, 'insufficient');
   }
@@ -115,7 +117,7 @@ test('无效或缺失引用不补当前帧，不把无证据识别投影为直�
     evidence:[last.seq, 9999, last.seq], intent_support:'supported'
   }), config);
   assert.deepEqual(output.current_task.evidence, [last.seq]);
-  assert.equal(toAgent2(output).semantic.recognition.intent.status, 'inferred');
+  assert.equal(toAgent2(present(output)).semantic.intent.candidates[0].support, 'inferred');
 });
 
 test('当前任务起点之前的事件只支持意图，不自动绑定到当前任务', async () => {
@@ -123,12 +125,12 @@ test('当前任务起点之前的事件只支持意图，不自动绑定到当�
     start:last.seq, evidence:[frames[0].seq], intent_support:'supported'
   }), config);
   assert.deepEqual(output.current_task.evidence, []);
-  const {recognition} = toAgent2(output).semantic;
+  const recognition = output.semantic_state;
   assert.equal(recognition.task.status, 'insufficient');
   assert.equal(recognition.intent.status, 'inferred');
 });
 
-test('首选路线入口只提供条件分支，未知目标不会被改写为已识别的意图', async () => {
+test('首选路线入口只确定步骤，未知目标不会被改写为已识别的意图', async () => {
   const item = primaryCases.find(c => c.id === 'group-cold');
   const {output} = await predict(item.frames, [], async () => answer({
     task:'place_lookup', intent:'other', stage:'details', evidence:[42],
@@ -136,9 +138,9 @@ test('首选路线入口只提供条件分支，未知目标不会被改写为�
   }), {semanticFusion:'grounded'});
   assert.equal(output.user_intents[0].intent_type, 'other');
   assert.equal(output.next_tasks.length, 0);
-  assert.equal(output.conditional_tasks[0].task_type, 'route_planning');
-  const {recognition} = toAgent2(output).semantic;
+  assert.equal(output.next_actions[0].operation, 'view_routes');
+  const recognition = output.semantic_state;
   assert.equal(recognition.task.status, 'supported');
   assert.equal(recognition.intent.mapping, 'unmapped');
-  assert.equal(toAgent2(output).semantic.intent.goal, null);
+  assert.equal(toAgent2(present(output)).semantic.intent.primary_rank, null);
 });

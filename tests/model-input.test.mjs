@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { primaryCases } from './fixtures/cases.mjs';
-import { forecast, predict, prepare } from '../demo/engine.mjs';
+import { forecast, predict, prepare } from '../demo/pipeline.mjs';
+import { present } from '../demo/output.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 
 const sample = () => structuredClone(primaryCases.find(c => c.id === 'group-share'));
@@ -36,10 +37,10 @@ test('跨账号和退出登录只保留连续的当前账号轨迹，历史及�
       );
       assert.doesNotMatch(JSON.stringify(sent), /private-|previous_completed_sessions|user_ref|personal_L/);
       assert.equal(run.output.task_context, undefined);
-      assert.equal(run.output.observed.events.length, 1);
+      assert.equal(run.output.observed.events, undefined);
       assert.doesNotMatch(JSON.stringify(run.output), /private-|previous_completed_sessions|user_ref|personal_L/);
     }
-    assert.equal(forecast(frames, options).task_context, null);
+    assert.equal(prepare(frames, [], options).taskContext, null);
     assert.deepEqual(frames, before);
   }
 });
@@ -81,8 +82,8 @@ test('慢速结果与本地预判在消费时都拒绝同版本跨账号、退�
       const latest = frames.at(-1);
       const { output } = await predict(frames, [], async () => answer);
       for (const packet of [forecast(frames), output]) {
-        const envelope = JSON.parse(JSON.stringify(toAgent2(packet)));
-        assert.equal(readAgent2(envelope, latest, gate), envelope.semantic);
+        const envelope = JSON.parse(JSON.stringify(toAgent2(present(packet))));
+        assert.deepEqual(readAgent2(envelope, latest, gate), { ...envelope.semantic, context: envelope.context });
         assert.doesNotMatch(JSON.stringify(envelope), /account-A|user_ref/);
         assert.ok(!('account_scope' in envelope.semantic));
         for (const user_ref of ['account-B', owner ? undefined : 'account-A']) {

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {forecast,learnForegroundTransition,predict} from '../demo/engine.mjs';
+import {forecast,learnForegroundTransition,predict} from '../demo/pipeline.mjs';
 import {pairedCases} from './fixtures/cases.mjs';
 import {observed, route, share, phone} from './fixtures/request-evidence.mjs';
 

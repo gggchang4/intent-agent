@@ -2,27 +2,6 @@ import { verbs } from './vocabulary.mjs';
 
 // Boundary between provider operations and reusable behavior categories.
 // Providers can describe a new tap with a known behavior instead of adding an app rule.
-export const behaviorLabels = {
-  search: '提交检索',
-  filter: '筛选或排序',
-  open_media: '打开媒体内容',
-  browse: '浏览详情',
-  plan_route: '查看路线',
-  mode: '切换出行方式',
-  tab: '切换功能页',
-  input: '输入内容',
-  calculate: '执行计算',
-  share: '分享',
-  communicate: '沟通',
-  checkout: '结算或支付',
-  exit: '离开当前页',
-  switch_app: '切换应用',
-  scroll: '滚动浏览',
-  playback: '控制播放',
-  meeting: '加入会议',
-  tracking: '查看物流',
-  other: '其他操作'
-};
 const ops = {
   search: 'search',
   suggestion: 'search',
@@ -70,6 +49,9 @@ const ops = {
   save_invoice: 'checkout'
 };
 
+const controlBehaviors = new Set([...Object.values(ops), 'exit', 'switch_app', 'scroll', 'other']);
+export const isControlBehavior = value => controlBehaviors.has(value);
+
 export function category(a) {
   if (!a) return null;
   if (a.type === 'back') return 'exit';
@@ -77,7 +59,7 @@ export function category(a) {
   if (['edit', 'input', 'type'].includes(a.type)) return 'input';
   if (a.type === 'swipe') return 'scroll';
   if (Object.hasOwn(ops, a.operation)) return ops[a.operation];
-  return Object.hasOwn(behaviorLabels, a.behavior) ? a.behavior : 'other';
+  return isControlBehavior(a.behavior) ? a.behavior : 'other';
 }
 
 // Providers can expose the same operation under a different key.
@@ -91,11 +73,3 @@ export function requestedVerb(choice) {
 
 export const foreground = frame => frame.context.foreground_app_id;
 export const activeAction = frame => (frame.action?.app_id === foreground(frame) ? frame.action : null);
-
-// A complete numeric keyboard is evidence for the input category only.
-export function numericKeyboard(controls) {
-  return (
-    controls.every(c => ['digit', 'decimal', 'operator', 'evaluate'].includes(c.operation)) &&
-    new Set(controls.filter(c => c.operation === 'digit' && /^\d$/.test(c.label)).map(c => c.label)).size === 10
-  );
-}

@@ -1,6 +1,7 @@
+import { present } from '../demo/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prepare, predict, assemble, forecast } from '../demo/engine.mjs';
+import { prepare, predict, assemble, forecast } from '../demo/pipeline.mjs';
 import { fitUserMessage } from '../demo/interaction-context.mjs';
 import { isApp, appPrefix, appVisits } from '../demo/app-visits.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
@@ -247,8 +248,8 @@ test('a weak association cannot certify intents even with a selected scene and e
     intents: [{ action: 'browse', object_type: 'product', support: 'supported', evidence: [1, 2] }]
   });
   assert.equal(result.user_intents[0].support, 'inferred');
-  assert.equal(result.prediction_status, 'abstained');
-  assert.equal(toAgent2(result).semantic.current_task.type, 'product_browse');
+  assert.deepEqual(result.next_actions, []);
+  assert.equal(toAgent2(present(result)).semantic.scene.task_type, 'product_browse');
 });
 
 test('history backoff reports omissions, never drops the current screen or alters typed content', () => {
@@ -286,7 +287,7 @@ test('structured native requests use recognition first, omit duplicate page text
   const result = await predict([a, b], [], undefined, { asOf: a.available_at });
   assert.equal(calls, 1);
   assert.equal(result.error, 'unavailable');
-  assert.equal(result.engine_version, 11);
+  assert.equal(present(result.output).engine_version, 11);
   assert.equal(result.output.through_seq, 1);
 });
 
@@ -364,11 +365,13 @@ test('a current screen larger than the native user-message budget returns a loca
   const f = frame(1, 'demo', [tile('长'.repeat(16500))]);
   t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });
   const hook = t.mock.method(globalThis, 'fetch', () => assert.fail('unexpected request'));
-  const result = await predict([f]);
+  const { predict: deliver } = await import('../demo/engine.mjs');
+  const result = await deliver([f]);
   assert.equal(hook.mock.callCount(), 0);
   assert.equal(result.error, 'input_budget');
   assert.equal(result.retryable, false);
   assert.equal(result.output.through_seq, 1);
+  assert.ok(!Object.hasOwn(result, 'engine_version'));
   assert.equal(result.output.engine_version, 11);
 });
 

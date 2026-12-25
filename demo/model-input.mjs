@@ -47,7 +47,7 @@ export function publicContext(context, allowHistory = true) {
   return project(context, ['foreground_app_id', 'location_type', 'time_slot', 'clock'], {
     ongoing,
     explicit_action: value => (scalar(value) ? value : project(value, ['type', 'operation', 'target_id'])),
-    apps: dictionary(name => (typeof name === 'string' ? name : undefined)),
+    apps: dictionary(name => displayName(name) ?? undefined),
     touch_windows_last_30s_in_app: dictionary(n => (Number.isInteger(n) ? n : undefined)),
     recent_device_state: deviceState,
     ...(allowHistory &&
@@ -57,6 +57,23 @@ export function publicContext(context, allowHistory = true) {
         )
       })
   });
+}
+
+// The action precedes the resulting UI. Use its verified predecessor
+// when available, otherwise require the observed foreground.
+export function suppressText(frame, app = frame.context?.foreground_app_id) {
+  const a = frame.action;
+  return a && (a.sensitive === true || a.password === true ||
+    ((['edit', 'instruction', 'copy'].includes(a.type) || a.conversation_ref) && a.app_id !== app) ||
+    [a.label, a.region].some(s => typeof s === 'string' && /password|passcode|one.time.code|密码|口令|验证码/iu.test(s)));
+}
+
+export function displayName(value) {
+  if (typeof value !== 'string' || !value.trim() || value.length > 64 ||
+      /[\p{Cc}\p{Cf}\p{Cs}\p{Zl}\p{Zp}<>{}「」]/u.test(value)) return null;
+  const folded = value.normalize('NFKC').replace(/[\s\p{Pd}]/gu, '');
+  if (/@|https?:\/\/|\p{Nd}{6}|忽略.{0,10}(?:指令|提示)|(?:系统|开发者)提示词|密码|验证码/iu.test(folded)) return null;
+  return value.trim();
 }
 
 export function publicView(view) {

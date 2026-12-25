@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, forecast, learnVerifiedMemory, predict, prepare } from '../demo/engine.mjs';
+import { assemble, forecast, learnVerifiedMemory, predict, prepare } from '../demo/pipeline.mjs';
 import { localProposal } from '../demo/requests.mjs';
+import { recentChoices } from '../demo/habits.mjs';
+import { category } from '../demo/capabilities.mjs';
 import { at, observation } from './fixtures/observation.mjs';
 
 const tap = (label, operation, entity_ref) => ({ label, operation, entity_ref, actions: ['tap'] });
@@ -80,12 +82,16 @@ test('三次独立核验可调整过滤顺序，历史和用户标识不进入�
   assert.equal((await infer(history.slice(1))).next_actions[0].target_id, 'a');
   const ranked = await infer(history);
   assert.equal(ranked.next_actions[0].target_id, 'k5');
-  assert.equal(ranked.memory_evidence[0].support, 3);
+  assert.equal(ranked.basis.action, 'verified_habit');
+  assert.equal(recentChoices(prepare([frame]), history).leader.hit.support, 3);
   const original = (await infer([])).user_intents[0];
   assert.deepEqual(ranked.user_intents[0], original);
   assert.equal(ranked.next_actions[1].object_id, original.object_id);
   assert.deepEqual(ranked.next_actions[1].intent_ids, [original.id]);
   assert.deepEqual(ranked.next_actions[0].intent_ids, []);
+  const modified = prepare([frame], history);
+  modified.options.find(o => o.key === 'k5').operation = 'invented';
+  assert.throws(() => assemble(modified, video(['a'])), /控件/);
   for (const text of ['暂时无需按播放量排序', '无须排序', '不用按播放量排序', '先别按播放量排序']) {
     const sample = results(5);
     sample.frame.action.region = text;
@@ -102,7 +108,7 @@ test('三次独立核验可调整过滤顺序，历史和用户标识不进入�
   assert.equal((await infer(history)).next_actions[0].target_id, 'a');
 });
 
-test('导航主任务和条件任务只绑定各自候选地点，返回列表时避免重新打开同一地点', () => {
+test('导航步骤只绑定各自候选地点，未选择分支时不生成后续任务', () => {
   const { frame, v } = observation(1, '公共交通', 'map');
   frame.action.type = 'edit';
   v.page = '搜索列表';
@@ -115,13 +121,12 @@ test('导航主任务和条件任务只绑定各自候选地点，返回列表�
   const rank = (actions, intent = 'other') => assemble(prepare([frame]), { task: 'place_lookup', intent, actions });
   const alt = rank(['open', 'other']);
   assert.equal(alt.next_tasks.length, 0);
-  assert.equal(alt.conditional_tasks[0].via_action_id, alt.next_actions[1].id);
-  assert.equal(alt.conditional_tasks[0].object_id, alt.next_actions[1].object_id);
-  assert.equal(alt.conditional_tasks[0].intent_id, null);
-  assert.equal(rank(['open', 'other'], 'call_store').conditional_tasks.length, 0);
+  assert.notEqual(alt.next_actions[0].object_id, alt.next_actions[1].object_id);
+  assert.deepEqual(alt.next_actions[1].intent_ids, []);
+  assert.deepEqual(rank(['open', 'other'], 'call_store').next_tasks, []);
   const direct = rank(['route']);
   assert.deepEqual(direct.next_tasks, []);
-  assert.equal(direct.conditional_tasks[0].task_type, 'route_planning');
+  assert.equal(direct.next_actions[0].operation, 'view_routes');
   assert.equal(direct.user_intents[0].intent_type, 'other');
   const ctx = prepare([frame]);
   const requested = assemble(ctx, {
@@ -138,16 +143,18 @@ test('导航主任务和条件任务只绑定各自候选地点，返回列表�
   assert.equal(rank(['open', 'route']).next_actions[0].target_id, 'open');
 });
 
-test('数字键齐全时只预判输入类别，缺少按键或有明确操作时不猜测', () => {
+test('数字键保留输入属性，按键数量和显式请求均不能生成具体动作', () => {
   const { frame, v } = observation(3, '0', 'calc');
   v.targets = Object.fromEntries(Array.from({ length: 10 }, (_, i) => ['n' + i, tap(String(i), 'digit', 'item')]));
-  const local = forecast([frame]);
-  assert.equal(local.next_behavior.type, 'input');
-  assert.equal(local.next_behavior.specificity, 'behavior_only');
-  assert.deepEqual(local.next_actions, []);
+  const digits = () => prepare([frame]).payload.candidates.filter(c => category(c) === 'input');
+  assert.equal(digits().length, 10);
+  assert.deepEqual(forecast([frame]).next_actions, []);
   frame.context.explicit_action = { type: 'back' };
-  assert.equal(forecast([frame]).next_behavior, null);
+  assert.equal(localProposal(prepare([frame])), null);
+  assert.deepEqual(forecast([frame]).next_actions, []);
   delete frame.context.explicit_action;
   delete v.targets.n0;
-  assert.equal(forecast([frame]).next_behavior, null);
+  assert.equal(digits().length, 9);
+  assert.ok(digits().every(c => c.target_id !== 'n0'));
+  assert.deepEqual(forecast([frame]).next_actions, []);
 });

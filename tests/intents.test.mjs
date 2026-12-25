@@ -1,7 +1,8 @@
+import { present } from '../demo/output.mjs';
 import { observedTap, withObservation } from './fixtures/executed.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, predict, prepare } from '../demo/engine.mjs';
+import { assemble, predict, prepare } from '../demo/pipeline.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
 import { observation } from './fixtures/observation.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
@@ -48,7 +49,7 @@ test('独立证据决定主候选和步骤，不同对象上的同名操作在�
   const { frame, proposal } = example();
   const unverified = assemble(prepare([frame]), proposal);
   assert.ok(unverified.user_intents.every(row => row.support === 'inferred'));
-  assert.equal(toAgent2(unverified).semantic.intent, null);
+  assert.equal(toAgent2(present(unverified)).semantic.intent.primary_rank, null);
   const frames = withObservation(frame, 'read', 'content', 'right');
   const { output } = await predict(frames, [], async () => ({ model: 'mock', proposal }), {
     semanticMode: 'enhanced'
@@ -65,15 +66,15 @@ test('独立证据决定主候选和步骤，不同对象上的同名操作在�
     output.next_actions.map(a => a.intent_ids),
     [['i1'], ['i2']]
   );
-  const { semantic } = toAgent2(output);
-  assert.equal(semantic.intent.type, 'read_content');
-  assert.equal(semantic.recognition.intent.status, 'supported');
-  assert.equal(semantic.next_actions.length, 2);
-  for (const [index, row] of semantic.intent_candidates.entries()) {
-    assert.deepEqual(row.action_ranks, [index + 1]);
-    assert.equal(row.object_rank, semantic.next_actions[index].object_rank);
+  const { semantic } = toAgent2(present(output));
+  assert.equal(semantic.intent.primary_rank, 1);
+  assert.deepEqual(semantic.intent.candidates.map(i => [i.action, i.support]), [['read','supported'], ['share','inferred']]);
+  assert.equal(output.next_actions.length, 2);
+  for (const [index, row] of output.user_intents.entries()) {
+    assert.equal(row.object_id, output.next_actions[index].object_id);
   }
-  assert.notEqual(semantic.next_actions[0].object_rank, semantic.next_actions[1].object_rank);
+  assert.notEqual(output.next_actions[0].object_id, output.next_actions[1].object_id);
+  assert.equal(semantic.next_actions, undefined);
   assert.doesNotMatch(JSON.stringify(semantic), /private|left|right|obj_|星图/);
 });
 
@@ -88,7 +89,7 @@ test('同级候选不给多数票，独立的前置操作不受目标排序影�
     result.next_actions.map(a => a.target_id),
     ['a', 'b']
   );
-  assert.equal(toAgent2(result).semantic.intent, null);
+  assert.equal(toAgent2(present(result)).semantic.intent.primary_rank, null);
   first.support = 'inferred';
   first.actions = [];
   assert.deepEqual(
@@ -209,7 +210,7 @@ test('新旧协议不混用，最多三项，空意图不会自动推断用户�
   }
   const ctx = prepare(withObservation(frame, 'read', 'content', 'right'));
   const empty = assemble(ctx, { ...proposal, intents: [] });
-  assert.equal(toAgent2(empty).semantic.intent, null);
+  assert.equal(toAgent2(present(empty)).semantic.intent.primary_rank, null);
   const third = { ...first, action: 'save', object_type: 'other' };
   const packet = assemble(ctx, { ...proposal, intents: [first, second, third] });
   assert.equal(packet.user_intents.length, 3);
@@ -220,7 +221,8 @@ test('新旧协议不混用，最多三项，空意图不会自动推断用户�
 test('旧对象编号只在原快照中迁移，过界编号、错误关联和伪造候选被拒绝', async () => {
   const { frames } = primaryCases[0];
   const ctx = prepare(frames);
-  const source = assemble(ctx, { task: 'place_lookup', intent: 'check_route', actions: ['r1'], evidence: [42] });
+  const branch = ctx.branches.find(b => b.via === 'r1').key;
+  const source = assemble(ctx, { task: 'place_lookup', intent: 'check_route', actions: ['r1'], evidence: [42], branch });
   const legacy = JSON.parse(JSON.stringify(source).replaceAll('"obj_1"', '"place_1"'));
   const replay = output => predict(frames, [], async () => ({ model: 'frozen', output }));
   const valid = await replay(legacy);
@@ -232,6 +234,8 @@ test('旧对象编号只在原快照中迁移，过界编号、错误关联和�
     p => (p.user_intents[0].object_id = 'place_2'),
     p => (p.next_actions[0].target_id = 's1'),
     p => (p.next_actions[0].intent_ids = ['missing']),
+    p => (p.next_tasks[0].state = 'supported'),
+    p => (p.next_tasks[0].via_action_id = 'stale'),
     p => (p.user_intents[0].memory_refs = ['unknown']),
     p => p.user_intents.push(structuredClone(p.user_intents[0])),
     p => delete p.user_intents[0].memory_refs
@@ -268,11 +272,11 @@ test('共享步骤不会自动选定后续任务，组合协议默认可表达�
       { ...goal, target: 'contact' }
     ]
   });
-  const { semantic } = toAgent2(packet);
-  assert.equal(semantic.current_task.type, 'content_browse');
-  assert.equal(semantic.current_task.stage, 'browsing');
-  assert.equal(semantic.intent, null);
-  assert.deepEqual(semantic.next_tasks, []);
-  assert.equal(semantic.conditional_tasks[0].transition, 'resume');
-  assert.equal(semantic.conditional_tasks[0].via_action_rank, 1);
+  const { semantic } = toAgent2(present(packet));
+  assert.equal(semantic.scene.task_type, 'content_browse');
+  assert.equal(semantic.scene.stage, 'browsing');
+  assert.equal(semantic.intent.primary_rank, null);
+  assert.deepEqual(packet.next_tasks, []);
+  assert.equal(packet.next_actions[0].intent_ids.length, 2);
+  assert.deepEqual(semantic.intent.candidates.map(row => row.target), ['source', 'contact']);
 });

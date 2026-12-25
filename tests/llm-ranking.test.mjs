@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {forecast,predict,prepare} from '../demo/engine.mjs';
+import {forecast,predict,prepare} from '../demo/pipeline.mjs';
+import {present} from '../demo/output.mjs';
 import {readAgent2,toAgent2} from '../demo/agent2.mjs';
 import {localProposal} from '../demo/requests.mjs';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
@@ -37,9 +38,9 @@ test('模型可将统计前三之外的应用提到第一，Agent 2 保留顺序
   assert.deepEqual(packet.timing,prior.timing);
   assert.deepEqual(packet.outside,prior.outside);
   assert.equal(packet.candidate_count,pool.length);
-  const a=toAgent2(r.output),last=frames.at(-1);
-  assert.equal(a.meta.app_rank_source,'model');
-  assert.deepEqual(ids(readAgent2(a,last,gate).app_forecast.destinations),order);
+  const a=toAgent2(present(r.output)),last=frames.at(-1);
+  assert.equal(packet.rank_source,'model');
+  assert.deepEqual(readAgent2(a,last,gate).next_app.app_ids,order);
   assert.equal(readAgent2(a,{...last,seq:last.seq+1},gate),null);
   assert.equal(readAgent2(a,last,{...gate,nowMs:11}),null);
   assert.doesNotMatch(JSON.stringify(a),/app_prior|app_choices|priorScores|path_departures/);
@@ -58,7 +59,7 @@ test('拒绝越界、重复、空答、长度错误，不丢失独立语义或�
     assert.equal(r.ranking.source,'fallback');
     assert.equal(r.output.user_intents[0].intent_type,'check_route');
     assert.deepEqual(r.output.foreground_forecast.destinations,prior.destinations);
-    assert.equal(toAgent2(r.output).meta.app_weight_kind,'statistical');
+    assert.equal(r.output.foreground_forecast.weight_kind,'statistical');
   }
 });
 
@@ -83,7 +84,7 @@ test('异步期间修改帧不会改变模型结果或统计回退的截点',asy
     const r=await request;
     assert.equal(r.ranking.reason,!failure?'valid':failure==='TimeoutError'?'timeout':'unavailable');
     assert.equal(r.output.revision,frames.at(-1).revision);
-    assert.equal(readAgent2(toAgent2(r.output),last,gate),null);
+    assert.equal(readAgent2(toAgent2(present(r.output)),last,gate),null);
     if(failure)assert.deepEqual(r.output.foreground_forecast.destinations,prior.destinations);
   }
 });
@@ -97,7 +98,7 @@ test('无行为线索时仍交给模型选择。两款全选，单款或无可�
     const run=await predict([f],[],async()=>answer(['C','A']),{semanticFusion:'llm_final',installedApps:apps});
     assert.equal(run.ranking.source,source);
     if(source==='model')assert.deepEqual(ids(run.output.foreground_forecast.destinations),['C','A']);
-    if(source==='none')assert.equal(toAgent2(run.output).semantic.app_forecast,null);
+    if(source==='none')assert.equal(toAgent2(present(run.output)).semantic.next_app.status,'no_candidates');
   }
 });
 

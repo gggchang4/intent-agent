@@ -6,11 +6,34 @@ import { Readable } from 'node:stream';
 import { request } from 'node:http';
 import { createAgent1Server } from '../demo/server.mjs';
 import { forecast, predict } from '../demo/engine.mjs';
-import { toAgent2 } from '../demo/agent2.mjs';
+import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
+import { screen, goal, proposal, respond } from './fixtures/state.mjs';
 import routingExample from './fixtures/dependency.json' with { type: 'json' };
 
-async function start(t, predict = () => ({ ok: true })) {
+const stubResult = () => ({ output: forecast(primaryCases[0].frames) });
+
+function checkPublic(packet) {
+  assert.equal(packet.schema_version, 3);
+  assert.equal(packet.engine_version, 11);
+  assert.ok(Object.keys(packet.observed).every(key => ['view', 'foreground_app_id', 'account_scope'].includes(key)));
+  assert.deepEqual(Object.keys(packet.next_app).sort(), ['app_ids', 'candidate_count', 'description', 'status']);
+  assert.ok(packet.next_app.app_ids.every(id => typeof id === 'string'));
+  assert.ok(!Object.hasOwn(packet.intent, 'primary_id'));
+  for (const [i, row] of packet.intent.candidates.entries()) {
+    assert.ok(!Object.hasOwn(row, 'id') && !Object.hasOwn(row, 'rank'));
+    assert.equal(Object.hasOwn(row, 'description'), i + 1 !== packet.intent.primary_rank);
+    assert.notEqual(row.target, null);
+  }
+  for (const key of ['scene', 'intent', 'next_app']) {
+    assert.equal(typeof packet[key].status, 'string');
+    assert.ok(packet[key].description.trim());
+  }
+  for (const key of ['core', 'user_intents', 'current_task', 'next_actions', 'next_behavior',
+    'next_tasks', 'foreground_forecast', 'prediction_status']) assert.ok(!Object.hasOwn(packet, key));
+}
+
+async function start(t, predict = stubResult) {
   const run = t.mock.fn(predict);
   const server = createAgent1Server(run);
   server.listen(0, '127.0.0.1');
@@ -85,8 +108,11 @@ test('本地和完整接口均跳过桌面，单个可用应用无需重排', as
     assert.equal(res.status, 200);
     const result = await res.json();
     const packet = result.output ?? result;
-    assert.deepEqual(packet.foreground_forecast.destinations, [{ app_id: 'calculator', rank_weight: 1 }]);
-    assert.deepEqual(result.agent2.semantic.app_forecast.destinations, packet.foreground_forecast.destinations);
+    checkPublic(packet);
+    assert.deepEqual(packet.next_app.app_ids, ['calculator']);
+    assert.deepEqual(result.agent2.semantic.next_app, { status: 'available', app_ids: ['calculator'] });
+    assert.deepEqual(result.agent2.context, { trust: 'untrusted', scene: null, intent: null, candidates: [],
+      next_app: packet.next_app.description });
     assert.equal(call.mock.callCount(), route === 'forecast' ? 0 : 1);
   }
 });
@@ -127,16 +153,20 @@ test('应用目录通过两条 API 传入，任务推理不暴露先验或额外
     return res.json();
   };
   const a = await run('forecast');
-  assert.equal(a.foreground_forecast.candidate_count, installedApps.length - 1);
+  assert.equal(a.next_app.candidate_count, installedApps.length - 1);
+  assert.equal(a.next_app.app_ids.length, 3);
+  assert.deepEqual(Array.from(a.next_app.description.matchAll(/「([^」]+)」/gu), m => m[1]),
+    a.next_app.app_ids.map(id => appProfiles[id].name));
   assert.equal(call.mock.callCount(), 0);
   const b = await run('predict');
   assert.equal(call.mock.callCount(), 1);
-  assert.ok(b.dependency.decision.supported);
-  assert.deepEqual(b.dependency.prior, a.foreground_forecast.destinations);
-  assert.deepEqual(b.agent2.semantic.app_forecast.destinations, b.output.foreground_forecast.destinations);
+  assert.equal(b.dependency, undefined);
+  assert.deepEqual(b.agent2.semantic.next_app.app_ids, b.output.next_app.app_ids);
+  assert.doesNotMatch(JSON.stringify(b.agent2.semantic), /name|description|rank_weight|prior|dependency/);
+  assert.equal(b.agent2.context.next_app, b.output.next_app.description);
 });
 
-test('llm_final 仅影响完整预测，精简包使用最终顺序，失败时标明统计回退', async t => {
+test('llm_final 只影响完整预测，保留最终顺序，失败时回退本地排序', async t => {
   let order;
   const call = t.mock.fn(async () => ({
     model: 'fixture',
@@ -156,36 +186,31 @@ test('llm_final 仅影响完整预测，精简包使用最终顺序，失败时�
   };
   const quick = await request('forecast');
   assert.equal(call.mock.callCount(), 0);
-  assert.equal(quick.agent2.meta.app_rank_source, undefined);
-  const prior = quick.foreground_forecast.destinations;
-  order = prior.map(r => r.app_id).reverse();
+  const prior = quick.next_app.app_ids;
+  order = prior.toReversed();
   const result = await request('predict');
   assert.equal(call.mock.callCount(), 1);
-  assert.equal(result.ranking.source, 'model');
-  assert.deepEqual(result.ranking.prior, prior);
-  assert.equal(result.agent2.meta.app_rank_source, 'model');
-  assert.equal(result.agent2.meta.app_weight_kind, 'ordinal');
-  assert.deepEqual(
-    result.agent2.semantic.app_forecast.destinations,
-    order.map((app_id, i) => ({ app_id, rank_weight: (3 - i) / 6 }))
-  );
+  assert.equal(result.ranking, undefined);
+  checkPublic(result.output);
+  assert.notDeepEqual(order, prior);
+  assert.deepEqual(result.output.next_app.app_ids, order);
+  assert.deepEqual(result.agent2.semantic.next_app.app_ids, order);
   assert.deepEqual(result.agent2, toAgent2(result.output));
   assert.doesNotMatch(JSON.stringify(result.agent2.semantic), /app_prior|app_choices|rank_source|weight_kind/);
   order = ['home', ...order.slice(1)];
   const invalid = await request('predict');
-  assert.equal(invalid.agent2.meta.app_rank_source, 'fallback');
-  assert.equal(invalid.agent2.meta.app_weight_kind, 'statistical');
-  assert.deepEqual(invalid.agent2.semantic.app_forecast, quick.agent2.semantic.app_forecast);
+  assert.deepEqual(invalid.output.next_app, quick.next_app);
+  assert.deepEqual(invalid.agent2.semantic.next_app, quick.agent2.semantic.next_app);
   call.mock.mockImplementationOnce(async () => {
     throw new DOMException('late', 'TimeoutError');
   });
   const late = await request('predict');
-  assert.equal(late.ranking.reason, 'timeout');
-  assert.equal(late.agent2.meta.app_rank_source, 'fallback');
-  assert.deepEqual(late.agent2.semantic.app_forecast, quick.agent2.semantic.app_forecast);
+  assert.equal(late.error, 'timeout');
+  assert.deepEqual(late.output.next_app, quick.next_app);
+  assert.deepEqual(late.agent2.semantic.next_app, quick.agent2.semantic.next_app);
   const disabled = await request('predict', false);
   assert.equal(disabled.ranking, undefined);
-  assert.equal(disabled.agent2.meta.app_rank_source, undefined);
+  assert.deepEqual(disabled.output.next_app, quick.next_app);
   assert.equal(call.mock.callCount(), 4);
 });
 
@@ -193,9 +218,13 @@ test('只有 include=agent2 才在原响应上附加最终快照的投影，不�
   const { frames, memory } = primaryCases[0];
   const full = await predict(frames, memory, async () => ({
     model: 'stub',
-    proposal: { task: 'place_lookup', intent: 'share_location', actions: ['s1'], evidence: [42] }
+    proposal: { task: 'place_lookup', stage: 'details', actions: ['s1'], evidence: [42],
+      scene_description: '用户正在查看餐厅东门店的详情。',
+      intents: [goal('share', [42], { object_type: 'location', actions: ['s1'],
+        description: '用户可能想分享餐厅东门店的位置。' })] }
   }));
   const { output } = full;
+  assert.ok(!Object.hasOwn(full, 'engine_version'));
   const quick = forecast(frames);
   const { origin, headers, run } = await start(t, () => structuredClone(full));
   const body = JSON.stringify({ frames, memory });
@@ -214,8 +243,29 @@ test('只有 include=agent2 才在原响应上附加最终快照的投影，不�
   }
 });
 
+test('普通和流式响应都拒绝 v1 和 v2 快照，失败不泄漏私有诊断且会释放请求', async t => {
+  let version;
+  const { origin, headers, post } = await start(t, (_, __, ___, options) => {
+    const current = forecast(primaryCases[0].frames);
+    options.onForecast?.(current);
+    return { output: { ...current, schema_version: version, user_intents: [{ goal: 'private-request' }] } };
+  });
+  const error = '需要有效的 Agent 1 三项预测快照';
+  for (version of [1, 2]) {
+    const bad = await post('{}');
+    assert.equal(bad.status, 400);
+    assert.deepEqual(await bad.json(), { error });
+    const streamed = await fetch(origin + '/api/predict?stream=1&include=agent2', { method: 'POST', headers, body: '{}' });
+    const rows = (await streamed.text()).trim().split('\n').map(line => JSON.parse(line));
+    assert.equal(rows.length, 2);
+    assert.equal(rows[0].stage, 'forecast');
+    assert.deepEqual(rows[0].agent2, toAgent2(rows[0].output));
+    assert.deepEqual(rows[1], { stage: 'error', error });
+  }
+});
+
 test('预测要求本机 Host、同源及 JSON 类型，只向引擎传入轨迹、记忆和上界', async t => {
-  const result = { output: { summary: '本地回放' }, engine_version: 5 };
+  const result = stubResult();
   const { origin, headers, post, run } = await start(t, () => result);
   const frames = [{ seq: 1 }],
     memory = [{ id: 'm' }],
@@ -283,13 +333,14 @@ test('上传不占推理名额，并发请求不会释放正在进行的推理',
     });
     assert.equal(response.status, 200);
     const packet = await response.json();
-    assert.equal(packet.foreground_forecast.current_app_id, 'app_map');
-    assert.equal(packet.task_context.from_app_id, 'app_chat');
-    assert.equal(packet.observed.seq, 42);
+    checkPublic(packet);
+    assert.equal(packet.observed.foreground_app_id, 'app_map');
+    assert.equal(packet.next_app.app_ids[0], 'app_chat');
+    assert.equal(packet.through_seq, 42);
     assert.equal((await post('{"frames":[]}')).status, 429);
     assert.equal(run.mock.callCount(), 1);
   } finally {
-    pending.resolve({ ok: true });
+    pending.resolve(stubResult());
   }
   assert.equal((await active).status, 200);
   assert.equal((await post('{"frames":[]}')).status, 200);
@@ -299,7 +350,7 @@ test('无效 JSON、超时、网络错误或校验失败均返回约定消息，
   const failures = [new DOMException('timeout', 'TimeoutError'), new TypeError('network'), Error('检查会话')];
   const { post, run } = await start(t, async () => {
     if (failures.length) throw failures.shift();
-    return { ok: true };
+    return stubResult();
   });
   const messages = ['输入不是有效 JSON', '模型响应超时，请重试', '模型连接失败或输入格式不完整，请检查', '检查会话'];
   for (const [i, error] of messages.entries()) {
@@ -344,8 +395,8 @@ test('最多 4096 条历史单独计入请求限制，固定长度和分块上�
     const res = await fetch(origin + '/api/' + route + '?include=agent2', { method: 'POST', headers, body });
     assert.equal(res.status, 200);
     const json = await res.json();
-    assert.deepEqual((json.output ?? json).foreground_forecast, local.foreground_forecast);
-    assert.deepEqual(json.agent2.semantic.app_forecast, toAgent2(local).semantic.app_forecast);
+    assert.deepEqual((json.output ?? json).next_app, local.next_app);
+    assert.deepEqual(json.agent2.semantic.next_app, toAgent2(local).semantic.next_app);
   }
   const chunked = stream(origin, headers);
   chunked.req.write(body.slice(0, 65000));
@@ -375,6 +426,8 @@ test('完整推理可以先交付本地包，单次模型完成后按同一截�
   const lines = createInterface({ input: Readable.fromWeb(response.body) })[Symbol.asyncIterator]();
   const local = JSON.parse((await lines.next()).value);
   assert.equal(local.stage, 'forecast');
+  checkPublic(local.output);
+  assert.equal(local.output.intent.status, 'pending');
   assert.deepEqual(local.output, forecast(input.frames));
   assert.deepEqual(local.agent2, toAgent2(local.output));
   pending.resolve({
@@ -382,7 +435,9 @@ test('完整推理可以先交付本地包，单次模型完成后按同一截�
     proposal: {
       task: 'place_lookup',
       stage: 'details',
-      intent: 'check_route',
+      scene_description: '用户正在查看餐厅东门店的详情。',
+      intents: [goal('navigate', [42], { object_type: 'location', actions: ['r1'],
+        description: '用户可能想查看到餐厅东门店的路线。' })],
       actions: ['r1'],
       evidence: [42],
       task_support: 'supported'
@@ -392,8 +447,38 @@ test('完整推理可以先交付本地包，单次模型完成后按同一截�
   assert.equal(final.stage, 'result');
   assert.equal((await lines.next()).done, true);
   assert.equal(final.error, null);
-  assert.equal(final.agent2.semantic.recognition.task.status, 'supported');
-  assert.deepEqual(final.agent2.semantic.app_forecast, local.agent2.semantic.app_forecast);
+  assert.ok(!Object.hasOwn(final, 'engine_version'));
+  checkPublic(final.output);
+  assert.deepEqual(final.output.observed, local.output.observed);
+  for (const key of ['session', 'through_seq', 'revision', 'as_of']) assert.equal(final.output[key], local.output[key]);
+  assert.equal(final.agent2.semantic.scene.status, 'available');
+  assert.deepEqual(final.agent2.semantic.next_app, local.agent2.semantic.next_app);
+  assert.equal(call.mock.callCount(), 1);
+});
+
+test('流式交付原样保留模型给出的场景和浏览目标，不追加页面细节或改变应用排序', async t => {
+  const frame = screen(null, { words: '白色跑鞋 价格 399 元 / 尺码 38 / 评论' });
+  const scene = '用户正在查看白色跑鞋的商品详情。';
+  const intent = '用户可能想了解这双白色跑鞋。';
+  const row = goal('browse', [1], { description: intent });
+  const call = t.mock.fn(respond(proposal([1], [row], { scene_description: scene })));
+  const { origin, headers } = await start(t, (f, h, _, options) => predict(f, h, call, options));
+  const body = JSON.stringify({ frames: [frame], installedApps: ['shop', 'maps', 'chat'], semanticFusion: false });
+  const response = await fetch(origin + '/api/predict?stream=1&include=agent2', { method: 'POST', headers, body });
+  assert.equal(response.status, 200);
+  const lines = (await response.text()).trim().split('\n').map(line => JSON.parse(line));
+  assert.deepEqual(lines.map(line => line.stage), ['forecast', 'result']);
+  const [early, { output, agent2 }] = lines;
+  checkPublic(output);
+  const data = readAgent2(agent2, frame, { enabled: true, nowMs: 9, deadlineMs: 10, observation_id: output.observation_id });
+  assert.deepEqual(data.intent, { status: 'available', primary_rank: 1,
+    candidates: [{ action: 'browse', object_type: 'product', support: 'inferred' }] });
+  assert.equal(output.scene.description, scene);
+  assert.equal(output.intent.description, intent);
+  assert.deepEqual(data.context, { trust: 'untrusted', scene, intent,
+    candidates: [{ rank: 1, description: intent }], next_app: output.next_app.description });
+  assert.equal(data.next_app.app_ids.length, 2);
+  assert.deepEqual(data.next_app, early.agent2.semantic.next_app);
   assert.equal(call.mock.callCount(), 1);
 });
 
@@ -414,7 +499,8 @@ test('默认模型超时仍可用本地结果，接口拒绝错误选项', async
     assert.equal(res.status, 200);
     const data = await res.json();
     assert.equal(data.error, 'timeout');
-    assert.equal(data.agent2.semantic.app_forecast.destinations.length, 1);
+    assert.equal(data.agent2.semantic.next_app.app_ids.length, 1);
+    assert.equal(data.agent2.semantic.intent.status, 'failed');
   }
   for (const bad of [{ semanticFusion: 'xyz' }, { semanticMode: 'xyz' }, { timeoutMs: 0 }]) {
     assert.equal((await post(JSON.stringify({ frames: primaryCases[0].frames, ...bad }))).status, 400);
@@ -434,7 +520,9 @@ test('未配置模型也可以得到本地结果，既不发外部请求也不�
   const result = await response.json();
   assert.equal(result.error, 'unconfigured');
   assert.equal(result.retryable, false);
-  assert.deepEqual(result.output, forecast(frames));
+  assert.deepEqual(result.output.next_app, forecast(frames).next_app);
+  assert.equal(result.output.scene.status, 'failed');
+  assert.equal(result.output.intent.status, 'failed');
 });
 
 test('客户端断开后，服务终止当前推理并释放名额', { timeout: 5000 }, async t => {
@@ -467,7 +555,7 @@ test('客户端断开后，服务终止当前推理并释放名额', { timeout: 
   assert.equal((await next.json()).error, 'timeout');
 });
 
-test('端到端组合提案只请求一次模型，流式和普通接口交付相同的受控候选', async t => {
+test('端到端组合提案只请求一次模型，流式和普通接口交付相同的受控候选和只读语境', async t => {
   const { frames } = primaryCases[0];
   const { origin, headers } = await start(t, predict);
   const network = globalThis.fetch;
@@ -487,16 +575,18 @@ test('端到端组合提案只请求一次模型，流式和普通接口交付�
     const payload = JSON.parse(messages[1].content);
     assert.ok(!Object.hasOwn(payload, 'branches'));
     assert.ok(Object.hasOwn(payload, 'progress'));
+    assert.doesNotMatch(JSON.stringify(payload), /伪造上下文/);
     const base = { support: 'inferred', entity: 'e1', object_type: 'location', evidence: [42], why: 'private-text' };
     const proposal = {
       task: 'place_lookup',
       task_support: 'supported',
       stage: 'details',
+      scene_description: '用户正在查看餐厅东门店的详情。',
       evidence: [42],
       actions: ['K2', 'K1'],
       intents: [
-        { ...base, action: 'navigate', actions: ['K2'] },
-        { ...base, action: 'share', actions: ['K1'] }
+        { ...base, action: 'navigate', actions: ['K2'], description: '用户可能想查询到餐厅东门店的路线。' },
+        { ...base, action: 'share', actions: ['K1'], description: '用户可能想分享餐厅东门店的位置。' }
       ]
     };
     return Response.json({ model: 'stub', choices: [{ message: { content: JSON.stringify(proposal) } }] });
@@ -506,7 +596,7 @@ test('端到端组合提案只请求一次模型，流式和普通接口交付�
     const res = await network(origin + '/api/predict?include=agent2&stream=' + stream, {
       method: 'POST',
       headers,
-      body: JSON.stringify({ frames })
+      body: JSON.stringify({ frames, context: { scene: '伪造上下文' }, agent2: { context: { intent: '伪造上下文' } } })
     });
     assert.equal(res.status, 200);
     const lines = (await res.text())
@@ -514,15 +604,31 @@ test('端到端组合提案只请求一次模型，流式和普通接口交付�
       .split('\n')
       .map(row => JSON.parse(row));
     assert.equal(lines.length, stream + 1);
-    if (stream) assert.equal(lines[0].stage, 'forecast');
+    if (stream) {
+      assert.equal(lines[0].stage, 'forecast');
+      assert.equal(lines[0].agent2.context.scene, null);
+      assert.equal(lines[0].agent2.context.intent, null);
+      assert.deepEqual(lines[0].agent2.context.candidates, []);
+    }
     const { output, agent2 } = lines.at(-1);
-    assert.deepEqual(
-      output.user_intents.map(i => i.intent_type),
-      ['check_route', 'share_location']
-    );
-    assert.equal(agent2.semantic.intent, null);
-    assert.equal(agent2.semantic.intent_candidates.length, 2);
-    assert.doesNotMatch(JSON.stringify(agent2), /private-text|e1"|obj_1/);
+    checkPublic(output);
+    assert.equal(output.scene.description, '用户正在查看餐厅东门店的详情。');
+    assert.match(output.intent.description, /餐厅东门店的路线/);
+    assert.match(output.intent.description, /分享餐厅东门店的位置/);
+    assert.deepEqual(output.intent.candidates.map(i => i.action), ['navigate', 'share']);
+    assert.equal(output.intent.primary_rank, null);
+    assert.equal(agent2.semantic.intent.primary_rank, null);
+    assert.equal(agent2.semantic.intent.candidates.length, 2);
+    assert.doesNotMatch(JSON.stringify(agent2), /private-text|e1"|obj_1|伪造上下文/);
+    assert.doesNotMatch(JSON.stringify(agent2.semantic), /餐厅东门店/);
+    assert.deepEqual(agent2.context, { trust: 'untrusted', scene: output.scene.description,
+      intent: output.intent.description, candidates: output.intent.candidates.map(({ description }, i) => ({ rank: i + 1, description })),
+      next_app: output.next_app.description });
+    const latest = frames.at(-1);
+    const gate = { enabled: true, nowMs: 9, deadlineMs: 10 };
+    assert.ok(Object.isFrozen(readAgent2(agent2, latest, gate).context));
+    assert.equal(readAgent2(agent2, latest, { ...gate, nowMs: 10 }), null);
+    assert.equal(readAgent2(agent2, { ...latest, context: { ...latest.context, user_ref: 'different' } }, gate), null);
     if (prior) assert.deepEqual(agent2, prior);
     prior = agent2;
     assert.equal(fake.mock.callCount(), stream + 1);

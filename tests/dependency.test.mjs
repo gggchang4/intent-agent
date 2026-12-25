@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {prepare,forecast,predict} from '../demo/engine.mjs';
+import {prepare,forecast,predict} from '../demo/pipeline.mjs';
+import {present} from '../demo/output.mjs';
 import {decision,withChoices} from '../demo/destination.mjs';
 import {gated,scored} from '../demo/dependency-rank.mjs';
 import {toAgent2} from '../demo/agent2.mjs';
@@ -62,9 +63,9 @@ test('no user history required, one inference, ranking kept out of Agent 2 inter
   assert.equal(r.dependency.profile,'directory');
   assert.equal(call.mock.calls[0].arguments[0].app_choices.length,installedApps.length-1);
   assert.equal(r.output.foreground_forecast.candidate_count,installedApps.length-1);
-  const agent2=toAgent2(r.output);
-  assert.deepEqual(agent2.semantic.app_forecast.destinations,r.output.foreground_forecast.destinations);
-  assert.doesNotMatch(JSON.stringify(agent2),/app_choices|evidence_seq|dependency/);
+  const agent2=toAgent2(present(r.output));
+  assert.deepEqual(agent2.semantic.next_app.app_ids, r.output.foreground_forecast.destinations.map(r => r.app_id));
+  assert.doesNotMatch(JSON.stringify(agent2),/app_choices|evidence_seq|dependency|rank_weight/);
   const f=forecast(frames,options).foreground_forecast;
   const shadow=await predict(frames,[],stub,{...options,semanticFusion:'shadow'});
   assert.deepEqual(shadow.output.foreground_forecast,f);

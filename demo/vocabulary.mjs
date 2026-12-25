@@ -25,18 +25,17 @@ const stageLabels = {
 };
 // Legacy labels are a lossy projection. All combinations of action and object are allowed.
 const intentNames = [
-  ['share_location', '分享位置', 'location_sent', 'share', 'location'],
-  ['check_route', '查询路线', 'route_options_shown', 'navigate', 'location'],
-  ['call_store', '联系门店', 'call_connected', 'call', 'store'],
-  ['select_address', '选择地址', 'address_selected', 'select', 'address'],
-  ['purchase', '完成购买', 'order_submitted', 'purchase', 'product'],
-  ['watch_video', '观看视频', 'playback_started', 'watch', 'video'],
-  ['track_parcel', '追踪包裹', 'tracking_shown', 'track', 'parcel'],
-  ['send_message', '发送消息', 'message_sent', 'send', 'message'],
-  ['attend_meeting', '参加会议', 'meeting_joined', 'attend', 'meeting']
+  ['share_location', '分享位置', 'share', 'location'],
+  ['check_route', '查询路线', 'navigate', 'location'],
+  ['call_store', '联系门店', 'call', 'store'],
+  ['select_address', '选择地址', 'select', 'address'],
+  ['purchase', '完成购买', 'purchase', 'product'],
+  ['watch_video', '观看视频', 'watch', 'video'],
+  ['track_parcel', '追踪包裹', 'track', 'parcel'],
+  ['send_message', '发送消息', 'send', 'message'],
+  ['attend_meeting', '参加会议', 'attend', 'meeting']
 ];
 const intentLabels = Object.fromEntries(intentNames);
-export const success = Object.fromEntries(intentNames.map(([id, , event]) => [id, event]));
 export const labels = {
   ...taskLabels,
   ...stageLabels,
@@ -53,41 +52,41 @@ export const tasks = new Set([...Object.keys(taskLabels), 'other']);
 export const stages = new Set(Object.keys(stageLabels));
 export const intents = new Set([...Object.keys(intentLabels), 'other']);
 
-// Extended task code, label and the action/object pair projected to Agent 2.
+// Additional task labels used by the recognizer.
 const extraTasks = [
-  ['content_browse', '浏览或阅读内容', 'browse', 'content'],
-  ['content_search', '搜索内容', 'search', 'content'],
-  ['message_review', '查阅消息或邮件', 'read', 'messages'],
-  ['audio_playback', '收听音频', 'listen', 'audio'],
-  ['code_scanning', '扫码', 'scan', 'code'],
-  ['settings_change', '设置调整', 'adjust', 'settings'],
-  ['information_lookup', '查询状态信息', 'check', 'status'],
-  ['content_interaction', '与内容互动', 'interact', 'content'],
-  ['product_browse', '浏览或检索商品', 'browse', 'product'],
-  ['gameplay', '游戏', 'play', 'game'],
-  ['record_edit', '创建或编辑记录', 'edit', 'record']
+  ['content_browse', '浏览或阅读内容'],
+  ['content_search', '搜索内容'],
+  ['message_review', '查阅消息或邮件'],
+  ['audio_playback', '收听音频'],
+  ['code_scanning', '扫码'],
+  ['settings_change', '设置调整'],
+  ['information_lookup', '查询状态信息'],
+  ['content_interaction', '与内容互动'],
+  ['product_browse', '浏览或检索商品'],
+  ['gameplay', '游戏'],
+  ['record_edit', '创建或编辑记录']
 ];
 export const addedTasks = Object.fromEntries(extraTasks);
 const extraIntents = [
-  ['read_content', '阅读图文或浏览信息流', null, 'read', 'content'],
-  ['find_content', '查找内容', null, 'search', 'content'],
-  ['check_messages', '查看消息或邮件', null, 'read', 'message'],
-  ['listen_audio', '听音乐或音频', null, 'listen', 'audio'],
-  ['scan_code', '扫描二维码', null, 'scan', 'code'],
-  ['adjust_settings', '调整设置', null, 'adjust', 'settings'],
-  ['check_status', '查询天气健康等状态', null, 'check', 'status'],
-  ['engage_content', '点赞收藏评论等互动', null, 'interact', 'content'],
-  ['browse_products', '了解商品', null, 'browse', 'product'],
-  ['play_game', '玩游戏', null, 'play', 'game'],
-  ['create_record', '记录或编辑信息', null, 'edit', 'record']
+  ['read_content', '阅读图文或浏览信息流', 'read', 'content'],
+  ['find_content', '查找内容', 'search', 'content'],
+  ['check_messages', '查看消息或邮件', 'read', 'message'],
+  ['listen_audio', '听音乐或音频', 'listen', 'audio'],
+  ['scan_code', '扫描二维码', 'scan', 'code'],
+  ['adjust_settings', '调整设置', 'adjust', 'settings'],
+  ['check_status', '查询天气健康等状态', 'check', 'status'],
+  ['engage_content', '点赞收藏评论等互动', 'interact', 'content'],
+  ['browse_products', '了解商品', 'browse', 'product'],
+  ['play_game', '玩游戏', 'play', 'game'],
+  ['create_record', '记录或编辑信息', 'edit', 'record']
 ];
 export const addedIntents = Object.fromEntries(extraIntents);
 
 const projections = [...intentNames, ...extraIntents];
-export const intentVerb = type => projections.find(row => row[0] === type)?.[3];
-export const intentObject = type => projections.find(row => row[0] === type)?.[4];
+export const intentVerb = type => projections.find(row => row[0] === type)?.[2];
+export const intentObject = type => projections.find(row => row[0] === type)?.[3];
 export const verbs = new Set([
-  ...projections.map(row => row[3]),
+  ...projections.map(row => row[2]),
   'compare',
   'save',
   'create',
@@ -95,11 +94,11 @@ export const verbs = new Set([
   'open',
   'other'
 ]);
-export const objectTypes = new Set([...projections.map(row => row[4]), 'file', 'person', 'event', 'other']);
+export const objectTypes = new Set([...projections.map(row => row[3]), 'file', 'person', 'event', 'other']);
 export const targets = new Set(['self', 'contact', 'group', 'source', 'external']);
 
 export function projectIntent(action, objectType, allowed) {
-  const id = projections.find(row => row[3] === action && row[4] === objectType)?.[0];
+  const id = projections.find(row => row[2] === action && row[3] === objectType)?.[0];
   return allowed.intents.has(id) ? id : 'other';
 }
 export const addedStages = { browsing: '浏览列表', searching: '检索中', editing: '非消息编辑' };
@@ -110,8 +109,7 @@ export const expanded = {
   tasks: extend(tasks, addedTasks),
   stages: extend(stages, addedStages),
   intents: extend(intents, addedIntents),
-  labels: { ...labels, ...addedTasks, ...addedIntents, ...addedStages },
-  components: Object.fromEntries(extraTasks.map(([id, , action, object_type]) => [id, { action, object_type }]))
+  labels: { ...labels, ...addedTasks, ...addedIntents, ...addedStages }
 };
 
 // V9 uses a single schema. The feature flag still selects the V8 adapter's dictionary.

@@ -1,7 +1,7 @@
 import { activeAction, foreground, requestedVerb } from './capabilities.mjs';
 import { recordKey } from './identity.mjs';
 import { components } from './intents.mjs';
-import { publicEntity } from './model-input.mjs';
+import { publicEntity, suppressText } from './model-input.mjs';
 
 const clean = value => (typeof value === 'string' ? value.replace(/\s+/g, '') : '');
 const name = entity => clean(entity.name) + clean(entity.branch);
@@ -44,7 +44,7 @@ export function requestInput(ctx) {
   if (!entities.length) return null;
   for (const frame of ctx.prefix) {
     const a = activeAction(frame);
-    if (!ctx.sources.has(frame.seq) || !utterance(a) || !clean(a.region)) continue;
+    if (!ctx.sources.has(frame.seq) || !utterance(a) || suppressText(frame) || !clean(a.region)) continue;
     const text = clean(a.region);
     if (entities.some(([, e]) => text === clean(e.name) || text === name(e))) continue;
     const objects = entities.filter(([, e]) => !conflicts(a, e) &&
@@ -126,8 +126,7 @@ function groundedRequest(ctx) {
   if (row.recipient_seq != null && !branch) return null;
   return {
     task: null, entity, actions, evidence, branch: branch?.key,
-    intents: [{ action, object_type, entity, target, evidence, support: ctx.providedEvidence ? 'supported' : 'inferred', actions }],
-    summary: '已关联到有结构化依据的明确请求。'
+    intents: [{ action, object_type, entity, target, evidence, support: ctx.providedEvidence ? 'supported' : 'inferred', actions }]
   };
 }
 
@@ -161,7 +160,7 @@ export function localProposal({ prefix, v, last, options, requestInput }) {
     Array.isArray(last.context.ongoing) &&
     !last.context.ongoing.length
   )
-    return { task: null, intent: null, actions: [], summary: '缺少可判断的交互。' };
+    return { task: null, intent: null, actions: [] };
   const a = activeAction(last);
   if (
     !v ||
@@ -181,8 +180,7 @@ export function localProposal({ prefix, v, last, options, requestInput }) {
     intent: null,
     evidence: [last.seq],
     entity: submits[0].entity_ref,
-    actions: [submits[0].key, ...(same.length === 1 ? [same[0].key] : [])],
-    summary: '已输入查询内容，可能继续提交检索。'
+    actions: [submits[0].key, ...(same.length === 1 ? [same[0].key] : [])]
   };
 }
 

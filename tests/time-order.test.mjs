@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { at, observation } from './fixtures/observation.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
-import { learnVerifiedMemory, prepare, predict } from '../demo/engine.mjs';
+import { learnVerifiedMemory, prepare, predict } from '../demo/pipeline.mjs';
 import { eligibleHistory, learnHabit } from '../demo/habits.mjs';
 
 const rows = ['video', 'map'].map((app, index) => {

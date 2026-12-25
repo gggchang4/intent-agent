@@ -1,4 +1,5 @@
 import { constrained } from './requests.mjs';
+import { familyHistory } from './behavior.mjs';
 import { category } from './capabilities.mjs';
 import { recordKey as hash } from './identity.mjs';
 import { availablePrefix, eventTime as time } from './observation.mjs';
@@ -7,8 +8,7 @@ const maxAge = 30 * 24 * 60 * 60 * 1000;
 const text = value => typeof value === 'string' && value.trim().length > 0;
 
 // 当前动作优先。仅保留场景特征，不将查询词、地点或会话内容写入记忆。
-function scope(frames, asOfLimit, state) {
-  const prefix = availablePrefix(frames, asOfLimit);
+function scope(prefix) {
   if (!prefix) return null;
   const last = prefix.at(-1), ctx = last.context, v = last.current_view;
   const asOf = time(last.available_at);
@@ -37,20 +37,7 @@ function scope(frames, asOfLimit, state) {
   const choices = new Map([...unique].filter(([,id])=>id));
   const offered = [...new Set(Object.values(v.targets)
     .filter(t => t.actions.includes('tap')).map(category))].sort();
-  // Coarse transfer has no button, label, identifier or query. It is never used
-  // to retrieve an exact control or to infer a goal.
-  const steps = prefix.filter(f => f.action).slice(-3).map(({action:a}) =>
-    [a.type, a.app_id === v.app_id, !!a.conversation_ref]);
-  const legacy = hash(owner,'behavior-v1',steps,offered);
-  // Do not require an identical toolbar. Compare the active episode and the
-  // role of its objects, then count opportunities for each behavior separately.
-  const progress = state?.active?.evidence.flatMap(n => {
-    const {event, hit} = state.facts.get(n);
-    return event.kind === 'state_change' ? [] : [[event.kind, category(hit?.control), event.app_id === v.app_id,
-      !!event.acted, !!event.shown, !!event.acted && event.acted === event.shown, !!event.conversation_ref]];
-  }).slice(-3);
-  const pattern = progress?.length ? hash(owner,'behavior-v2',progress,!!state.progress.suspended.length) : legacy;
-  return {owner,session,scene,asOf,v,choices,offered,pattern,legacy,provider:hash(owner,v.app_id)};
+  return {owner,session,scene,asOf,v,choices,offered};
 }
 
 function receiptInOrder(row, observed, verified) {
@@ -64,9 +51,9 @@ function receiptInOrder(row, observed, verified) {
 }
 
 // 只在实际点击及其后置条件核验完成后调用。actual 与预测前的同一窗口、版本和控件绑定。
-export function learnHabit(frames, actual, meta, {asOf, state} = {}) {
+export function learnHabit(frames, actual, meta, {asOf} = {}) {
   if (meta?.verified !== true || !text(meta.receipt_id) || actual?.type !== 'tap') return null;
-  const s = scope(frames,asOf,state);
+  const s = scope(availablePrefix(frames,asOf));
   if (!s || !receiptInOrder(meta,s.asOf,time(meta.verified_at))) return null;
   const {owner,session,scene,v,choices} = s;
   if (actual.app_id !== v.app_id || actual.window !== v.window || actual.view !== v.id ||
@@ -80,18 +67,18 @@ export function learnHabit(frames, actual, meta, {asOf, state} = {}) {
   const selected = [...choices].find(([,id])=>id===actual.target_id)?.[0] ?? null;
   return {source:'verified_habit',owner,session,scene,observed_at:new Date(s.asOf).toISOString(),verified_at:meta.verified_at,
     receipt:hash(owner,meta.receipt_id),offered:[...choices.keys()],selected,
-    behavior:{offered:s.offered,selected:category(target),pattern:s.pattern,provider:s.provider}};
+    behavior:{offered:s.offered,selected:category(target)}};
 }
 
 // 每个可见动作单独计分。重复回执不增票，同一会话最多贡献一票。
-export function eligibleHistory(ctx, history, { behaviorOnly = false } = {}) {
+export function eligibleHistory(ctx, history) {
   if (!ctx?.v || !Array.isArray(history) || !Array.isArray(ctx.options)) return null;
-  const s = scope(ctx.prefix,undefined,ctx.state);
+  const s = scope(ctx.prefix);
   if (!s || s.v.id !== ctx.v.id || s.v.window !== ctx.v.window || s.v.app_id !== ctx.v.app_id) return null;
   const records = [], receipts = new Map();
   for (const row of history) {
     if (row?.source !== 'verified_habit' || row.owner !== s.owner ||
-        (behaviorOnly ? ![s.pattern,s.legacy].includes(row.behavior?.pattern) : row.scene !== s.scene) ||
+        row.scene !== s.scene ||
         !text(row.session) || row.session === s.session || !text(row.receipt) ||
         !Array.isArray(row.offered) || (row.selected !== null && !row.offered.includes(row.selected))) continue;
     // 按机会发生时间计算时效，延迟核验不让旧习惯重新变新。
@@ -108,10 +95,7 @@ export function eligibleHistory(ctx, history, { behaviorOnly = false } = {}) {
   }
   return {s,records};
 }
-function evidence(ctx,history){
-  const valid=eligibleHistory(ctx,history);
-  if(!valid)return null;
-  const {s,records}=valid;
+function evidence(ctx, {s, records}){
   const hits = [];
   for (const [key,id] of s.choices) {
     const option = ctx.options.find(o=>o.type==='tap' && o.target_id===id);
@@ -125,8 +109,7 @@ function evidence(ctx,history){
     const votes = [...sessions.values()].sort((a,b)=>b.at-a.at || Number(a.yes)-Number(b.yes));
     const support = votes.filter(v=>v.yes).length, total = votes.length;
     if (!support) continue;
-    const hit={key:option.key,operation:option.operation,label:option.label,support,total,
-      id:'habit_'+hash(ctx.last.session,ctx.last.seq,ctx.last.revision,option.key),source:'personal_L3'};
+    const hit={key:option.key,label:option.label,support,total,source:'personal_L3'};
     const stable=support>=3 && support/total>=0.75 && votes.slice(0,2).some(v=>v.yes);
     hits.push({hit,stable,votes});
   }
@@ -135,7 +118,9 @@ function evidence(ctx,history){
 
 // 对同一场景按可选机会衰减。历史比例只用于排序，不代表预测的校准概率。
 export function recentChoices(ctx, history){
-  const candidates=(evidence(ctx,history)??[]).map(({hit,stable,votes})=>{
+  const checked = eligibleHistory(ctx, history);
+  if (!checked) return {leader: null, candidates: [], family: null};
+  const candidates=evidence(ctx,checked).map(({hit,stable,votes})=>{
     let weight=0,chosen=0;
     for(const [i,vote] of votes.entries()){
       const w=0.7**i;
@@ -152,5 +137,6 @@ export function recentChoices(ctx, history){
   const leaders=candidates.filter(c=>c.eligible);
   const leader=leaders.length===1 && candidates[0]===leaders[0] &&
     (!candidates[1] || leaders[0].recent-candidates[1].recent>=0.10) ? leaders[0] : null;
-  return {leader,candidates};
+  const family = !leader && candidates.length ? familyHistory(ctx.options, checked.records) : null;
+  return {leader,candidates,family};
 }

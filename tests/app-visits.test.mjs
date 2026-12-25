@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {appVisits,openingClock} from '../demo/app-visits.mjs';
-import {forecast,prepare,predict} from '../demo/engine.mjs';
+import {forecast,prepare,predict} from '../demo/pipeline.mjs';
+import {present} from '../demo/output.mjs';
 import {readAgent2,toAgent2} from '../demo/agent2.mjs';
 
 const iso=t=>new Date(t).toISOString();
@@ -43,15 +44,16 @@ test('原始前缀包含桌面，任务来源、最近应用和切换时钟取�
   const options={asOf:frames[3].available_at,installedApps:['Z','X','home']};
   const home=forecast(frames,options);
   assert.equal(home.foreground_forecast,null);
-  assert.equal(toAgent2(home).semantic.scene.foreground_app_id,'home');
-  assert.equal(toAgent2(home).semantic.app_forecast,null);
+  const envelope=toAgent2(present(home));
+  assert.equal(envelope.meta.foreground_app_id,'home');
+  assert.deepEqual(envelope.semantic.next_app,{status:'unknown_foreground',app_ids:[]});
   const full=await predict(frames,[],async payload=>{
     assert.equal(payload.trajectory.at(-1).foreground,'home');
     assert.equal(payload.app_choices,undefined);
     return {model:'offline',proposal:{task:null,intent:null,actions:[]}};
   },{...options,semanticFusion:'dependency'});
-  assert.equal(full.output.foreground_forecast,undefined);
-  assert.equal(toAgent2(full.output).semantic.app_forecast,null);
+  assert.equal(full.output.foreground_forecast,null);
+  assert.deepEqual(toAgent2(present(full.output)).semantic.next_app,envelope.semantic.next_app);
 });
 
 test('锁屏、熄屏及超过五秒的系统浮层使复用的会话编号断开',()=>{
@@ -98,5 +100,5 @@ test('模型超时沿用当时的本地预判，新帧到达后拒收旧包',asy
   assert.deepEqual(result.output,prior);
   assert.equal(result.dependency.reason,'timeout');
   const gate={enabled:true,nowMs:1,deadlineMs:100};
-  assert.equal(readAgent2(toAgent2(result.output),frames.at(-1),gate),null);
+  assert.equal(readAgent2(toAgent2(present(result.output)),frames.at(-1),gate),null);
 });

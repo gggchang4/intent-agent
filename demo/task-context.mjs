@@ -1,5 +1,5 @@
 import { appPrefix, isApp } from './app-visits.mjs';
-import { publicView } from './model-input.mjs';
+import { publicView, suppressText } from './model-input.mjs';
 import { foreground, activeAction as action } from './capabilities.mjs';
 import { allowsDeviceControl } from './ui-observation.mjs';
 export { explicitRequest as linkedRequest, linkedObject as objectLink } from './requests.mjs';
@@ -100,22 +100,31 @@ export function sessionState(prefix, objects, entityRef) {
     const { seq } = frame, app = foreground(frame), a = action(frame), prev = prefix[i - 1];
     const view = frame.current_view?.app_id === app ? frame.current_view : null;
     const items = Object.values(view?.entities ?? {});
-    const shown = items.length === 1 ? token(items[0]) : null;
+    const unidentified = frame.ui && !isApp(app);
+    const shown = !unidentified && items.length === 1 ? token(items[0]) : null;
     const hit = previousControl(prev, frame);
-    const acted = token(hit?.entity) ?? token(a);
+    const acted = unidentified ? null : token(hit?.entity) ?? token(a);
     const closing = ends(frame);
     const focus = closing ? acted : shown ?? acted;
-    const explicit = token(a, ['task_ref']), context = token(frame.context, ['task_ref']);
+    const explicit = unidentified ? null : token(a, ['task_ref']);
+    const context = unidentified ? null : token(frame.context, ['task_ref']);
     const tag = explicit ?? context;
+    // Structured observations get typed fields from executed(). In older traces
+    // keep the original text separate from page and control labels.
+    const visible = frame.ui || suppressText(frame) ? null : frame.action;
+    const field = visible?.type === 'edit' ? 'input' : visible?.type === 'instruction' ? 'source_text' : null;
+    const value = field && typeof visible.region === 'string' ? visible.region : null;
+    const label = value && text(visible.label) && visible.label.includes(value) ? null : visible?.label;
     const event = {
       seq, app_id: frame.action?.app_id ?? app, kind: frame.action?.type ?? 'state_change',
-      fact: [frame.action?.label, frame.action?.region, view?.page && '当前页面为' + view.page]
-        .filter(Boolean).join(' · ') || '系统状态更新'
+      ...(value != null && { [field]: value }),
+      fact: [label, !field && visible?.region, view?.page && '当前页面为' + view.page]
+        .filter(Boolean).join(' · ') || (value == null ? '系统状态更新' : undefined)
     };
     if (acted) event.acted = acted;
     if (shown) event.shown = shown;
-    if (a?.conversation_ref) event.conversation_ref = token(a, ['conversation_ref']);
-    if (a?.order_ref) event.has_order = true;
+    if (!unidentified && a?.conversation_ref) event.conversation_ref = token(a, ['conversation_ref']);
+    if (!unidentified && a?.order_ref) event.has_order = true;
     if (frame === last && entityRef != null) event.object_id = objects[entityRef];
     if (hit?.control.operation) event.operation = hit.control.operation;
     if (prev && app !== foreground(prev)) event.effect = 'foreground';
@@ -173,7 +182,7 @@ export function sessionState(prefix, objects, entityRef) {
   });
   const current = publicView(last.current_view?.app_id === foreground(last) ? last.current_view : null);
   for (const entity of Object.values(current?.entities ?? {})) {
-    const ref = token(entity);
+    const ref = last.ui && !isApp(foreground(last)) ? null : token(entity);
     for (const k of refs) delete entity[k];
     if (ref) entity.ref = ref;
   }

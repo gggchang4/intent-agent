@@ -1,4 +1,5 @@
 // V11 frame-local evidence. Neither node numbers nor text create trusted object or task IDs.
+import { suppressText } from './model-input.mjs';
 import { isApp } from './app-visits.mjs';
 
 const number = Number.isFinite;
@@ -161,6 +162,21 @@ export function readSurface(frame) {
   });
   const nodes = [...map.values()];
   const records = nodes.filter((n) => n.words.length || n.can.length || n.state.length || n.fields.resource);
+  // Keep the raw parent. A layout-only container can be omitted without losing
+  // the path to a visible row. Never walk past a missing (filtered) parent.
+  const retained = new Set(records.map(n => n.node)), nearest = new Map();
+  for (const n of records) {
+    let id = n.parent;
+    if (retained.has(id)) continue;
+    const skipped = [];
+    while (map.has(id) && !retained.has(id) && !nearest.has(id)) {
+      skipped.push(id);
+      id = map.get(id).parent;
+    }
+    const ancestor = retained.has(id) ? id : nearest.get(id) ?? null;
+    for (const k of skipped) nearest.set(k, ancestor);
+    if (ancestor != null) n.ancestor = ancestor;
+  }
   const terms = new Set(records.flatMap((n) => n.words));
   return { frame, ui, map, children, keyboard, nodes, records, terms };
 }
@@ -215,7 +231,8 @@ function descendantWords(screen, item) {
 }
 function describe(screen, item) {
   const owned = item.words.length ? item.words : descendantWords(screen, item);
-  const ref = { node: item.node, box: item.box, role: item.role, parent: item.parent };
+  const ref = { node: item.node, box: item.box, role: item.role, parent: item.parent,
+    ...(item.ancestor != null && { ancestor: item.ancestor }) };
   if (item.fields.resource && owned.length === 1 && /^(desc|description)$/i.test(owned[0].trim()))
     return { ...ref, label: item.fields.resource, source: 'resource', placeholder: owned[0] };
   if (item.words.length || owned.length === 1)
@@ -343,13 +360,14 @@ export function executed(before, after, fact) {
   const action = { kind };
   if (point) action.point = point;
   if (direction) action.direction = direction;
-  if (kind === 'edit' && string(a.region)) {
+  const visible = a && !suppressText(after.frame, before?.ui.app_id);
+  if (visible && kind === 'edit' && string(a.region)) {
     action.input = a.region;
     action.field_before = focusedField(before);
     const fields = after.records.filter((n) => n.state.includes('editable'));
     action.field_matches = fields.filter((n) => n.fields.text === a.region).map((n) => n.node);
-  } else if (kind === 'switch_app' && named(a.region)) action.requested_app = a.region;
-  else if (a && (a.type === 'instruction' || a.type === 'copy' || a.conversation_ref) && named(a.region))
+  } else if (visible && kind === 'switch_app' && named(a.region)) action.requested_app = a.region;
+  else if (visible && (a.type === 'instruction' || a.type === 'copy' || a.conversation_ref) && named(a.region))
     action.source_text = a.region;
   if (kind === 'tap' || kind === 'long_press') {
     if (!before) action.association = { status: 'unknown', reason: 'predecessor_unavailable' };

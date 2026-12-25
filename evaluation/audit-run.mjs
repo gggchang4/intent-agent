@@ -4,7 +4,10 @@ import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { digest } from './prefixes.mjs';
 import { holdout } from './audit-data.mjs';
 import { traces, scripts } from './audit-traces.mjs';
-import { invoke, systemPrompt } from '../demo/model.mjs';
+// R, D, S and I are frozen V10 trials (audit-plan.md). The prompt parser,
+// action timings and Agent 2 fields belong to the same archived build.
+// As for 6b08622, the required archive is demo/ under cache/trajectory-fix/b34d84e/.
+import { invoke, systemPrompt } from './cache/trajectory-fix/b34d84e/demo/model.mjs';
 
 const suite = process.argv[2];
 const cases = { traces, fixtures: () => scripts, public: holdout }[suite]();
@@ -19,7 +22,8 @@ const path = new URL(suite + '.jsonl', folder);
 const rows = existsSync(path) ? readFileSync(path, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse) : [];
 const done = new Set(rows.map(r => r.key));
 const engines = {};
-for (const [version, base] of Object.entries({ v9: './cache/trajectory-v10/7a08db6', pre: './cache/trajectory-fix/6b08622', R: '..' })) {
+for (const [version, base] of Object.entries({ v9: './cache/trajectory-v10/7a08db6',
+  pre: './cache/trajectory-fix/6b08622', R: './cache/trajectory-fix/b34d84e' })) {
   engines[version] = { ...await import(base + '/demo/engine.mjs'), ...await import(base + '/demo/agent2.mjs'),
     ...await import(base + '/demo/intents.mjs') };
 }

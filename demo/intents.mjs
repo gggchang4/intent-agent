@@ -1,7 +1,7 @@
 import { requestedVerb } from './capabilities.mjs';
-import { intentObject, intentVerb, objectTypes, projectIntent, success, targets, verbs } from './vocabulary.mjs';
+import { textPermitted } from './description.mjs';
+import { intentObject, intentVerb, objectTypes, projectIntent, targets, verbs } from './vocabulary.mjs';
 
-export const safeText = s => (typeof s === 'string' ? s.trim().slice(0, 180) : '');
 const level = row => (row.support === 'supported' ? 2 : row.support === 'inferred' ? 1 : 0);
 
 // Equal evidence cannot distinguish competing ends. Order remains useful for display.
@@ -28,22 +28,13 @@ export function components(row) {
   return { action: row.action, object_type: row.object_type, target: row.target ?? null };
 }
 
-function intentRow(id, type, object_id, evidence, memory_refs, why, allowed) {
-  return {
-    id,
-    intent_type: type,
-    object_id,
-    evidence,
-    memory_refs,
-    goal: safeText(why) || allowed.labels[type] || null,
-    unconfirmed: '用户尚未确认最终目的',
-    success_event: success[type] ?? null
-  };
+function intentRow(id, type, object_id, evidence, memory_refs, description = null) {
+  return { id, intent_type: type, object_id, evidence, memory_refs, description };
 }
 
 // Event order resolves revisions of the same instruction. A broader recipient
 // label cannot prove a different destination. Require its own affirmative evidence.
-function directiveFor(ctx, verb, object, target = null, linked = null) {
+export function directiveFor(ctx, verb, object, target = null, linked = null) {
   const relevant = ctx.directives?.filter(d => d.action === verb && (!object || d.object === object));
   if (!relevant?.length) return null;
   const matches = d => d.target === target || (target === 'source' && d.recipient_seq != null);
@@ -76,6 +67,12 @@ function recipient(ctx, row, object, action = row?.action) {
   if (!row?.target) return null;
   const fact = directiveFor(ctx, action, object, row.target);
   return fact && row.evidence.includes(fact.seq) ? fact : null;
+}
+
+// Use observation order, never the order of citations supplied by the model.
+export function sourceOf(ctx, row) {
+  if (row.target !== 'source') return null;
+  return ctx.events.find(e => e.seq < ctx.last.seq && ctx.sources.has(e.seq) && row.evidence.includes(e.seq))?.seq;
 }
 
 // A destination category cannot identify a particular previous conversation.
@@ -119,14 +116,25 @@ function grade(ctx, row, object, fact) {
 export function guardRequests(ctx, rows, actions, facts = [], staleSteps) {
   const removed = new Set();
   const kept = rows.filter(row => {
-    const object = row.object_id ?? actions.find(a => a.intent_ids.includes(row.id))?.object_id;
+    const object = ctx.structured ? row.object_id : row.object_id ?? actions.find(a => a.intent_ids.includes(row.id))?.object_id;
     const verb = row.action ?? intentVerb(row.intent_type);
     const fact = directiveFor(ctx, verb, object, row.target);
     if (fact === false || expired(ctx, row)) {
       removed.add(row.id);
       return false;
     }
-    if (row.support) row.support = grade(ctx, row, object, fact);
+    const support = grade(ctx, row, object, fact);
+    // Support and directives can change on a later turn. Do not carry
+    // wording based on a grade or an instruction that no longer applies.
+    if (!textPermitted(ctx)) {
+      row.description = null;
+      delete row.detail;
+    }
+    if ((row.description && support !== row.support) || (row.action === 'other' && !row.description)) {
+      removed.add(row.id);
+      return false;
+    }
+    if (row.support) row.support = support;
     return true;
   });
   for (let i = actions.length - 1; i >= 0; i--) {
@@ -141,7 +149,19 @@ export function guardRequests(ctx, rows, actions, facts = [], staleSteps) {
     if (!ids.length && (step.intent_ids.length || staleSteps?.has(step) || !allowed(null) || ungrounded)) actions.splice(i, 1);
     else step.intent_ids = ids;
   }
-  return kept.sort((a, b) => level(b) - level(a));
+  return ctx.structured ? kept : kept.sort((a, b) => level(b) - level(a));
+}
+
+// A passive view can support browsing, never a purchase decision. A
+// user input or checkout interaction permits an inference, not a receipt.
+function purchaseSource(ctx, row, proposal, object, directive) {
+  if (directive && row.evidence.includes(directive.seq) && directive.object_type === row.object_type) return true;
+  if (observedGoal(ctx, { ...row, object_id: object })) return true;
+  return row.evidence.some(n => {
+    const event = ctx.state.facts.get(n).event;
+    return !!event.input || (n === ctx.last.seq && event.kind === 'tap' &&
+      proposal.task === 'product_purchase' && proposal.stage === 'checkout');
+  });
 }
 
 // Actions refer to current candidate keys. An intent may have no immediate action,
@@ -151,7 +171,7 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
   if (!Array.isArray(proposal.intents)) {
     const type = proposal.intent;
     const rows = allowed.intents.has(type)
-      ? [intentRow('i1', type, object_id, evidence.facts, evidence.cited, proposal.why, allowed)] : [];
+      ? [intentRow('i1', type, object_id, evidence.facts, evidence.cited)] : [];
     if (rows.length && expired(ctx, proposal)) {
       actions.shift();
       return [];
@@ -170,6 +190,7 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
     if (
       !parts ||
       !level(candidate) ||
+      (candidate.conflicts != null && (!Array.isArray(candidate.conflicts) || candidate.conflicts.length)) ||
       !Array.isArray(candidate.evidence) ||
       !candidate.evidence.length ||
       !candidate.evidence.every(n => ctx.liveEvents.has(n))
@@ -178,38 +199,57 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
     const { entity, actions: keys = [] } = candidate;
     if (entity != null && (typeof entity !== 'string' || !Object.hasOwn(ctx.objects, entity))) continue;
     const object = entity == null ? null : ctx.objects[entity];
-    if (parts.target === 'source' && !candidate.evidence.some(n => n < ctx.last.seq && ctx.sources.has(n))) continue;
+    const source = sourceOf(ctx, candidate);
+    if (source === undefined) continue;
     if (!Array.isArray(keys) || keys.length > 3 || !keys.every(k => byKey.has(k))) continue;
     const linked = new Set(keys.map(k => byKey.get(k)));
     if ([...linked].some(a => object && a.object_id && a.object_id !== object)) continue;
-    const key = JSON.stringify([parts.action, parts.object_type, parts.target, object]);
-    const old = unique.get(key);
     const requires = ctx.externalCapabilities?.has(candidate.requires) ? candidate.requires : null;
-    const bound = object ?? [...linked][0]?.object_id;
-    const support = grade(ctx, candidate, bound, directiveFor(ctx, parts.action, bound, parts.target));
-    if (old && old.support === support) {
+    const bound = ctx.structured ? object : object ?? [...linked][0]?.object_id;
+    const directive = directiveFor(ctx, parts.action, bound, parts.target);
+    const support = grade(ctx, candidate, bound, directive);
+    const description = candidate.description;
+    if (directive === false || (description && support !== candidate.support) ||
+        (ctx.structured && parts.action === 'purchase' && support !== 'supported' &&
+          !purchaseSource(ctx, candidate, proposal, bound, directive))) {
+      for (const action of linked) staleSteps.add(action);
+      continue;
+    }
+    // Count identical text once for the same object and recipient. Never
+    // transfer the losing action's controls or evidence to another verb.
+    const key = JSON.stringify([description || parts.action, parts.object_type, parts.target, bound, source]);
+    const old = unique.get(key);
+    if (old && old.support === support && old.detail !== candidate.detail) old.detail = null;
+    if (old && old.support === support && old.action === parts.action) {
       for (const action of linked) old.linked.add(action);
       if (old.requires !== requires) old.requires = null;
       continue;
     }
-    if (old?.support === 'supported') continue;
-    unique.set(key, { ...parts, object, support, linked, requires, why: candidate.why, facts: [...new Set(candidate.evidence)] });
+    if (old) {
+      const replace = support === 'supported' && old.support !== support;
+      for (const step of replace ? old.linked : linked) staleSteps.add(step);
+      if (!replace) continue;
+    }
+    unique.set(key, { ...parts, object, support, linked, requires, description, detail: candidate.detail, facts: [...new Set(candidate.evidence)] });
   }
 
   // Do not add evidence from duplicated guesses or let duplicate actions vote twice.
-  const candidates = [...unique.values()]
-    .sort((a, b) => level(b) - level(a))
-    .map((row, i) => {
-      const id = 'i' + (i + 1);
-      const type = projectIntent(row.action, row.object_type, allowed);
-      for (const action of row.linked) action.intent_ids.push(id);
-      return {
-        ...intentRow(id, type, row.object, row.facts, [], row.why, allowed),
-        ...components(row),
-        ...(row.requires && { requires: row.requires }),
-        support: row.support
-      };
-    });
+  const ordered = [...unique.values()];
+  // Only legacy callers use proof grade as the proposed ranking. In V11
+  // keep order and authority distinct, including for the unique primary.
+  if (!ctx.structured) ordered.sort((a, b) => level(b) - level(a));
+  const candidates = ordered.map((row, i) => {
+    const id = 'i' + (i + 1);
+    const type = projectIntent(row.action, row.object_type, allowed);
+    for (const action of row.linked) action.intent_ids.push(id);
+    return {
+      ...intentRow(id, type, row.object, row.facts, [], row.description),
+      ...components(row),
+      ...(row.requires && { requires: row.requires }),
+      ...(row.detail && { detail: row.detail }),
+      support: row.support
+    };
+  });
   const rows = guardRequests(ctx, candidates, actions, evidence.facts, staleSteps);
   // Prefer the step of a uniquely supported goal over an inferred rival.
   // An unlinked immediate step is independent and must not be displaced.

@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepare, predict, assemble, assembleBase } from '../demo/engine.mjs';
+import { prepare, predict, assemble, assembleBase } from '../demo/pipeline.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
 import { extraCases } from './fixtures/cases-extra.mjs';
 import { holdoutCases } from './fixtures/holdout.mjs';
+import { observation } from './fixtures/observation.mjs';
 
 const cases=[...primaryCases,...extraCases,...holdoutCases];
 const byId=id=>cases.find(c=>c.id===id);
@@ -49,6 +50,24 @@ test('修订不重复计数，拒绝旧控件和不匹配的任务分支',()=>{
   const o=assemble(c,{actions:['p1'],task:'place_lookup',intent:'call_store',
     branch:c.payload.branches.find(b=>b.via==='alt').key});
   assert.equal(o.next_tasks.length,0);
+});
+
+test('组装时复核原始控件、系统能力、帧版本与轨迹上界，候选不能自证', () => {
+  for (const [change, action, error] of [
+    [ctx => { ctx.last.schema_version = 2; }, 'k1', /接口版本/],
+    [ctx => { ctx.events[0].seq++; }, 'k1', /轨迹越界/],
+    [ctx => { ctx.last.revision++; }, 'k1', /过期/],
+    [ctx => { ctx.options.find(o => o.key === 'k1').operation = 'invented'; }, 'k1', /控件/],
+    [ctx => { delete ctx.last.current_view.targets.k1; }, 'k1', /控件/],
+    [ctx => { ctx.last.current_view.targets.k1.actions = ['edit']; }, 'k1', /控件/],
+    [ctx => { ctx.last.current_view.targets.k1.entity_ref = 'missing'; }, 'k1', /控件/],
+    [ctx => { ctx.last.context.foreground_app_id = 'different'; }, 'k1', /控件/],
+    [ctx => { ctx.last.system_actions = []; }, 'back', /控件/]
+  ]) {
+    const ctx = prepare([observation(1).frame]);
+    change(ctx);
+    assert.throws(() => assemble(ctx, { actions: [action], intent: null, task: null }), error);
+  }
 });
 
 test('不同会话不拼接，缺失新树时没有具体按钮',()=>{

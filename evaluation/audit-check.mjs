@@ -5,8 +5,10 @@ import { scripts, traces } from './audit-traces.mjs';
 import { digest } from './prefixes.mjs';
 import { count } from './metrics.mjs';
 import * as pre from './cache/trajectory-fix/6b08622/demo/engine.mjs';
-import * as current from '../demo/engine.mjs';
-import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
+// R and the archived device receipts predate V11's three-head contract.
+// Keep the old transition/action probes tied to their actual V10 projection.
+import * as repaired from './cache/trajectory-fix/b34d84e/demo/engine.mjs';
+import { readAgent2, toAgent2 } from './cache/trajectory-fix/b34d84e/demo/agent2.mjs';
 
 globalThis.fetch = () => assert.fail('Offline only');
 const log = dir => readFileSync(new URL('cache/trajectory-' + dir + '/fixtures.jsonl', import.meta.url), 'utf8')
@@ -30,12 +32,12 @@ for (const version of ['v9', 'pre', 'R']) {
 
 const diagnostic = {};
 for (const { id, frames, memory, gold: g } of scripts.filter(s => s.gold.next_task_type)) {
-  const ctx = current.prepare(frames, memory);
+  const ctx = repaired.prepare(frames, memory);
   const via = ctx.options.find(c => c.target_id === g.action.target_id && c.type === g.action.type).key;
   const evidence = [...ctx.liveEvents];
   const next = { via, transition: g.transition, type: g.next_task_type, evidence,
     seq: g.transition === 'resume' ? ctx.state.progress.suspended[0] ?? ctx.prefix[0].seq : null };
-  const inject = fields => toAgent2(current.assemble(ctx, { task: g.task_type, stage: g.stage, actions: [via],
+  const inject = fields => toAgent2(repaired.assemble(ctx, { task: g.task_type, stage: g.stage, actions: [via],
     intents: [], evidence, next: { ...next, ...fields } })).semantic.next_tasks;
   assert.equal(inject({ via: 'invalid' }).length, 0);
   assert.equal(inject({ evidence: [-1] }).length, 0);
@@ -80,11 +82,12 @@ function verifiedRuns() {
     const verified = records.filter(r => r.audit.verified);
     const outcomes = verified.map(r => {
       const frame = r.frames.at(-1);
+      assert.equal(r.packet.schema_version, 1, 'Historical device action checks require a v1 receipt');
       const packet = readAgent2(toAgent2(r.packet), frame, { enabled: true, nowMs: r.arrivalMs, deadlineMs: r.targetMs });
       const top = r.packet.next_actions[0];
       const hit = top?.target_id === r.actual.target_id && top?.type === r.actual.type;
       assert.equal(!!packet && hit, !!r.scores.timely_top1);
-      return { receipt: [...current.prepare(r.frames).state.facts.values()].some(f => f.hit),
+      return { receipt: [...repaired.prepare(r.frames).state.facts.values()].some(f => f.hit),
         answered: !!top, hit, ready: !!packet, timely: !!packet && hit };
     });
     return { engines: [...new Set(verified.map(r => r.engine_version))], delay_ms, n: verified.length,
@@ -92,7 +95,7 @@ function verifiedRuns() {
   });
 }
 
-const after = probe(current);
+const after = probe(repaired);
 assert.deepEqual(after.state.refresh.live, []);
 assert.deepEqual(after.state.interleave.threads, [1,1,1,4,4,1,1,1]);
 assert.deepEqual(after.state.correction.threads, [1,1,3,null,3,1,1,1]);
