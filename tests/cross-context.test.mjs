@@ -73,7 +73,9 @@ test('无包名也可使用有依据的历史，不生成应用、接收方、�
   assert.deepEqual(good.next_app.app_ids,[]);
   for (const fields of [{target:'source'},{support:'supported'},{entity:'old-view-key'}]) {
     const { output } = await predict([a,b],[],respond(answer([1,2],fields)));
-    assert.equal(output.intent.candidates.length,0);
+    assert.equal(consume(output,b).context.intent,aim);
+    assert.equal(output.intent.candidates[0].target,undefined);
+    assert.notEqual(output.intent.candidates[0].support,'supported');
   }
   const linked=answer([1,2],{actions:['x']});
   linked.actions=['x'];
@@ -93,7 +95,11 @@ test('旧编辑不能证明购买或来源会话，本地锚点不能替代旧�
   for (const p of [answer([2]),answer([1,2],{target:'source'}),
     answer([1,2],{action:'purchase',object_type:'product',description:'用户可能想购买商品。'})]) {
     const { output }=await predict([a,b],[],respond(p));
-    assert.equal(consume(output,b).context.intent,null);
+    const received = consume(output,b);
+    assert.equal(received.context.intent,p.intents[0].description);
+    assert.equal(received.context.trust,'untrusted');
+    assert.notEqual(received.intent.candidates[0].support,'supported');
+    assert.equal(received.intent.candidates[0].target,undefined);
   }
   assert.ok(!visibleEvidence(ctx,[1]));
   assert.ok(!visibleEvidence(ctx,[1,2],true));

@@ -12,7 +12,7 @@ import { invoke, interpret } from './model.mjs';
 import { prepareInput } from './observation.mjs';
 import { assembleBase as packProposal, InvalidProposal, snapshotReply } from './proposal.mjs';
 import { checkRecognition } from './recognition.mjs';
-import { checkDescriptions } from './description.mjs';
+import { readDescriptions } from './description.mjs';
 import { captureEvidence } from './output.mjs';
 import { beginTurn } from './session.mjs';
 import { deadline, infer } from './inference.mjs';
@@ -23,14 +23,26 @@ import { predictionPlan, rankApplications, fallbackDiagnostics } from './ranking
 
 export { createPredictionSession } from './session.mjs';
 
-function checked(ctx, proposal) {
+// Read the reply before resolving optional state or control references. A
+// rejected legacy plan can still carry independent text or an app ranking.
+function decodeProposal(ctx, p, allowDestination = false) {
+  if (!p || typeof p !== 'object' || Array.isArray(p) ||
+      !['task', 'stage', 'intents', 'intent', 'scene_description'].some(k => Object.hasOwn(p, k)) &&
+      !(allowDestination && p.destination)) throw new InvalidProposal('缺少提案');
+  const { text, proposal } = readDescriptions(ctx, p);
   const review = ctx.structured ? checkRecognition(ctx, proposal) : { proposal };
-  if (!review) throw new InvalidProposal('缺少可解析的场景和意图');
-  return checkDescriptions(ctx, review);
+  try {
+    return { ...review, text, raw: packProposal(ctx, review.proposal) };
+  } catch (error) {
+    if (!(error instanceof InvalidProposal) ||
+        !(text.scene || text.goals.length || (allowDestination && p.destination))) throw error;
+    const raw = packProposal(ctx, { task: null, intent: null, actions: [] });
+    return { raw, text, invalidSemantic: true };
+  }
 }
 
 export function assembleBase(ctx, proposal) {
-  return packProposal(ctx, checked(ctx, proposal).proposal);
+  return decodeProposal(ctx, proposal).raw;
 }
 
 export function prepare(frames, history = [], { asOf, foregroundHistory, installedApps, prefixOnly = false, requestEvidence, appProfiles } = {}) {
@@ -84,8 +96,8 @@ function finalize(ctx, raw, request) {
 }
 
 export function assemble(ctx, p) {
-  const review = checked(ctx, p);
-  const output = finalize(ctx, packProposal(ctx, review.proposal), false);
+  const review = decodeProposal(ctx, p);
+  const output = finalize(ctx, review.raw, false);
   if (ctx.structured) beginTurn(ctx).finish(output, review);
   annotateSemantics(output, review, ctx);
   return captureEvidence(ctx, output, review);
@@ -106,13 +118,10 @@ function decode(ctx, response, plan) {
     }
   }
   try {
-    const review = checked(ctx, response?.proposal);
-    return { raw: packProposal(ctx, review.proposal), ...review };
+    return decodeProposal(ctx, response?.proposal, !!plan.payload.app_choices);
   } catch (error) {
     if (!(error instanceof InvalidProposal)) throw error;
-    // The destination is validated independently of task/action fields.
-    if (!plan.payload.app_choices || !response?.proposal?.destination) return null;
-    return { raw: assembleBase(ctx, { task: null, intent: null, actions: [] }), invalidSemantic: true };
+    return null;
   }
 }
 

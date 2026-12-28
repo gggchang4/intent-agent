@@ -225,7 +225,7 @@ export function reconcile(turn, ctx, packet, review) {
   // guesses. Replace on independent evidence, including an explicit empty
   // answer on a new observation. A conflict alone only retracts its target.
   const abstained = packet && ctx.state.activity && !review.proposal.intents.length &&
-    !review.conflicts.length && !review.issues.some(k => k === 'intent' || k === 'intent.description') &&
+    !review.conflicts.length && !review.issues.includes('intent') &&
     ctx.state.facts.get(ctx.last.seq).origin > turn.considered;
   const replace = abstained || [...fresh.values()].some(item => item.independent);
   // A failed validation must leave the same observation open for a
@@ -247,7 +247,7 @@ export function reconcile(turn, ctx, packet, review) {
     if (h.status !== 'active' || (!h.variant && specific.has(h.key))) continue;
     const item = fresh.get(h.id);
     // On a changed screen, the last sentence is at most a model hint.
-    // Do not deliver it as the current goal without a verified common thread.
+    // Keep its bindings private unless the same thread is verified.
     if (!item && h.description && ctx.state.facts.get(ctx.last.seq).origin > turn.considered &&
         !h.currentObject && !(ctx.state.active?.tag && h.thread === ctx.state.active.start)) continue;
     const row = item?.row ?? retained(ctx, h);

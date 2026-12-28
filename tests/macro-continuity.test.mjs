@@ -7,17 +7,26 @@ import { macroExamples, reading, reader, report, travel, turn } from './fixtures
 
 async function checkTurn(sessionState, { frames, reply }, failed = false) {
   const latest = frames.at(-1);
-  const expected = reply.intents;
+  const expected = failed ? [] : reply.intents;
   const { output, error } = await predict(frames, [], failed ? fail : respond(structuredClone(reply)), { sessionState });
   assert.equal(error, failed ? 'unavailable' : null);
   const wire = JSON.parse(JSON.stringify(toAgent2(output)));
   const received = readAgent2(wire, latest, { enabled: true, nowMs: 1, deadlineMs: 2,
     observation_id: output.observation_id });
   assert.ok(received);
-  assert.equal(output.scene.description, reply.scene_description);
-  assert.equal(received.context.scene, reply.scene_description);
+  assert.equal(output.scene.description, failed ? null : reply.scene_description);
+  assert.equal(received.context.scene, output.scene.description);
+  assert.equal(output.intent.description, expected.map(r => r.description).join('\n') || null);
+  assert.equal(received.context.intent, output.intent.description);
+  assert.deepEqual(received.context.candidates, expected.map(({ description }, i) => ({ rank: i + 1, description })));
   assert.deepEqual(output.next_app, forecast(frames).next_app);
   const { intent } = output;
+  if (failed) {
+    assert.equal(intent.status, 'failed');
+    assert.equal(output.scene.status, 'failed');
+    assert.ok(!JSON.stringify([output, received]).includes(reply.scene_description));
+    return;
+  }
   assert.deepEqual(intent.candidates.map((row, i) =>
     i + 1 === intent.primary_rank ? intent.description : row.description), expected.map(r => r.description));
   assert.equal(intent.primary_rank, expected.length === 1 ? 1 : null);
@@ -25,16 +34,11 @@ async function checkTurn(sessionState, { frames, reply }, failed = false) {
     status: ['insufficient','available','candidates'][expected.length], primary_rank: intent.primary_rank,
     candidates: expected.map(({ action, object_type }) => ({ action, object_type, support: 'inferred' }))
   });
-  assert.equal(received.context.intent, expected.length ? intent.description : null);
-  assert.deepEqual(received.context.candidates, expected.map(({ description }, i) => ({ rank: i + 1, description })));
-  for (const [i, row] of intent.candidates.entries()) {
-    assert.deepEqual(row.evidence, expected[i].evidence);
-    assert.equal(row.origin, failed ? 'retained' : undefined);
-  }
+  assert.deepEqual(intent.candidates.map(row => row.evidence), expected.map(row => row.evidence));
 }
 
 for (const { topic, turns } of macroExamples) {
-  test(topic + '逐轮改述只交付当前目的，模型失败只沿用最近的有效判断', async () => {
+  test(topic + '逐轮改述只交付当前目的，模型失败后两项均为空', async () => {
     const session = createPredictionSession();
     for (const entry of turns) {
       await checkTurn(session, entry);
@@ -73,16 +77,18 @@ test('新画面上明确交付空集时停止沿用，后续失败不能复活�
   assert.equal(toAgent2(output).context.intent, null);
 });
 
-test('当前轮描述核验失败后，同一观测的有效重试仍可更新完整判断', async () => {
+test('新一轮仅提供场景时不回填旧意图，同一观测的后续模型原句仍可交付', async () => {
   const sessionState = createPredictionSession();
   const { turns: [first, next] } = macroExamples[0];
   await checkTurn(sessionState, first);
-  const failed = structuredClone(next.reply);
-  failed.intents[0].description = '用户可能想前往「不存在的地点」。';
-  const { output } = await predict(next.frames, [], respond(failed), { sessionState });
-  assert.deepEqual(output.invalid_fields, ['intent.description']);
-  assert.equal(output.intent.description, first.reply.intents[0].description);
-  assert.equal(output.intent.candidates[0].origin, 'retained');
-  await checkTurn(sessionState, next);
+  const sceneOnly = { scene_description: next.reply.scene_description };
+  const partial = await predict(next.frames, [], respond(sceneOnly), { sessionState });
+  assert.equal(partial.error, null);
+  assert.equal(partial.output.scene.description, sceneOnly.scene_description);
+  assert.equal(partial.output.intent.description, null);
+  assert.equal(toAgent2(partial.output).context.intent, null);
+  const { output } = await predict(next.frames, [], respond(next.reply), { sessionState });
+  assert.equal(output.intent.description, next.reply.intents[0].description);
+  assert.equal(toAgent2(output).context.intent, output.intent.description);
   await checkTurn(sessionState, next, true);
 });

@@ -79,7 +79,7 @@ test('前台有名称时供模型参考，传回的原句不再自动补应用�
     frame.current_view.app = name;
     const ctx = prepare([frame]);
     assert.equal(ctx.payload.context.apps?.shop, undefined);
-    assert.ok(!assemble(ctx, proposal([1])).scene.description.includes(name));
+    assert.equal(assemble(ctx, proposal([1])).scene.description, null);
     frame.context.apps = { shop: name };
     assert.equal(prepare([frame]).payload.context.apps?.shop, undefined);
     delete frame.context.apps;
@@ -105,67 +105,56 @@ test('预算的上限和区间、查价、尺码、比价及比较方向按原�
   }
 });
 
-test('跨领域时间和地点约束保留，未引用的时间不能用观测时钟或页面日期补足', () => {
-  const text = '用户可能想在西湖公园附近找 14:30–16:30 可用的会议室。';
-  const scene_description = '用户正在查看西湖公园附近的会议室。';
-  const p = proposal([1], [goal('other', [1], { object_type: 'other', description: text })],
-    { task: 'other', stage: 'results', scene_description });
-  for (const input of ['西湖公园附近 14:30 到 16:30 的会议室', '西湖公园附近可订的会议室']) {
-    const frame = screen(null, { words: '西湖公园 会议室 14:30–16:30', action: edit(input) });
-    const out = assemble(prepare([frame]), p);
-    assert.equal(out.scene.description, scene_description);
-    assert.equal(read(out, frame).intent, input.includes('14:30') ? text : null);
+test('时间范围来自本轮模型原句，点按与键入不改变交付，也不据此推断用户已确认', () => {
+  const intent = '查看西湖公园附近 14:30–16:30 可用的会议室。';
+  const scene = '查看「西湖公园」附近的会议室。';
+  const prior = screen(null, { app: 'calendar', words: '预订会议室 14:30–16:30' });
+  for (const action of [{ type: 'tap' }, edit('西湖公园附近的会议室')]) {
+    const frame = screen(prior, { app: 'calendar', action, words: '西湖公园 会议室 14:30–16:30' });
+    const ctx = prepare([prior, frame]);
+    for (const evidence of [[1, 2], [2], [99], null]) {
+      const p = proposal(evidence, [goal('other', evidence, { object_type: 'event', description: intent })],
+        { task: 'other', stage: 'results', scene_description: scene });
+      const out = assemble(ctx, p);
+      const data = read(out, frame);
+      assert.equal(data.scene, scene);
+      assert.equal(data.intent, intent);
+      assert.equal(data.trust, 'untrusted');
+      assert.equal(out.next_actions, undefined);
+      if (evidence === null || evidence.includes(99)) assert.deepEqual(out.scene.evidence, []);
+    }
   }
 });
 
-test('模型须引用提供条件的输入，跨轮不代补帧号，修改条件后旧数值失效', async () => {
+test('跨轮更新使用当前回答的约束，旧数字与未引用的历史帧都不自动附加', async () => {
   const sessionState = createPredictionSession();
   const a = screen(null, { words: shoes, action: edit(query) });
-  const b = screen(a, { words: '白色跑鞋 ¥399 / 37码', action: { type: 'tap' } });
+  const b = screen(a, { words: shoes, action: { type: 'tap' } });
   const c = screen(b, { words: shoes, action: edit('300 元以内、39 码的跑鞋') });
   const revised = '用户可能想找 300 元以内、39 码的跑鞋。';
-  for (const [frames, p] of [[[a,b], reply(2, constrained)], [[a,b,c], reply(3, constrained, [1,3])]]) {
-    const out = assemble(prepare(frames), p);
-    assert.deepEqual(out.invalid_fields, ['intent.description']);
-    assert.equal(read(out, frames.at(-1)).intent, null);
-  }
-  for (const [frames, p] of [[[a], reply(1, constrained)], [[a,b], reply(2, constrained, [1,2])],
+  for (const [frames, p] of [[[a], reply(1, constrained)], [[a,b], reply(2, constrained)],
     [[a,b,c], reply(3, revised)]]) {
     const { output } = await predict(frames, [], respond(p), { sessionState });
     assert.equal(output.intent.description, p.intents[0].description);
     assert.equal(output.intent.candidates.length, 1);
     assert.deepEqual(output.intent.candidates[0].evidence, p.intents[0].evidence);
-    if (frames.length === 3) assert.doesNotMatch(JSON.stringify(read(output, c)), /400|38/);
+    assert.equal(read(output, frames.at(-1)).intent, p.intents[0].description);
   }
 });
 
-test('比较也不能把标价和尺码当成条件，复制、未引用的输入和数字片段均不构成依据', () => {
-  for (const action of [null, { type: 'copy', region: '399 元 38 码' }, edit('1399 元，138 码')]) {
-    const frame = screen(null, { words: shoes, action });
-    for (const code of ['compare', 'browse']) {
-      const intent = '用户可能想比较 399 元、38 码的白色跑鞋。';
-      const out = assemble(prepare([frame]), reply(1, intent, [1], code));
-      assert.equal(out.scene.description, summary);
-      assert.deepEqual(out.invalid_fields, ['intent.description']);
-      assert.equal(out.intent.primary_rank, null);
-      assert.equal(read(out, frame).intent, null);
-    }
-  }
-});
-
-test('未核实的选中、付款和页面数值独立降级，保留意图', () => {
-  const frame = screen(null, { words: shoes });
-  for (const text of ['已选中 38 码', '选择了 38 码', '已选择尺码 38', '已支付', '标价 99 元']) {
-    const out = assemble(prepare([frame]), { ...reply(1), scene_description: '用户正在查看白色跑鞋，' + text + '。' });
-    assert.equal(out.scene.status, 'failed', text);
-    assert.deepEqual(out.invalid_fields, ['scene.description']);
-    assert.equal(out.intent.description, browse);
-  }
-  for (const [label, expected] of [['白色跑鞋', 'failed'], ['39', 'failed'], ['3', 'failed'], ['38', 'available']]) {
-    const f = structuredClone(frame);
-    f.ui.nodes.push([6, null, [10, 60, 90, 90], 'Text', 'A', label]);
-    const { scene } = assemble(prepare([f]), { ...reply(1), scene_description: '用户正在查看白色跑鞋，已选中 38 码。' });
-    assert.equal(scene.status, expected);
+test('模型提到的标题、日期和金额按原文输出，不做逐字符匹配或格式转换', () => {
+  for (const [words, scene, intent] of [
+    ['星图 2026-07', '正在查看《星图 2026–07》。', '了解七月的观测活动。'],
+    ['December 3, 2026', '正在查看 2026 年 12 月 3 日的日程。', '核对 12 月 3 日的安排。'],
+    ['EUR 1399', '用户正在浏览 1,399 欧元的报价。', '比较报价与服务范围。']
+  ]) {
+    const frame = screen(null, { words });
+    const p = { scene_description: scene, intents: [{ description: intent }] };
+    const output = assemble(prepare([frame]), p);
+    assert.equal(output.scene.status, 'available');
+    assert.equal(output.intent.status, 'available');
+    assert.equal(read(output, frame).scene, scene);
+    assert.equal(read(output, frame).intent, intent);
   }
 });
 
@@ -184,14 +173,13 @@ test('使用模型自身的偏好措辞，缺失文字时不从历史输入拼�
   assert.equal(read(empty, b).intent, null);
 });
 
-test('指令改价后旧值失效，千分位金额只能按完整数值核对', () => {
-  const a = screen(null, { words: shoes, action: { type: 'instruction', region: '400 元以内的跑鞋' } });
-  const b = screen(a, { words: shoes, action: { type: 'instruction', region: '改成300元以内' } });
-  const c = screen(null, { words: shoes, action: edit('跑鞋 1,399 元以内') });
-  for (const [frames, amount, accepted] of [[[a,b], '400', false], [[a,b], '300', true],
-    [[c], '399', false], [[c], '1', false], [[c], '1,399', true], [[c], '1399', true]]) {
-    const text = '用户可能想找 ' + amount + ' 元以内的跑鞋。';
-    const out = assemble(prepare(frames), reply(frames.length, text, frames.map(f => f.seq)));
-    assert.equal(read(out, frames.at(-1)).intent, accepted ? text : null, amount);
-  }
+test('页面列出的命令名称仅作为目前活动的说明', () => {
+  const frame = screen(null, { app: 'archive', words: '文件操作 复制 移动 删除' });
+  const scene = '用户打开了包含复制、移动、删除等操作的文件菜单。';
+  const out = assemble(prepare([frame]), { scene_description: scene, intents: [] });
+  const received = read(out, frame);
+  assert.equal(received.scene, scene);
+  assert.equal(received.intent, null);
+  assert.equal(received.trust, 'untrusted');
+  assert.equal(out.next_actions, undefined);
 });

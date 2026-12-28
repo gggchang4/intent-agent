@@ -108,8 +108,7 @@ export function createAgent1Server(runPrediction = predict) {
       // the result of an earlier stage is input to the prediction or memory.
       const deliver = (packet, response = packet) => {
         if (packet?.schema_version !== outputVersion || packet.engine_version !== engineVersion ||
-            ![packet.scene, packet.intent, packet.next_app].every(
-              item => typeof item?.description === 'string' && item.description.trim()))
+            !packet.scene || !packet.intent || !packet.next_app)
           throw Error('需要有效的 Agent 1 三项预测快照');
         if (query.has('view', 'core')) {
           const text = coreText(packet);

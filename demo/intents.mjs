@@ -1,6 +1,5 @@
 import { contextualOnly } from './activity.mjs';
 import { requestedVerb } from './capabilities.mjs';
-import { textPermitted } from './description.mjs';
 import { intentObject, intentVerb, objectTypes, projectIntent, targets, verbs } from './vocabulary.mjs';
 
 const level = row => (row.support === 'supported' ? 2 : row.support === 'inferred' ? 1 : 0);
@@ -127,13 +126,6 @@ export function guardRequests(ctx, rows, actions, facts = [], staleSteps) {
       return false;
     }
     const support = grade(ctx, row, object, fact);
-    // Support and directives can change on a later turn. Do not carry
-    // wording based on a grade or an instruction that no longer applies.
-    if (!textPermitted(ctx)) row.description = null;
-    if ((row.description && support !== row.support) || (row.action === 'other' && !row.description)) {
-      removed.add(row.id);
-      return false;
-    }
     if (row.support) row.support = support;
     return true;
   });
@@ -150,19 +142,6 @@ export function guardRequests(ctx, rows, actions, facts = [], staleSteps) {
     else step.intent_ids = ids;
   }
   return ctx.structured ? kept : kept.sort((a, b) => level(b) - level(a));
-}
-
-// A passive view can support browsing, never a purchase decision. A
-// user input or checkout interaction permits an inference, not a receipt.
-function purchaseSource(ctx, row, proposal, object, directive) {
-  if (directive && row.evidence.includes(directive.seq) && directive.object_type === row.object_type) return true;
-  if (observedGoal(ctx, { ...row, object_id: object })) return true;
-  return row.evidence.some(n => {
-    const { event, observation } = ctx.state.facts.get(n);
-    if (contextualOnly(ctx.state, n) || event.app_id !== observation.foreground) return false;
-    return !!event.input || (n === ctx.last.seq && event.kind === 'tap' &&
-      proposal.task === 'product_purchase' && proposal.stage === 'checkout');
-  });
 }
 
 // Actions refer to current candidate keys. An intent may have no immediate action,
@@ -210,9 +189,7 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
     const directive = directiveFor(ctx, parts.action, bound, parts.target);
     const support = grade(ctx, candidate, bound, directive);
     const description = candidate.description;
-    if (directive === false || (description && support !== candidate.support) ||
-        (ctx.structured && parts.action === 'purchase' && support !== 'supported' &&
-          !purchaseSource(ctx, candidate, proposal, bound, directive))) {
+    if (directive === false) {
       for (const action of linked) staleSteps.add(action);
       continue;
     }

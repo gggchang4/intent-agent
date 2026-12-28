@@ -101,7 +101,9 @@ test('a valid repeated purpose plus a rejected alternative cannot silently promo
   const c=screen(b,{app:'one',action:tap,words:'附近活动'});
   await step([a],h,reply(1,[aim([1],site)]));
   const partial=await step([a,b],h,reply(2,[aim([2],site),aim([7],backup)]));
-  assert.equal(partial.text.intent,site);
+  assert.equal(partial.text.intent,[site,backup].join('\n'));
+  assert.equal(partial.received.context.intent,partial.text.intent);
+  assert.deepEqual(partial.output.intent.candidates[1].evidence,[]);
   assert.ok(partial.output.invalid_fields.includes('intent'));
   const again=await step([a,b,c],h,reply(3,[aim([3],backup)]));
   assert.equal(again.sent.previous_goal,undefined);
@@ -140,7 +142,10 @@ test('a contiguous blank wait is a bridge only, never evidence or a repair for a
   assert.ok(visibleEvidence(ctx,[1,3]));
   for(const refs of [[1],[2,3],[1,2,3],[99,3],new Array(1)]) assert.ok(!visibleEvidence(ctx,refs));
   assert.equal(prepare([a,b]).state.activity,null);
-  assert.equal((await step([a,b,c],undefined,reply(3,[aim([1,2,3],site)]))).text.intent,null);
+  const out=await step([a,b,c],undefined,reply(3,[aim([1,2,3],site)]));
+  assert.equal(out.text.intent,site);
+  assert.deepEqual(out.output.intent.candidates[0].evidence,[]);
+  assert.ok(out.output.invalid_fields.includes('intent'));
   const unknown=screen(a,{app:'one',kind:'shifted',action:{type:'wait'}});
   const d=screen(unknown,{app:'two',action:tap});
   assert.deepEqual(prepare([a,unknown,d]).state.activity.intent_sources,[]);

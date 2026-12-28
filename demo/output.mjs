@@ -9,19 +9,19 @@ export const engineVersion = 11;
 
 // Keep only the evidence needed to render the result. Do not hold on to a
 // prediction session or a provider response. Never use prose to rank a candidate.
-export function captureEvidence(ctx, packet, { error, issues = [], proposal } = {}) {
+export function captureEvidence(ctx, packet, { error, issues = [], proposal, text } = {}) {
   if (ctx.structured) packet.observation_id = ctx.version.id;
   if (error === 'stale') {
     packet.superseded = true;
     packet.foreground_forecast = null;
   }
   if (issues.length) packet.invalid_fields = issues;
+  if (text && !packet.superseded) packet.text = text;
   if (!packet.current_task && packet.semantic_state?.stage && proposal?.task_support !== 'insufficient' &&
       Array.isArray(proposal?.evidence) &&
       proposal.evidence.length && proposal.evidence.every(n => ctx.liveEvents.has(n)) &&
       proposal.evidence.includes(ctx.last.seq)) {
-    packet.stageEvidence = { stage: packet.semantic_state.stage, evidence: [...new Set(proposal.evidence)],
-      description: proposal.scene_description ?? null };
+    packet.stageEvidence = { stage: packet.semantic_state.stage, evidence: [...new Set(proposal.evidence)] };
   }
   const f = packet.foreground_forecast;
   if (f?.destinations.length) {
@@ -38,61 +38,58 @@ export function captureEvidence(ctx, packet, { error, issues = [], proposal } = 
   return packet;
 }
 
-// v3 requires a non-empty string even on a legacy code-only answer.
-// Keep that wire value distinct from displayable semantic text.
-export const noDescription = '本项没有可用的文字判断。';
-
-export function coreText(packet) {
-  const text = head => !packet.superseded && head.description !== noDescription &&
-    ['available', 'partial', 'candidates'].includes(head.status) ? head.description : null;
-  return Object.freeze({ scene: text(packet.scene), intent: text(packet.intent), next_app: text(packet.next_app) });
+// Only this turn's explicit text can be displayed. Codes in a legacy reply,
+// retained hypotheses and transport errors never supply a missing sentence.
+export function coreText({ scene, intent, next_app, superseded }) {
+  return Object.freeze({
+    scene: superseded ? null : scene?.description ?? null,
+    intent: superseded ? null : intent?.description ?? null,
+    next_app: !superseded && next_app.status === 'available' ? next_app.description : null
+  });
 }
 
-function sceneOf(packet, status, retained) {
-  const task = packet.current_task && packet.semantic_state?.task?.status !== 'insufficient'
-    ? packet.current_task : null;
+function sceneOf(packet, status) {
+  const description = packet.text?.scene ?? null;
+  const task = packet.semantic_state?.task?.status === 'insufficient' ? null : packet.current_task;
   const row = task ?? packet.stageEvidence;
   const evidence = row?.evidence ?? [];
-  const text = row?.description;
-  const supported = code => evidence.length && (code !== 'other' || !!text);
-  const type = supported(task?.task_type) && expanded.tasks.has(task?.task_type) ? task.task_type : null;
-  const stage = supported(row?.stage) && expanded.stages.has(row?.stage) ? row.stage : null;
-  const available = type || stage;
-  const description = available ? text || noDescription : status === 'pending' ? '正在判断用户当前的活动。'
-    : status === 'failed' ? '本次未能获得有效的场景判断。' : '当前证据不足，无法判断活动。';
-  return { status: type && stage ? 'available' : available ? 'partial' : status,
-    description, task_type: type, stage, evidence: available ? [...evidence] : [], ...(available && retained && { origin: 'retained' }) };
+  const task_type = evidence.length && expanded.tasks.has(task?.task_type) ? task.task_type : null;
+  const stage = evidence.length && expanded.stages.has(row?.stage) ? row.stage : null;
+  return { status: description ? 'available' : status, description, task_type, stage, evidence: [...evidence] };
+}
+
+// Metadata can explain a row but cannot decide which words are returned.
+// Match by the original text so filtered or re-ordered codes cannot shift it.
+function metadata(row, packet) {
+  const parts = components(row);
+  const grade = parts ? row.support : packet.semantic_state?.intent?.status;
+  if (!row.evidence?.length || grade === 'insufficient') return null;
+  const action = parts?.action ?? intentVerb(row.intent_type);
+  if (!action) return null;
+  const object_type = parts?.object_type ?? intentObject(row.intent_type);
+  return { action, object_type, ...(parts?.target && { target: parts.target }),
+    support: grade === 'supported' ? 'supported' : 'inferred', evidence: [...row.evidence],
+    ...(row.origin === 'retained' && { origin: row.origin }) };
 }
 
 function intentOf(packet, status) {
-  const candidates = [];
-  for (const row of packet.user_intents ?? []) {
-    const actual = components(row);
-    const grade = actual ? row.support : packet.semantic_state?.intent?.status;
-    if (!row.evidence?.length || grade === 'insufficient') continue;
-    const parts = actual ?? (row.intent_type && intentVerb(row.intent_type) ?
-      { action: intentVerb(row.intent_type), object_type: intentObject(row.intent_type), target: null } : null);
-    if (!parts) continue;
-    const support = grade === 'supported' ? 'supported' : 'inferred';
-    const { action, object_type, target } = parts;
-    candidates.push({ action, object_type, ...(target && { target }), support, evidence: [...row.evidence],
-      ...(row.origin === 'retained' && { origin: row.origin }), description: row.description || noDescription });
+  const goals = packet.text?.goals ?? [];
+  const rows = packet.user_intents ?? [];
+  if (goals.length) {
+    const single = goals.length === 1;
+    const candidates = goals.map(description => {
+      const matches = rows.filter(r => r.description === description && r.origin !== 'retained');
+      const data = (matches.length === 1 && metadata(matches[0], packet)) || { evidence: [] };
+      return single ? data : { ...data, description };
+    });
+    return { status: single ? 'available' : 'candidates', description: goals.join('\n'),
+      primary_rank: single ? 1 : null, candidates };
   }
+  // Older adapters can still supply code-only diagnostics for internal consumers.
+  const candidates = rows.filter(r => !r.description && r.action !== 'other')
+    .map(row => metadata(row, packet)).filter(Boolean);
   const primary = primaryIntent({ user_intents: candidates });
-  let description;
-  if (primary) {
-    // Only the head carries the primary text. Other goals need their own
-    // words, including ties with the same action and object category.
-    description = primary.description;
-    delete primary.description;
-  } else if (candidates.length) {
-    const level = candidates.some(c => c.support === 'supported') ? 'supported' : 'inferred';
-    const options = candidates.filter(c => c.support === level).map(c => c.description);
-    description = options.includes(noDescription) ? noDescription : [...new Set(options)].join('　');
-  } else description = status === 'pending' ? '正在分析用户希望达成的目的。'
-    : status === 'failed' ? '本次未能获得有效的意图判断。' : '当前证据不足，无法确定用户的最终目的。';
-  return { status: primary ? 'available' : candidates.length ? 'candidates' : status,
-    description, primary_rank: primary ? candidates.indexOf(primary) + 1 : null, candidates };
+  return { status, description: null, primary_rank: primary ? candidates.indexOf(primary) + 1 : null, candidates };
 }
 
 function nextAppOf(packet) {
@@ -117,17 +114,15 @@ function nextAppOf(packet) {
 export function present(packet, { pending = false, error } = {}) {
   const { session, through_seq: seq, revision, as_of, observed, observation_id, invalid_fields } = packet;
   const scope = packetScope(packet);
-  const status = key => packet.superseded || error || invalid_fields?.includes(key) ||
-    invalid_fields?.includes(key + '.description') ? 'failed'
-    : pending ? 'pending' : 'insufficient';
+  const status = packet.superseded || error ? 'failed' : pending ? 'pending' : 'insufficient';
   return {
     schema_version: outputVersion, engine_version: engineVersion, session, through_seq: seq, revision, as_of,
     observed: { view: observed.view, foreground_app_id: observed.foreground_app_id,
       ...(scope && { account_scope: scope }) },
     ...(observation_id && { observation_id }), ...(packet.superseded && { superseded: true }),
     ...(invalid_fields && { invalid_fields: [...invalid_fields] }),
-    scene: sceneOf(packet, status('scene'), !!error),
-    intent: intentOf(packet, status('intent')),
+    scene: sceneOf(packet, status),
+    intent: intentOf(packet, status),
     next_app: nextAppOf(packet)
   };
 }

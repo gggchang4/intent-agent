@@ -4,18 +4,15 @@ import { components } from './intents.mjs';
 import { expanded, intentObject, intentVerb } from './vocabulary.mjs';
 
 const graded = s => s === 'inferred' || s === 'supported';
-const object = p => p && typeof p === 'object' && !Array.isArray(p);
 
-// Validate each head independently. An invalid optional step cannot discard
-// a grounded recognition, and a broken intent must not leave an orphan action.
+// These checks constrain reusable state and control bindings only.
 export function checkRecognition(ctx, p) {
-  if (!object(p) || !['task', 'stage', 'intents', 'intent'].some(k => Object.hasOwn(p, k))) return null;
   const issues = [];
   const cited = visibleEvidence(ctx, p.evidence, true);
   const task = expanded.tasks.has(p.task) ? p.task : null;
   const stage = expanded.stages.has(p.stage) ? p.stage : null;
   // Older proposals omit the grade. An explicit abstention or malformed
-  // grade must never be promoted to a usable scene.
+  // grade must never be promoted to reusable state.
   const { task_support: support = 'inferred' } = p;
   const scene = cited && (task || stage) && graded(support);
   if ((p.task != null && !task) || (p.stage != null && !stage) ||
@@ -28,7 +25,7 @@ export function checkRecognition(ctx, p) {
     actions.every(k => keys.has(k));
   if (p.actions != null && (!Array.isArray(p.actions) || (!steps && actions.length))) issues.push('actions');
   const intents = [], conflicts = [];
-  let rows = p.intents;
+  let rows = Object.hasOwn(p, 'intents') ? p.intents : [];
   if (!Object.hasOwn(p, 'intents') && Object.hasOwn(p, 'intent')) {
     rows = p.intent == null ? [] : [{ action: intentVerb(p.intent), object_type: intentObject(p.intent),
       support: p.intent_support ?? 'inferred', evidence: p.evidence, entity: p.entity, actions }];
@@ -66,7 +63,7 @@ export function checkRecognition(ctx, p) {
   for (const row of intents) {
     if (!steps) row.actions = [];
     // Only a unanimous, validated control binding can stand in for an
-    // omitted entity. Use that identity for both text checks and reuse.
+    // omitted entity for later use by the state tracker.
     if (!row.entity && row.actions.length) {
       const id = keys.get(row.actions[0]);
       if (id && row.actions.every(key => keys.get(key) === id))
@@ -75,7 +72,6 @@ export function checkRecognition(ctx, p) {
   }
   const proposal = {
     ...p, task: scene ? task : null, stage: scene ? stage : null,
-    scene_description: scene && !issues.includes('scene') ? p.scene_description : null,
     task_support: scene ? support : 'insufficient',
     evidence: scene ? [...new Set(p.evidence)] : [],
     entity: known && typeof p.entity === 'string' && Object.hasOwn(ctx.objects, p.entity) ? p.entity : null,

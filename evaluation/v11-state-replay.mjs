@@ -82,6 +82,14 @@ for (const [id, { C: frames, requests }] of Object.entries(cases)) {
     const user = JSON.parse(body).messages[1].content;
     const payload = JSON.parse(user);
     const old = JSON.parse(JSON.parse(original.body).messages[1].content);
+    // The archive predates the foreground display name. Verify that the only
+    // additional catalog entry is the name on the current view.
+    const { app_id, app } = frame.current_view;
+    if (payload.context.apps && !Object.hasOwn(old.context.apps ?? {}, app_id)) {
+      assert.equal(app_id, frame.context.foreground_app_id);
+      assert.deepEqual(payload.context.apps, { ...old.context.apps, [app_id]: app });
+      old.context.apps = payload.context.apps;
+    }
     assert.deepEqual(withoutNewFacts(payload), old);
     assert.equal(payload.trajectory.length, prefix.length);
     const out = result.output, step = payload.trajectory.at(-1), fact = ctx.state.facts.get(seq);
@@ -90,7 +98,9 @@ for (const [id, { C: frames, requests }] of Object.entries(cases)) {
     assert.equal(out.schema_version, 3);
     assert.ok(!('events' in out.observed));
     assert.equal(out.observed.foreground_app_id, frame.context.foreground_app_id);
-    for (const part of [out.scene, out.intent, out.next_app]) assert.ok(part.description?.trim());
+    assert.ok(out.next_app.description?.trim());
+    assert.equal(out.scene.description, reply.scene_description ?? null);
+    assert.equal(out.intent.description, reply.intents.map(r => r.description).filter(Boolean).join('\n') || null);
     assert.deepEqual(out.next_app.app_ids,
       ctx.foreground?.destinations.map(r => r.app_id) ?? []);
     assert.equal(out.next_app.candidate_count, ctx.foreground?.candidate_count ?? 0);

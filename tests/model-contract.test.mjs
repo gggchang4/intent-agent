@@ -243,7 +243,9 @@ test('裁剪重复屏也要同步收窄引证，保留真实操作，不能靠�
   assert.deepEqual(data.omitted_history_views, [1, 2]);
   assert.deepEqual(data.local_activity.evidence, [3, 4]);
   assert.equal(output.scene.status, 'available');
-  assert.equal(output.intent.status, 'failed');
+  assert.equal(output.intent.description, '用户可能想挑选商品。');
+  assert.ok(output.invalid_fields.includes('intent'));
+  assert.deepEqual(output.intent.candidates[0].evidence, []);
 });
 
 

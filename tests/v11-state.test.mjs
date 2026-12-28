@@ -5,10 +5,8 @@ import { assemble, bindRequestEvidence, createPredictionSession, forecast, predi
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { screen, goal, proposal, respond, fail } from './fixtures/state.mjs';
 
-function primary(packet) {
-  const { primary_rank, candidates } = present(packet).intent;
-  return primary_rank === null ? null : candidates[primary_rank - 1];
-}
+// These tests inspect control bindings. A displayed sentence is never a binding.
+import { primaryIntent as primary } from '../demo/intents.mjs';
 const gate = { enabled: true, nowMs: 1, deadlineMs: 2 };
 const run = async (sessionState, frames, p, options = {}) =>
   (await predict(frames, [], respond(p), { sessionState, ...options })).output;
@@ -37,7 +35,7 @@ test('unidentified UI supports a local scene and a weak purpose without a task, 
     assert.deepEqual(out.current_task.evidence, [1,2]);
     assert.equal(out.current_task.app_id, null);
     assert.equal(out.current_task.object, null);
-    assert.equal(present(out).scene.status, 'available');
+    assert.equal(present(out).scene.status, 'insufficient');
     assert.equal(primary(out).support, 'inferred');
     assert.equal(present(out).next_app.status, 'unknown_foreground');
     assert.deepEqual(out.next_actions, []);
@@ -45,7 +43,7 @@ test('unidentified UI supports a local scene and a weak purpose without a task, 
     assert.equal(entry.event.after_link.reason, 'label_not_repeated');
     assert.equal(entry.before, 1);
     const envelope = toAgent2(present(out));
-    assert.equal(envelope.semantic.scene.status, 'available');
+    assert.equal(envelope.semantic.scene.status, 'insufficient');
     assert.equal(readAgent2(envelope, b, gate).scene.stage, 'details');
     assert.equal(present(out).next_actions, undefined);
     assert.doesNotMatch(JSON.stringify(envelope), /Card 12|Other card|12.80/);
@@ -79,8 +77,8 @@ test('independent projections survive invalid steps, invalid goals, stage-only r
   const a = screen(), frames = [a];
   const out = await run(null,frames,proposal([1],[goal('browse',[1],{actions:['bad']}),
     goal('save',[1])],{actions:['bad']}));
-  assert.equal(present(out).scene.status,'available');
-  assert.equal(present(out).intent.status,'candidates');
+  assert.equal(present(out).scene.status,'insufficient');
+  assert.equal(present(out).intent.status,'insufficient');
   assert.equal(primary(out),null);
   assert.deepEqual(present(out).intent.candidates.map(r=>r.action),['browse','save']);
   assert.equal(present(out).intent.primary_rank,null);
@@ -94,14 +92,16 @@ test('independent projections survive invalid steps, invalid goals, stage-only r
   assert.equal(primary(same), null);
   assert.ok(present(same).intent.candidates.every(c => c.action === 'share'));
   const bad = await run(null,frames,{task:'product_browse',stage:'details',evidence:[1],intents:'oops'});
-  assert.equal(present(bad).scene.status,'available');
-  assert.equal(present(bad).intent.status,'failed');
+  assert.equal(present(bad).scene.status,'insufficient');
+  assert.equal(present(bad).intent.description,'oops');
+  assert.deepEqual(bad.invalid_fields,['intent']);
+  assert.deepEqual(bad.user_intents,[]);
   const stage = await run(null,frames,proposal([1],[],{task:null}));
-  assert.equal(present(stage).scene.status,'partial');
+  assert.equal(present(stage).scene.status,'insufficient');
   assert.equal(present(stage).scene.stage,'details');
   assert.deepEqual(present(stage).scene.evidence,[1]);
   const invalid = await run(null,frames,proposal([2],[goal('browse',[1]),goal('save',[2])]));
-  assert.equal(present(invalid).scene.status,'failed');
+  assert.equal(present(invalid).scene.status,'insufficient');
   assert.equal(primary(invalid).action,'browse');
   assert.deepEqual(invalid.invalid_fields,['scene','intent']);
 });
@@ -309,7 +309,7 @@ test('failed calls retain eligible goals only, never old actions, and a stale sc
   assert.equal(ok.next_actions.length,1);
   const failure = await predict([a,b],[],fail,{sessionState:h});
   assert.equal(failure.error,'unavailable');
-  assert.equal(present(failure.output).scene.status,'available');
+  assert.equal(present(failure.output).scene.status,'insufficient');
   assert.equal(primary(failure.output).action,'browse');
   assert.equal(present(failure.output).next_actions, undefined);
   assert.deepEqual(failure.output.next_actions,[]);
@@ -426,7 +426,7 @@ test('cropping history cannot certify a hidden page, but retained source text re
   a.action = {type:'edit',app_id:'shop',region:'real query'};
   a.kind = 'user_action';
   const retained = await predict([a,b]);
-  assert.equal(present(retained.output).scene.status,'available');
+  assert.equal(present(retained.output).scene.status,'insufficient');
   assert.deepEqual(retained.output.current_task.evidence,[1,2]);
 });
 
@@ -490,8 +490,8 @@ test('a mismatched optional action is dropped without sacrificing an independent
   const a = screen(null,{entities,targets});
   const out = await run(null,[a],proposal([1],[goal('browse',[1],{entity:'x',actions:['k']})],{actions:['k']}));
   assert.equal(out.user_intents[0].object_id,'obj_1');
-  assert.equal(present(out).scene.status,'available');
-  assert.equal(present(out).intent.status,'available');
+  assert.equal(present(out).scene.status,'insufficient');
+  assert.equal(present(out).intent.status,'insufficient');
   assert.deepEqual(out.next_actions,[]);
   assert.equal(present(out).next_actions, undefined);
 });
@@ -546,6 +546,8 @@ test('implicit, unanimous control bindings keep distinct goals and their action 
     const goals = actions.map(key => goal('browse', [seq], { description, actions: [key] }));
     const out = await run(session, frames, proposal([seq], goals, { actions }));
     assert.equal(primary(out), null);
+    assert.equal(present(out).intent.description,description);
+    assert.equal(present(out).intent.candidates.length,1);
     assert.deepEqual(out.user_intents.map(g => [g.object_id, g.origin]), [['obj_1', 'current'], ['obj_2', 'current']]);
     assert.deepEqual(out.next_actions.map(a => a.intent_ids), out.user_intents.map(g => [g.id]));
   }

@@ -1,7 +1,6 @@
 import { recordKey } from './identity.mjs';
 import { publicContext } from './model-input.mjs';
 import { applyVetoes, reconcile } from './hypotheses.mjs';
-import { textPermitted } from './description.mjs';
 import { inScope } from './activity.mjs';
 
 // State belongs to one live stream, never to a process-wide map keyed by
@@ -131,7 +130,9 @@ export function beginTurn(ctx, handle, forecastOnly = false) {
       const rows = fresh || ctx.directives || ctx.omitted ? reconcile(turn, ctx, fresh ? packet : null, review) : local;
       // Never select an arbitrary prior out of a tie or copy retained text
       // forward after a new but invalid reading.
-      const single = rows.length === 1 && rows[0].description ? rows[0] : null;
+      const goals = review?.text?.goals;
+      const single = rows.length === 1 && goals?.length === 1 && rows[0].description === goals[0]
+        ? rows[0] : null;
       const ambiguous = review?.conflicts?.length || review?.issues?.some(k => k.startsWith('intent'));
       if (!single || ambiguous) turn.goalId = null;
       else if (fresh && single.origin === 'current') turn.goalId = single.id;
@@ -139,15 +140,14 @@ export function beginTurn(ctx, handle, forecastOnly = false) {
         turn.goalId = null;
       if (fresh) {
         if (packet.current_task) {
-          const { task_type, stage, evidence, description } = packet.current_task;
-          turn.scene = { origin: ctx.state.facts.get(ctx.last.seq).origin, task_type, stage, evidence, description };
+          const { task_type, stage, evidence } = packet.current_task;
+          turn.scene = { origin: ctx.state.facts.get(ctx.last.seq).origin, task_type, stage, evidence };
         } else if (!review.issues.includes('scene')) turn.scene = null;
       } else if (!review) {
         packet.user_intents = rows;
         if (turn.scene) {
           const { task_type, stage, evidence } = turn.scene;
           packet.current_task = { id: 't' + ctx.state.activity.start, task_type, stage, evidence,
-            description: textPermitted(ctx) ? turn.scene.description : null,
             app_id: ctx.state.current.app_status === 'identified' ? ctx.state.current.app_id : null,
             app: null, object: null, source_task_id: null };
         }

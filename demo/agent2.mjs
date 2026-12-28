@@ -1,7 +1,7 @@
 import { hasForeground, outputVersion, withinWindow } from './snapshot.mjs';
-import { components, primaryIntent } from './intents.mjs';
+import { components } from './intents.mjs';
 import { validKey } from './identity.mjs';
-import { engineVersion, coreText, noDescription } from './output.mjs';
+import { engineVersion, coreText } from './output.mjs';
 import { appIdentifier } from './app-catalog.mjs';
 import { isApp } from './app-visits.mjs';
 import { expanded } from './vocabulary.mjs';
@@ -9,7 +9,8 @@ import { displayText } from './display-text.mjs';
 
 const text = v => typeof v === 'string' && !!v.trim();
 const ordinal = n => Number.isSafeInteger(n) && n >= 0;
-const empty = ['pending', 'failed', 'insufficient'];
+const statuses = new Set(['available', 'candidates', 'partial', 'pending', 'failed', 'insufficient']);
+const status = row => statuses.has(row?.status) ? row.status : 'insufficient';
 
 function check(valid) {
   if (!valid) throw Error('需要有效的 Agent 1 三项预测快照');
@@ -27,80 +28,54 @@ function checkOrigin({ view, foreground_app_id, account_scope }) {
     (account_scope === undefined || validKey(account_scope)));
 }
 
-function ordered(rows) {
-  check(Array.isArray(rows) && rows.length <= 3);
-  return Array.from(rows);
-}
-
-// Only controlled fields participate in the decision. Never derive an action,
-// destination, confidence, permission or memory record from the prose below.
+// Keep only typed diagnostics. Nothing here decides whether prose is present,
+// designates it as trusted, or authorizes an operation.
 function project({ scene, intent, next_app }, current) {
-  check(scene && intent && next_app);
-  const { task_type, stage } = scene;
-  check((task_type === null || expanded.tasks.has(task_type)) && (stage === null || expanded.stages.has(stage)));
-  check(task_type && stage ? scene.status === 'available' :
-    task_type || stage ? scene.status === 'partial' : empty.includes(scene.status));
-
-  const goals = ordered(intent.candidates).map(row => {
+  const task_type = expanded.tasks.has(scene?.task_type) ? scene.task_type : null;
+  const stage = expanded.stages.has(scene?.stage) ? scene.stage : null;
+  const rows = Array.isArray(intent?.candidates) ? intent.candidates : [];
+  const candidates = rows.map(row => {
     const fields = components(row);
-    check(fields && ['inferred', 'supported'].includes(row.support) &&
-      !Object.hasOwn(row, 'rank') && !Object.hasOwn(row, 'id') && row.target !== null);
+    if (!fields || !['inferred', 'supported'].includes(row.support)) return {};
     const { action, object_type, target } = fields;
     return { action, object_type, ...(target && { target }), support: row.support };
   });
-  const primary = primaryIntent({ user_intents: goals });
-  const primary_rank = primary ? goals.indexOf(primary) + 1 : null;
-  check(intent.primary_rank === primary_rank);
-  check(primary_rank ? intent.status === 'available' :
-    goals.length ? intent.status === 'candidates' : empty.includes(intent.status));
-
-  const app_ids = ordered(next_app.app_ids);
+  const rank = intent?.primary_rank;
+  const primary_rank = ordinal(rank) && rank > 0 && rank <= candidates.length ? rank : null;
+  check(Array.isArray(next_app?.app_ids) && next_app.app_ids.length <= 3);
+  const app_ids = Array.from(next_app.app_ids);
   check(new Set(app_ids).size === app_ids.length && app_ids.every(id =>
     isApp(current) && appIdentifier(id) && id !== current.trim()));
   check(app_ids.length ? next_app.status === 'available' : next_app.status === 'failed' ||
     next_app.status === (isApp(current) ? 'no_candidates' : 'unknown_foreground'));
   return {
-    scene: { status: scene.status, task_type, stage },
-    intent: { status: intent.status, primary_rank, candidates: goals },
+    scene: { status: status(scene), task_type, stage },
+    intent: { status: status(intent), primary_rank, candidates },
     next_app: { status: next_app.status, app_ids }
   };
 }
 
-// Rebuild and freeze even after a JSON round trip. Filtering cannot promote
-// a surviving candidate, renumber it or expose removed text in the summary.
+// Recheck the text itself after transport. A damaged optional breakdown
+// cannot replace, inject into, or suppress either independent head.
 function withContext(result, source) {
-  const { scene, intent, next_app } = result.semantic ?? result;
-  check(source?.trust === 'untrusted' && Array.isArray(source.candidates) &&
-    source.candidates.length <= intent.candidates.length &&
-    [source.scene, source.intent, source.next_app].every(value => value === null || text(value)));
-  const candidates = [];
-  let previous = 0;
-  for (const row of source.candidates) {
-    check(ordinal(row?.rank) && row.rank > previous && row.rank <= intent.candidates.length && text(row.description));
-    previous = row.rank;
-    const description = displayText(row.description);
-    if (description) candidates.push(Object.freeze({ rank: row.rank, description }));
-  }
-  // A verified primary has its own sentence. An omitted lower-ranked
-  // candidate cannot suppress it or replace it. A tie needs the whole set.
-  const primary = candidates.find(row => row.rank === intent.primary_rank);
-  const summary = intent.primary_rank ? primary?.description === source.intent
-    : candidates.length && candidates.length === intent.candidates.length;
+  check(source?.trust === 'untrusted');
+  const intent = displayText(source.intent);
+  const parts = Array.isArray(source.candidates) ? source.candidates.map(c => c?.description) : [];
+  const separate = parts.length > 1 && parts.every(text) && parts.join('\n') === intent;
+  const goals = intent ? (separate ? parts : [intent]) : [];
   const context = Object.freeze({
     trust: 'untrusted',
-    scene: empty.includes(scene.status) ? null : displayText(source.scene),
-    intent: summary ? displayText(source.intent) : null,
-    candidates: Object.freeze(candidates),
-    next_app: next_app.status === 'available' ? displayText(source.next_app) : null
+    scene: displayText(source.scene),
+    intent,
+    candidates: Object.freeze(goals.map((description, i) => Object.freeze({ rank: i + 1, description }))),
+    next_app: (result.semantic ?? result).next_app.status === 'available' ? displayText(source.next_app) : null
   });
   return Object.defineProperty(result, 'context', { enumerable: true, value: context });
 }
 
-// Rank is positional. Restore it only on display rows so removing unsafe
-// descriptions cannot change which decision a surviving sentence belongs to.
 export function toAgent2(packet) {
   checkVersion(packet);
-  const { session, through_seq, revision, as_of, observed, scene, intent, next_app } = packet;
+  const { session, through_seq, revision, as_of, observed, intent, next_app } = packet;
   check(observed);
   checkOrigin(observed);
   const { view, foreground_app_id, account_scope } = observed;
@@ -108,22 +83,11 @@ export function toAgent2(packet) {
     foreground_app_id, ...(account_scope && { account_scope }),
     ...(packet.observation_id && { observation_id: packet.observation_id }),
     ...(packet.superseded && { superseded: true }) };
-  const cited = refs => Array.isArray(refs) && refs.length > 0 && refs.length <= 32 &&
-    Array.from(refs).every(seq => ordinal(seq) && seq <= through_seq);
-  check([scene, intent, next_app].every(item => text(item?.description)));
-  check(!(scene.task_type || scene.stage) || cited(scene.evidence));
-  check(ordinal(next_app.candidate_count) &&
+  check(ordinal(next_app?.candidate_count) &&
     (next_app.status !== 'available' || hasForeground(packet)));
   const semantic = project(packet, foreground_app_id);
-  const rows = intent.candidates.flatMap((row, i) => {
-    const rank = i + 1;
-    const main = rank === intent.primary_rank;
-    check(cited(row.evidence) && (main ? !Object.hasOwn(row, 'description') : text(row.description)));
-    const description = main ? intent.description : row.description;
-    return description === noDescription ? [] : [{ rank, description }];
-  });
   return withContext({ meta, semantic }, {
-    trust: 'untrusted', ...coreText(packet), candidates: meta.superseded ? [] : rows
+    trust: 'untrusted', ...coreText(packet), candidates: intent?.candidates
   });
 }
 

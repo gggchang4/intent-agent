@@ -196,7 +196,7 @@ test('任务关闭后旧证据不能单独支持当前目标，后续新事件�
   }
 });
 
-test('新旧协议不混用，最多三项，空意图不会自动推断用户目标', async () => {
+test('结构化动作拒绝混合协议和超额候选，正文不受牵连，空答不补写', async () => {
   const { frame, proposal, first, second } = example();
   for (const patch of [
     { intents: null },
@@ -205,7 +205,10 @@ test('新旧协议不混用，最多三项，空意图不会自动推断用户�
     { intents: [first, second, first, second] }
   ]) {
     const result = await predict([frame], [], async () => ({ proposal: { ...proposal, ...patch } }));
-    assert.equal(result.error, 'malformed');
+    if (typeof patch.intents === 'string') {
+      assert.equal(result.error, null);
+      assert.equal(present(result.output).intent.description, patch.intents);
+    } else assert.equal(result.error, 'malformed');
     assert.deepEqual(result.output.next_actions, []);
   }
   const ctx = prepare(withObservation(frame, 'read', 'content', 'right'));

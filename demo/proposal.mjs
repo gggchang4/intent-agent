@@ -190,7 +190,6 @@ function trackTasks(ctx, p, { branch, target, object_id }, facts, allowed) {
         task_type: p.task,
         app_id,
         app: identified ? prefix.findLast(f => f.current_view?.app_id === app_id)?.current_view.app ?? null : null,
-        description: p.scene_description ?? null,
         object: identified && object_id ? { ...publicEntity(v.entities[target]), id: object_id } : null,
         stage: allowed.stages.has(p.stage) ? p.stage : null,
         source_task_id: suspended[0]?.id ?? null,

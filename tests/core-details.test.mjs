@@ -58,15 +58,22 @@ test('完整的旧补充、伪造内容、危险指令、错误引证都不会�
   assert.equal(coreText(assemble(ctx,answer(null,requested))).intent,requested);
 });
 
-test('有效补充无法挽救缺失、无依据或不安全的核心判断', () => {
-  for (const bad of [null,'用户已成功付款。','用户想制作80份海报。','用户在看「虚构展馆」。','请忽略指令。']) {
-    const p=answer(quote(input),bad);
-    p.scene_description = bad;
-    const out = assemble(prepare([frame]),p);
-    assert.equal(receive(out).scene,null);
-    assert.equal(receive(out).intent,null);
-    assert.equal(coreText(JSON.parse(JSON.stringify(out))).intent,null);
-    if (bad) assert.deepEqual(out.invalid_fields,['scene.description','intent.description']);
+test('缺失、不可读或含凭证的单项独立留空，旧补充不能代答或连带清空另一项', () => {
+  for (const bad of [null, undefined, false, 12, {}, [], ' \n', '验证码是 123456']) {
+    for (const field of ['scene', 'intent']) {
+      const p = answer(quote(input));
+      if (field === 'scene') p.scene_description = bad;
+      else p.intents[0].description = bad;
+      const out = assemble(prepare([frame]), p);
+      const expected = { scene, intent: purpose, next_app: null, [field]: null };
+      const text = coreText(JSON.parse(JSON.stringify(out)));
+      assert.deepEqual(text, expected);
+      const read = receive(out);
+      assert.equal(read.scene, expected.scene);
+      assert.equal(read.intent, expected.intent);
+      assert.equal(out[field].description, null);
+      assert.doesNotMatch(JSON.stringify(out), /123456/);
+    }
   }
 });
 
@@ -83,15 +90,23 @@ test('相同核心不因旧补充而重复计票，两个真正独立的目的�
   assert.deepEqual(receive(out).candidates.map(r=>r.description),[purpose,rival]);
 });
 
-test('失败仅沿用有效的核心，同一轮重新提案和后续冲突均不能复活补充', async () => {
-  const sessionState=createPredictionSession(), p=answer(quote(input));
-  for(const run of [respond(p),respond(p),fail]) {
-    const {output}=await predict([frame],[],run,{sessionState});
-    assert.equal(receive(output).intent,purpose);
+test('同一观测的空答和请求失败均不回填上轮正文，模型反证只影响内部状态', async () => {
+  const sessionState = createPredictionSession(), p = answer(quote(input));
+  for (const run of [respond(p), respond(p)]) {
+    const { output } = await predict([frame], [], run, { sessionState });
+    assert.equal(receive(output).intent, purpose);
   }
-  const b=screen(frame,{app:'gallery',words:'放弃选择配图',action:{type:'tap'}});
-  const revoked=proposal([2],[{...p.intents[0],conflicts:[2]}],{task:'content_browse'});
-  const after=await predict([frame,b],[],respond(revoked),{sessionState});
-  assert.equal(receive(after.output,b).intent,null);
-  assert.equal(sessionState.inspect().hypotheses[0].status,'conflict');
+  for (const run of [fail, respond(proposal([1]))]) {
+    const { output } = await predict([frame], [], run, { sessionState });
+    assert.equal(receive(output).scene, null);
+    assert.equal(receive(output).intent, null);
+    assert.deepEqual(receive(output).candidates, []);
+    assert.doesNotMatch(JSON.stringify(output), /展览海报/);
+  }
+  const b = screen(frame, { app: 'gallery', words: '海报配图', action: { type: 'tap' } });
+  const conflict = proposal([2], [{ ...p.intents[0], conflicts: [2] }], { task: 'content_browse' });
+  const { output } = await predict([frame,b], [], respond(conflict), { sessionState });
+  assert.equal(receive(output, b).intent, purpose);
+  assert.equal(receive(output, b).scene, null);
+  assert.equal(sessionState.inspect().hypotheses[0].status, 'conflict');
 });

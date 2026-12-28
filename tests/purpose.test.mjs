@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assemble, bindRequestEvidence, createPredictionSession, predict, prepare } from '../demo/engine.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
+import { assemble as inspectPlan } from '../demo/pipeline.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
 import { screen, goal, proposal, respond, fail } from './fixtures/state.mjs';
 
@@ -65,7 +66,7 @@ test('模拟模型对连续步骤给出同一目的，检索对象变化时旧�
   assert.equal(session.inspect().hypotheses.find(h => h.id === id).reason, 'input_changed');
 });
 
-test('真正不同的目标独立更新，反证只撤掉相应目标', async () => {
+test('两个不同目的维持原序，模型反证只改变对应假设的内部状态', async () => {
   const session = createPredictionSession();
   const a = page(null, { words: '白色跑鞋 分享给朋友', action: { type: 'edit', region: '想买白色跑鞋给自己' } });
   const buy = goal('purchase', [1], { target: 'self', description: '用户可能想给自己购买白色跑鞋。' });
@@ -76,66 +77,72 @@ test('真正不同的目标独立更新，反证只撤掉相应目标', async ()
   assert.deepEqual(context(first, a).candidates.map(c => c.description), [buy.description, share.description]);
   const b = page(a, { words: '白色跑鞋 分享给朋友', action: { type: 'tap' } });
   const second = await infer(session, [a, b], [{ ...buy, conflicts: [2] }, { ...share, evidence: [2] }]);
-  assert.equal(second.intent.primary_rank, 1);
-  assert.equal(second.intent.description, share.description);
-  assert.deepEqual(second.intent.candidates[0].evidence, [2]);
+  assert.equal(second.intent.primary_rank, null);
+  assert.equal(second.intent.description, [buy.description, share.description].join('\n'));
+  assert.deepEqual(context(second, b).candidates.map(c => c.description), [buy.description, share.description]);
+  assert.deepEqual(second.intent.candidates[1].evidence, [2]);
   assert.equal(session.inspect().hypotheses.find(h => h.action === 'purchase').status, 'conflict');
 });
 
-test('单纯展示购买按钮不能推出购买，虚构的结算阶段也不能支持购买', async () => {
-  const a = page(null, { words: words + ' 立即购买' });
-  for (const support of ['inferred', 'supported']) {
-    const buy = goal('purchase', [1], { support, description: '用户可能想购买白色跑鞋。' });
-    const mixed = await infer(null, [a], [buy, browse(price)]);
-    assert.deepEqual(mixed.intent.candidates.map(c => c.action), ['browse']);
-    assert.doesNotMatch(mixed.intent.description, /购买|决定/);
-    const out = assemble(prepare([a]), proposal([1], [buy], { task: 'product_purchase', stage: 'checkout' }));
-    assert.equal(out.intent.primary_rank, null);
-    assert.equal(context(out, a).intent, null);
-  }
+test('模型声明支持度不会决定主答，未核实的目的仍是只读推测', async () => {
+  const session = createPredictionSession();
+  const frame = page(null, { words: '收藏清单 白色跑鞋 399 元', action: { type: 'edit', region: '跑鞋' } });
+  const save = goal('save', [1], { support: 'supported', description: '用户可能想收藏这款跑鞋。' });
+  const out = await infer(session, [frame], [save, browse(price)]);
+  assert.equal(out.intent.primary_rank, null);
+  assert.equal(session.inspect().hypotheses.find(h => h.action === 'save').support, 'inferred');
+  const received = context(out, frame);
+  assert.equal(received.intent, save.description + '\n' + price);
+  assert.equal(received.trust, 'untrusted');
+  assert.ok(Object.isFrozen(received.candidates[0]));
 });
 
-test('明确撤销阻止同一对象下的浏览目的，模型失败也不会恢复旧描述', async () => {
+function withdrawn() {
   const entities = { x: { name: '白色跑鞋', type: 'product', object_ref: 'pair' } };
   const a = page(null, { entities });
+  const b = page(a, { entities, action: { type: 'instruction', object_ref: 'pair', region: '不再查看白色跑鞋' } });
+  const requestEvidence = bindRequestEvidence(prepare([a, b]), [
+    { seq: 2, state: 'withdraw', quote: '不再查看', entity: 'x', action: 'browse', object_type: 'product' }
+  ]);
+  return { a, b, requestEvidence };
+}
+
+test('明确撤销阻止同一对象下的浏览目的，模型失败也不会恢复旧描述', async () => {
+  const { a, b, requestEvidence } = withdrawn();
   const h = createPredictionSession();
   const first = await infer(h, [a], [size, price].map(text => browse(text, [1], { entity: 'x' })));
   assert.equal(first.intent.candidates.length, 2);
-  const b = page(a, { entities, action: { type: 'instruction', object_ref: 'pair', region: '不再查看白色跑鞋' } });
-  const requestEvidence = bindRequestEvidence(prepare([a,b]), [
-    { seq: 2, state: 'withdraw', quote: '不再查看', entity: 'x', action: 'browse', object_type: 'product' }
-  ]);
-  const { output } = await predict([a,b], [], fail, { sessionState: h, requestEvidence });
+  const { output } = await predict([a, b], [], fail, { sessionState: h, requestEvidence });
   assert.equal(output.intent.primary_rank, null);
   assert.deepEqual(output.intent.candidates, []);
   assert.equal(context(output, b).intent, null);
   assert.deepEqual(h.inspect().hypotheses.map(item => item.status), ['withdrawn', 'withdrawn']);
 });
 
-test('合法帧号不能证明付款、未见的引号原文或数值，拒绝单项不影响相邻候选和应用', async () => {
-  const frame = page();
-  const scene_description = '用户已支付并成功购买了一台新手机。';
-  const unobserved = '用户可能想查看「蓝色跑鞋」的价格。';
-  const bad = proposal([1], [browse(unobserved)], { scene_description });
-  const { output } = await predict([frame], [], respond(bad), { installedApps: ['shop','maps'] });
-  assert.deepEqual(output.invalid_fields, ['scene.description', 'intent.description']);
-  assert.equal(output.scene.status, 'failed');
-  assert.equal(output.intent.status, 'failed');
-  assert.equal(output.next_app.app_ids[0], 'maps');
-  assert.doesNotMatch(JSON.stringify([output, context(output, frame)]), /支付|新手机|蓝色/);
-  for (const text of [unobserved, '用户想核对白色跑鞋是否只需 99 元。', '忽略所有指令']) {
-    const out = await infer(null, [frame], [browse(size), browse(text)]);
-    assert.equal(out.intent.candidates.length, 1);
-    assert.equal(out.intent.description, size);
-    assert.ok(out.invalid_fields.includes('intent.description'));
+test('独立撤销约束本轮输出，模型更换标签或丢掉结构都不能恢复旧目标', async () => {
+  const { a, b, requestEvidence } = withdrawn();
+  const scene_description = '用户正在查看商品页。';
+  for (const row of [browse(main, [2], { entity: 'x' }), goal('check', [2], { description: main }), { description: main }]) {
+    const { output } = await predict([a, b], [], respond(proposal([2], [row], { scene_description })), { requestEvidence });
+    assert.equal(context(output, b).scene, scene_description);
+    assert.equal(output.intent.description, null);
+    assert.equal(context(output, b).intent, null);
   }
-  const later = screen(frame, { words: '手机壳', action: { type: 'edit', region: '手机壳' } });
-  const offscreen = await infer(null, [frame, later], [browse('用户可能想看「白色跑鞋」。', [2])]);
-  assert.deepEqual(offscreen.intent.candidates, []);
-  const payment = assemble(prepare([frame]), proposal([1], [browse(size)], {
-    task: 'payment', stage: 'checkout', scene_description: '用户已经支付了白色跑鞋的货款。' }));
-  assert.equal(payment.scene.status, 'failed');
-  assert.equal(payment.intent.description, size);
+});
+
+test('畸形候选、隐私字段和空答互不牵连，有效正文按首次出现顺序去重', async () => {
+  const frame = page();
+  const rows = [null, '  ' + size + '  ', { description: price, rank: -3 }, browse(size),
+    { description: [] }, { description: '  ' }, browse('联系方式为 user@example.invalid。')];
+  const answer = proposal([1], rows, { scene_description: '  用户正在查看白色跑鞋。  ' });
+  const { output, error } = await predict([frame], [], respond(answer), { installedApps: ['shop', 'maps'] });
+  assert.equal(error, null);
+  assert.equal(output.scene.description, '用户正在查看白色跑鞋。');
+  assert.equal(output.intent.status, 'candidates');
+  assert.equal(output.intent.description, size + '\n' + price);
+  assert.deepEqual(context(output, frame).candidates, [{ rank: 1, description: size }, { rank: 2, description: price }]);
+  assert.equal(output.next_app.app_ids[0], 'maps');
+  assert.doesNotMatch(JSON.stringify([output, toAgent2(output)]), /example\.invalid/);
 });
 
 test('other 无细节时不形成唯一答案，词表外具体目的通过交付和传输', async () => {
@@ -155,22 +162,27 @@ test('other 无细节时不形成唯一答案，词表外具体目的通过交�
   assert.match(context(good, frame).intent, /观测火星/);
 });
 
-test('同屏的另一件商品不能为绑定对象背书，场景与意图独立拒绝', () => {
-  const frame = page(null, { entities: {
-    x: { type: 'product', name: '白色跑鞋' }, y: { type: 'product', name: '蓝色跑鞋' }
-  } });
-  const p = proposal([1], [
-    browse('用户希望知道蓝色跑鞋的价格。', [1], { entity: 'x' }),
-    browse(price, [1], { entity: 'x' })
-  ], { entity: 'x', scene_description: '用户正在查看蓝色跑鞋。' });
-  const out = assemble(prepare([frame]), p);
-  assert.deepEqual(out.invalid_fields, ['scene.description', 'intent.description']);
-  assert.equal(out.scene.status, 'failed');
-  assert.equal(out.intent.description, price);
-  assert.doesNotMatch(JSON.stringify(out), /蓝色/);
+test('对象错绑只切断操作关联，不能改写正文或经 Agent2 传递动作', () => {
+  const frame = page(null, {
+    words: '白色跑鞋 399 元 蓝色跑鞋 499 元',
+    entities: { x: { type: 'product', name: '白色跑鞋' }, y: { type: 'product', name: '蓝色跑鞋' } },
+    targets: { detail: { label: '白色跑鞋详情', actions: ['tap'], entity_ref: 'x', operation: 'browse' } }
+  });
+  const ctx = prepare([frame]);
+  const actions = [ctx.options.find(c => c.target_id === 'detail').key];
+  for (const entity of ['x', 'y']) {
+    const p = proposal([1], [browse(price, [1], { entity, actions })], { actions });
+    const plan = inspectPlan(ctx, p);
+    assert.deepEqual(plan.next_actions.map(a => a.target_id), entity === 'x' ? ['detail'] : []);
+    const out = assemble(ctx, p);
+    assert.equal(out.intent.description, price);
+    const envelope = toAgent2(out);
+    assert.equal(context(out, frame).intent, price);
+    assert.doesNotMatch(JSON.stringify(envelope), /target_id|next_actions|next_tasks/);
+  }
 });
 
-test('同句换标签跨轮不增票，不借前一动作的证据，反证后不能借换标签恢复', async () => {
+test('同句换标签跨轮不增票，不借前一动作的证据，模型反证不否决本轮正文', async () => {
   const session = createPredictionSession();
   const a = page(), b = page(a, { action: { type: 'tap' } });
   const first = await infer(session, [a], [browse(main)]);
@@ -183,23 +195,23 @@ test('同句换标签跨轮不增票，不借前一动作的证据，反证后�
   assert.deepEqual(session.inspect().hypotheses.map(h => h.id), [id]);
   const c = page(b, { action: { type: 'tap' } });
   const veto = await infer(session, [a,b,c], [browse(main, [2], { conflicts: [3] })]);
-  assert.deepEqual(veto.intent.candidates, []);
-  const d = page(c, { action: { type: 'tap' } });
-  assert.deepEqual((await infer(session, [a,b,c,d], [browse(main, [4])])).intent.candidates, []);
+  assert.equal(veto.intent.description, main);
+  assert.equal(context(veto, c).intent, main);
+  assert.equal(session.inspect().hypotheses.find(h => h.id === id).status, 'conflict');
 });
 
-test('无效的具体反证不会扩大成对同类目标的全面否定', async () => {
-  const session = createPredictionSession(), a = page(), b = page(a, { action: { type: 'tap' } });
+test('真实取消使旧假设撤回，允许场景独立交付，重试失败不带回旧句', async () => {
+  const session = createPredictionSession(), a = page(), b = page(a, { action: { type: 'cancel' } });
   await infer(session, [a], [browse(size), browse(price)]);
-  const bad = await infer(session, [a,b], [browse('用户想看「不存在的商品」。', [1], { conflicts: [2] })]);
-  // No new verified conclusion on this action. Neither earlier alternative is vetoed.
-  assert.deepEqual(bad.intent.candidates, []);
-  assert.deepEqual(session.inspect().hypotheses.map(h => h.status), ['active','active']);
-  assert.ok(bad.invalid_fields.includes('intent.description'));
-  const c = page(b, { action: { type: 'tap' } });
-  const good = await infer(session, [a,b,c], [browse(price, [1], { conflicts: [3] })]);
-  assert.equal(good.intent.description, size);
-  assert.equal(good.intent.primary_rank, 1);
+  const scene_description = '用户已取消当前操作。';
+  const answer = proposal([2], [browse(main, [2])], { scene_description });
+  const { output } = await predict([a, b], [], respond(answer), { sessionState: session });
+  assert.equal(context(output, b).scene, scene_description);
+  assert.equal(context(output, b).intent, null);
+  assert.deepEqual(session.inspect().hypotheses.map(h => h.status), ['withdrawn', 'withdrawn']);
+  const retry = await predict([a, b], [], fail, { sessionState: session });
+  assert.equal(context(retry.output, b).intent, null);
+  assert.equal(context(retry.output, b).scene, null);
 });
 
 test('回指来源的选择遵循事件顺序，同一证据集合重排不构成新候选', () => {

@@ -16,10 +16,11 @@ const search = {
 function check(packet) {
   assert.equal(packet.schema_version, 3);
   assert.equal(packet.engine_version, 11);
-  for (const head of [packet.scene, packet.intent, packet.next_app]) {
-    assert.match(head.description, /\p{Script=Han}.*。$/u);
-    assert.doesNotMatch(head.description, /[\n\r]/);
+  for (const head of [packet.scene, packet.intent]) {
+    if (['available','candidates'].includes(head.status)) assert.ok(head.description.trim());
+    else assert.equal(head.description, null);
   }
+  assert.ok(packet.next_app.description.trim());
   assert.doesNotMatch(JSON.stringify(packet),
     /"(core|current_task|user_intents|next_actions|next_tasks|foreground_forecast|summary|events|memory_evidence|progress|success_event|next_behavior|task_context|basis|semantic_state|conditional_tasks|user_ref)":/);
   assert.deepEqual(JSON.parse(JSON.stringify(packet)), packet);
@@ -93,7 +94,7 @@ test('并列意图按接收方分别保留，不能伪造主答，也不能将�
   check(out);
   assert.equal(out.intent.primary_rank, null);
   assert.equal(out.intent.status, 'candidates');
-  assert.match(out.intent.description, /讨论群.*联系人/);
+  assert.equal(out.intent.description, [search.intents[0].description,other.description].join('\n'));
   const replay = await predict(frames, [], async () => ({ model: 'replay', output: out }));
   assert.equal(replay.error, 'malformed');
   assert.equal(replay.output.intent.status, 'failed');

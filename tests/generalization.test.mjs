@@ -167,7 +167,8 @@ test('同一探索动作可服务于多个目标，歧义不升级为唯一主�
   assert.ok(!Object.hasOwn(output.next_actions[0], 'behavior_type'));
   const { semantic } = toAgent2(present(output));
   assert.equal(semantic.intent.primary_rank, null);
-  assert.equal(semantic.intent.status, 'candidates');
+  assert.equal(semantic.intent.status, 'insufficient');
+  assert.equal(toAgent2(present(output)).context.intent, null);
   assert.deepEqual(semantic.intent.candidates, [
     { action: 'share', object_type: 'record', target: 'contact', support: 'inferred' },
     { action: 'edit', object_type: 'record', support: 'inferred' }

@@ -22,12 +22,14 @@ function checkPublic(packet) {
   assert.ok(!Object.hasOwn(packet.intent, 'primary_id'));
   for (const [i, row] of packet.intent.candidates.entries()) {
     assert.ok(!Object.hasOwn(row, 'id') && !Object.hasOwn(row, 'rank'));
-    assert.equal(Object.hasOwn(row, 'description'), i + 1 !== packet.intent.primary_rank);
+    assert.equal(Object.hasOwn(row, 'description'), !!packet.intent.description && i + 1 !== packet.intent.primary_rank);
     assert.notEqual(row.target, null);
   }
   for (const key of ['scene', 'intent', 'next_app']) {
     assert.equal(typeof packet[key].status, 'string');
-    assert.ok(packet[key].description.trim());
+    if (key === 'next_app' || ['available','candidates'].includes(packet[key].status))
+      assert.ok(packet[key].description.trim());
+    else assert.equal(packet[key].description, null);
   }
   for (const key of ['core', 'user_intents', 'current_task', 'next_actions', 'next_behavior',
     'next_tasks', 'foreground_forecast', 'prediction_status']) assert.ok(!Object.hasOwn(packet, key));
@@ -480,6 +482,32 @@ test('流式交付原样保留模型给出的场景和浏览目标，不追加�
   assert.equal(data.next_app.app_ids.length, 2);
   assert.deepEqual(data.next_app, early.agent2.semantic.next_app);
   assert.equal(call.mock.callCount(), 1);
+});
+
+test('HTTP 与流式核心视图独立交付正文，损坏的控制字段不干扰 Agent 2', async t => {
+  const frame = screen(null, { app: 'lab', words: '实验日志 10-2' });
+  const intent = '汇总第 10-2 期的实验记录。';
+  const proposal = { scene_description: null, task_support: 'insufficient', actions: {},
+    intents: [{ action: 'unknown', object_type: null, support: -1, evidence: [99], description: intent }] };
+  const call = t.mock.fn(respond(proposal));
+  const { origin, headers } = await start(t, (f, h, _, options) => predict(f, h, call, options));
+  const body = JSON.stringify({ frames: [frame], installedApps: ['lab', 'notes'], semanticFusion: false });
+  for (const stream of [0, 1]) {
+    const response = await fetch(origin + '/api/predict?view=core&include=agent2&stream=' + stream,
+      { method: 'POST', headers, body });
+    assert.equal(response.status, 200);
+    const lines = (await response.text()).trim().split('\n').map(line => JSON.parse(line));
+    assert.equal(lines.length, stream + 1);
+    if (stream) assert.equal(lines[0].output.intent, null);
+    const { output, agent2 } = lines.at(-1);
+    const data = readAgent2(agent2, frame, { enabled: true, nowMs: 5, deadlineMs: 6 });
+    assert.deepEqual(output, { scene: null, intent, next_app: data.context.next_app });
+    assert.equal(data.context.scene, null);
+    assert.equal(data.context.intent, intent);
+    assert.deepEqual(data.intent.candidates, [{}]);
+    assert.deepEqual(data.next_app.app_ids, ['notes']);
+  }
+  assert.equal(call.mock.callCount(), 2);
 });
 
 test('默认模型超时仍可用本地结果，接口拒绝错误选项', async t => {
