@@ -105,7 +105,7 @@ export function beginTurn(ctx, handle, forecastOnly = false) {
       // Apply independent request readings (including withdrawals) even on
       // provider failure. No model-proposed fact or action is cached.
       const fresh = review?.proposal && !review.invalidSemantic;
-      const rows = fresh || ctx.directives ? reconcile(turn, ctx, fresh ? packet : null, review) : local;
+      const rows = fresh || ctx.directives || ctx.omitted ? reconcile(turn, ctx, fresh ? packet : null, review) : local;
       if (fresh) {
         if (packet.current_task) {
           const { task_type, stage, evidence, description } = packet.current_task;

@@ -16,8 +16,8 @@ export function organizeActivity(state, surfaces) {
     const readable = ui.kind === 'window' || ui.kind === 'single_tree';
     const local = foreground == null || foreground === 'unresolved.app';
     const content = records.length || v.page || Object.keys(v.entities).length || event.input || event.source_text;
-    const usable = readable && content && (isApp(foreground) || local) &&
-      state.liveEvents.has(event.seq) && event.change !== 'unassigned';
+    fact.readable = readable && !!content && state.liveEvents.has(event.seq) && event.change !== 'unassigned';
+    const usable = fact.readable && (isApp(foreground) || local);
     // Screen identity is local and deliberately excludes timestamps, transient
     // view IDs and image bytes. A changed image alone has no readable meaning.
     fact.screen = recordKey(foreground, v.app_build, v.page, Object.values(v.entities).map(publicEntity),
@@ -41,13 +41,52 @@ export function organizeActivity(state, surfaces) {
     if (!current || !continuousApps(state, n)) state.sources.delete(n);
   }
   state.progress.suspended = state.progress.suspended.filter(n => state.sources.has(n));
-  if (current) {
-    const { active, sources, liveEvents, progress } = state;
-    current.intent_sources = active ? [...sources].filter(n =>
-      liveEvents.has(n) && !current.evidence.includes(n) &&
-      (active.evidence.includes(n) || progress.suspended.includes(n))) : [];
-  }
   state.activity = current;
+  if (current) current.intent_sources = historyForIntent(state);
+}
+
+// A visible handoff can explain an intent without binding tasks or entities.
+// Keep the existing source requirements for every operational consumer.
+export function contextualOnly(state, n) {
+  if (!state.activity || state.activity.evidence.includes(n)) return false;
+  return !(state.sources.has(n) && state.active &&
+    (state.active.evidence.includes(n) || state.progress.suspended.includes(n)));
+}
+
+const gestures = new Set(['tap', 'long_press', 'swipe', 'enter']);
+const interacted = e => gestures.has(e.kind) || !!e.input;
+const historyMs = 5 * 60_000;
+
+function historyForIntent(state) {
+  const { trajectory, facts, liveEvents, activity } = state;
+  const last = trajectory.at(-1), past = new Set(), result = [];
+  let emptyActions = 0;
+  // "before" has already checked the source app, predecessor, user and timestamps.
+  // A gesture can substantiate both the screen it acted on and the resulting view.
+  for (let i = trajectory.length - 2; i >= 0; i--) {
+    const { event, foreground, time, clock, before } = trajectory[i];
+    const next = trajectory[i + 1], n = event.seq;
+    if (next.before !== n || next.delta?.content === 'gap' || !liveEvents.has(n) ||
+        event.change === 'unassigned' || event.change === 'closed') break;
+    if (last.clock !== 'ordinal' && clock !== 'ordinal' &&
+        Date.parse(last.time) - Date.parse(time) > historyMs) break;
+    if (foreground !== next.foreground && (!isApp(foreground) || !isApp(next.foreground)) &&
+        !interacted(next.event) && next.event.kind !== 'switch_app') break;
+    if (n >= activity.start) continue;
+    const fact = facts.get(n);
+    // A recorded gesture on a present but empty tree is not a missing frame.
+    // Bridge at most two such transitions without citing their page content.
+    if (!fact.readable) {
+      if (!gestures.has(event.kind) || ++emptyActions > 2) break;
+      continue;
+    }
+    past.add(fact.activity ?? foreground);
+    // Two preceding activities allow one intermediate step or interruption.
+    // Strongly linked work remains subject to the session and time boundaries.
+    const used = interacted(next.event) || (interacted(event) && (before != null || event.app_id === foreground));
+    if (!contextualOnly(state, n) || (past.size <= 2 && used)) result.push(n);
+  }
+  return result.reverse();
 }
 
 export function continuousApps(state, start) {
@@ -59,13 +98,14 @@ export function continuousApps(state, start) {
 // screen as evidence, but leaves an observed action (e.g. an edit) intact.
 export function visibleActivity(activity, trajectory, omitted) {
   if (!activity || !omitted) return activity;
-  const hidden = new Set(omitted);
+  const cropped = new Set(omitted);
+  const actions = new Set(), originals = new Set();
   for (const { event } of trajectory) {
-    if (event.kind !== 'state_change' && event.kind !== 'wait') hidden.delete(event.seq);
+    if (event.kind !== 'state_change' && event.kind !== 'wait') actions.add(event.seq);
+    if (event.input || event.source_text) originals.add(event.seq);
   }
-  const visible = n => !hidden.has(n);
-  return { ...activity, evidence: activity.evidence.filter(visible),
-    intent_sources: activity.intent_sources.filter(visible) };
+  return { ...activity, evidence: activity.evidence.filter(n => !cropped.has(n) || actions.has(n)),
+    intent_sources: activity.intent_sources.filter(n => !cropped.has(n) || originals.has(n)) };
 }
 
 export function visibleEvidence(ctx, ids, scene = false) {

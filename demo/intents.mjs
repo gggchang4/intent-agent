@@ -1,3 +1,4 @@
+import { contextualOnly } from './activity.mjs';
 import { requestedVerb } from './capabilities.mjs';
 import { textPermitted } from './description.mjs';
 import { intentObject, intentVerb, objectTypes, projectIntent, targets, verbs } from './vocabulary.mjs';
@@ -72,7 +73,8 @@ function recipient(ctx, row, object, action = row?.action) {
 // Use observation order, never the order of citations supplied by the model.
 export function sourceOf(ctx, row) {
   if (row.target !== 'source') return null;
-  return ctx.events.find(e => e.seq < ctx.last.seq && ctx.sources.has(e.seq) && row.evidence.includes(e.seq))?.seq;
+  return ctx.events.find(e => e.seq < ctx.last.seq && ctx.sources.has(e.seq) &&
+    !contextualOnly(ctx.state, e.seq) && row.evidence.includes(e.seq))?.seq;
 }
 
 // A destination category cannot identify a particular previous conversation.
@@ -97,6 +99,7 @@ export function observedGoal(ctx, row) {
   const key = Object.keys(ctx.objects).find(k => ctx.objects[k] === row.object_id);
   const ref = ctx.state.current?.entities[key]?.ref;
   return row.evidence.some(seq => {
+    if (contextualOnly(ctx.state, seq)) return false;
     const fact = ctx.state.facts.get(seq);
     const hit = fact?.hit;
     return ctx.liveEvents.has(seq) && fact?.event.thread === ctx.state.progress.active &&
@@ -158,7 +161,8 @@ function purchaseSource(ctx, row, proposal, object, directive) {
   if (directive && row.evidence.includes(directive.seq) && directive.object_type === row.object_type) return true;
   if (observedGoal(ctx, { ...row, object_id: object })) return true;
   return row.evidence.some(n => {
-    const event = ctx.state.facts.get(n).event;
+    const { event, observation } = ctx.state.facts.get(n);
+    if (contextualOnly(ctx.state, n) || event.app_id !== observation.foreground) return false;
     return !!event.input || (n === ctx.last.seq && event.kind === 'tap' &&
       proposal.task === 'product_purchase' && proposal.stage === 'checkout');
   });

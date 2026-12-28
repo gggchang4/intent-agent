@@ -1,5 +1,5 @@
 import { isApp } from './app-visits.mjs';
-import { visibleEvidence } from './activity.mjs';
+import { contextualOnly, visibleEvidence } from './activity.mjs';
 import { components } from './intents.mjs';
 import { expanded, intentObject, intentVerb } from './vocabulary.mjs';
 
@@ -53,6 +53,8 @@ export function checkRecognition(ctx, p) {
       steps = false;
       continue;
     }
+    // Context-only citations cannot attach an operation or a resume branch.
+    if (row.evidence.some(n => contextualOnly(ctx.state, n))) steps = false;
     const links = row.actions ?? [];
     if (!Array.isArray(links) || links.length > 3 || !links.every(k => steps && actions.includes(k) &&
         (entity == null || keys.get(k) == null || keys.get(k) === ctx.objects[entity]))) {

@@ -5,7 +5,7 @@ import { vocabularyFor } from './vocabulary.mjs';
 import { canResumeRequest, guardRequests, resolveIntents } from './intents.mjs';
 import { supplementRequest } from './requests.mjs';
 import { isApp } from './app-visits.mjs';
-import { visibleEvidence } from './activity.mjs';
+import { contextualOnly, visibleEvidence } from './activity.mjs';
 
 const list = a => (Array.isArray(a) ? a : []);
 
@@ -39,7 +39,8 @@ export function snapshotReply(ctx, packet) {
   if (ctx.structured && (packet.superseded || packet.observation_id !== ctx.version.id ||
       (packet.current_task && (!visibleEvidence(ctx, packet.current_task.evidence, true) ||
         packet.current_task.app_id !== (isApp(ctx.last.ui.app_id) ? ctx.last.ui.app_id : null))) ||
-      packet.user_intents.some(row => !visibleEvidence(ctx, row.evidence)))) return null;
+      packet.user_intents.some(row => !visibleEvidence(ctx, row.evidence) ||
+        row.evidence.some(n => contextualOnly(ctx.state, n))))) return null;
   // Only copy the fields used to check the replay. Never accept its descriptions,
   // control labels, injected branch bodies or derived UI transition references.
   const task = packet.current_task;

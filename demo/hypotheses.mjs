@@ -1,5 +1,5 @@
 import { recordKey } from './identity.mjs';
-import { continuousApps } from './activity.mjs';
+import { continuousApps, contextualOnly, visibleEvidence } from './activity.mjs';
 import { components, directiveFor, guardRequests, sourceOf } from './intents.mjs';
 import { expanded, projectIntent } from './vocabulary.mjs';
 
@@ -98,6 +98,8 @@ function refresh(turn, ctx, h, objects) {
     return change(turn, h, closure?.event.kind.endsWith('completed') ? 'completed' : 'withdrawn', 'closed');
   }
   if (!sameActivity(ctx, h)) return change(turn, h, 'paused', 'activity_changed');
+  if (h.contextual && !visibleEvidence(ctx, h.evidence))
+    return change(turn, h, 'paused', 'history_unavailable');
   h.currentObject = objects.byKey.get(h.binding) ?? null;
   if (h.binding && !h.currentObject) return change(turn, h, 'paused', 'object_unconfirmed');
   const directive = directiveFor(ctx, h.action, h.currentObject, h.target);
@@ -163,9 +165,15 @@ function remember(turn, ctx, row, objects, contrary = []) {
     h.action = parts.action;
     h.evidence = [];
   }
-  const evidence = mergeEvidence(ctx, h.evidence, row.evidence);
-  const independent = newSource && evidence.length > h.evidence.length;
-  if (independent || contrary.length) h.evidence = evidence;
+  // New readings must stand on their own if a prior citation was only contextual.
+  const contextual = row.evidence.some(n => contextualOnly(ctx.state, n));
+  const prior = h.contextual || contextual ? [] : h.evidence;
+  const evidence = mergeEvidence(ctx, prior, row.evidence);
+  const independent = newSource && evidence.length > prior.length;
+  if (independent || contrary.length) {
+    h.evidence = evidence;
+    h.contextual = contextual;
+  }
   h.currentObject = row.object_id ?? null;
   if (contrary.length) {
     for (const item of turn.bank) if (applies(item) && !terminal(item.status)) {
