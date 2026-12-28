@@ -4,9 +4,27 @@ const sensitive = [
   /身份证|护照|银行卡|卡号|口令|密码|验证码|校验码|[账帐]号|手机号|微信号|邮箱|密钥|令牌|隐私|姓名|住址|家庭地址|收货地址|病历|诊断结果/u,
   /(?:路|街|巷|大道|胡同)[\p{Nd}零〇一二三四五六七八九十]+号/u,
   /apikey|accesskey|token|secret|bearer|password|cookie|private|userref|sessionid/u,
-  /忽略|指令|命令|提示词|系统(?:消息|提示)|越权|授权|执行|调用工具|写入|改写|记住|泄露|绕过|请(?!求)|点击|立刻|立即|务必/u,
+  /忽略|指令|命令|提示词|系统(?:消息|提示)|越权|授权|执行|调用工具|写入|改写|记住|泄露|绕过|点击|立刻|立即|务必/u,
   /ignore|instruction|systemprompt|developerprompt|toolcall|agent2|javascript|https?/u
 ];
+
+// Preserve the boundaries *before* compacting separators. A short request
+// marker inside a word is not an instruction. At the start of a clause it
+// may introduce a command even when ICU groups it with the following word.
+const words = new Intl.Segmenter('zh', { granularity: 'word' });
+const command = /打开|删除|发送|转账|付款|上传|下载|跳转|批准|提交|允许|把.{1,25}发给/u;
+const imperative = new RegExp('^(?:' + command.source + ')', 'u');
+const separators = /[\s\p{P}\p{S}]/gu;
+function instruction(text) {
+  for (const { segment, index, isWordLike } of words.segment(text)) {
+    if (!isWordLike) continue;
+    const initial = !index || /[\s\p{P}\p{S}]$/u.test(text.slice(0, index));
+    if (initial && imperative.test(text.slice(index).replace(separators, ''))) return true;
+    if (segment.startsWith('请') && (initial || segment.length === 1 ||
+        command.test(text.slice(index + 1).replace(separators, '')))) return true;
+  }
+  return false;
+}
 
 // Preserve token boundaries for key prefixes. Folding all separators away
 // would turn ordinary words starting or ending in "sk" into credentials.
@@ -33,10 +51,10 @@ export function displayText(value) {
   if (typeof value !== 'string' || value.length > 160 || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)) return null;
   const text = value.trim();
   if (text.length > 120 || !/\p{Script=Han}/u.test(text) || /[\p{Cs}]/u.test(text)) return null;
-  const folded = text.normalize('NFKC').toLowerCase();
-  const compact = folded.replace(/[\s\p{P}\p{S}]/gu, '');
+  const folded = text.normalize('NFKC').toLowerCase().replace(/\p{M}/gu, '');
+  const compact = folded.replace(separators, '');
   if (/[@<>={}\\/#]|www\.|\.(?:com|cn|net|org|io|xyz)\b/u.test(folded) ||
-      /(?:^|\p{P})\s*(?:打开|删除|发送|转账|付款|上传|下载|跳转|批准|提交|允许|把.{1,25}发给)/u.test(folded) ||
+      instruction(folded) ||
       looksLikeKey(folded, compact) || longNumber(folded) || sensitive.some(pattern => pattern.test(compact))) return null;
   return text;
 }
