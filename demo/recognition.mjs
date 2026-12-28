@@ -14,8 +14,12 @@ export function checkRecognition(ctx, p) {
   const cited = visibleEvidence(ctx, p.evidence, true);
   const task = expanded.tasks.has(p.task) ? p.task : null;
   const stage = expanded.stages.has(p.stage) ? p.stage : null;
-  const scene = cited && (task || stage) && p.task_support !== 'insufficient';
+  // Older proposals omit the grade. An explicit abstention or malformed
+  // grade must never be promoted to a usable scene.
+  const { task_support: support = 'inferred' } = p;
+  const scene = cited && (task || stage) && graded(support);
   if ((p.task != null && !task) || (p.stage != null && !stage) ||
+      (!graded(support) && support !== 'insufficient') ||
       ((task || stage) && !cited && ctx.state.activity)) issues.push('scene');
   const known = isApp(ctx.last.context.foreground_app_id);
   const keys = new Map(ctx.options.map(c => [c.key, c.object_id]));
@@ -70,7 +74,7 @@ export function checkRecognition(ctx, p) {
   const proposal = {
     ...p, task: scene ? task : null, stage: scene ? stage : null,
     scene_description: scene && !issues.includes('scene') ? p.scene_description : null,
-    task_support: scene ? (graded(p.task_support) ? p.task_support : 'inferred') : 'insufficient',
+    task_support: scene ? support : 'insufficient',
     evidence: scene ? [...new Set(p.evidence)] : [],
     entity: known && typeof p.entity === 'string' && Object.hasOwn(ctx.objects, p.entity) ? p.entity : null,
     intents, actions: steps ? actions : [], next: steps ? p.next : null,

@@ -35,13 +35,19 @@ export function organizeActivity(state, surfaces) {
     if (fact.origin !== event.seq) event.repeat_of = fact.origin;
     previous = fact;
   }
-  state.activity = current;
   // Preserve the raw event on both sides of a gap, but never use an
   // unconfirmed crossing as a verified source for a request or a resume.
   for (const n of state.sources) {
     if (!current || !continuousApps(state, n)) state.sources.delete(n);
   }
   state.progress.suspended = state.progress.suspended.filter(n => state.sources.has(n));
+  if (current) {
+    const { active, sources, liveEvents, progress } = state;
+    current.intent_sources = active ? [...sources].filter(n =>
+      liveEvents.has(n) && !current.evidence.includes(n) &&
+      (active.evidence.includes(n) || progress.suspended.includes(n))) : [];
+  }
+  state.activity = current;
 }
 
 export function continuousApps(state, start) {
@@ -49,21 +55,25 @@ export function continuousApps(state, start) {
     (!t.discontinuity && t.delta?.content !== 'gap' && isApp(t.foreground)));
 }
 
-// Intent references may include a verified source in a different task, but
-// need a current anchor. A scene can only cite this local interval.
+// Use the same scope on the wire and on receipt. Cropping removes a passive
+// screen as evidence, but leaves an observed action (e.g. an edit) intact.
+export function visibleActivity(activity, trajectory, omitted) {
+  if (!activity || !omitted) return activity;
+  const hidden = new Set(omitted);
+  for (const { event } of trajectory) {
+    if (event.kind !== 'state_change' && event.kind !== 'wait') hidden.delete(event.seq);
+  }
+  const visible = n => !hidden.has(n);
+  return { ...activity, evidence: activity.evidence.filter(visible),
+    intent_sources: activity.intent_sources.filter(visible) };
+}
+
 export function visibleEvidence(ctx, ids, scene = false) {
-  if (!Array.isArray(ids) || !ids.length || !ctx.state.activity) return false;
-  const { activity, facts } = ctx.state;
-  const here = n => activity.evidence.includes(n);
-  if (!ids.every(n => {
-    if (!ctx.liveEvents.has(n)) return false;
-    // A cropped page supplied no screen evidence. Its retained user action
-    // can still be cited. This does not erase the original from local state.
-    if (ctx.omitted?.has(n) && ['state_change','wait'].includes(facts.get(n).event.kind)) return false;
-    if (here(n)) return true;
-    if (scene || !ctx.state.active || !ctx.sources.has(n)) return false;
-    return ctx.state.active.evidence.includes(n) || ctx.state.progress.suspended.includes(n);
-  })) return false;
+  const { activity, trajectory, facts } = ctx.state;
+  if (!Array.isArray(ids) || !ids.length || !activity) return false;
+  const scope = visibleActivity(activity, trajectory, ctx.omitted);
+  const here = n => scope.evidence.includes(n);
+  if (!ids.every(n => here(n) || (!scene && scope.intent_sources.includes(n)))) return false;
   if (scene) return ids.some(n => facts.get(n).origin === facts.get(ctx.last.seq).origin);
   return ids.some(here);
 }

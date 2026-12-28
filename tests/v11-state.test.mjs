@@ -409,6 +409,7 @@ test('cropping history cannot certify a hidden page, but retained source text re
     const request = JSON.parse(JSON.parse(init.body).messages[1].content);
     assert.deepEqual(request.omitted_history_views,[1]);
     assert.equal(request.trajectory[0].after.omitted,true);
+    assert.deepEqual(request.local_activity.evidence,typed ? [1,2] : [2]);
     assert.equal(request.trajectory[0].event.input,typed ? 'real query' : undefined);
     const p = proposal([1,2],[goal('browse',[2])]);
     return Response.json({model:'fixture',choices:[{message:{content:JSON.stringify(p)}}]});

@@ -59,6 +59,14 @@ test('两条原生调用共用语义约定，原文与当前屏分离，模型�
     assert.doesNotMatch(user, /internal|local-place|user_ref|白色跑鞋|聚餐|项目周报/);
     assert.match(system, /Agent 1.*Agent 2/);
     assert.match(system, /event.input.*event.source_text.*各自 evidence/);
+    assert.match(system, /task_support 只评价当前活动.*inferred.*other 只表示没有合适的编码/);
+    assert.match(system, /缺少参数或结果.*不补未知条件/);
+    assert.match(system, /最少充分依据/);
+    assert.equal(system.includes('local_activity.intent_sources'), ui);
+    if (ui) {
+      assert.match(system, /local_activity.evidence.*current_view.seq.*非空 conflicts.*列表之外/);
+      assert.match(system, /不能只改帧号沿用原句/);
+    }
     assert.match(system, /换一种操作路径.*目标是否仍然成立/);
     assert.match(system, /scene_detail.*detail.*evidence/);
     assert.match(system, /独立成立.*中文/);
@@ -85,10 +93,10 @@ test('提示示例按提案协议区分当前场景、跨应用目标及独立�
   }
   const meal = proposals.find(p => p.task === 'place_lookup');
   assert.match(meal.scene_description, /餐厅.*详情/);
-  assert.deepEqual(meal.evidence, [2, 3]);
+  assert.deepEqual(meal.evidence, [3]);
   assert.equal(meal.intents.length, 1);
   assert.match(meal.intents[0].description, /聚餐.*地点/);
-  assert.deepEqual(meal.intents[0].evidence, [1, 2, 3]);
+  assert.deepEqual(meal.intents[0].evidence, [1, 3]);
   const report = proposals.find(p => p.task === 'record_edit');
   assert.match(report.intents[0].description, /准备项目汇报/);
   assert.equal(report.intents[1].action, 'share');
@@ -196,6 +204,7 @@ test('群聊转到地图后，原生请求携带可用的聚餐来源和当前�
     assert.equal(data.trajectory.at(-1).foreground, 'map');
     assert.match(user, /大家周末聚餐/);
     assert.deepEqual(data.local_activity.evidence, frames.slice(1).map(f => f.seq));
+    assert.deepEqual(data.local_activity.intent_sources, [1]);
     assert.ok(data.progress.suspended.includes(1));
     for (const item of turns) assert.ok(!user.includes(item.reply.intents[0].description));
     assert.equal(output.intent.primary_rank, 1);
@@ -203,4 +212,62 @@ test('群聊转到地图后，原生请求携带可用的聚餐来源和当前�
     assert.deepEqual(output.next_app.app_ids, ['chat']);
   }
   assert.equal(calls.length, turns.length);
+});
+
+
+test('原生提案只开放可引证的本地帧和仍有效的意图来源', async t => {
+  const calls = intercept(t, () => ({ task: null, stage: null, task_support: 'insufficient',
+    evidence: [], intents: [], actions: [] }));
+  const source = action => screen(null, { app: 'notes', tag: 'plan', action });
+  const passive = source(), active = source({ type: 'tap' });
+  const next = (last, options) => screen(last, { app: 'reader', tag: 'plan',
+    action: { type: 'switch_app' }, ...options });
+  const closed = screen(active, { app: 'notes', tag: 'plan', action: { type: 'cancel' } });
+  for (const [frames, local, sources] of [
+    [[passive, next(passive)], [2], []],
+    [[active, next(active)], [2], [1]], // same task, no suspended task
+    [[active, next(active, { seq: 3 })], [3], []],
+    [[active, closed, next(closed)], [3], []],
+    [[active, next(active, { kind: 'shifted' })], null, []]
+  ]) {
+    await predict(frames);
+    const { data } = calls.shift();
+    assert.deepEqual(data.progress.suspended, []);
+    if (local) {
+      assert.deepEqual(data.local_activity.evidence, local);
+      assert.deepEqual(data.local_activity.intent_sources, sources);
+    } else assert.equal(data.local_activity, null);
+  }
+});
+
+test('裁剪重复屏也要同步收窄引证，保留真实操作，不能靠缺失帧支持目标', async t => {
+  const a = screen(null, { words: 'x'.repeat(48000) });
+  const b = screen(a, { words: 'x'.repeat(48000) });
+  const c = screen(b, { action: { type: 'edit', region: '查询' } });
+  const d = screen(c);
+  const calls = intercept(t, () => ({ task: 'other', stage: 'other', evidence: [4], task_support: 'inferred',
+    scene_description: '用户正在浏览商品。', actions: [],
+    intents: [{ action: 'browse', object_type: 'product', description: '用户可能想挑选商品。',
+      evidence: [2, 4], support: 'inferred' }] }));
+  const { output } = await predict([a, b, c, d]);
+  const { data } = calls[0];
+  assert.deepEqual(data.omitted_history_views, [1, 2]);
+  assert.deepEqual(data.local_activity.evidence, [3, 4]);
+  assert.equal(output.scene.status, 'available');
+  assert.equal(output.intent.status, 'failed');
+});
+
+
+test('历史页省略时只剩可核实的操作，等待帧不能代替隐藏页面', async t => {
+  const first = screen(null, { app: 'notes', tag: 'a', action: { type: 'edit', region: '项目' },
+    words: 'x'.repeat(48000) });
+  const wait = screen(first, { app: 'notes', tag: 'a', words: 'y'.repeat(48000) });
+  wait.ui.wait = true;
+  const last = screen(wait, { app: 'notes', tag: 'a' });
+  const calls = intercept(t, () => ({ task: null, intents: [], actions: [] }));
+  await predict([first, wait, last]);
+  const { data } = calls[0];
+  assert.deepEqual(data.omitted_history_views, [1, 2]);
+  assert.deepEqual(data.local_activity.evidence, [1, 3]);
+  assert.equal(data.trajectory[0].event.input, '项目');
 });

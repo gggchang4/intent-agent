@@ -1,6 +1,6 @@
 import { isApp } from './app-visits.mjs';
 import { continuous, executed, readSurface } from './ui-observation.mjs';
-import { organizeActivity } from './activity.mjs';
+import { organizeActivity, visibleActivity } from './activity.mjs';
 
 // A transport frame holds compact node tuples. The model receives named fields,
 // occurrence-local node numbers and app identity independent of hit confidence.
@@ -200,6 +200,7 @@ export function fitUserMessage(input, limit = userBudgetBytes) {
         omitted.push(follow.event.seq);
       }
     }
+    input.local_activity = visibleActivity(input.local_activity, input.trajectory, omitted);
     const delta = input.trajectory.at(-1).delta;
     if (view.items && delta) {
       // Node references to the omitted side must not dangle.
