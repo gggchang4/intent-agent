@@ -34,7 +34,7 @@ const vocabularyText =
   describe(addedStages) +
   '。composing 专指编辑消息，details 包括各类详情页。';
 const reasoningText = `
-先核实当前任务起点及之后的行为，再评估目的。区分查看与发送、音乐与视频、检索与购买。共享一步操作的不同目的不能互相作证。`;
+先核实活动起点和对象的衔接。共享同一步骤的不同目的不能互相作证。`;
 const transferText = `
 返回来源需有待办或路径支持，转交需有对象或功能衔接。即使当前任务可在本应用完成，也要独立预测下一不同前台。`;
 

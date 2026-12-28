@@ -177,7 +177,10 @@ export function sessionState(prefix, objects, entityRef) {
         event.thread = task.start;
       } else active = null;
     }
-    facts.set(seq, { event, hit });
+    // An exit action can belong to the screen just left. Never cancel a
+    // different foreground task or infer an association across this boundary.
+    const endedBefore = !!frame.ui && !closing && closed.has(frame.action?.type);
+    facts.set(seq, { event, hit, endedBefore });
     return { event, time: frame.event_at, foreground: app, page: view?.page ?? null };
   });
   const current = publicView(last.current_view?.app_id === foreground(last) ? last.current_view : null);

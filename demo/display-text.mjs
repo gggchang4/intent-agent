@@ -29,9 +29,6 @@ function longNumber(text) {
   return /[\p{Nd}零〇一二三四五六七八九幺]{6}/u.test(scan.replace(/[\p{P}\p{S}]/gu, ''));
 }
 
-// The engine has already checked the core and the literal separately.
-export const wording = row => row?.description && row.detail ? row.description + '（' + row.detail + '）' : row?.description;
-
 export function displayText(value) {
   if (typeof value !== 'string' || value.length > 160 || /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)) return null;
   const text = value.trim();

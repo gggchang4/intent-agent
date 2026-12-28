@@ -1,5 +1,5 @@
 import { createServer } from 'node:http';
-import { engineVersion, predict, forecast, createPredictionSession } from './engine.mjs';
+import { engineVersion, predict, forecast, createPredictionSession, coreText } from './engine.mjs';
 import { toAgent2 } from './agent2.mjs';
 import { recordKey } from './identity.mjs';
 import { availablePrefix } from './observation.mjs';
@@ -111,6 +111,12 @@ export function createAgent1Server(runPrediction = predict) {
             ![packet.scene, packet.intent, packet.next_app].every(
               item => typeof item?.description === 'string' && item.description.trim()))
           throw Error('需要有效的 Agent 1 三项预测快照');
+        if (query.has('view', 'core')) {
+          const text = coreText(packet);
+          if (response === packet) response = text;
+          else response = { ...(response.stage && { stage: response.stage }), output: text,
+            ...(response.error && { error: response.error }) };
+        }
         return query.has('include', 'agent2') ? { ...response, agent2: toAgent2(packet) } : response;
       };
       if (local) {

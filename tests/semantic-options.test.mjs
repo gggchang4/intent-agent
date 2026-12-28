@@ -18,7 +18,7 @@ const answer=(fields={})=>({model:'fixture',proposal:{task:'message_review',stag
 
 test('各模式都使用组合意图，词表和观测开关独立，不把候选分支的推测目标发给模型',()=>{
   const original=systemPrompt('llm_final');
-  assert.match(original, /"intents":\[\{"action"/);
+  assert.match(original, /intents.*description、action、object_type/);
   assert.match(original, /"task_support"/);
   const real=prepare(primaryCases[0].frames);
   assert.ok(real.branches.length && real.branches.every(b=>b.via && !('goal' in b)));

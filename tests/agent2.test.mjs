@@ -230,8 +230,11 @@ test('主答可在第二位，正文只取自意图摘要，过滤前项不改�
   packet.intent.candidates[0].description = '用户正在查看验证码 1234。';
   const filtered = readAgent2(transport(toAgent2(packet)), frame, gate);
   assert.deepEqual(filtered.intent, data.intent);
-  assert.equal(filtered.context.intent, null);
+  assert.equal(filtered.context.intent, main.description);
   assert.deepEqual(filtered.context.candidates, [main]);
+  const tampered = transport(toAgent2(packet));
+  tampered.context.intent = '用户可能有另一种目的。';
+  assert.equal(readAgent2(tampered, frame, gate).context.intent, null);
   second.description = '另一份正文。';
   assert.throws(() => toAgent2(packet), /快照/);
 });

@@ -277,7 +277,7 @@ test('structured native requests use recognition first, omit duplicate page text
     calls++;
     const { messages } = JSON.parse(init.body),
       body = JSON.parse(messages[1].content);
-    assert.match(messages[0].content, /识别当前任务与阶段/);
+    assert.match(messages[0].content, /scene_description.*此刻的活动和核心对象/);
     assert.doesNotMatch(init.body, /FORBIDDEN|Other/);
     assert.equal(body.current_view.items[0].text, 'Ceramic cone');
     assert.deepEqual(body.trajectory[0].after, { ref: 'current_view' });

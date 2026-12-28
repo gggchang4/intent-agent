@@ -353,7 +353,7 @@ test('support selects the primary only among current candidates, never across in
   assert.deepEqual(failed.user_intents.map(g => g.action), ['save','share','compare']);
 });
 
-test('native HTTP sessions carry verified observations but omit old proposals from both new prompts and Agent2', async t => {
+test('native HTTP sessions isolate one checked hypothesis from evidence and never echo it to Agent2', async t => {
   const { createAgent1Server } = await import('../demo/server.mjs');
   const { once } = await import('node:events');
   const post = globalThis.fetch;
@@ -369,7 +369,11 @@ test('native HTTP sessions carry verified observations but omit old proposals fr
     calls++;
     const messages = JSON.parse(init.body).messages;
     const request = JSON.parse(messages[1].content);
-    assert.doesNotMatch(init.body,/secret-interpretation|secret-review|secret-goal|bad-client-state|用户可能想分享一份周报/);
+    assert.doesNotMatch(init.body,/secret-interpretation|secret-review|secret-goal|bad-client-state/);
+    assert.deepEqual(request.previous_goal, calls === 1 ? undefined : {
+      trust:'untrusted', through_seq:1, evidence:[1], description:'用户可能想分享一份周报。'
+    });
+    assert.doesNotMatch(JSON.stringify(request.trajectory),/用户可能想分享一份周报/);
     assert.equal(request.trajectory.length,calls);
     assert.equal(request.local_activity.start,1);
     const p = calls === 1 ? proposal([1],[goal('share',[1],{why:'secret-interpretation',

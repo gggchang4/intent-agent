@@ -129,10 +129,7 @@ export function guardRequests(ctx, rows, actions, facts = [], staleSteps) {
     const support = grade(ctx, row, object, fact);
     // Support and directives can change on a later turn. Do not carry
     // wording based on a grade or an instruction that no longer applies.
-    if (!textPermitted(ctx)) {
-      row.description = null;
-      delete row.detail;
-    }
+    if (!textPermitted(ctx)) row.description = null;
     if ((row.description && support !== row.support) || (row.action === 'other' && !row.description)) {
       removed.add(row.id);
       return false;
@@ -223,7 +220,6 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
     // transfer the losing action's controls or evidence to another verb.
     const key = JSON.stringify([description || parts.action, parts.object_type, parts.target, bound, source]);
     const old = unique.get(key);
-    if (old && old.support === support && old.detail !== candidate.detail) old.detail = null;
     if (old && old.support === support && old.action === parts.action) {
       for (const action of linked) old.linked.add(action);
       if (old.requires !== requires) old.requires = null;
@@ -234,7 +230,7 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
       for (const step of replace ? old.linked : linked) staleSteps.add(step);
       if (!replace) continue;
     }
-    unique.set(key, { ...parts, object, support, linked, requires, description, detail: candidate.detail, facts: [...new Set(candidate.evidence)] });
+    unique.set(key, { ...parts, object, support, linked, requires, description, facts: [...new Set(candidate.evidence)] });
   }
 
   // Do not add evidence from duplicated guesses or let duplicate actions vote twice.
@@ -250,7 +246,6 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
       ...intentRow(id, type, row.object, row.facts, [], row.description),
       ...components(row),
       ...(row.requires && { requires: row.requires }),
-      ...(row.detail && { detail: row.detail }),
       support: row.support
     };
   });

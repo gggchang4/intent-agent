@@ -48,7 +48,7 @@ export function checkRecognition(ctx, p) {
     }
     const entity = known ? row.entity ?? null : null;
     if (contrary.length) {
-      conflicts.push({ ...parts, entity, description: row.description, detail: row.detail,
+      conflicts.push({ ...parts, entity, description: row.description,
         evidence: [...new Set(row.evidence)], conflicts: [...new Set(contrary)] });
       steps = false;
       continue;

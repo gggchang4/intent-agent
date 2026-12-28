@@ -125,7 +125,6 @@ export function snapshot(ctx, packet) {
       ...(parts && { ...parts, support: row.support }),
       ...(row.requires && { requires: row.requires }),
       ...(row.description && { description: row.description }),
-      ...(row.description && row.detail && { detail: row.detail }),
       object_id: row.object_id, evidence: row.evidence, memory_refs: row.memory_refs
     };
   });

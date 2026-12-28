@@ -1,7 +1,7 @@
 import { hasForeground, outputVersion, withinWindow } from './snapshot.mjs';
 import { components, primaryIntent } from './intents.mjs';
 import { validKey } from './identity.mjs';
-import { engineVersion } from './output.mjs';
+import { engineVersion, coreText, noDescription } from './output.mjs';
 import { appIdentifier } from './app-catalog.mjs';
 import { isApp } from './app-visits.mjs';
 import { expanded } from './vocabulary.mjs';
@@ -81,10 +81,15 @@ function withContext(result, source) {
     const description = displayText(row.description);
     if (description) candidates.push(Object.freeze({ rank: row.rank, description }));
   }
+  // A verified primary has its own sentence. An omitted lower-ranked
+  // candidate cannot suppress it or replace it. A tie needs the whole set.
+  const primary = candidates.find(row => row.rank === intent.primary_rank);
+  const summary = intent.primary_rank ? primary?.description === source.intent
+    : candidates.length && candidates.length === intent.candidates.length;
   const context = Object.freeze({
     trust: 'untrusted',
     scene: empty.includes(scene.status) ? null : displayText(source.scene),
-    intent: candidates.length && candidates.length === intent.candidates.length ? displayText(source.intent) : null,
+    intent: summary ? displayText(source.intent) : null,
     candidates: Object.freeze(candidates),
     next_app: next_app.status === 'available' ? displayText(source.next_app) : null
   });
@@ -110,15 +115,15 @@ export function toAgent2(packet) {
   check(ordinal(next_app.candidate_count) &&
     (next_app.status !== 'available' || hasForeground(packet)));
   const semantic = project(packet, foreground_app_id);
-  const rows = intent.candidates.map((row, i) => {
+  const rows = intent.candidates.flatMap((row, i) => {
     const rank = i + 1;
     const main = rank === intent.primary_rank;
     check(cited(row.evidence) && (main ? !Object.hasOwn(row, 'description') : text(row.description)));
-    return { rank, description: main ? intent.description : row.description };
+    const description = main ? intent.description : row.description;
+    return description === noDescription ? [] : [{ rank, description }];
   });
   return withContext({ meta, semantic }, {
-    trust: 'untrusted', scene: meta.superseded ? null : scene.description,
-    intent: intent.description, candidates: meta.superseded ? [] : rows, next_app: next_app.description
+    trust: 'untrusted', ...coreText(packet), candidates: meta.superseded ? [] : rows
   });
 }
 

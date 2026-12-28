@@ -185,6 +185,11 @@ export const userBudgetBytes = 48000;
 export function fitUserMessage(input, limit = userBudgetBytes) {
   const bytes = () => Buffer.byteLength(JSON.stringify(input));
   if (bytes() <= limit) return true;
+  // Optional model hypotheses never displace observations or survive cropping.
+  if (input.previous_goal) {
+    delete input.previous_goal;
+    if (bytes() <= limit) return true;
+  }
   const omitted = (input.omitted_history_views = []);
   const history = input.trajectory.slice(0, -1);
   for (const row of history) {

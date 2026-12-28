@@ -2,6 +2,7 @@ import { recordKey } from './identity.mjs';
 import { publicContext } from './model-input.mjs';
 import { applyVetoes, reconcile } from './hypotheses.mjs';
 import { textPermitted } from './description.mjs';
+import { inScope } from './activity.mjs';
 
 // State belongs to one live stream, never to a process-wide map keyed by
 // user-controlled session IDs. An independent predict() has no implicit history.
@@ -62,6 +63,25 @@ function compare(old, version) {
   return old.rows.every((row, i) => row.key === version.rows[i]?.key) ? 'append' : 'rebuild';
 }
 
+// One pointer into the already checked bank, not a second memory store.
+// An old goal may explain a handoff even though its old action cannot resume.
+function previousGoal(turn, ctx) {
+  const { activity, trajectory, facts } = ctx.state;
+  const seq = turn.considered;
+  // This lives entirely inside the identical observed prefix. Personalization
+  // controls external history, never the availability of a current-session
+  // observation. A change of that policy invalidates the whole cursor.
+  if (!turn.goalId || !activity || ctx.requestInput ||
+      facts.get(ctx.last.seq).origin <= seq) return null;
+  const h = turn.bank.find(item => item.id === turn.goalId);
+  if (!h?.description || h.conflicts.length ||
+      !(h.status === 'active' || (h.reason === 'activity_changed' && !h.binding)) ||
+      !inScope(activity, h.evidence)) return null;
+  if (trajectory.some(t => t.event.seq > seq && (t.discontinuity || t.delta?.content === 'gap' ||
+      t.event.kind === 'instruction' || !ctx.liveEvents.has(t.event.seq)))) return null;
+  return { trust: 'untrusted', through_seq: seq, description: h.description, evidence: [...h.evidence] };
+}
+
 export function beginTurn(ctx, handle, forecastOnly = false) {
   if (handle != null && !sessions.has(handle)) throw Error('需要 createPredictionSession() 返回的会话');
   if (!ctx.structured) {
@@ -77,6 +97,7 @@ export function beginTurn(ctx, handle, forecastOnly = false) {
   const turn = {
     version, bank: keep ? structuredClone(slot.bank) : [], serial: keep ? slot.serial : 0,
     considered: keep ? slot.considered : -1,
+    goalId: keep ? slot.goalId : null,
     vetoes: keep ? structuredClone(slot.vetoes) : new Map(),
     scene: keep ? slot.scene : null,
     changes: change === 'rebuild' ? slot.bank.map(h => ({ id: h.id, status: 'expired', reason: 'prefix_changed' })) : []
@@ -88,6 +109,7 @@ export function beginTurn(ctx, handle, forecastOnly = false) {
   function publish() {
     if (!current()) return false;
     Object.assign(slot, { version, bank: structuredClone(turn.bank), serial: turn.serial, considered: turn.considered,
+      goalId: turn.goalId,
       scene: structuredClone(turn.scene), vetoes: structuredClone(turn.vetoes), report: structuredClone(report(turn)) });
     return true;
   }
@@ -97,6 +119,7 @@ export function beginTurn(ctx, handle, forecastOnly = false) {
   publish();
   return {
     current,
+    previous: previousGoal(turn, ctx),
     checkDirectives() {
       if (!ctx.providedEvidence && current()) applyVetoes(turn, ctx);
     },
@@ -106,6 +129,14 @@ export function beginTurn(ctx, handle, forecastOnly = false) {
       // provider failure. No model-proposed fact or action is cached.
       const fresh = review?.proposal && !review.invalidSemantic;
       const rows = fresh || ctx.directives || ctx.omitted ? reconcile(turn, ctx, fresh ? packet : null, review) : local;
+      // Never select an arbitrary prior out of a tie or copy retained text
+      // forward after a new but invalid reading.
+      const single = rows.length === 1 && rows[0].description ? rows[0] : null;
+      const ambiguous = review?.conflicts?.length || review?.issues?.some(k => k.startsWith('intent'));
+      if (!single || ambiguous) turn.goalId = null;
+      else if (fresh && single.origin === 'current') turn.goalId = single.id;
+      else if (single.id !== turn.goalId || ctx.state.facts.get(ctx.last.seq).origin > turn.considered)
+        turn.goalId = null;
       if (fresh) {
         if (packet.current_task) {
           const { task_type, stage, evidence, description } = packet.current_task;

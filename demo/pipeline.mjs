@@ -130,6 +130,7 @@ export async function predict(frames, history = [], call = invoke, options = {})
   if (reader != null && typeof reader !== 'function') throw Error('语义解析适配器必须是函数');
   const { signal, onForecast } = options;
   const turn = !signal?.aborted && beginTurn(ctx, options.sessionState);
+  if (turn?.previous && !plan.local) plan.payload.previous_goal = turn.previous;
   let interpretation;
   const complete = result => ({
     ...result,

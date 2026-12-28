@@ -40,7 +40,7 @@ test('both inputs expose descriptions only when their own evidence survives', ()
   }
 });
 
-test('native JSON proposals preserve wording without feeding it into later requests', async t => {
+test('a passive duplicate never feeds the previous judgment into the next request', async t => {
   const a = shoes(), b = screen(a, { words: '白色跑鞋' });
   const sessionState = createPredictionSession();
   t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });

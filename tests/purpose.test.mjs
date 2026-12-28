@@ -54,7 +54,8 @@ test('模拟模型对连续步骤给出同一目的，检索对象变化时旧�
     const [h] = session.inspect().hypotheses;
     id ??= h.id;
     assert.equal(h.id, id);
-    assert.deepEqual(h.evidence, frames.map(f => f.seq));
+    assert.deepEqual(h.evidence, [frames.length]);
+    assert.deepEqual(out.intent.candidates[0].evidence, [frames.length]);
     assert.equal(h.support, 'inferred');
   }
   frames.push(page(frames.at(-1), { words: '运动水壶 价格 25 元', action: { type: 'edit', region: '运动水壶多少钱' } }));
@@ -77,7 +78,7 @@ test('真正不同的目标独立更新，反证只撤掉相应目标', async ()
   const second = await infer(session, [a, b], [{ ...buy, conflicts: [2] }, { ...share, evidence: [2] }]);
   assert.equal(second.intent.primary_rank, 1);
   assert.equal(second.intent.description, share.description);
-  assert.deepEqual(second.intent.candidates[0].evidence, [1,2]);
+  assert.deepEqual(second.intent.candidates[0].evidence, [2]);
   assert.equal(session.inspect().hypotheses.find(h => h.action === 'purchase').status, 'conflict');
 });
 
@@ -191,7 +192,9 @@ test('无效的具体反证不会扩大成对同类目标的全面否定', async
   const session = createPredictionSession(), a = page(), b = page(a, { action: { type: 'tap' } });
   await infer(session, [a], [browse(size), browse(price)]);
   const bad = await infer(session, [a,b], [browse('用户想看「不存在的商品」。', [1], { conflicts: [2] })]);
-  assert.deepEqual(bad.intent.candidates.map(c => c.description), [size, price]);
+  // No new verified conclusion on this action. Neither earlier alternative is vetoed.
+  assert.deepEqual(bad.intent.candidates, []);
+  assert.deepEqual(session.inspect().hypotheses.map(h => h.status), ['active','active']);
   assert.ok(bad.invalid_fields.includes('intent.description'));
   const c = page(b, { action: { type: 'tap' } });
   const good = await infer(session, [a,b,c], [browse(price, [1], { conflicts: [3] })]);

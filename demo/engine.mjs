@@ -1,7 +1,7 @@
 // Single public API. Detailed decision state stays inside the pipeline.
 import * as pipeline from './pipeline.mjs';
 import { present } from './output.mjs';
-export { engineVersion } from './output.mjs';
+export { engineVersion, coreText } from './output.mjs';
 export { prepare, learnVerifiedMemory, bindRequestEvidence, createPredictionSession } from './pipeline.mjs';
 
 // Semantic history requires the original, in-process receipt, never caller-supplied prose.

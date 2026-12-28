@@ -1,13 +1,17 @@
 // Reproducible public contract example. Inference is simulated, app ranking is local.
 import assert from 'node:assert/strict';
-import { createPredictionSession, predict } from '../demo/engine.mjs';
+import { coreText, createPredictionSession, predict } from '../demo/engine.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { screen, proposal, goal } from '../tests/fixtures/state.mjs';
 import { macroExamples } from '../tests/fixtures/macro.mjs';
 import { primaryCases } from '../tests/fixtures/cases.mjs';
 
 async function run({ frames, reply }, sessionState) {
-  const adapter = async () => ({ model: 'offline-example', proposal: structuredClone(reply) });
+  let hypothesis;
+  const adapter = async input => {
+    hypothesis = input.previous_goal ?? null;
+    return { model: 'offline-example', proposal: structuredClone(reply) };
+  };
   const deadlineMs = performance.now() + 3000;
   const { output, error } = await predict(frames, [], adapter, { sessionState, timeoutMs: 3000 });
   assert.equal(error, null);
@@ -24,7 +28,9 @@ async function run({ frames, reply }, sessionState) {
   assert.equal(received.context.intent, output.intent.description);
   assert.equal(received.context.next_app, output.next_app.status === 'available' ? output.next_app.description : null);
   assert.ok(Object.isFrozen(received.context));
-  return { source: 'simulated', raw_proposal: reply, output, received };
+  const core = coreText(output);
+  for (const key of Object.keys(core)) assert.equal(core[key], received.context[key]);
+  return { source: 'simulated', hypothesis, raw_proposal: reply, output, core, received };
 }
 
 const trace = process.argv.includes('--trace');
@@ -35,9 +41,7 @@ if (process.argv.includes('--macro')) {
     const results = [];
     for (const entry of turns) {
       const result = await run(entry, session);
-      const { output, received } = result;
-      results.push(trace ? result : { seq: output.through_seq, ...received.context,
-        primary_rank: output.intent.primary_rank, evidence: output.intent.candidates[0].evidence });
+      results.push(trace ? result : { seq: result.output.through_seq, ...result.core });
     }
     cases.push({ topic, results });
   }
@@ -71,5 +75,6 @@ if (process.argv.includes('--macro')) {
     assert.equal(result.output.intent.description.includes('400 元以内、38 码'), query);
     assert.doesNotMatch(result.output.scene.description, /399|38/);
   }
-  console.log(JSON.stringify(trace ? result : process.argv.includes('--agent2') ? result.received : result.output, null, 2));
+  console.log(JSON.stringify(trace ? result : process.argv.includes('--agent2') ? result.received :
+    process.argv.includes('--core') ? result.core : result.output, null, 2));
 }

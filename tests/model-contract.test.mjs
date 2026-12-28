@@ -4,7 +4,6 @@ import { createPredictionSession, predict } from '../demo/engine.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { systemPrompt } from '../demo/model.mjs';
 import { expanded } from '../demo/vocabulary.mjs';
-import { components } from '../demo/intents.mjs';
 import { macroExamples } from './fixtures/macro.mjs';
 import { screen } from './fixtures/state.mjs';
 
@@ -58,7 +57,7 @@ test('两条原生调用共用语义约定，原文与当前屏分离，模型�
     assert.equal(data.controls.K1.entity_ref, 'e1');
     assert.doesNotMatch(user, /internal|local-place|user_ref|白色跑鞋|聚餐|项目周报/);
     assert.match(system, /Agent 1.*Agent 2/);
-    assert.match(system, /event.input.*event.source_text.*各自 evidence/);
+    assert.match(system, /event.input.*event.source_text/);
     assert.match(system, /task_support 只评价当前活动.*inferred.*other 只表示没有合适的编码/);
     assert.match(system, /缺少参数或结果.*不补未知条件/);
     assert.match(system, /最少充分依据/);
@@ -66,16 +65,13 @@ test('两条原生调用共用语义约定，原文与当前屏分离，模型�
     if (ui) {
       assert.match(system, /local_activity.evidence.*current_view.seq.*非空 conflicts.*列表之外/);
       assert.match(system, /不能只改帧号沿用原句/);
+      assert.match(system, /previous_goal.*假设.*不能作证/);
     }
-    assert.match(system, /换一种操作路径.*目标是否仍然成立/);
-    assert.match(system, /scene_detail.*detail.*evidence/);
-    assert.match(system, /独立成立.*中文/);
+    assert.match(system, /换一种操作路径.*仍然需要什么结果/);
+    assert.match(system, /独立成立.*中文.*此刻.*跨步骤、跨应用.*整体任务目标/);
     assert.match(system, /能看清活动就保留场景.*目的暂时不明/);
-    assert.match(system, /两个字段只放核心.*每句只说一件事/);
-    assert.match(system, /数值和默认设置不写进核心.*禁止在核心重复/);
-    assert.match(system, /此刻.*跨步骤、跨应用.*整体任务目标/);
-    assert.match(system, /每次.*完整候选集.*不同结果.*新证据/);
-    assert.equal(output.schema_version, 3);
+    assert.match(system, /新证据.*完整候选集.*不同结果/);
+    assert.doesNotMatch(system, /scene_detail|"detail"/);
     assert.equal(output.scene.description, route.scene_description);
     assert.equal(output.intent.description, route.intents[0].description);
     assert.deepEqual(output.intent.candidates[0].evidence, [1]);
@@ -83,30 +79,19 @@ test('两条原生调用共用语义约定，原文与当前屏分离，模型�
   assert.equal(calls.length, 2);
 });
 
-test('提示示例按提案协议区分当前场景、跨应用目标及独立的第二个目标', () => {
-  const prompt = systemPrompt();
-  const proposals = prompt.split('\n').filter(s => s.startsWith('{"task":')).map(s => JSON.parse(s));
-  for (const p of proposals) {
-    assert.ok(p.task === null || expanded.tasks.has(p.task));
-    assert.ok(p.stage === null || expanded.stages.has(p.stage));
-    assert.ok(p.intents.every(i => components(i) && i.description && i.evidence.some(seq => p.evidence.includes(seq))));
+test('各模型路径共享任务关系判断和编码协议，提示不内嵌具体案例或答案', () => {
+  for (const ui of [true, false]) for (const mode of [undefined, 'direct', 'dependency', 'llm_final']) {
+    const prompt = systemPrompt(mode, null, ui);
+    assert.match(prompt, /相同动作可能就是目的，也可能只是手段/);
+    assert.match(prompt, /延续或细化.*短暂中断后恢复.*另起目标/);
+    assert.match(prompt, /保留有依据的上层目标.*不虚构/);
+    assert.match(prompt, /对象和必要条件/);
+    for (const code of [...expanded.tasks, ...expanded.stages]) assert.ok(prompt.includes(code));
+    const samples = prompt.split('\n').filter(s => s.startsWith('{"task":')).map(s => JSON.parse(s));
+    assert.equal(samples.length, 1);
+    assert.equal(samples[0].scene_description, null);
+    assert.deepEqual(samples[0].intents, []);
   }
-  const meal = proposals.find(p => p.task === 'place_lookup');
-  assert.match(meal.scene_description, /餐厅.*详情/);
-  assert.deepEqual(meal.evidence, [3]);
-  assert.equal(meal.intents.length, 1);
-  assert.match(meal.intents[0].description, /聚餐.*地点/);
-  assert.deepEqual(meal.intents[0].evidence, [1, 3]);
-  const report = proposals.find(p => p.task === 'record_edit');
-  assert.match(report.intents[0].description, /准备项目汇报/);
-  assert.equal(report.intents[1].action, 'share');
-  assert.match(prompt, /具体问题、对象和比较方向/);
-  const material = proposals.find(p => p.task === 'content_browse');
-  assert.equal(material.scene_detail, null);
-  assert.deepEqual(material.intents[0].detail, { text: '可商用', evidence: [8] });
-  assert.ok(material.intents[0].evidence.includes(8));
-  assert.doesNotMatch(material.scene_description + material.intents[0].description, /可商用|下载次数|文件大小/);
-  assert.match(prompt, /局部读数.*不拼接相邻字段/);
 });
 
 test('明确请求的原文和证据号送达独立读取器，读取器不接收意图提案', async t => {
@@ -130,7 +115,7 @@ test('明确请求的原文和证据号送达独立读取器，读取器不接�
 });
 
 test('路线偏好来自独立核实的原文，错报的路程不会影响目标，明确撤回后不再传递', async t => {
-  const region = '途经西湖公园', description = '用户想规划游览路线。';
+  const region = '途经西湖公园', description = '用户想规划途经西湖公园的游览路线。';
   const detail = { text: region, evidence: [1] };
   let state = 'affirm';
   const calls = intercept(t, data => data.events ? { directives: [{
@@ -145,9 +130,9 @@ test('路线偏好来自独立核实的原文，错报的路程不会影响目�
     const { context } = readAgent2(JSON.parse(JSON.stringify(toAgent2(output))), frame,
       { enabled: true, nowMs: 1, deadlineMs: 2, observation_id: output.observation_id });
     if (state === 'affirm') {
-      assert.deepEqual(output.invalid_fields, ['scene.detail']);
+      assert.equal(output.invalid_fields, undefined);
       assert.equal(context.scene, route.scene_description);
-      assert.equal(context.intent, description + '（' + region + '）');
+      assert.equal(context.intent, description);
     } else {
       assert.equal(context.intent, null);
       assert.deepEqual(output.intent.candidates, []);
@@ -206,7 +191,11 @@ test('群聊转到地图后，原生请求携带可用的聚餐来源和当前�
     assert.deepEqual(data.local_activity.evidence, frames.slice(1).map(f => f.seq));
     assert.deepEqual(data.local_activity.intent_sources, [1]);
     assert.ok(data.progress.suspended.includes(1));
-    for (const item of turns) assert.ok(!user.includes(item.reply.intents[0].description));
+    const prior = turns[calls.length - 2];
+    assert.deepEqual(data.previous_goal, prior && { trust:'untrusted', through_seq:prior.frames.at(-1).seq,
+      description:prior.reply.intents[0].description, evidence:prior.reply.intents[0].evidence });
+    const { previous_goal, ...observed } = data;
+    for (const item of turns) assert.ok(!JSON.stringify(observed).includes(item.reply.intents[0].description));
     assert.equal(output.intent.primary_rank, 1);
     assert.equal(output.intent.description, reply.intents[0].description);
     assert.deepEqual(output.next_app.app_ids, ['chat']);

@@ -98,7 +98,8 @@ function refresh(turn, ctx, h, objects) {
     return change(turn, h, closure?.event.kind.endsWith('completed') ? 'completed' : 'withdrawn', 'closed');
   }
   if (!sameActivity(ctx, h)) return change(turn, h, 'paused', 'activity_changed');
-  if (h.contextual && !visibleEvidence(ctx, h.evidence))
+  if ((h.contextual || h.description) && (!visibleEvidence(ctx, h.evidence) ||
+      h.evidence.some(n => ctx.omitted?.has(n))))
     return change(turn, h, 'paused', 'history_unavailable');
   h.currentObject = objects.byKey.get(h.binding) ?? null;
   if (h.binding && !h.currentObject) return change(turn, h, 'paused', 'object_unconfirmed');
@@ -165,9 +166,10 @@ function remember(turn, ctx, row, objects, contrary = []) {
     h.action = parts.action;
     h.evidence = [];
   }
-  // New readings must stand on their own if a prior citation was only contextual.
+  // A new sentence stands on its own citations. Combining older receipts
+  // remains useful only for legacy code-only hypotheses.
   const contextual = row.evidence.some(n => contextualOnly(ctx.state, n));
-  const prior = h.contextual || contextual ? [] : h.evidence;
+  const prior = h.contextual || contextual || (newSource && row.description) ? [] : h.evidence;
   const evidence = mergeEvidence(ctx, prior, row.evidence);
   const independent = newSource && evidence.length > prior.length;
   if (independent || contrary.length) {
@@ -194,8 +196,6 @@ function remember(turn, ctx, row, objects, contrary = []) {
     ...row, evidence: h.evidence, support: h.support, description: h.description
   }], [], [])[0];
   if (!checked) return null;
-  // Optional display evidence is valid only for its independent reading.
-  if (!independent) delete checked.detail;
   return { h, independent, row: checked };
 }
 
@@ -246,6 +246,10 @@ export function reconcile(turn, ctx, packet, review) {
   for (const h of turn.bank) {
     if (h.status !== 'active' || (!h.variant && specific.has(h.key))) continue;
     const item = fresh.get(h.id);
+    // On a changed screen, the last sentence is at most a model hint.
+    // Do not deliver it as the current goal without a verified common thread.
+    if (!item && h.description && ctx.state.facts.get(ctx.last.seq).origin > turn.considered &&
+        !h.currentObject && !(ctx.state.active?.tag && h.thread === ctx.state.active.start)) continue;
     const row = item?.row ?? retained(ctx, h);
     if (!row) continue;
     h.effective = row.support;

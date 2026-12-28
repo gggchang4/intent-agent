@@ -1,9 +1,8 @@
-import { wording } from './display-text.mjs';
 import { isApp } from './app-visits.mjs';
 import { displayName as name } from './model-input.mjs';
 import { components, primaryIntent } from './intents.mjs';
 import { packetScope } from './identity.mjs';
-import { expanded, intentVerb, intentObject, projectIntent } from './vocabulary.mjs';
+import { expanded, intentVerb, intentObject } from './vocabulary.mjs';
 import { hasForeground, outputVersion } from './snapshot.mjs';
 
 export const engineVersion = 11;
@@ -24,16 +23,6 @@ export function captureEvidence(ctx, packet, { error, issues = [], proposal } = 
     packet.stageEvidence = { stage: packet.semantic_state.stage, evidence: [...new Set(proposal.evidence)],
       description: proposal.scene_description ?? null };
   }
-  const scene = packet.current_task ?? packet.stageEvidence;
-  if (proposal?.scene_detail && scene?.description === proposal.scene_description)
-    scene.detail = proposal.scene_detail;
-  // A grounded request may refer to a visible object without a classified task.
-  // Copy only the checked names needed by fallbacks, never the full view.
-  for (const row of packet.user_intents ?? []) {
-    if (!row.object_id || row.description) continue;
-    const key = Object.keys(ctx.objects).find(k => ctx.objects[k] === row.object_id);
-    if (key) row.objectName = objectName(ctx.v?.entities[key]);
-  }
   const f = packet.foreground_forecast;
   if (f?.destinations.length) {
     const names = [];
@@ -49,11 +38,14 @@ export function captureEvidence(ctx, packet, { error, issues = [], proposal } = 
   return packet;
 }
 
-const end = text => /[。！？.!?]$/u.test(text) ? text : text + '。';
-const label = code => code && code !== 'other' && Object.hasOwn(expanded.labels, code) ? expanded.labels[code] : null;
-function objectName(entity) {
-  const { name: title, branch } = entity ?? {};
-  return name(title) && [name(title), name(branch)].filter(Boolean).join(' · ');
+// v3 requires a non-empty string even on a legacy code-only answer.
+// Keep that wire value distinct from displayable semantic text.
+export const noDescription = '本项没有可用的文字判断。';
+
+export function coreText(packet) {
+  const text = head => !packet.superseded && head.description !== noDescription &&
+    ['available', 'partial', 'candidates'].includes(head.status) ? head.description : null;
+  return Object.freeze({ scene: text(packet.scene), intent: text(packet.intent), next_app: text(packet.next_app) });
 }
 
 function sceneOf(packet, status, retained) {
@@ -61,46 +53,15 @@ function sceneOf(packet, status, retained) {
     ? packet.current_task : null;
   const row = task ?? packet.stageEvidence;
   const evidence = row?.evidence ?? [];
-  const text = wording(row);
+  const text = row?.description;
   const supported = code => evidence.length && (code !== 'other' || !!text);
   const type = supported(task?.task_type) && expanded.tasks.has(task?.task_type) ? task.task_type : null;
   const stage = supported(row?.stage) && expanded.stages.has(row?.stage) ? row.stage : null;
   const available = type || stage;
-  let description;
-  if (available && text) description = text;
-  else if (available) {
-    const object = objectName(task?.object);
-    const at = name(task?.app) && task.app !== task.app_id ? '在「' + task.app + '」中' : '';
-    const activity = label(type), step = label(stage);
-    const subject = object ? '「' + object + '」' : '';
-    const detail = step === '查看详情' && subject ? '查看' + subject + '的详情'
-      : (step || activity || '查看当前页面') + (subject ? '，涉及' + subject : '');
-    description = end('用户' + at + '正在' +
-      (activity && step && !subject ? activity + '，当前步骤为' + step : detail));
-  } else description = status === 'pending' ? '正在判断用户当前的任务和进度。'
-    : status === 'failed' ? '本次未能获得有效的场景判断。' : '当前证据不足，无法确定正在进行的任务和阶段。';
+  const description = available ? text || noDescription : status === 'pending' ? '正在判断用户当前的活动。'
+    : status === 'failed' ? '本次未能获得有效的场景判断。' : '当前证据不足，无法判断活动。';
   return { status: type && stage ? 'available' : available ? 'partial' : status,
     description, task_type: type, stage, evidence: available ? [...evidence] : [], ...(available && retained && { origin: 'retained' }) };
-}
-
-function purpose(packet, row, parts, support) {
-  if (row.description) return wording(row);
-  const task = packet.current_task;
-  const target = row.objectName || (row.object_id && row.object_id === task?.object?.id && objectName(task.object));
-  const goal = label(projectIntent(parts.action, parts.object_type, expanded));
-  const who = { group: '群聊', contact: '联系人', source: '原会话' }[parts.target];
-  const prefix = support === 'supported' ? '用户希望' : '用户可能想';
-  const subject = target ? '「' + target + '」' : '';
-  if (parts.action === 'share') {
-    const item = parts.object_type === 'location' ? (subject ? subject + '的位置' : '位置')
-      : subject || (parts.object_type === 'file' ? '文件' : '当前内容');
-    return end(prefix + (who ? '把' + item + '发给' + who : '分享' + item));
-  }
-  if (subject && parts.action === 'navigate') return end(prefix + '查找到' + subject + '的路线');
-  if (subject && parts.action === 'call') return end(prefix + '打电话联系' + subject);
-  if (!goal) return subject ? '用户可能想进一步处理' + subject + '，具体目的尚不明确。'
-    : '可以初步判断操作方向，具体目的仍不清楚。';
-  return end(prefix + goal + (subject ? '，涉及' + subject : ''));
 }
 
 function intentOf(packet, status) {
@@ -115,7 +76,7 @@ function intentOf(packet, status) {
     const support = grade === 'supported' ? 'supported' : 'inferred';
     const { action, object_type, target } = parts;
     candidates.push({ action, object_type, ...(target && { target }), support, evidence: [...row.evidence],
-      ...(row.origin === 'retained' && { origin: row.origin }), description: purpose(packet, row, parts, support) });
+      ...(row.origin === 'retained' && { origin: row.origin }), description: row.description || noDescription });
   }
   const primary = primaryIntent({ user_intents: candidates });
   let description;
@@ -127,7 +88,7 @@ function intentOf(packet, status) {
   } else if (candidates.length) {
     const level = candidates.some(c => c.support === 'supported') ? 'supported' : 'inferred';
     const options = candidates.filter(c => c.support === level).map(c => c.description);
-    description = '目前还不能确定唯一目的。' + [...new Set(options)].join('');
+    description = options.includes(noDescription) ? noDescription : [...new Set(options)].join('　');
   } else description = status === 'pending' ? '正在分析用户希望达成的目的。'
     : status === 'failed' ? '本次未能获得有效的意图判断。' : '当前证据不足，无法确定用户的最终目的。';
   return { status: primary ? 'available' : candidates.length ? 'candidates' : status,

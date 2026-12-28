@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, forecast, predict, prepare } from '../demo/engine.mjs';
+import { assemble, coreText, forecast, predict, prepare } from '../demo/engine.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
 import { screen, proposal, goal, respond, fail } from './fixtures/state.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
@@ -70,14 +70,16 @@ test('模型错误仍提供应用候选，应用名称与最后交付名次一�
   assert.doesNotMatch(description, /伪造|forged|shop/);
 });
 
-test('缺少可靠描述时只引用经过核对的实体、类别与接收方，未知前台不假定应用', () => {
+test('仅有旧编码时不从实体或类别编写目的，未知前台不假定应用', () => {
   const plain = structuredClone(search);
   delete plain.scene_description;
   delete plain.intents[0].description;
   const packet = assemble(prepare(frames), plain);
   check(packet);
-  assert.match(packet.scene.description, /高德地图.*东门店.*详情/);
-  assert.match(packet.intent.description, /东门店.*位置.*原会话/);
+  assert.equal(coreText(packet).scene, null);
+  assert.equal(coreText(packet).intent, null);
+  assert.equal(packet.intent.candidates[0].target, 'source');
+  assert.equal(toAgent2(packet).context.intent, null);
   const noApp = assemble(prepare([screen(null, { app: null })]), proposal([1], []));
   check(noApp);
   assert.equal(noApp.intent.primary_rank, null);
@@ -112,5 +114,5 @@ test('v3 对外仅传需要的身份、候选依据与应用顺序，主答文�
   assert.deepEqual(single.intent.candidates, [
     { action: 'browse', object_type: 'product', support: 'inferred', evidence: [1] }
   ]);
-  assert.deepEqual(toAgent2(single).context.candidates, [{ rank: 1, description: single.intent.description }]);
+  assert.deepEqual(toAgent2(single).context.candidates, []);
 });

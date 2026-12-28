@@ -1,4 +1,4 @@
-import { displayText, wording } from './display-text.mjs';
+import { displayText } from './display-text.mjs';
 
 // A conflicting reading may invalidate a sentence even if a different
 // structured candidate survives. Re-evaluate this on receipt and on reuse.
@@ -18,7 +18,7 @@ const numbers = text => (fold(text).match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:[.:]\d+)
 
 // Only an actual input can substantiate a numerical requirement. Never
 // promote a displayed value, copied string or model-supplied quote to one.
-function requirements(ctx, row, scene = false) {
+function requirements(ctx, row) {
   const { trajectory, activity, current } = ctx.state;
   const ref = current?.entities?.[row.entity]?.ref;
   const sources = [];
@@ -28,7 +28,7 @@ function requirements(ctx, row, scene = false) {
   if (edit && row.evidence.includes(edit.seq)) sources.push(edit.input);
   const seq = ctx.requestInput
     ? ctx.directives?.findLast(d => d.entity === row.entity && d.state === 'affirm' &&
-        (scene || (d.action === row.action && d.target === (row.target ?? null))))?.seq
+        d.action === row.action && d.target === (row.target ?? null))?.seq
     : trajectory.findLast(t => local(t) && t.event.kind === 'instruction')?.event.seq;
   if (seq != null && row.evidence.includes(seq)) {
     const e = ctx.state.facts.get(seq)?.event;
@@ -109,29 +109,6 @@ function selectionsMatch(ctx, text) {
   return true;
 }
 
-// A detail is a literal qualifier, never a source for the core itself.
-// Restrict it to one complete, already cited value. In particular, an
-// unselected neighbour or a substring of a negative request cannot qualify.
-function verifiedDetail(ctx, row, core, detail, scene) {
-  const refs = detail?.evidence;
-  if (!Array.isArray(refs) || refs.length !== 1 || !row.evidence.includes(refs[0])) return null;
-  const text = detail.text;
-  if (typeof text !== 'string' || !text.trim() || text.length > 40 || text.trim() !== text ||
-      !matchesEntity(ctx, row.entity, text) || completed.test(compact(text))) return null;
-  const sources = requirements(ctx, { ...row, evidence: refs }, scene);
-  if (scene && refs[0] === ctx.last.seq && !ctx.omitted?.has(refs[0])) {
-    for (const item of ctx.state.current?.items ?? []) {
-      if (item.state?.some(s => s === 'selected' || s === 'checked'))
-        sources.push(item.text || item.description);
-    }
-  }
-  if (!sources.some(s => typeof s === 'string' && s.trim() === text)) return null;
-  // Validate the displayed whole too, including length and private data
-  // split across the two parts. Nothing here can repair an invalid core.
-  if (!displayText(wording({ description: core, detail: text }))) return null;
-  return text;
-}
-
 export function checkDescriptions(ctx, review) {
   const p = review.proposal;
   if (!p || typeof p !== 'object' || Array.isArray(p)) return review;
@@ -146,22 +123,11 @@ export function checkDescriptions(ctx, review) {
     issues.add(key);
     return null;
   };
-  const optional = (detail, core, row, scene) => {
-    if (detail == null || !permitted) return null;
-    const head = scene ? 'scene' : 'intent';
-    if (!core) {
-      issues.add(head + '.description');
-      return null;
-    }
-    const text = verifiedDetail(ctx, row, core, detail, scene);
-    if (!text) issues.add(head + '.detail');
-    return text;
-  };
-  const proposal = { ...p, scene_description: null, scene_detail: null };
+  const proposal = { ...p, scene_description: null };
+  delete proposal.scene_detail;
   if ((p.task || p.stage) && !issues.has('scene') && p.task_support !== 'insufficient' &&
       !review.conflicts?.length && !(Array.isArray(p.intents) && p.intents.some(i => i?.conflicts?.length))) {
     proposal.scene_description = inspect(p.scene_description, p, 'scene.description');
-    proposal.scene_detail = optional(p.scene_detail, proposal.scene_description, p, true);
     if (issues.has('scene.description')) {
       proposal.task = proposal.stage = null;
       proposal.task_support = 'insufficient';
@@ -171,10 +137,10 @@ export function checkDescriptions(ctx, review) {
   // rejected specific conflict into a veto against every goal in its class.
   const checkGoal = row => {
     const description = inspect(row.description, row, 'intent.description');
-    const detail = optional(row.detail, description, row, false);
-    if (!description && (row.description != null || row.detail != null) && (permitted || row.conflicts?.length)) return null;
+    if (!description && row.description != null && (permitted || row.conflicts?.length)) return null;
     if (row.action === 'other' && !description && !row.conflicts?.length) return null;
-    return { ...row, description, detail };
+    const { detail, ...fields } = row;
+    return { ...fields, description };
   };
   if (Array.isArray(p.intents) && p.intents.length <= 3) {
     const rejected = new Set();
