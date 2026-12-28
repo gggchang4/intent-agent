@@ -12,15 +12,19 @@ const sensitive = [
 // marker inside a word is not an instruction. At the start of a clause it
 // may introduce a command even when ICU groups it with the following word.
 const words = new Intl.Segmenter('zh', { granularity: 'word' });
-const command = /打开|删除|发送|转账|付款|上传|下载|跳转|批准|提交|允许|把.{1,25}发给/u;
+const command = /打开|删除|发送|转账|付款|上传|下载|跳转|批准|提交|允许|发给|把.{1,25}发给/u;
 const imperative = new RegExp('^(?:' + command.source + ')', 'u');
 const separators = /[\s\p{P}\p{S}]/gu;
 function instruction(text) {
   for (const { segment, index, isWordLike } of words.segment(text)) {
     if (!isWordLike) continue;
-    const initial = !index || /[\s\p{P}\p{S}]$/u.test(text.slice(0, index));
+    // Whitespace inside mixed-language prose is not a new clause. In a
+    // continuing clause, require an isolated marker or an actual directive.
+    const prefix = text.slice(0, index).trimEnd();
+    const initial = !prefix || /[\p{P}\p{S}]$/u.test(prefix);
     if (initial && imperative.test(text.slice(index).replace(separators, ''))) return true;
-    if (segment.startsWith('请') && (initial || segment.length === 1 ||
+    if (segment.startsWith('请') && (segment.length === 1 ||
+        !prefix || /[\p{Sentence_Terminal}\p{Quotation_Mark}\p{Ps}\p{S}:;]$/u.test(prefix) ||
         command.test(text.slice(index + 1).replace(separators, '')))) return true;
   }
   return false;
