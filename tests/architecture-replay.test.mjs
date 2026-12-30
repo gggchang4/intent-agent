@@ -1,0 +1,51 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { predict, createPredictionSession } from '../demo/engine.mjs';
+import { goal, proposal, screen } from './fixtures/state.mjs';
+
+const anonymous = (previous, words) => screen(previous, {
+  app: null, words, ...(previous && { action: { type: 'tap' } })
+});
+
+function intercept(t, reply) {
+  const messages = [];
+  t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });
+  t.mock.method(globalThis, 'fetch', async (_, init) => {
+    messages.push(JSON.parse(init.body).messages[1].content);
+    const content = JSON.stringify(reply());
+    return Response.json({ model: 'fixture', choices: [{ message: { content } }] });
+  });
+  return messages;
+}
+
+test('forecast and dispatch are synchronous, tap describes its predecessor', async t => {
+  const first = anonymous(null, '前屏按钮');
+  const second = anonymous(first, '后屏文字');
+  const order = [];
+  const messages = intercept(t, () => { order.push('dispatch'); return proposal([2]); });
+  const pending = predict([first, second], [], undefined, {
+    onForecast: packet => { order.push(packet.scene.status); }
+  });
+  assert.deepEqual(order, ['pending', 'dispatch']);
+  assert.equal((await pending).error, null);
+  assert.equal(messages.length, 1);
+  assert.match(messages[0], /点击候选「前屏按钮」 → 可见「后屏文字」/);
+});
+
+test('equal display text can have different lifetime across turns', async t => {
+  const first = anonymous(null, '图册');
+  const second = anonymous(first, '详情');
+  const description = '查找本周相册照片';
+  let evidence;
+  const messages = intercept(t, () => proposal([1], [goal('browse', evidence, { description })]));
+  for (const valid of [true, false]) {
+    evidence = valid ? [1] : [99];
+    const sessionState = createPredictionSession();
+    const result = await predict([first], [], undefined, { sessionState });
+    assert.equal(result.output.intent.description, description);
+    assert.equal(sessionState.inspect().hypotheses.length, Number(valid));
+    await predict([first, second], [], undefined, { sessionState });
+    assert.equal(messages.at(-1).includes(description), valid);
+  }
+  assert.equal(messages.length, 4);
+});
