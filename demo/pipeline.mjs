@@ -10,6 +10,7 @@ import { foregroundState } from './foreground.mjs';
 import { semanticRecord } from './semantic-fusion.mjs';
 import { invoke, interpret } from './model.mjs';
 import { prepareInput } from './observation.mjs';
+import { contextMode } from './options.mjs';
 import { assembleBase as packProposal, InvalidProposal, snapshotReply } from './proposal.mjs';
 import { checkRecognition } from './recognition.mjs';
 import { readDescriptions } from './description.mjs';
@@ -45,14 +46,17 @@ export function assembleBase(ctx, proposal) {
   return decodeProposal(ctx, proposal).raw;
 }
 
-export function prepare(frames, history = [], { asOf, foregroundHistory, installedApps, prefixOnly = false, requestEvidence, appProfiles } = {}) {
+export function prepare(frames, history = [], options = {}) {
+  const { asOf, foregroundHistory, prefixOnly = false, requestEvidence, appProfiles } = options;
+  let { installedApps } = options;
   if (
     typeof prefixOnly !== 'boolean' ||
     (prefixOnly && (history?.length || foregroundHistory?.length || installedApps !== undefined))
   ) {
     throw Error('prefixOnly 必须单独使用，不能携带跨会话记忆、历史或应用目录');
   }
-  const ctx = prepareInput(frames, history, asOf, { prefixOnly, requestEvidence });
+  const retainSurfaces = contextMode(options) === 'aix';
+  const ctx = prepareInput(frames, history, asOf, { prefixOnly, requestEvidence, retainSurfaces });
   if (prefixOnly) installedApps = appPrefix(ctx.prefix).map(v => v.app);
   ctx.appProfiles = appProfiles;
   ctx.foregroundState = foregroundState(ctx.prefix, foregroundHistory, ctx.request, installedApps);
@@ -174,10 +178,15 @@ export async function predict(frames, history = [], call = invoke, options = {})
   const pending = call === invoke && !plan.local && !ctx.requestInput && !ctx.features && !ctx.structured &&
     !ctx.last.context.explicit_action && options.pending?.(ctx, call, until);
   const limit = Math.min(until, pending?.until ?? until);
+  // The structured window is private to the built-in serializer. Custom
+  // adapters still receive their original cloned payload and signal.
+  const provider = call === invoke && ctx.surfaces
+    ? (payload, features, signal) => invoke(payload, features, signal, ctx)
+    : call;
   const [result, reading] = await Promise.all([
     plan.local ? { response: { proposal: plan.local, model: 'local', tokens: { input: 0, output: 0 } } }
       : infer(ctx.features, call === invoke ? plan.payload : structuredClone(plan.payload),
-        pending?.call ?? call, limit, signal),
+        pending?.call ?? provider, limit, signal),
     read ? infer(null, structuredClone(ctx.requestInput), reader, until, signal) : null
   ]);
   if (ctx.requestInput) {

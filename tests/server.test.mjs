@@ -410,6 +410,18 @@ test('最多 4096 条历史单独计入请求限制，固定长度和分块上�
   assert.equal((await post(excessive)).status, 413);
 });
 
+test('上下文模式按请求传入，未知模式在调用预测前拒绝', async t => {
+  const { post, run } = await start(t);
+  const frames = [screen(null, { app: null })];
+  for (const contextMode of ['aix', 'native', undefined]) {
+    const response = await post(JSON.stringify({ frames, contextMode }));
+    assert.equal(response.status, 200);
+    assert.equal(run.mock.calls.at(-1).arguments[3].contextMode, contextMode);
+  }
+  assert.equal((await post(JSON.stringify({ frames, contextMode: 'other' }))).status, 400);
+  assert.equal(run.mock.callCount(), 3);
+});
+
 test('完整推理可以先交付本地包，单次模型完成后按同一截点交付最终包', { timeout: 5000 }, async t => {
   const pending = Promise.withResolvers();
   const call = t.mock.fn(async (payload, features) => {

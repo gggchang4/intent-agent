@@ -186,7 +186,7 @@ function scopedHistory(history, owner, allowed) {
   });
 }
 
-export function prepareInput(frames, history = [], asOf, { prefixOnly = false, requestEvidence } = {}) {
+export function prepareInput(frames, history = [], asOf, { prefixOnly = false, requestEvidence, retainSurfaces = false } = {}) {
   requireValue(Array.isArray(history) && history.length <= 512 && history.every(record), '记忆必须是记录数组');
   const prefix = normalize(frames, asOf);
   const surfaces = readSurfaces(prefix);
@@ -204,6 +204,7 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false, r
   let branches;
   const ctx = {
     structured: !!surfaces,
+    ...(retainSurfaces && surfaces && { surfaces }),
     get branches() {
       return branches ??= legacyBranches(options, trajectory, last.context.foreground_app_id)
         .filter(b => b.transition !== 'resume' || sources.has(b.seq));

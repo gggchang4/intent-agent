@@ -3,6 +3,7 @@ import { performance } from 'node:perf_hooks';
 import { augmentPrompt } from './semantic-options.mjs';
 import { expanded, verbs, objectTypes, targets } from './vocabulary.mjs';
 import { fitUserMessage } from './interaction-context.mjs';
+import { aixMessages } from './aix/messages.mjs';
 
 export const model = process.env.DEEPSEEK_API_MODEL || 'deepseek-flash';
 const semantics = `action 选 ${[...verbs].join(',')}。object_type 选 ${[...objectTypes].join(',')}。
@@ -84,9 +85,8 @@ function aliases(items) {
   return { names, refs, entities, restore };
 }
 
-export async function invoke(payload, features, signal = AbortSignal.timeout(45000)) {
+function nativeMessages(payload, features, objects, keys) {
   const { candidates, trajectory, current_view, ...input } = payload;
-  const objects = aliases(current_view?.entities);
   input.current_view = current_view && { ...current_view, entities: objects.entities };
   const structured = payload.observation_version === 1;
   input.trajectory = trajectory.map(({ event, time, foreground, clock, before, after, delta, discontinuity }) => {
@@ -97,7 +97,6 @@ export async function invoke(payload, features, signal = AbortSignal.timeout(450
     return structured ? { before, event:fact, after:{...after}, delta, discontinuity, foreground, clock, time }
       : { event: fact, time, foreground };
   });
-  const keys = new Map();
   input.controls = Object.fromEntries(candidates.map(({ key, target_id, object_id, entity_ref, ...control }, i) => {
     const alias = 'K' + (i + 1);
     keys.set(alias, key);
@@ -105,8 +104,19 @@ export async function invoke(payload, features, signal = AbortSignal.timeout(450
   }));
   if (structured && !fitUserMessage(input))
     throw new ModelError('input_budget','V11 核心观测超过模型输入预算，保留本地预判');
-  const result = await complete(input, systemPrompt(payload.destination_mode, features, structured), signal);
-  if (structured && input.omitted_history_views) result.omittedHistoryViews = input.omitted_history_views;
+  return {
+    system: systemPrompt(payload.destination_mode, features, structured),
+    user: JSON.stringify(input),
+    omitted: structured && input.omitted_history_views
+  };
+}
+
+export async function invoke(payload, features, signal = AbortSignal.timeout(45000), aixContext) {
+  const objects = aliases(payload.current_view?.entities);
+  const keys = new Map();
+  const messages = (aixContext && aixMessages(aixContext, payload)) ?? nativeMessages(payload, features, objects, keys);
+  const result = await complete(messages, signal, payload.app_choices ? 1100 : 850);
+  if (messages.omitted) result.omittedHistoryViews = messages.omitted;
   const p = result.proposal;
   if (p && typeof p === 'object') {
     for (const row of [p, ...(Array.isArray(p.intents) ? p.intents : [])]) {
@@ -123,12 +133,12 @@ export async function invoke(payload, features, signal = AbortSignal.timeout(450
 export async function interpret(payload, _features, signal = AbortSignal.timeout(45000)) {
   const { names, entities, restore } = aliases(payload.objects);
   const events = payload.events.map(e => ({ ...e, objects: e.objects.map(k => names.get(k)) }));
-  const result = await complete({ events, objects: entities }, reading, signal);
+  const result = await complete({ system: reading, user: JSON.stringify({ events, objects: entities }) }, signal);
   if (Array.isArray(result.proposal?.directives)) result.proposal.directives.forEach(restore);
   return result;
 }
 
-async function complete(payload,prompt,signal) {
+async function complete({ system, user }, signal, maxTokens = 850) {
   const key = process.env.DEEPSEEK_API_KEY;
   const base = new URL(process.env.DEEPSEEK_API_URL || 'https://api.deepseek.com');
   if (!key || base.origin !== 'https://api.deepseek.com') throw new ModelError('unconfigured','请在本地配置 DeepSeek 接口');
@@ -136,9 +146,9 @@ async function complete(payload,prompt,signal) {
   const res = await fetch(new URL('/chat/completions',base), {
     method:'POST', signal, redirect:'error',
     headers:{'Content-Type':'application/json', Authorization:'Bearer '+key},
-    body:JSON.stringify({model, temperature:0, thinking:{type:'disabled'}, max_tokens:payload.app_choices?1100:850,
+    body:JSON.stringify({model, temperature:0, thinking:{type:'disabled'}, max_tokens:maxTokens,
       response_format:{type:'json_object'}, messages:[
-        {role:'system',content:prompt}, {role:'user',content:JSON.stringify(payload)}
+        {role:'system',content:system}, {role:'user',content:user}
       ]})
   });
   if (!res.ok) throw new ModelError('unavailable','DeepSeek HTTP ' + res.status,[429,502,503,504].includes(res.status));
