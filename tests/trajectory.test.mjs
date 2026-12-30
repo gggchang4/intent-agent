@@ -8,7 +8,7 @@ import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
 import { observedTap } from './fixtures/executed.mjs';
 import { category } from '../demo/capabilities.mjs';
-import { systemPrompt } from '../demo/model.mjs';
+import { systemPrompt } from '../demo/context/prompt.mjs';
 
 function step(seq, object = 'private-1', app_id = 'tool', type = 'tap') {
   const time = new Date(Date.UTC(2026, 8, 15, 3, 1, seq)).toISOString();

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepare } from '../demo/engine.mjs';
-import { screen, gesture } from '../demo/aix/screen.mjs';
-import { ownerCue } from '../demo/aix/owner.mjs';
+import { screen, gesture } from '../demo/context/aix/screen.mjs';
+import { ownerCue } from '../demo/context/aix/owner.mjs';
 
 const root=[0,null,[0,0,100,200],'Layout',''];
 const locator=seq=>({seq,revision:1,window:'w',view:'v'+seq,app_id:null});

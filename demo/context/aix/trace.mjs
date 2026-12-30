@@ -1,4 +1,4 @@
-import { suppressText } from '../model-input.mjs';
+import { suppressText } from '../../model-input.mjs';
 import { screen, gesture } from './screen.mjs';
 import { change } from './change.mjs';
 import { ownerCue } from './owner.mjs';

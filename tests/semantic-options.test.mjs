@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import {allFeatures,bindSignals,checkedSignals,featuresFor,semanticInput} from '../demo/semantic-options.mjs';
 import {predict,prepare} from '../demo/pipeline.mjs';
-import {systemPrompt} from '../demo/model.mjs';
+import {systemPrompt} from '../demo/context/prompt.mjs';
 import {toAgent2} from '../demo/agent2.mjs';
 import {primaryCases} from './fixtures/cases.mjs';
 

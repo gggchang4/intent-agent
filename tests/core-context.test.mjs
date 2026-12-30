@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createPredictionSession, predict, prepare, coreText, forecast } from '../demo/engine.mjs';
 import { visibleEvidence } from '../demo/activity.mjs';
-import { fitUserMessage } from '../demo/interaction-context.mjs';
+import { fitUserMessage } from '../demo/context/budget.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { createAgent1Server } from '../demo/server.mjs';
 import { screen, goal, proposal, fail } from './fixtures/state.mjs';

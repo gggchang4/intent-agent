@@ -2,7 +2,7 @@ import { present } from '../demo/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepare, predict, assemble, forecast } from '../demo/pipeline.mjs';
-import { fitUserMessage } from '../demo/interaction-context.mjs';
+import { fitUserMessage } from '../demo/context/budget.mjs';
 import { isApp, appPrefix, appVisits } from '../demo/app-visits.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
 import { observedTap } from './fixtures/executed.mjs';

@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { predict, createPredictionSession } from '../demo/engine.mjs';
+import { predictionRequest } from '../demo/context/build.mjs';
+import { prepare } from '../demo/engine.mjs';
 import { goal, proposal, screen } from './fixtures/state.mjs';
 
 const anonymous = (previous, words) => screen(previous, {
@@ -48,4 +50,13 @@ test('equal display text can have different lifetime across turns', async t => {
     assert.equal(messages.at(-1).includes(description), valid);
   }
   assert.equal(messages.length, 4);
+});
+
+test('an independent request copy cannot detach AIX from its touch target', () => {
+  const first = anonymous(null, '前屏按钮');
+  const ctx = prepare([first, anonymous(first, '后屏文字')]);
+  const payload = structuredClone(ctx.payload);
+  delete payload.branches;
+  const { messages } = predictionRequest(payload, null, ctx);
+  assert.match(messages.user, /点击候选「前屏按钮」 → 可见「后屏文字」/);
 });

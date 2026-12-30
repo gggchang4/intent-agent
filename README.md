@@ -103,7 +103,7 @@ if (received) {
 
 带应用身份、控件、实体、记忆或增强语义等信息的请求使用完整 JSON，保留原有绑定。自定义适配器仍接收结构化对象。
 
-实现入口见 [AIX 消息构建器](demo/aix/messages.mjs)。[集成说明与回归范围](evaluation/aix-context.md)记录了适用条件、预算和复测边界。
+实现入口见 [AIX 消息构建器](demo/context/aix/messages.mjs)。[集成说明与回归范围](evaluation/aix-context.md)记录了适用条件、预算和复测边界。
 
 ## 提案和证据
 

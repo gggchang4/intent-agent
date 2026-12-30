@@ -1,7 +1,7 @@
 // Project the already validated surfaces. State, captions and field values
 // stay separate from the strings used for presentation.
 import { contains, overlaps, spatial } from './geometry.mjs';
-import { isApp } from '../app-visits.mjs';
+import { isApp } from '../../app-visits.mjs';
 import { actionArea, scrollArea } from './area.mjs';
 import { quote, list } from './text.mjs';
 

@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { predict, prepare, createPredictionSession } from '../demo/engine.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
-import { userBudgetBytes } from '../demo/interaction-context.mjs';
-import { excerpt, key, list } from '../demo/aix/text.mjs';
+import { userBudgetBytes } from '../demo/context/budget.mjs';
+import { excerpt, key, list } from '../demo/context/aix/text.mjs';
 import { screen, proposal, goal } from './fixtures/state.mjs';
 
 const blank = { task: null, stage: null, intents: [], actions: [] };

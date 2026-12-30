@@ -7,7 +7,7 @@ import {localProposal} from '../demo/requests.mjs';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import explicit from './fixtures/forecast.json' with {type:'json'};
 import { observed, share } from './fixtures/request-evidence.mjs';
-import {systemPrompt} from '../demo/model.mjs';
+import {systemPrompt} from '../demo/context/prompt.mjs';
 
 const input=structuredClone(routingExample);
 const config={installedApps:input.installedApps,appProfiles:input.appProfiles,semanticFusion:'llm_final'};
