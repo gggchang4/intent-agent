@@ -2,7 +2,7 @@
 import { predict as runPrediction } from './runtime/predict.mjs';
 import { forecast as preview } from './runtime/prepare.mjs';
 import { assemble as assembleProposal } from './runtime/finalize.mjs';
-import { learnForegroundTransition as learnTransition } from './forecast/learning.mjs';
+import { learningReceipt, learnTransition } from './forecast/learning.mjs';
 import { present } from './delivery/output.mjs';
 export { engineVersion, coreText } from './delivery/output.mjs';
 export { prepare } from './runtime/prepare.mjs';
@@ -10,11 +10,11 @@ export { learnVerifiedMemory } from './forecast/learning.mjs';
 export { bindRequestEvidence } from './prediction/requests.mjs';
 export { createPredictionSession } from './session/session.mjs';
 
-// Semantic history requires the original, in-process receipt, never caller-supplied prose.
+// Bind learning to an original delivery. Only the public predictor can issue
+// a receipt, and only the decision data needed for verification is retained.
 const receipts = new WeakMap();
 export function learnForegroundTransition(frames, next, audit, options = {}) {
-  return learnTransition(frames, next, audit,
-    { ...options, prediction: receipts.get(options.prediction) });
+  return learnTransition(frames, next, audit, { ...options, prediction: receipts.get(options.prediction) });
 }
 
 export function forecast(frames, options) {
@@ -33,7 +33,8 @@ export async function predict(frames, history, call, options = {}) {
   const { model, error, retryable, tokens, latency_ms } = result;
   const delivered = { output: present(result.output, { error }), model, error, retryable,
     ...(tokens && { tokens }), latency_ms };
-  if (result.fusion?.binding) receipts.set(delivered, result);
+  const receipt = learningReceipt(result);
+  if (receipt) receipts.set(delivered, receipt);
   return delivered;
 }
 

@@ -1,4 +1,4 @@
-import {isApp} from './app-visits.mjs';
+import {isApp} from '../../observation/visits.mjs';
 
 // Only the model chooses membership and order. Fixed ordinal weights preserve
 // that order for Agent 2 without inventing calibrated probabilities.

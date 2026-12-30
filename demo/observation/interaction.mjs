@@ -1,4 +1,4 @@
-import { isApp } from '../app-visits.mjs';
+import { isApp } from './visits.mjs';
 import { continuous, executed, readSurface } from './surface.mjs';
 import { organizeActivity } from './activity.mjs';
 

@@ -1,7 +1,7 @@
-import { recordKey } from '../identity.mjs';
+import { recordKey } from '../shared/identity.mjs';
 import { continuousApps, contextualOnly, visibleEvidence } from '../observation/activity.mjs';
 import { components, directiveFor, guardRequests, sourceOf } from '../prediction/intents.mjs';
-import { expanded, projectIntent } from '../vocabulary.mjs';
+import { expanded, projectIntent } from '../shared/vocabulary.mjs';
 
 const terminal = status => ['withdrawn', 'completed'].includes(status);
 const lastOf = list => list.length ? Math.max(...list) : -1;

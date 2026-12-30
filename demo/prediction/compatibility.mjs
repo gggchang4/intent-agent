@@ -1,6 +1,6 @@
 // Compatibility for existing branch IDs, archived memory rows.
 // V10's online proposal uses next.{via,transition,type,seq,evidence} instead.
-import { requestedVerb } from './capabilities.mjs';
+import { requestedVerb } from '../shared/capabilities.mjs';
 
 // Anonymous V8 summaries lack a provider/build scope. Keep their original
 // compatibility check. New summaries must name a provider, build, page and operation.

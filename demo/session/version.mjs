@@ -1,4 +1,4 @@
-import { recordKey } from '../identity.mjs';
+import { recordKey } from '../shared/identity.mjs';
 import { publicContext } from '../observation/public.mjs';
 
 // Bind the whole available prefix, not just the last frame. No auxiliary

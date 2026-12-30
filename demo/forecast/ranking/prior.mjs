@@ -1,4 +1,4 @@
-import {appPrefix} from './app-visits.mjs';
+import {appPrefix} from '../../observation/visits.mjs';
 import {withChoices} from './destination.mjs';
 
 // earlier has already passed V8's owner, opt-out, availability and visit filters.

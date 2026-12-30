@@ -25,3 +25,19 @@ export function requestOptions(body, local = false) {
   if (semanticMode(body) === 'enhanced') copy('observation');
   return options;
 }
+
+// I = visible observations, V = vocabulary, R = evidence-first reasoning.
+export const allFeatures = Object.freeze({ input: true, vocabulary: true, reasoning: true });
+export function featuresFor(options) {
+  const mode = semanticMode(options);
+  const value = options.semanticFeatures ?? (mode === 'enhanced' ? allFeatures : null);
+  if (value === null) return null;
+  if (
+    typeof value !== 'object' ||
+    Array.isArray(value) ||
+    Object.keys(value).some(k => !Object.hasOwn(allFeatures, k) || typeof value[k] !== 'boolean')
+  )
+    throw Error('Invalid semantic features');
+  if (!Object.values(value).some(Boolean)) return null;
+  return Object.freeze({ ...value });
+}

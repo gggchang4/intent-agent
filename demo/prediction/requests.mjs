@@ -1,6 +1,6 @@
-import { branchesFor } from '../legacy.mjs';
-import { activeAction, foreground, requestedVerb } from '../capabilities.mjs';
-import { recordKey } from '../identity.mjs';
+import { branchesFor } from './compatibility.mjs';
+import { activeAction, foreground, requestedVerb } from '../shared/capabilities.mjs';
+import { recordKey } from '../shared/identity.mjs';
 import { components } from './intents.mjs';
 import { publicEntity, suppressText } from '../observation/public.mjs';
 

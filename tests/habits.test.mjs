@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { prepare } from '../demo/engine.mjs';
-import { learnHabit, recentChoices } from '../demo/habits.mjs';
+import { learnHabit, recentChoices } from '../demo/forecast/habits.mjs';
 import { at, observation } from './fixtures/observation.mjs';
 
 function opportunity(...args) {

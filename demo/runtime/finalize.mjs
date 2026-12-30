@@ -2,8 +2,8 @@ import { decodeProposal } from '../prediction/decode.mjs';
 import { contextualPrediction } from '../prediction/refine.mjs';
 import { captureEvidence } from '../delivery/output.mjs';
 import { beginTurn } from '../session/session.mjs';
-import { annotateSemantics } from '../semantic-options.mjs';
-import { rankApplications, fallbackDiagnostics } from '../ranking-policy.mjs';
+import { annotateSemantics } from '../prediction/evidence.mjs';
+import { rankApplications, fallbackDiagnostics } from '../forecast/ranking/policy.mjs';
 
 function finalize(ctx, raw, request) {
   const result = contextualPrediction(ctx, raw);

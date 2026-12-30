@@ -1,5 +1,5 @@
 import { isNewer } from '../delivery/snapshot.mjs';
-import { currentSession } from '../app-visits.mjs';
+import { currentSession } from './visits.mjs';
 
 export function requireValue(condition, reason) {
   if (!condition) throw new Error(reason);

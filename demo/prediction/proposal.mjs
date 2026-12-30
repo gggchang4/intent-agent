@@ -1,11 +1,11 @@
-import { branchesFor } from '../legacy.mjs';
-import { accountScope, packetScope } from '../identity.mjs';
+import { branchesFor } from './compatibility.mjs';
+import { accountScope, packetScope } from '../shared/identity.mjs';
 import { isCurrent, snapshot } from '../delivery/snapshot.mjs';
 import { publicEntity } from '../observation/public.mjs';
-import { vocabularyFor } from '../vocabulary.mjs';
+import { vocabularyFor } from '../shared/vocabulary.mjs';
 import { canResumeRequest, guardRequests, resolveIntents } from './intents.mjs';
 import { supplementRequest } from './requests.mjs';
-import { isApp } from '../app-visits.mjs';
+import { isApp } from '../observation/visits.mjs';
 import { contextualOnly, visibleEvidence } from '../observation/activity.mjs';
 
 const list = a => (Array.isArray(a) ? a : []);

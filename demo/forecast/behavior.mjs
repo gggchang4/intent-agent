@@ -1,4 +1,4 @@
-import { category } from './capabilities.mjs';
+import { category } from '../shared/capabilities.mjs';
 
 // Rows have already passed the same owner, scene and receipt checks as control votes.
 export function familyHistory(options, rows) {

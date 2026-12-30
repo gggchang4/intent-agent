@@ -122,7 +122,7 @@ if (received) {
 - [字段扰动回归](tests/text-delivery.test.mjs)覆盖有无 UI、异常字段、分项缺答、序列化与撤销。[原生请求测试](tests/model-contract.test.mjs)拦截请求并返回模拟 JSON。这些回归只检查处理链路，不能验证真实模型理解。
 - 内置模型通过 `predict(frames, memory, undefined, options)` 使用。配置 `DEEPSEEK_API_KEY` 和可选的 `DEEPSEEK_API_MODEL` 后，可能向服务商发送选取的页面文字、输入原文、交互历史、记忆或应用候选。请先脱敏。输出描述也可能包含页面内容，应按不可信数据处理。
 - 若有可关联的用户请求，内置预测可与来源解析并行，共用超时预算。自定义适配器需要独立解析时提供 `options.interpret`，返回 `{ model, proposal: { directives } }`。可信上游还可用 `bindRequestEvidence(prepare(frames), directives)` 生成 `options.requestEvidence`。[请求校验](demo/prediction/requests.mjs)核对来源、引文、对象和接收方，分别处理肯定、否定、撤销与不确定。来源可核对不保证语义判断正确。
-- 带 `ui` 的路径用本地前台访问预测下一应用。无 `ui` 的路径保留[语义融合与应用排序实验](demo/ranking-policy.mjs)，默认 `adaptive`。经核验的操作与切换可用 `learnVerifiedMemory` 和 `learnForegroundTransition` 生成记录，由调用方保存。无 `ui` 路径如需关联语义学习，请把同进程中原始 `predict` 返回对象传入 `options.prediction`。序列化副本或单独的 `output` 无法关联原始推理记录。
+- 带 `ui` 的路径用本地前台访问预测下一应用。无 `ui` 的路径保留[语义融合与应用排序实验](demo/forecast/ranking/policy.mjs)，默认 `adaptive`。经核验的操作与切换可用 `learnVerifiedMemory` 和 `learnForegroundTransition` 生成记录，由调用方保存。无 `ui` 路径如需关联语义学习，请把同进程中原始 `predict` 返回对象传入 `options.prediction`。序列化副本或单独的 `output` 无法关联原始推理记录。
 
 ## Agent 2 与本地 HTTP
 

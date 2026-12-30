@@ -1,4 +1,4 @@
-import { recordKey } from '../identity.mjs';
+import { recordKey } from '../shared/identity.mjs';
 import { components } from '../prediction/intents.mjs';
 
 // Snapshot ordinals (obj_1, node 7, etc.) are never cross-view identities.

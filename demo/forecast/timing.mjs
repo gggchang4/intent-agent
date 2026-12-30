@@ -1,5 +1,4 @@
-import {openingClock} from './app-stream.mjs';
-import {isApp} from './app-visits.mjs';
+import {isApp,openingClock} from '../observation/visits.mjs';
 
 // Only completed intervals between different apps in the same session.
 // Desktop time counts towards the gap. Polls and returns over the desktop

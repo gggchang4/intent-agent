@@ -1,18 +1,18 @@
-import { accountScope, packetScope } from '../identity.mjs';
-import { isApp } from '../app-visits.mjs';
-import { isControlBehavior } from '../capabilities.mjs';
+import { accountScope, packetScope } from '../shared/identity.mjs';
+import { isApp } from '../observation/visits.mjs';
+import { isControlBehavior } from '../shared/capabilities.mjs';
 import { components } from '../prediction/intents.mjs';
 
 export const outputVersion = 3;
 
 // 在 Runtime 已完成事件对齐、任务跟踪器已生成上下文后，校验排序结果并组装快照。
 // 首版只绑定已确认的前台可交互窗口。前台未知或不一致时跳过具体控件。
-export function activeView(input) {
+function activeView(input) {
   const v = input.current_view;
   return v?.app_id && v.app_id === input.context.foreground_app_id ? v : null;
 }
 const viewId = v => (v ? v.window + ':' + v.id : null);
-export const observedViewId = input => viewId(activeView(input));
+const observedViewId = input => viewId(activeView(input));
 
 export function isNewer(input, previous) {
   return (
@@ -192,7 +192,7 @@ export function hasForeground(packet) {
 }
 
 // Validate the main ranking and any internal out-of-history choice.
-export function hasAppDestinations(f, current) {
+function hasAppDestinations(f, current) {
   if (
     f?.given_next_in_session !== true ||
     !isApp(current) ||

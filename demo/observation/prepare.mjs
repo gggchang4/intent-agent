@@ -1,6 +1,6 @@
 import { candidates } from '../delivery/snapshot.mjs';
 import { observedEntity, requestInput, bindRequestEvidence, readDirectives } from '../prediction/requests.mjs';
-import { matchesContext } from '../legacy.mjs';
+import { matchesContext } from '../prediction/compatibility.mjs';
 import { linkedRequest, objectLink, sessionState, taskContext } from './task.mjs';
 import { publicMemory } from './public.mjs';
 import { interactionContext, readSurfaces } from './interaction.mjs';

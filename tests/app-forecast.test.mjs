@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {appFeatures,appForecast} from '../demo/app-forecast.mjs';
+import { appFeatures } from '../demo/forecast/application.mjs';
+import { appForecast } from '../evaluation/forecast-baseline.mjs';
 
 const event=(app,t,s='phone')=>({app,t,s});
 const run=(stream,apps)=>Array.from(apps,(app,i)=>stream.advance(event(app,i*500))).at(-1);

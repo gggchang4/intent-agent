@@ -1,8 +1,8 @@
-import {compareDestinations,mapStream,openingClock} from './app-stream.mjs';
-import {isApp,observe} from './app-visits.mjs';
+import { compareDestinations, normalizeScores } from './stream.mjs';
+import {isApp,observe,openingClock} from '../observation/visits.mjs';
 
 // Frozen on LSApp training and development users. Index order follows features() below.
-export const destinationPolicy=Object.freeze({
+const destinationPolicy=Object.freeze({
   all:Object.freeze([
     -0.37024, 0.42317, -0.03343, 0.49386, -0.30946,
     -0.13487, 1.70997, 0.3136, -0.21368, 0.72143,
@@ -166,15 +166,8 @@ function rank(candidates,weights,firstOnly=false){
   const scores=candidates.map(({app_id,x})=>({app_id,score:utility(weights,x)}));
   if(!scores.length)return scores;
   const best=scores.reduce((a,b)=>compareDestinations(a,b)<=0?a:b);
-  const peak=best.score;
-  let total=0;
-  for(const item of scores){
-    item.score=Math.exp(item.score-peak);
-    total+=item.score;
-  }
-  if(firstOnly)return [{app_id:best.app_id,score:best.score/total}];
-  for(const item of scores)item.score/=total;
-  return scores.sort(compareDestinations);
+  normalizeScores(scores, best.score);
+  return firstOnly ? [best] : scores.sort(compareDestinations);
 }
 
 // Scores are conditional shares, not the probability that a switch will happen.
@@ -183,9 +176,4 @@ export function rankDestinations({current_app_id,recent_app_ids,candidates},poli
   const eligible=candidates.filter(c=>!recent_app_ids.includes(c.app_id));
   return {current_app_id,recent_app_ids,destinations:rank(candidates,policy.all),
     outside:rank(eligible,policy.outside,true)[0]??null};
-}
-
-export function appForecast(train=[]){
-  const model=appFeatures(train);
-  return {openUser:options=>mapStream(model.openUser(options),rankDestinations)};
 }

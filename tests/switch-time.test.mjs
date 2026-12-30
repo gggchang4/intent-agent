@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {fitSwitchTime, switchGaps} from '../demo/switch-time.mjs';
+import {fitSwitchTime, switchGaps} from '../demo/forecast/timing.mjs';
 
 const open = (app, t, s = 0) => ({app, t, s});
 const user = (user, ...pairs) => ({

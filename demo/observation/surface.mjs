@@ -1,6 +1,6 @@
 // V11 frame-local evidence. Neither node numbers nor text create trusted object or task IDs.
 import { suppressText } from './public.mjs';
-import { isApp } from '../app-visits.mjs';
+import { isApp } from './visits.mjs';
 
 const number = Number.isFinite;
 const id = (n) => Number.isSafeInteger(n) && n >= 0;

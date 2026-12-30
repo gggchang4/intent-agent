@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { createPredictionSession, predict } from '../demo/engine.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { systemPrompt } from '../demo/context/prompt.mjs';
-import { expanded } from '../demo/vocabulary.mjs';
+import { expanded } from '../demo/shared/vocabulary.mjs';
 import { macroExamples } from './fixtures/macro.mjs';
 import { screen } from './fixtures/state.mjs';
 

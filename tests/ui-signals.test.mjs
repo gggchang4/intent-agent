@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {uiSignals,bindTouch,validateSignals} from '../demo/ui-signals.mjs';
+import {uiSignals,bindTouch,validateSignals} from '../demo/observation/signals.mjs';
 
 const node=(attributes,children=[])=>({_omitted:3,attributes,children});
 const root=children=>[node({bundleName:'fixture',focused:'true',bounds:'[0,0][300,600]'},children)];

@@ -1,6 +1,6 @@
-import { appPrefix, isApp } from '../app-visits.mjs';
+import { appPrefix, isApp } from './visits.mjs';
 import { publicView, suppressText } from './public.mjs';
-import { foreground, activeAction as action } from '../capabilities.mjs';
+import { foreground, activeAction as action } from '../shared/capabilities.mjs';
 import { allowsDeviceControl } from './surface.mjs';
 export { explicitRequest as linkedRequest, linkedObject as objectLink } from '../prediction/requests.mjs';
 

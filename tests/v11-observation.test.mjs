@@ -5,7 +5,7 @@ import { prepare, forecast } from '../demo/runtime/prepare.mjs';
 import { predict } from '../demo/runtime/predict.mjs';
 import { assemble } from '../demo/runtime/finalize.mjs';
 import { fitUserMessage } from '../demo/context/budget.mjs';
-import { isApp, appPrefix, appVisits } from '../demo/app-visits.mjs';
+import { isApp, appPrefix, appVisits } from '../demo/observation/visits.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
 import { observedTap } from './fixtures/executed.mjs';
 

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {appVisits,openingClock} from '../demo/app-visits.mjs';
+import {appVisits,openingClock} from '../demo/observation/visits.mjs';
 import { forecast, prepare } from '../demo/runtime/prepare.mjs';
 import { predict } from '../demo/runtime/predict.mjs';
 import {present} from '../demo/delivery/output.mjs';

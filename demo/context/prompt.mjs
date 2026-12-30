@@ -1,5 +1,28 @@
-import { augmentPrompt } from '../semantic-options.mjs';
-import { expanded, verbs, objectTypes, targets } from '../vocabulary.mjs';
+import { addedTasks, addedStages, expanded, verbs, objectTypes, targets } from '../shared/vocabulary.mjs';
+
+const describe = items =>
+  Object.entries(items)
+    .map(([id, title]) => id + '=' + title)
+    .join('，');
+const vocabularyText =
+  '\n补充部分任务类型的释义。task 中 ' +
+  describe(addedTasks) +
+  '。\nstage 中 ' +
+  describe(addedStages) +
+  '。composing 专指编辑消息，details 包括各类详情页。';
+const reasoningText = `
+先核实活动起点和对象的衔接。共享同一步骤的不同目的不能互相作证。`;
+const transferText = `
+返回来源需有待办或路径支持，转交需有对象或功能衔接。即使当前任务可在本应用完成，也要独立预测下一不同前台。`;
+
+function augmentPrompt(base, mode, features) {
+  if (!features) return base;
+  return (
+    base +
+    (features.vocabulary ? vocabularyText : '') +
+    (features.reasoning ? reasoningText + (mode === 'llm_final' ? transferText : '') : '')
+  );
+}
 
 const semantics = `action 选 ${[...verbs].join(',')}。object_type 选 ${[...objectTypes].join(',')}。
 target 为明确接收方 ${[...targets].join(',')} 或 null。仅回指未结束的来源会话用 source。`;

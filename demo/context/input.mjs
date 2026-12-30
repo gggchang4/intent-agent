@@ -1,5 +1,5 @@
-import { branchesFor } from '../legacy.mjs';
-import { isApp } from '../app-visits.mjs';
+import { branchesFor } from '../prediction/compatibility.mjs';
+import { isApp } from '../observation/visits.mjs';
 import { publicContext, displayName } from '../observation/public.mjs';
 
 // The compatibility branch list is lazy and only projected for external callers.

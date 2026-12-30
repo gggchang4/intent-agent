@@ -1,8 +1,8 @@
-import {previousControl} from './observation/task.mjs';
-import {recordKey as digest, validKey} from './identity.mjs';
-import {category} from './capabilities.mjs';
-import {projectIntent, expanded} from './vocabulary.mjs';
-import {appPrefix,isApp,openingClock} from './app-visits.mjs';
+import {previousControl} from '../observation/task.mjs';
+import {recordKey as digest, validKey} from '../shared/identity.mjs';
+import {category} from '../shared/capabilities.mjs';
+import {projectIntent, expanded} from '../shared/vocabulary.mjs';
+import {appPrefix,isApp,openingClock} from '../observation/visits.mjs';
 
 const text=x=>typeof x==='string'&&!!x.trim();
 const maxAge=30*86400000;

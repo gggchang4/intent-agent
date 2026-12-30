@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {appForecast} from '../demo/app-forecast.mjs';
-import {pathContexts,pathForecast,pathRank} from '../demo/path-forecast.mjs';
+import { appForecast } from '../evaluation/forecast-baseline.mjs';
+import {pathContexts,pathForecast,pathRank} from '../demo/forecast/path.mjs';
 
 const events=(apps,s=1,start=0)=>Array.from(apps,(app,i)=>({app,t:start+i*1000,s,
   get y(){throw Error('label leak')},get context(){throw Error('context leak')},

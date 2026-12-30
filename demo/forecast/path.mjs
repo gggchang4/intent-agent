@@ -1,8 +1,8 @@
-import {appFeatures,rankDestinations,utility} from './app-forecast.mjs';
-import {compareDestinations,mapStream} from './app-stream.mjs';
+import {appFeatures,rankDestinations,utility} from './application.mjs';
+import {compareDestinations,mapStream} from './stream.mjs';
 
 // Weights fitted on the LSApp training and development users.
-export const pathPolicy=Object.freeze({
+const pathPolicy=Object.freeze({
   weights:Object.freeze([
     -0.900911,-0.334896,0.497899,-0.66711,0.270889,0.04019,0.009522,
     -0.106165,0.911208,0.822377,0.125007,0.273282,-0.142837,0.050395,

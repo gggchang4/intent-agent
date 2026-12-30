@@ -5,7 +5,7 @@ import { primaryCases } from './fixtures/cases.mjs';
 import { learnVerifiedMemory } from '../demo/forecast/learning.mjs';
 import { prepare } from '../demo/runtime/prepare.mjs';
 import { predict } from '../demo/runtime/predict.mjs';
-import { eligibleHistory, learnHabit } from '../demo/habits.mjs';
+import { eligibleHistory, learnHabit } from '../demo/forecast/habits.mjs';
 
 const rows = ['video', 'map'].map((app, index) => {
   const day = index + 1;

@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto';
 
-import {isApp} from './app-visits.mjs';
+import {isApp} from '../../observation/visits.mjs';
 
 const hash=s=>createHash('sha256').update(s).digest('hex');
 const nonempty=s=>typeof s==='string'&&!!s.trim();

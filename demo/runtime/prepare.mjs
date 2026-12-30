@@ -1,8 +1,8 @@
-import { branchesFor } from '../legacy.mjs';
+import { branchesFor } from '../prediction/compatibility.mjs';
 import { modelInput } from '../context/input.mjs';
 import { prepareInput } from '../observation/prepare.mjs';
-import { foregroundState } from '../foreground.mjs';
-import { appPrefix } from '../app-visits.mjs';
+import { foregroundState } from '../forecast/foreground.mjs';
+import { appPrefix } from '../observation/visits.mjs';
 import { snapshotBase } from '../delivery/snapshot.mjs';
 import { captureEvidence } from '../delivery/output.mjs';
 import { beginTurn } from '../session/session.mjs';

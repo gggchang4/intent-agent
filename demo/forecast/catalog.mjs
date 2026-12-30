@@ -1,4 +1,4 @@
-import {isApp} from './app-visits.mjs';
+import {isApp} from '../observation/visits.mjs';
 
 // App identifiers are data keys, never contact addresses or external URLs.
 export const appIdentifier = id => isApp(id) && /^[\p{L}\p{N}_.:+@/-]+$/u.test(id) &&

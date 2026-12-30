@@ -1,8 +1,8 @@
-import { constrained } from './prediction/requests.mjs';
+import { constrained } from '../prediction/requests.mjs';
 import { familyHistory } from './behavior.mjs';
-import { category } from './capabilities.mjs';
-import { recordKey as hash } from './identity.mjs';
-import { availablePrefix, eventTime as time } from './observation/normalize.mjs';
+import { category } from '../shared/capabilities.mjs';
+import { recordKey as hash } from '../shared/identity.mjs';
+import { availablePrefix, eventTime as time } from '../observation/normalize.mjs';
 
 const maxAge = 30 * 24 * 60 * 60 * 1000;
 const text = value => typeof value === 'string' && value.trim().length > 0;
@@ -52,8 +52,12 @@ function receiptInOrder(row, observed, verified) {
 
 // 只在实际点击及其后置条件核验完成后调用。actual 与预测前的同一窗口、版本和控件绑定。
 export function learnHabit(frames, actual, meta, {asOf} = {}) {
+  return learnAtPrefix(availablePrefix(frames, asOf), actual, meta);
+}
+
+export function learnAtPrefix(prefix, actual, meta) {
   if (meta?.verified !== true || !text(meta.receipt_id) || actual?.type !== 'tap') return null;
-  const s = scope(availablePrefix(frames,asOf));
+  const s = scope(prefix);
   if (!s || !receiptInOrder(meta,s.asOf,time(meta.verified_at))) return null;
   const {owner,session,scene,v,choices} = s;
   if (actual.app_id !== v.app_id || actual.window !== v.window || actual.view !== v.id ||

@@ -1,8 +1,8 @@
-import {recordKey as hash, validKey as key} from './identity.mjs';
-import {isCurrent} from './delivery/snapshot.mjs';
-import {observedGoal, primaryIntent, semanticKey} from './prediction/intents.mjs';
-import {expanded} from './vocabulary.mjs';
-import {isApp} from './app-visits.mjs';
+import {recordKey as hash, validKey as key} from '../../shared/identity.mjs';
+import {isCurrent} from '../../delivery/snapshot.mjs';
+import {observedGoal, primaryIntent, semanticKey} from '../../prediction/intents.mjs';
+import {expanded} from '../../shared/vocabulary.mjs';
+import {isApp} from '../../observation/visits.mjs';
 
 const {tasks, stages, intents} = expanded;
 const text = s => typeof s === 'string' && !!s.trim();
@@ -105,7 +105,7 @@ function observations(earlier, path, cutoff, current) {
 // Learn only the incremental redistribution relative to this same A → B
 // path. Shrink the conditional rate toward the path, then apply the ratio
 // to the entire V7 pool before truncation. Timing and outside stay separate.
-export const fusionPolicy = Object.freeze({strength:2, min:3, lift:.5});
+const fusionPolicy = Object.freeze({strength:2, min:3, lift:.5});
 function rerank(pool, votes, cue, mode, policy) {
   const joint = mode === 'joint' || mode === 'adaptive';
   if (mode !== 'task' && !cue.intent) return {reason:'unknown_intent'};

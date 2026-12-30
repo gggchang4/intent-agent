@@ -1,16 +1,16 @@
 import { observedTap } from './fixtures/executed.mjs';
-import { intentVerb, intentObject } from '../demo/vocabulary.mjs';
+import { intentVerb, intentObject } from '../demo/shared/vocabulary.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assemble } from '../demo/runtime/finalize.mjs';
 import { assembleBase } from '../demo/prediction/decode.mjs';
 import { forecast, prepare } from '../demo/runtime/prepare.mjs';
-import { learnForegroundTransition } from '../demo/forecast/learning.mjs';
+import { learnTransition as learnForegroundTransition } from '../demo/forecast/learning.mjs';
 import { predict } from '../demo/runtime/predict.mjs';
 import {present} from '../demo/delivery/output.mjs';
-import {fuseForeground} from '../demo/semantic-fusion.mjs';
+import {fuseForeground} from '../demo/forecast/ranking/fusion.mjs';
 import {toAgent2} from '../demo/agent2.mjs';
-import {addedTasks,addedStages,addedIntents} from '../demo/vocabulary.mjs';
+import {addedTasks,addedStages,addedIntents} from '../demo/shared/vocabulary.mjs';
 import {pairedCases} from './fixtures/cases.mjs';
 import {observed, share} from './fixtures/request-evidence.mjs';
 
@@ -542,4 +542,8 @@ test('公开预测只以同一进程中的原始回执关联已核验语义，�
   assert.deepEqual(remember(result), saved);
   assert.doesNotMatch(JSON.stringify(saved), /伪造/);
   assert.equal(remember(structuredClone(result)).semantic, undefined);
+  const internal = await run(frames, []);
+  assert.ok(internal.fusion.binding);
+  assert.equal(remember(internal).semantic, undefined);
+  assert.equal(remember({ ...result, fusion: internal.fusion }).semantic, undefined);
 });

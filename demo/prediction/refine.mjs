@@ -1,5 +1,5 @@
-import { activeAction, category } from '../capabilities.mjs';
-import { recentChoices } from '../habits.mjs';
+import { activeAction, category } from '../shared/capabilities.mjs';
+import { recentChoices } from '../forecast/habits.mjs';
 import { constrained } from './requests.mjs';
 import { draftAction } from './proposal.mjs';
 import { checkAction } from '../delivery/snapshot.mjs';

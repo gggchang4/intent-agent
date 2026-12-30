@@ -1,5 +1,5 @@
-import { isApp } from '../app-visits.mjs';
-import { recordKey } from '../identity.mjs';
+import { isApp } from './visits.mjs';
+import { recordKey } from '../shared/identity.mjs';
 import { publicEntity } from './public.mjs';
 
 const historyMs = 5 * 60_000;

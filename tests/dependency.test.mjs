@@ -3,8 +3,8 @@ import test from 'node:test';
 import { prepare, forecast } from '../demo/runtime/prepare.mjs';
 import { predict } from '../demo/runtime/predict.mjs';
 import {present} from '../demo/delivery/output.mjs';
-import {decision,withChoices} from '../demo/destination.mjs';
-import {gated,scored} from '../demo/dependency-rank.mjs';
+import {decision,withChoices} from '../demo/forecast/ranking/destination.mjs';
+import {gated,scored} from '../demo/forecast/ranking/dependency.mjs';
 import {toAgent2} from '../demo/agent2.mjs';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 

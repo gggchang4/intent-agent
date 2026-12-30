@@ -1,10 +1,10 @@
 import { hasForeground, outputVersion, withinWindow } from './delivery/snapshot.mjs';
 import { components } from './prediction/intents.mjs';
-import { validKey } from './identity.mjs';
+import { validKey } from './shared/identity.mjs';
 import { engineVersion, coreText } from './delivery/output.mjs';
-import { appIdentifier } from './app-catalog.mjs';
-import { isApp } from './app-visits.mjs';
-import { expanded } from './vocabulary.mjs';
+import { appIdentifier } from './forecast/catalog.mjs';
+import { isApp } from './observation/visits.mjs';
+import { expanded } from './shared/vocabulary.mjs';
 import { displayText } from './delivery/display-text.mjs';
 
 const text = v => typeof v === 'string' && !!v.trim();

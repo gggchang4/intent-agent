@@ -1,6 +1,6 @@
 import { contextualOnly } from '../observation/activity.mjs';
-import { requestedVerb } from '../capabilities.mjs';
-import { intentObject, intentVerb, objectTypes, projectIntent, targets, verbs } from '../vocabulary.mjs';
+import { requestedVerb } from '../shared/capabilities.mjs';
+import { intentObject, intentVerb, objectTypes, projectIntent, targets, verbs } from '../shared/vocabulary.mjs';
 
 const level = row => (row.support === 'supported' ? 2 : row.support === 'inferred' ? 1 : 0);
 

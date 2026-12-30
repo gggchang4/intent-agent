@@ -1,8 +1,8 @@
-import {pathForecast} from './path-forecast.mjs';
-import {fitSwitchTime} from './switch-time.mjs';
-import {appPrefix,openingClock,validObservation} from './app-visits.mjs';
-import {rankWithEvidence} from './transition-evidence.mjs';
-import {validateCatalog} from './app-catalog.mjs';
+import {pathForecast} from './path.mjs';
+import {fitSwitchTime} from './timing.mjs';
+import {appPrefix,openingClock,validObservation} from '../observation/visits.mjs';
+import {rankWithEvidence} from './transition.mjs';
+import {validateCatalog} from './catalog.mjs';
 
 const nonempty=x=>typeof x==='string'&&x.trim().length>0;
 const model=pathForecast();

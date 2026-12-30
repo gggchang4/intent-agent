@@ -1,8 +1,8 @@
 import { decision } from './destination.mjs';
-import { applyFinalOrder, ordinalForecast } from './llm-ranking.mjs';
-import { gated } from './dependency-rank.mjs';
+import { applyFinalOrder, ordinalForecast } from './order.mjs';
+import { gated } from './dependency.mjs';
 import dependencyPolicy from './dependency-policy.json' with { type: 'json' };
-import { fuseForeground } from './semantic-fusion.mjs';
+import { fuseForeground } from './fusion.mjs';
 
 function transferCandidate(ctx, plan, output, proposal) {
   const top = output.next_actions[0];

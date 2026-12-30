@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {prepare} from '../demo/engine.mjs';
-import {withChoices} from '../demo/destination.mjs';
-import {withPrior} from '../demo/llm-prior.mjs';
+import {withChoices} from '../demo/forecast/ranking/destination.mjs';
+import {withPrior} from '../demo/forecast/ranking/prior.mjs';
 
 const start=100_000;
 const at=t=>new Date(t).toISOString();

@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {validateCatalog} from '../demo/app-catalog.mjs';
-import {foregroundState,foregroundForecast} from '../demo/foreground.mjs';
-import {transitionRecord} from '../demo/transition-evidence.mjs';
+import {validateCatalog} from '../demo/forecast/catalog.mjs';
+import {foregroundState,foregroundForecast} from '../demo/forecast/foreground.mjs';
+import {transitionRecord} from '../demo/forecast/transition.mjs';
 
 const at=t=>new Date(t).toISOString();
 function visit(app,seq=1,session='test',start=100_000){
