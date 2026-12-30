@@ -4,7 +4,7 @@ import { matchesContext } from '../legacy.mjs';
 import { linkedRequest, objectLink, sessionState, taskContext } from './task.mjs';
 import { publicMemory } from './public.mjs';
 import { interactionContext, readSurfaces } from './interaction.mjs';
-import { versionOf } from '../session.mjs';
+import { versionOf } from '../session/version.mjs';
 import { normalize, record, requireValue } from './normalize.mjs';
 
 // Keep existing keys for unambiguous controls. A control named "back" must

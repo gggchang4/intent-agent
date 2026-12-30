@@ -118,7 +118,7 @@ if (received) {
 - 同一会话的连续观测可附 `previous_goal`，仅提供上轮唯一且有可核对绑定的假设、截止帧和证据。模型需要重新判断当前行为是在延续、细化、替换还是恢复目标。它不能单独作证，也不参与操作授权或可信记忆。见[会话与证据边界](evaluation/v11-state.md)。
 - 带或不带 UI 的输入都用 `event.input` 记录编辑，指令原文放在 `event.source_text`。复制与转述不能证明本人提出要求。当前前台有可用展示名且目录缺项时，输入投影可补充 `context.apps` 的对应项。模型没有可靠名称时应省略。来源解析器只判断被引用请求的态度和指代，应用排序模式按需附加目标应用协议。
 - [离线示例](evaluation/v11-output-example.mjs)的 `--browse` 和 `--query` 使用同一商品页和两份预设回复。两份场景原文均为“用户正在查看白色跑鞋的商品详情。”两份意图分别为“用户可能想了解白色跑鞋。”和“用户可能想找 400 元以内、38 码的跑鞋。”只有应用标识 `shop` 与 `chat`。追加 `--trace` 可核对预设原始提案、最终 v3 快照及经 JSON 往返后 Agent 2 的实收内容，追加 `--agent2` 可单看接收结果。
-- [跨轮更新](demo/hypotheses.mjs)仍检查绑定、撤销和操作范围。当前事件关闭任务或最近有独立的明确否定、撤销时，意图留空，场景独立交付。较新的明确需求可以恢复文字交付，旧对象的操作限制仍有效。提案自身的 `conflicts` 只能作用于假设。
+- [跨轮更新](demo/session/hypotheses.mjs)仍检查绑定、撤销和操作范围。当前事件关闭任务或最近有独立的明确否定、撤销时，意图留空，场景独立交付。较新的明确需求可以恢复文字交付，旧对象的操作限制仍有效。提案自身的 `conflicts` 只能作用于假设。
 - [字段扰动回归](tests/text-delivery.test.mjs)覆盖有无 UI、异常字段、分项缺答、序列化与撤销。[原生请求测试](tests/model-contract.test.mjs)拦截请求并返回模拟 JSON。这些回归只检查处理链路，不能验证真实模型理解。
 - 内置模型通过 `predict(frames, memory, undefined, options)` 使用。配置 `DEEPSEEK_API_KEY` 和可选的 `DEEPSEEK_API_MODEL` 后，可能向服务商发送选取的页面文字、输入原文、交互历史、记忆或应用候选。请先脱敏。输出描述也可能包含页面内容，应按不可信数据处理。
 - 若有可关联的用户请求，内置预测可与来源解析并行，共用超时预算。自定义适配器需要独立解析时提供 `options.interpret`，返回 `{ model, proposal: { directives } }`。可信上游还可用 `bindRequestEvidence(prepare(frames), directives)` 生成 `options.requestEvidence`。[请求校验](demo/prediction/requests.mjs)核对来源、引文、对象和接收方，分别处理肯定、否定、撤销与不确定。来源可核对不保证语义判断正确。

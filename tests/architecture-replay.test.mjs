@@ -1,3 +1,4 @@
+import { compareVersions } from '../demo/session/version.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { predict, createPredictionSession } from '../demo/engine.mjs';
@@ -94,4 +95,35 @@ test('cloned trajectory keeps the label, a different parent or predecessor canno
   target.parent = parent;
   step.before = 999;
   assert.doesNotMatch(render(), /点击候选「前屏按钮」/);
+});
+
+test('version decisions use the entire ordered prefix and respect ownership', () => {
+  const a = anonymous(null, '图册');
+  const b = anonymous(a, '详情');
+  const version = (...frames) => prepare(frames).version;
+  const prior = version(a);
+  const next = version(a, b);
+  const changed = anonymous(null, '已更正的图册');
+  assert.equal(compareVersions(undefined, prior), 'reset');
+  assert.equal(compareVersions(prior, structuredClone(prior)), 'repeat');
+  assert.equal(compareVersions(prior, next), 'append');
+  assert.equal(compareVersions(next, prior), 'stale');
+  assert.equal(compareVersions(next, version(changed, b)), 'rebuild');
+  assert.equal(compareVersions(next, { ...prior, scope: 'different' }), 'reset');
+});
+
+test('neither client snapshots nor inspect() can mutate the next turn', async t => {
+  const first = anonymous(null, '图册');
+  const sessionState = createPredictionSession();
+  intercept(t, () => proposal([1], [goal('browse', [1], { description: '查找本周相册照片' })]));
+  const { output } = await predict([first], [], undefined, { sessionState });
+  const report = sessionState.inspect();
+  assert.equal(report.hypotheses.length, 1);
+  const copy = sessionState.inspect();
+  copy.hypotheses[0].evidence.length = 0;
+  copy.changes.length = 0;
+  output.intent.candidates.length = 0;
+  assert.deepEqual(sessionState.inspect(), report);
+  sessionState.reset();
+  assert.equal(sessionState.inspect(), null);
 });

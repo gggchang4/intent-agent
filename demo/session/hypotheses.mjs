@@ -1,60 +1,10 @@
-import { recordKey } from './identity.mjs';
-import { continuousApps, contextualOnly, visibleEvidence } from './observation/activity.mjs';
-import { components, directiveFor, guardRequests, sourceOf } from './prediction/intents.mjs';
-import { expanded, projectIntent } from './vocabulary.mjs';
+import { recordKey } from '../identity.mjs';
+import { continuousApps, contextualOnly, visibleEvidence } from '../observation/activity.mjs';
+import { components, directiveFor, guardRequests, sourceOf } from '../prediction/intents.mjs';
+import { expanded, projectIntent } from '../vocabulary.mjs';
 
 const terminal = status => ['withdrawn', 'completed'].includes(status);
 const lastOf = list => list.length ? Math.max(...list) : -1;
-
-// Snapshot ordinals (obj_1, node 7, etc.) are never cross-view identities.
-// Require a unique stable typed reference. Otherwise the binding dies with
-// the view. A null binding means a category, not a claim about an entity.
-function bindings(ctx) {
-  const byId = new Map(), byKey = new Map();
-  for (const [name, id] of Object.entries(ctx.objects)) {
-    const e = ctx.v.entities[name];
-    const refs = ['object_ref', 'order_ref', 'media_ref', 'conversation_ref']
-      .filter(k => typeof e[k] === 'string' && e[k].trim()).map(k => [k, e[k]]);
-    const scope = refs.length ? refs : [ctx.last.seq, ctx.last.revision, name];
-    const key = recordKey(ctx.v.app_id, ctx.v.app_build, e.type, scope);
-    byId.set(id, key);
-    byKey.set(key, byKey.has(key) ? null : id);
-  }
-  return { byId, byKey };
-}
-
-// A user may veto a goal before it is ever proposed. Preserve only scoped
-// negative checks, never an affirmative instruction or a previous model label.
-// Rebinding requires both the same live utterance and a unique current entity.
-export function applyVetoes(turn, ctx) {
-  const { byId, byKey } = bindings(ctx);
-  const readings = ctx.directives ?? [];
-  for (const row of readings) {
-    const binding = byId.get(row.object);
-    if (!binding || !byKey.get(binding)) continue;
-    const key = recordKey(binding, row.action, row.object_type, row.target);
-    const old = turn.vetoes.get(key);
-    if (row.state === 'affirm' && old && row.seq > old.seq) turn.vetoes.delete(key);
-    if (['deny', 'withdraw'].includes(row.state) && (!old || row.seq > old.seq)) {
-      turn.vetoes.set(key, { ...components(row), seq: row.seq, state: row.state, binding });
-    }
-  }
-  const carry = [];
-  for (const [key, veto] of turn.vetoes) {
-    if (!ctx.liveEvents.has(veto.seq)) {
-      turn.vetoes.delete(key);
-      continue;
-    }
-    const object = byKey.get(veto.binding);
-    if (!object || !ctx.sources.has(veto.seq)) continue;
-    const entity = Object.keys(ctx.objects).find(k => ctx.objects[k] === object);
-    if (!ctx.requestInput?.events.some(e => e.seq === veto.seq && e.objects.includes(entity))) continue;
-    if (readings.some(r => r.seq === veto.seq && r.object === object && r.action === veto.action &&
-        r.target === veto.target && r.state === veto.state)) continue;
-    carry.push({ ...components(veto), seq: veto.seq, state: veto.state, object, entity });
-  }
-  return carry.length ? [...readings, ...carry].sort((a, b) => a.seq - b.seq) : ctx.directives;
-}
 
 function change(turn, h, status, reason) {
   if (status !== h.status || reason !== h.reason) turn.changes.push({ id: h.id, status, reason });
@@ -208,8 +158,7 @@ function retained(ctx, h) {
   return guardRequests(ctx, [candidate], [], [])[0];
 }
 
-export function reconcile(turn, ctx, packet, review) {
-  const objects = bindings(ctx);
+export function reconcile(turn, ctx, objects, packet, review) {
   if (turn.scene && (!ctx.state.activity || ctx.state.facts.get(ctx.last.seq).origin !== turn.scene.origin))
     turn.scene = null;
   for (const h of turn.bank) refresh(turn, ctx, h, objects);

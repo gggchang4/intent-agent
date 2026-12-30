@@ -5,7 +5,7 @@ import { foregroundState } from '../foreground.mjs';
 import { appPrefix } from '../app-visits.mjs';
 import { snapshotBase } from '../delivery/snapshot.mjs';
 import { captureEvidence } from '../delivery/output.mjs';
-import { beginTurn } from '../session.mjs';
+import { beginTurn } from '../session/session.mjs';
 
 function observe(frames, history, options) {
   const { asOf, foregroundHistory, installedApps, prefixOnly = false, requestEvidence, appProfiles } = options;

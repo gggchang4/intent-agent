@@ -1,7 +1,7 @@
 import { decodeProposal } from '../prediction/decode.mjs';
 import { contextualPrediction } from '../prediction/refine.mjs';
 import { captureEvidence } from '../delivery/output.mjs';
-import { beginTurn } from '../session.mjs';
+import { beginTurn } from '../session/session.mjs';
 import { annotateSemantics } from '../semantic-options.mjs';
 import { rankApplications, fallbackDiagnostics } from '../ranking-policy.mjs';
 

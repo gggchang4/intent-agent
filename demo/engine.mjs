@@ -8,7 +8,7 @@ export { engineVersion, coreText } from './delivery/output.mjs';
 export { prepare } from './runtime/prepare.mjs';
 export { learnVerifiedMemory } from './forecast/learning.mjs';
 export { bindRequestEvidence } from './prediction/requests.mjs';
-export { createPredictionSession } from './session.mjs';
+export { createPredictionSession } from './session/session.mjs';
 
 // Semantic history requires the original, in-process receipt, never caller-supplied prose.
 const receipts = new WeakMap();

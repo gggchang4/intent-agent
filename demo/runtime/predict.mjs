@@ -4,7 +4,7 @@ import { deadline } from './deadline.mjs';
 import { preparePrediction, localForecast } from './prepare.mjs';
 import { featuresFor, annotateSemantics } from '../semantic-options.mjs';
 import { predictionPlan } from './plan.mjs';
-import { beginTurn } from '../session.mjs';
+import { beginTurn } from '../session/session.mjs';
 import { execute, evaluateReading, usage } from './execution.mjs';
 import { decode } from '../prediction/decode.mjs';
 import { finalizePrediction, localResult } from './finalize.mjs';
