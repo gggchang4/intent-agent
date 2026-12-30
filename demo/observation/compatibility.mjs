@@ -15,9 +15,17 @@ export function matchesContext(row, ctx, link) {
 }
 
 // Legacy task vocabulary is a projection of possible transitions, never an observed goal.
-export function branchesFor(ctx) {
-  return ctx.branches ?? legacyBranches(ctx.options, ctx.state.trajectory, ctx.last.context.foreground_app_id)
-    .filter(b => b.transition !== 'resume' || ctx.sources.has(b.seq));
+// A fresh state is built per observation and shared by its request and
+// validation views. Keep lazy branch data out of both serialized objects.
+const byObservation = new WeakMap();
+export function branchesFor({ state, options, last, sources }) {
+  let rows = byObservation.get(state);
+  if (!rows) {
+    rows = legacyBranches(options, state.trajectory, last.context.foreground_app_id)
+      .filter(b => b.transition !== 'resume' || sources.has(b.seq));
+    byObservation.set(state, rows);
+  }
+  return rows;
 }
 
 function legacyBranches(options, trajectory, foreground) {

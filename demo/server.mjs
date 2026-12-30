@@ -68,7 +68,9 @@ function pendingCall(job, prior, scope) {
   };
 }
 
-export function createAgent1Server(runPrediction = predict, { managed = runPrediction.supportsSupersession === true } = {}) {
+// Proxies forward properties even when they defer invocation. Only the native
+// predictor is managed by default. Wrappers must opt in to synchronous registration.
+export function createAgent1Server(runPrediction = predict, { managed = runPrediction === predict } = {}) {
   let busy = null;
   const sessionState = managed && createPredictionSession();
   return createServer(async (req, res) => {
@@ -142,15 +144,17 @@ export function createAgent1Server(runPrediction = predict, { managed = runPredi
         if (managed) options.sessionState = sessionState;
         options.signal = job.abort.signal;
         if (managed) options.onForecast = packet => {
-          // Invalid inputs cannot evict a valid in-flight job.
+          if (job.abort.signal.aborted) return;
           job.first = packet;
           busy = job;
         };
         else if (stream) options.onForecast = early;
         job.result = runPrediction(body.frames, body.memory ?? [], undefined, options);
-        // Register the new consumer before cancelling its predecessor.
-        if (managed && busy === job) previous?.abort.abort();
+        // Only a synchronous forecast can claim the slot. Cancel deferred
+        // wrappers before they can enter a turn or dispatch a provider call.
         if (!managed) busy = job;
+        else if (busy === job) previous?.abort.abort();
+        else job.abort.abort();
       }
       job.clients++;
       let connected = true;
@@ -167,6 +171,9 @@ export function createAgent1Server(runPrediction = predict, { managed = runPredi
         if (stream && job.first) early(job.first);
         const result = await job.result;
         if (res.destroyed) return;
+        // Stale observations legitimately return without a forecast.
+        if (managed && !job.first && result.error !== 'stale')
+          return send(400, { error: '托管预测必须同步交付预判' });
         const full = deliver(result.output, result);
         if (stream && res.headersSent) return res.end(JSON.stringify({ ...full, stage: 'result' }) + '\n');
         return send(200, full);

@@ -5,18 +5,14 @@ import { directiveRequest, predictionRequest } from '../context/build.mjs';
 // provider cannot accidentally change the observation or the execution plan.
 export function modelAdapter({ surfaces, state, prefix, requestInput, features }, complete = deepseek) {
   const observation = { surfaces, state, prefix, requestInput, features };
-  async function send({ messages, maxTokens, restore, omitted }, signal) {
-    const result = await complete(messages, signal, maxTokens);
-    const proposal = structuredClone(result.proposal);
+  // Build synchronously inside the async call. A projection failure must
+  // participate in the same cancellation race as a rejected provider call.
+  const adapt = build => async (payload, features, signal) => {
+    const { messages, maxTokens, restore, omitted } = build(payload, features, observation);
+    const { proposal: raw, model, tokens, latency_ms } = await complete(messages, signal, maxTokens);
+    const proposal = structuredClone(raw);
     restore(proposal);
-    return { ...result, proposal, ...(omitted && { omittedHistoryViews: omitted }) };
-  }
-  return {
-    predict(payload, features, signal) {
-      return send(predictionRequest(payload, features, observation), signal);
-    },
-    interpret(payload, _features, signal) {
-      return send(directiveRequest(payload), signal);
-    }
+    return { proposal, model, tokens, latency_ms, ...(omitted && { omittedHistoryViews: omitted }) };
   };
+  return { predict: adapt(predictionRequest), interpret: adapt(directiveRequest) };
 }

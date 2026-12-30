@@ -1,3 +1,4 @@
+import { InferenceError } from '../../shared/inference-error.mjs';
 import { userBudgetBytes } from '../budget.mjs';
 import { aixPrompt } from '../prompt.mjs';
 import { quote } from './text.mjs';
@@ -29,11 +30,11 @@ function requireInput(condition, message) {
   if (!condition) throw new TypeError(message);
 }
 
-function citationScope(activity, ids) {
+function citationScope(activity, ids, omitted) {
   if (!activity) return '本地与补充依据均为空。';
   function refs(values) {
     requireInput(Array.isArray(values) && values.every(seq => ids.has(seq)), 'Reference outside native prefix');
-    return values.join('、') || '无';
+    return values.filter(seq => !omitted.has(seq)).join('、') || '无';
   }
   return '本地 ' + refs(activity.evidence) + '。补充 ' + refs(activity.intent_sources) + '。';
 }
@@ -65,11 +66,11 @@ function historyText(rows, active) {
   return lines.join('\n');
 }
 
-function render(rows, payload) {
+function render(rows, payload, omitted) {
   const last = rows.at(-1);
   const activity = payload.local_activity;
   const ids = new Set(rows.map(row => row.seq));
-  const scope = citationScope(activity, ids);
+  const scope = citationScope(activity, ids, omitted);
   const body = historyText(rows, activity?.evidence?.[0]);
   const current = '\n\n' + screenTitle(last.seq) + last.current + range + scope;
   const available = userBudgetBytes - bytes(body) - bytes(current);
@@ -88,11 +89,36 @@ function render(rows, payload) {
   return body + extra + current + (bytes(hint) <= available - extraBytes ? hint : '');
 }
 
-// Keep the full JSON contract for bound inputs or a compact body over budget.
+// Only the native trajectory supplies facts. A detached request can further
+// restrict visibility, but cannot undo an omission or shift it to another frame.
+function hiddenViews(trajectory, payload) {
+  const projected = payload.trajectory;
+  if (projected?.length !== trajectory.length || payload.omitted_history_views != null)
+    throw new InferenceError('malformed', '请求轨迹或裁剪信息与观测不匹配');
+  const omitted = new Set();
+  for (const [i, step] of trajectory.entries()) {
+    const row = projected[i];
+    if (row?.event?.seq !== step.event.seq)
+      throw new InferenceError('malformed', '请求帧与观测事件不匹配');
+    if (step.after?.omitted || row.after?.omitted) omitted.add(step.event.seq);
+  }
+  return omitted;
+}
+
 export function aixMessages(ctx, payload) {
-  if (!ctx?.surfaces || !supportedInput(ctx, payload)) return null;
-  // Render the observed trajectory, independent of the outbound representation.
-  const rows = trace(ctx.surfaces, ctx.state.trajectory);
-  const user = render(rows, payload);
-  return user === null ? null : { system: aixPrompt, user };
+  if (!ctx?.surfaces) return null;
+  const { trajectory } = ctx.state;
+  const omitted = hiddenViews(trajectory, payload);
+  // A JSON projection would still carry the original nodes and references.
+  if (!supportedInput(ctx, payload)) {
+    if (omitted.size) throw new InferenceError('malformed', '无法安全投影已隐藏的页面');
+    return null;
+  }
+  const rows = trace(ctx.surfaces, trajectory, omitted);
+  const user = render(rows, payload, omitted);
+  if (user === null) {
+    if (omitted.size) throw new InferenceError('input_budget', '隐藏页面后正文仍超过输入预算');
+    return null;
+  }
+  return { system: aixPrompt, user, ...(omitted.size && { omitted: [...omitted] }) };
 }

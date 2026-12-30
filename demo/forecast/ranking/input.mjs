@@ -19,10 +19,8 @@ function externalCapabilities(ctx, options) {
   return providers.size ? providers : null;
 }
 
-export function rankingInput(ctx, options, mode, local) {
-  const finalOrder = mode === 'llm_final';
+export function rankingInput(ctx, options, { mode, finalOrder, multiple, local }) {
   const dependency = mode === 'dependency' || mode === 'shadow';
-  const multiple = ctx.foreground?.candidate_count >= 2;
   const query = dependency && multiple && !local && !ctx.request && !ctx.foreground.transition_evidence;
   const profile = ctx.foregroundState?.earlier.length ? 'personal' : options.installedApps ? 'directory' : 'prefix';
   let base = ctx.payload;

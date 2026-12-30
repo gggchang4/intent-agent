@@ -36,7 +36,7 @@ const intentNames = [
   ['attend_meeting', '参加会议', 'attend', 'meeting']
 ];
 const intentLabels = Object.fromEntries(intentNames);
-export const labels = {
+const labels = {
   ...taskLabels,
   ...stageLabels,
   ...intentLabels,
@@ -48,9 +48,9 @@ export const labels = {
   switch_app: '切换应用'
 };
 
-export const tasks = new Set([...Object.keys(taskLabels), 'other']);
-export const stages = new Set(Object.keys(stageLabels));
-export const intents = new Set([...Object.keys(intentLabels), 'other']);
+const tasks = new Set([...Object.keys(taskLabels), 'other']);
+const stages = new Set(Object.keys(stageLabels));
+const intents = new Set([...Object.keys(intentLabels), 'other']);
 
 // Additional task labels used by the recognizer.
 const extraTasks = [

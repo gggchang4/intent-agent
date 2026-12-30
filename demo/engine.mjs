@@ -37,6 +37,3 @@ export async function predict(frames, history, call, options = {}) {
   if (receipt) receipts.set(delivered, receipt);
   return delivered;
 }
-
-// This contract is available to the server factory, never taken from an HTTP request.
-Object.defineProperty(predict, 'supportsSupersession', { value: true });

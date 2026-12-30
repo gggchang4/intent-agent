@@ -67,12 +67,12 @@ function gestureCue(previous, event, motion, mentioned) {
   return cue.kind + list(labels) + (cue.state ? '（' + cue.state + '）' : '');
 }
 
-function protectedScreen(surface, before, step, withheld) {
+function protectedScreen(surface, before, omitted, withheld) {
   const { frame, ui, records } = surface;
   const sensitive = suppressText(frame, before?.ui.app_id);
   const value = frame.action?.region;
   if (sensitive && typeof value === 'string' && value.trim()) withheld.add(value);
-  if (sensitive || step.after?.omitted) return true;
+  if (sensitive || omitted) return true;
   for (const text of withheld) {
     if (ui.title?.includes(text) || frame.current_view.page?.includes(text) ||
         records.some(node => node.words.some(word => word.includes(text)))) return true;
@@ -82,7 +82,7 @@ function protectedScreen(surface, before, step, withheld) {
 
 // Resolve each event against the matching observation and its predecessor.
 // Text memory and the protected screen filter belong to this prediction.
-export function trace(surfaces, trajectory) {
+export function trace(surfaces, trajectory, omitted) {
   const seen = new Map();
   const withheld = new Set();
   let previous = null;
@@ -97,7 +97,7 @@ export function trace(surfaces, trajectory) {
     const { event } = step;
     const { seq, kind } = event;
     const gap = Boolean(step.discontinuity || step.delta?.content === 'gap');
-    const hidden = protectedScreen(surface, before, step, withheld);
+    const hidden = protectedScreen(surface, before, step.after?.omitted || omitted?.has(seq), withheld);
     const linked = before && !hidden && !gap && !previous.hidden && step.before === previous.seq;
     const prior = linked && previous.surface ? previous : null;
     const current = screen(surface, hidden);

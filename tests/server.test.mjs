@@ -35,9 +35,9 @@ function checkPublic(packet) {
     'next_tasks', 'foreground_forecast', 'prediction_status']) assert.ok(!Object.hasOwn(packet, key));
 }
 
-async function start(t, predict = stubResult) {
+async function start(t, predict = stubResult, options) {
   const run = t.mock.fn(predict);
-  const server = createAgent1Server(run);
+  const server = createAgent1Server(run, options);
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   t.after(() => {
@@ -678,4 +678,58 @@ test('端到端组合提案只请求一次模型，流式和普通接口交付�
     prior = agent2;
     assert.equal(fake.mock.callCount(), stream + 1);
   }
+});
+
+test('an async proxy does not inherit managed dispatch or lose its forecast', { timeout: 5000 }, async t => {
+  const started = Promise.withResolvers();
+  const release = Promise.withResolvers();
+  let starts = 0;
+  const proxy = new Proxy(predict, {
+    async apply(target, receiver, [frames, memory, , options]) {
+      starts++;
+      started.resolve();
+      if (starts > 1) release.resolve();
+      await release.promise;
+      return Reflect.apply(target, receiver, [frames, memory, respond(proposal([1])), options]);
+    }
+  });
+  const { origin, headers } = await start(t, proxy);
+  const send = () => fetch(origin + '/api/predict?stream=1', {
+    method: 'POST', headers, body: JSON.stringify({ frames: [screen()] })
+  });
+  const first = send();
+  await started.promise;
+  const second = await send();
+  release.resolve();
+  const response = await first;
+  const stages = (await response.text()).trim().split('\n').map(line => JSON.parse(line).stage);
+  await second.text();
+  assert.equal(starts, 1);
+  assert.equal(second.status, 429);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get('content-type'), /application\/x-ndjson/);
+  assert.deepEqual(stages, ['forecast', 'result']);
+});
+
+test('managed wrappers must publish before yielding and cannot claim a slot late', async t => {
+  const call = t.mock.fn(respond(proposal([1])));
+  const dispatch = (frames, memory, _, options) => predict(frames, memory, call, options);
+  const body = JSON.stringify({ frames: [screen()] });
+  let delayedState;
+  const delayed = await start(t, async (...args) => {
+    await Promise.resolve();
+    delayedState = args[3].sessionState;
+    return dispatch(...args);
+  }, { managed: true });
+  const invalid = await delayed.post(body);
+  assert.equal(invalid.status, 400);
+  assert.match((await invalid.json()).error, /同步交付预判/);
+  assert.equal(call.mock.callCount(), 0);
+  assert.equal(delayedState.inspect(), null);
+
+  const sync = await start(t, dispatch, { managed: true });
+  const response = await fetch(sync.origin + '/api/predict?stream=1', { method: 'POST', headers: sync.headers, body });
+  const stages = (await response.text()).trim().split('\n').map(line => JSON.parse(line).stage);
+  assert.deepEqual(stages, ['forecast', 'result']);
+  assert.equal(call.mock.callCount(), 1);
 });

@@ -15,14 +15,15 @@ export function predictionPlan(ctx, options, adapter) {
   // Structured recognition never asks the LLM for a destination or reorders
   // the local forecast from hypotheses. Keep legacy experiments independent.
   const mode = ctx.structured ? 'off' : requested;
-  const needsOrder = mode === 'llm_final' && ctx.foreground?.candidate_count >= 2;
-  const shortcut = builtIn && !ctx.features && !needsOrder;
+  const finalOrder = mode === 'llm_final';
+  const multiple = ctx.foreground?.candidate_count >= 2;
+  const shortcut = builtIn && !ctx.features && !(finalOrder && multiple);
   const request = shortcut && options.resolveRequests !== false && ctx.request;
   const deferred = shortcut && !ctx.requestInput && !ctx.last.context.explicit_action &&
     ctx.last.action?.type === 'edit' && ctx.last.action.composing === true;
   const local = request || (deferred ? { task: null, intents: [], actions: [] } :
     shortcut && !ctx.structured && localProposal(ctx));
-  const ranking = rankingInput(ctx, options, mode, local);
+  const ranking = rankingInput(ctx, options, { mode, finalOrder, multiple, local });
   const signals = ctx.features?.input ? checkedSignals(ctx.prefix, options.observation) : null;
   const payload = semanticInput(ranking.payload, ctx, ctx.features, signals);
   const provider = builtIn ? modelAdapter(ctx) : { predict: adapter };

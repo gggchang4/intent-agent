@@ -29,10 +29,10 @@ function observe(frames, history, options) {
 
 export function prepare(frames, history = [], options = {}) {
   const observation = observe(frames, history, options);
-  let branches;
-  const prepared = { ...observation, get branches() { return branches ??= branchesFor(observation); } };
-  prepared.payload = modelInput(prepared, true);
-  return prepared;
+  return {
+    ...observation, get branches() { return branchesFor(observation); },
+    payload: modelInput(observation, true)
+  };
 }
 
 export function preparePrediction(frames, history, options, external) {

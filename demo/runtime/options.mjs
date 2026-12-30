@@ -1,4 +1,4 @@
-export function semanticMode(options) {
+function semanticMode(options) {
   const mode = options.semanticMode ?? (options.semanticFusion === 'grounded' ? 'enhanced' : 'standard');
   if (!['standard', 'enhanced'].includes(mode)) throw Error('未知语义识别模式');
   return mode;

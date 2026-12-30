@@ -1,7 +1,11 @@
-import { compareVersions } from '../demo/session/version.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { predict, prepare, createPredictionSession } from '../demo/engine.mjs';
+import { compareVersions } from '../demo/session/version.mjs';
+import { preparePrediction } from '../demo/runtime/prepare.mjs';
+import { branchesFor } from '../demo/observation/compatibility.mjs';
+import { pairedCases } from './fixtures/cases.mjs';
+import { observed, share } from './fixtures/request-evidence.mjs';
 import { modelAdapter } from '../demo/runtime/adapter.mjs';
 import { predictionRequest } from '../demo/context/build.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
@@ -146,4 +150,90 @@ test('identified apps keep the baseline ordering through Agent2 on prediction fa
   const gate = { enabled: true, nowMs: 1, deadlineMs: 2, observation_id: output.observation_id };
   const delivered = readAgent2(toAgent2(output), last, gate);
   assert.deepEqual(delivered.next_app, { status: 'available', app_ids: expected });
+});
+
+test('cancelling an oversized request keeps the prior visible to the next turn', async t => {
+  const first = anonymous(null, '相册');
+  const large = screen(first, { app: null, words: '图'.repeat(17000) });
+  const last = screen(large, { app: null, words: '本周' });
+  const description = '查找本周的照片';
+  const messages = intercept(t, () => proposal([1], [goal('browse', [1], { description })]));
+  for (const when of ['immediate', 'microtask', 'none']) {
+    const sessionState = createPredictionSession();
+    const run = (frames, signal) => predict(frames, [], undefined, { sessionState, signal });
+    await run([first]);
+    const count = messages.length;
+    const controller = new AbortController();
+    const pending = run([first, large], controller.signal);
+    if (when === 'immediate') controller.abort();
+    if (when === 'microtask') queueMicrotask(() => controller.abort());
+    assert.equal((await pending).error, when === 'none' ? 'input_budget' : 'cancelled');
+    assert.equal(messages.length, count);
+    assert.equal((await run([first, large, last])).error, null);
+    assert.equal(messages.at(-1).includes(description), when !== 'none');
+  }
+});
+
+test('either side can hide an AIX screen, including its click label and prior hint', () => {
+  const first = anonymous(null, '私有示例');
+  const ctx = prepare([first, anonymous(first, '最新屏')]);
+  for (const side of ['observation', 'request']) {
+    const state = structuredClone(ctx.state);
+    const payload = structuredClone(ctx.payload);
+    delete payload.branches;
+    (side === 'request' ? payload : state).trajectory[0].after.omitted = true;
+    payload.previous_goal = { trust: 'untrusted', through_seq: 1, evidence: [1], description: '旧假设' };
+    const { messages, omitted } = predictionRequest(payload, null, { ...ctx, state });
+    assert.match(messages.user, /受保护的观测 → 内容已隐去/);
+    assert.match(messages.user, /点击，目标未知 → 可见「最新屏」/);
+    assert.doesNotMatch(messages.user, /私有示例|旧假设/);
+    assert.doesNotMatch(messages.user.split('【可引用的帧】').at(-1), /1/);
+    assert.deepEqual(omitted, [1]);
+    assert.equal(!!payload.trajectory[0].after.omitted, side === 'request');
+    assert.equal(!!state.trajectory[0].after.omitted, side === 'observation');
+  }
+});
+
+test('masked input cannot fall back to unmasked JSON or apply a mask to a different frame', async () => {
+  const first = anonymous(null, '不可外发');
+  const ctx = prepare([first, anonymous(first, '→'.repeat(8100))]);
+  const payload = structuredClone(ctx.payload);
+  delete payload.branches;
+  payload.trajectory[0].after.omitted = true;
+  let calls = 0;
+  const adapter = modelAdapter(ctx, async () => { calls++; return { proposal: {} }; });
+  const run = () => adapter.predict(payload, null, new AbortController().signal);
+  await assert.rejects(run, { reason: 'input_budget' });
+  payload.context.additional = 'requires structured input';
+  await assert.rejects(run, { reason: 'malformed' });
+  delete payload.context.additional;
+  payload.trajectory[0].event.seq = 99;
+  await assert.rejects(run, { reason: 'malformed' });
+  assert.equal(calls, 0);
+});
+
+test('a transport cannot insert an output packet or declare which views were omitted', async () => {
+  const ctx = prepare([anonymous(null, '相册')]);
+  const payload = structuredClone(ctx.payload);
+  delete payload.branches;
+  const reply = { model: 'fixture', proposal: { task: null }, tokens: { input: 2, output: 1 }, latency_ms: 9 };
+  const adapter = modelAdapter(ctx, async () => ({
+    ...reply, output: { schema_version: 3 }, omittedHistoryViews: [1], debug: 'internal'
+  }));
+  const signal = new AbortController().signal;
+  assert.deepEqual(await adapter.predict(payload, null, signal), reply);
+  assert.deepEqual(await adapter.interpret({ events: [], objects: {} }, null, signal), reply);
+});
+
+test('one observation shares legacy branches across stages but never across predictions', () => {
+  const frames = pairedCases()[1].frames;
+  const options = observed(frames, share);
+  const ctx = preparePrediction(frames, [], options, true);
+  const rows = branchesFor(ctx);
+  assert.ok(rows.some(row => row.key === ctx.request.branch));
+  assert.equal(branchesFor({ ...ctx, features: null }), rows);
+  assert.notEqual(branchesFor(preparePrediction(frames, [], options, true)), rows);
+  const wire = structuredClone(ctx.payload);
+  wire.branches[0].key = 'changed';
+  assert.notEqual(rows[0].key, 'changed');
 });
