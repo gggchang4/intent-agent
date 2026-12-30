@@ -1,11 +1,11 @@
 import { compareVersions } from '../demo/session/version.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { predict, createPredictionSession } from '../demo/engine.mjs';
-import { modelAdapter } from '../demo/model/transport.mjs';
+import { predict, prepare, createPredictionSession } from '../demo/engine.mjs';
+import { modelAdapter } from '../demo/runtime/adapter.mjs';
 import { predictionRequest } from '../demo/context/build.mjs';
-import { prepare } from '../demo/engine.mjs';
-import { goal, proposal, screen } from './fixtures/state.mjs';
+import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
+import { fail, goal, proposal, screen } from './fixtures/state.mjs';
 
 const anonymous = (previous, words) => screen(previous, {
   app: null, words, ...(previous && { action: { type: 'tap' } })
@@ -126,4 +126,24 @@ test('neither client snapshots nor inspect() can mutate the next turn', async t 
   assert.deepEqual(sessionState.inspect(), report);
   sessionState.reset();
   assert.equal(sessionState.inspect(), null);
+});
+
+test('identified apps keep the baseline ordering through Agent2 on prediction failure', async () => {
+  const first = screen(null, { app: 'photos' });
+  const last = screen(first, { app: 'shop' });
+  const expected = ['photos', 'mail', 'maps'];
+  let early;
+  const { output, error } = await predict([first, last], [], fail, {
+    installedApps: ['photos', 'shop', 'maps', 'mail', 'notes'],
+    onForecast(snapshot) {
+      early = snapshot.next_app.app_ids.slice();
+      snapshot.next_app.app_ids.reverse();
+    }
+  });
+  assert.equal(error, 'unavailable');
+  assert.deepEqual(early, expected);
+  assert.equal(output.next_app.candidate_count, 4);
+  const gate = { enabled: true, nowMs: 1, deadlineMs: 2, observation_id: output.observation_id };
+  const delivered = readAgent2(toAgent2(output), last, gate);
+  assert.deepEqual(delivered.next_app, { status: 'available', app_ids: expected });
 });

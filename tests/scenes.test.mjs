@@ -4,7 +4,7 @@ import { assemble } from '../demo/runtime/finalize.mjs';
 import { forecast, prepare } from '../demo/runtime/prepare.mjs';
 import { learnVerifiedMemory } from '../demo/forecast/learning.mjs';
 import { predict } from '../demo/runtime/predict.mjs';
-import { localProposal } from '../demo/prediction/requests.mjs';
+import { localProposal } from '../demo/observation/requests.mjs';
 import { recentChoices } from '../demo/forecast/habits.mjs';
 import { category } from '../demo/shared/capabilities.mjs';
 import { at, observation } from './fixtures/observation.mjs';

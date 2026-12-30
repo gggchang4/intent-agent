@@ -4,7 +4,7 @@ import { forecast, prepare } from '../demo/runtime/prepare.mjs';
 import { predict } from '../demo/runtime/predict.mjs';
 import {present} from '../demo/delivery/output.mjs';
 import {readAgent2,toAgent2} from '../demo/agent2.mjs';
-import {localProposal} from '../demo/prediction/requests.mjs';
+import {localProposal} from '../demo/observation/requests.mjs';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import explicit from './fixtures/forecast.json' with {type:'json'};
 import { observed, share } from './fixtures/request-evidence.mjs';

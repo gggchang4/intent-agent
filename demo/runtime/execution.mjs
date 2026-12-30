@@ -1,4 +1,4 @@
-import { readDirectives } from '../prediction/requests.mjs';
+import { readDirectives } from '../observation/requests.mjs';
 import { infer } from './deadline.mjs';
 
 // Start both calls before yielding. Only the primary call can reuse a pending deadline.

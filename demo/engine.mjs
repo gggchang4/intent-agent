@@ -7,7 +7,7 @@ import { present } from './delivery/output.mjs';
 export { engineVersion, coreText } from './delivery/output.mjs';
 export { prepare } from './runtime/prepare.mjs';
 export { learnVerifiedMemory } from './forecast/learning.mjs';
-export { bindRequestEvidence } from './prediction/requests.mjs';
+export { bindRequestEvidence } from './observation/requests.mjs';
 export { createPredictionSession } from './session/session.mjs';
 
 // Bind learning to an original delivery. Only the public predictor can issue

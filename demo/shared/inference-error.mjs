@@ -1,4 +1,4 @@
-export class ModelError extends Error {
+export class InferenceError extends Error {
   constructor(reason, message, retryable = false) {
     super(message);
     this.reason = reason;

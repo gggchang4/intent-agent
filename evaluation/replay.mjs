@@ -1,5 +1,7 @@
 // Only archived observations reach the predictor. Each pair owns its session.
 import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { Socket } from 'node:net';
 import { isDeepStrictEqual as equal } from 'node:util';
@@ -8,8 +10,10 @@ import assert from 'node:assert/strict';
 Socket.prototype.connect = globalThis.fetch = () => { throw Error('Offline replay'); };
 process.env.DEEPSEEK_API_KEY = 'offline';
 process.env.DEEPSEEK_API_URL = '';
-const { predict, createPredictionSession } = await import('../demo/engine.mjs');
-const { readAgent2, toAgent2 } = await import('../demo/agent2.mjs');
+const index = process.argv.indexOf('--demo');
+const source = index < 0 ? new URL('../demo/', import.meta.url) : pathToFileURL(resolve(process.argv[index + 1]) + '/');
+const { predict, createPredictionSession } = await import(new URL('engine.mjs', source));
+const { readAgent2, toAgent2 } = await import(new URL('agent2.mjs', source));
 const samples = JSON.parse(readFileSync(0, 'utf8'));
 assert.equal(samples.length, 112);
 
@@ -74,7 +78,11 @@ async function replay() {
   return { pairs: completed.size, calls, priors, bytes, fingerprint };
 }
 
-if (process.argv.includes('--copies')) await checkCopies();
+const copyCheck = process.argv.includes('--copies');
+if (copyCheck) {
+  assert(index < 0, 'Run --copies with the local implementation');
+  await checkCopies();
+}
 const rounds = process.argv.includes('--bench') ? 6 : 1;
 const times = [];
 let result;
@@ -83,4 +91,4 @@ for (let i = 0; i < rounds; i++) {
   result = await replay();
   if (i > 0) times.push(Math.round(performance.now() - start));
 }
-console.log(JSON.stringify({ ...result, warmMs: times, peakRssKiB: process.resourceUsage().maxRSS }));
+console.log(JSON.stringify({ ...result, copies: copyCheck ? samples.length : 0, warmMs: times, peakRssKiB: process.resourceUsage().maxRSS }));

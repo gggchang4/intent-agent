@@ -1,26 +1,12 @@
 import { accountScope, packetScope } from '../shared/identity.mjs';
 import { isApp } from '../observation/visits.mjs';
-import { isControlBehavior } from '../shared/capabilities.mjs';
-import { components } from '../prediction/intents.mjs';
+import { activeView, resolveControl } from '../observation/controls.mjs';
+import { components } from '../shared/intent.mjs';
 
 export const outputVersion = 3;
 
-// 在 Runtime 已完成事件对齐、任务跟踪器已生成上下文后，校验排序结果并组装快照。
-// 首版只绑定已确认的前台可交互窗口。前台未知或不一致时跳过具体控件。
-function activeView(input) {
-  const v = input.current_view;
-  return v?.app_id && v.app_id === input.context.foreground_app_id ? v : null;
-}
 const viewId = v => (v ? v.window + ':' + v.id : null);
 const observedViewId = input => viewId(activeView(input));
-
-export function isNewer(input, previous) {
-  return (
-    !previous ||
-    (input.session === previous.session &&
-      (input.seq > previous.seq || (input.seq === previous.seq && input.revision > previous.revision)))
-  );
-}
 
 // 云端消费与端侧验收都对照各自最新观测。进入新会话时重置 previous。
 export function isCurrent(snapshot, input) {
@@ -36,42 +22,14 @@ export function isCurrent(snapshot, input) {
   );
 }
 
-function control(view, objects, target_id, node, type) {
-  return {
-    type, target_id, label: node.label,
-    ...(type === 'tap' && isControlBehavior(node.behavior) && { behavior: node.behavior }),
-    operation: type === 'tap' ? (node.operation ?? null) : null,
-    object_id: Object.hasOwn(view.entities, node.entity_ref) && Object.hasOwn(objects, node.entity_ref)
-      ? (objects[node.entity_ref] ?? null) : null
-  };
-}
-const systemAction = type => ({ type, target_id: null, label: null, object_id: null, operation: null });
-
-export function candidates(input, objects) {
-  const view = activeView(input);
-  const controls = Object.entries(view?.targets ?? {}).flatMap(([target_id, node]) =>
-    [...new Set(node.actions)].map(type => control(view, objects, target_id, node, type))
-  );
-  return [...controls, ...Array.from(new Set(input.system_actions), systemAction)];
-}
-
 export class SnapshotError extends Error {}
 
 function check(ok, message) {
   if (!ok) throw new SnapshotError(message);
 }
 
-// prepare() is public. Its projected options cannot certify themselves when
-// assemble() is called later. Re-read just the selected controls from the frame.
-export function checkAction({ last, objects }, action) {
-  const { type, target_id } = action;
-  const view = activeView(last);
-  const node = typeof target_id === 'string' && Object.hasOwn(view?.targets ?? {}, target_id)
-    ? view.targets[target_id] : null;
-  const actual = target_id === null
-    ? Array.isArray(last.system_actions) && last.system_actions.includes(type) && systemAction(type)
-    : view?.entities && Array.isArray(node?.actions) && node.actions.includes(type) &&
-      control(view, objects, target_id, node, type);
+export function checkAction(ctx, action) {
+  const actual = resolveControl(ctx, action);
   check(actual && actual.object_id === action.object_id && actual.operation === action.operation,
     '控件、能力、操作或对象不匹配');
 }

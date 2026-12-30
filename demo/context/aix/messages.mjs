@@ -91,7 +91,7 @@ function render(rows, payload) {
 // Keep the full JSON contract for bound inputs or a compact body over budget.
 export function aixMessages(ctx, payload) {
   if (!ctx?.surfaces || !supportedInput(ctx, payload)) return null;
-  // The gesture reference must address the exact surface used by the observer.
+  // Render the observed trajectory, independent of the outbound representation.
   const rows = trace(ctx.surfaces, ctx.state.trajectory);
   const user = render(rows, payload);
   return user === null ? null : { system: aixPrompt, user };

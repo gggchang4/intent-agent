@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { ModelError } from './errors.mjs';
+import { InferenceError } from '../shared/inference-error.mjs';
 
 const model = process.env.DEEPSEEK_API_MODEL || 'deepseek-flash';
 
@@ -8,7 +8,7 @@ export async function complete({ system, user }, signal, maxTokens = 850) {
   const key = process.env.DEEPSEEK_API_KEY;
   const base = new URL(process.env.DEEPSEEK_API_URL || 'https://api.deepseek.com');
   if (!key || base.origin !== 'https://api.deepseek.com')
-    throw new ModelError('unconfigured', '请在本地配置 DeepSeek 接口');
+    throw new InferenceError('unconfigured', '请在本地配置 DeepSeek 接口');
   const start = performance.now();
   const res = await fetch(new URL('/chat/completions', base), {
     method: 'POST',
@@ -22,13 +22,13 @@ export async function complete({ system, user }, signal, maxTokens = 850) {
     })
   });
   if (!res.ok)
-    throw new ModelError('unavailable', 'DeepSeek HTTP ' + res.status, [429, 502, 503, 504].includes(res.status));
+    throw new InferenceError('unavailable', 'DeepSeek HTTP ' + res.status, [429, 502, 503, 504].includes(res.status));
   const response = await res.json();
   let proposal;
   try {
     proposal = JSON.parse(response.choices[0].message.content);
   } catch {
-    throw new ModelError('malformed', '模型未返回完整 JSON');
+    throw new InferenceError('malformed', '模型未返回完整 JSON');
   }
   return {
     proposal, model: response.model, latency_ms: Math.round(performance.now() - start),

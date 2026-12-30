@@ -1,6 +1,6 @@
 import { isApp } from '../observation/visits.mjs';
 import { displayName as name } from '../observation/public.mjs';
-import { components, primaryIntent } from '../prediction/intents.mjs';
+import { components, primaryIntent } from '../shared/intent.mjs';
 import { packetScope } from '../shared/identity.mjs';
 import { expanded, intentVerb, intentObject } from '../shared/vocabulary.mjs';
 import { hasForeground, outputVersion } from './snapshot.mjs';

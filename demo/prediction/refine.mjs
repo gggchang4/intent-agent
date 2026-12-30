@@ -1,6 +1,6 @@
 import { activeAction, category } from '../shared/capabilities.mjs';
 import { recentChoices } from '../forecast/habits.mjs';
-import { constrained } from './requests.mjs';
+import { constrained } from '../observation/requests.mjs';
 import { draftAction } from './proposal.mjs';
 import { checkAction } from '../delivery/snapshot.mjs';
 

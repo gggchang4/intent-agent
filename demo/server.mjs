@@ -2,8 +2,8 @@ import { createServer } from 'node:http';
 import { engineVersion, predict, forecast, createPredictionSession, coreText } from './engine.mjs';
 import { toAgent2 } from './agent2.mjs';
 import { recordKey } from './shared/identity.mjs';
-import { availablePrefix } from './observation/normalize.mjs';
-import { isNewer, outputVersion } from './delivery/snapshot.mjs';
+import { availablePrefix, isNewer } from './observation/normalize.mjs';
+import { outputVersion } from './delivery/snapshot.mjs';
 import { requestOptions } from './runtime/options.mjs';
 
 const host = '127.0.0.1';

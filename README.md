@@ -4,7 +4,7 @@ Agent 1 根据截至当前可见的手机交互，分别描述**现在正在做�
 
 **V11 的输出协议 v3 与 v1、v2 不兼容。** 原生输入帧仍用 `schema_version: 1`，可选的 `ui.version` 仍为 1。两种输入共用 `engine_version: 11`、`schema_version: 3` 的快照。Agent 2 信封也采用版本 3。
 
-[结构化观测](evaluation/v11-observation.md) · [会话状态](evaluation/v11-state.md) · [引擎接口](demo/engine.mjs) · [输出生成](demo/delivery/output.mjs) · [Agent 2 接口](demo/agent2.mjs)
+[架构与重构验收](evaluation/architecture.md) · [结构化观测](evaluation/v11-observation.md) · [会话状态](evaluation/v11-state.md) · [引擎接口](demo/engine.mjs) · [输出生成](demo/delivery/output.mjs) · [Agent 2 接口](demo/agent2.mjs)
 
 ## 先看输出
 
@@ -18,7 +18,7 @@ node evaluation/v11-output-example.mjs
 node evaluation/v11-output-example.mjs --agent2
 node evaluation/v11-output-example.mjs --browse
 node evaluation/v11-output-example.mjs --query --agent2
-node --test
+node --import ./evaluation/offline-only.mjs --test
 ```
 
 **场景描述眼前的活动，意图描述这些活动服务的整体目标。** 例如，用户在群聊讨论聚餐地点，随后切到地图查看餐厅详情、评价和环境。每次看到的页面都在变，可能仍是在为同一次聚餐选址。
@@ -109,7 +109,7 @@ if (received) {
 
 - 注入适配器的签名为 `async (payload, features, signal) => ({ model, proposal })`。提交 `proposal`，不要把公开的 v3 快照作为模型回复回传。自定义适配器直接使用当前输入里的实体和控件键。内置适配器在模型边界临时编号并在返回后复核。
 - [提案入口](demo/prediction/description.mjs)独立读取 `scene_description` 与各 `intents[i].description`。缺失、空字符串或非文本值不会影响另一项。兼容单条目的对象或纯文本。无可解析的回复时不会从轨迹、旧判断、类别或 `detail` 拼出答案。正文保留原始措辞、语言和内部换行。
-- [共享提示词](demo/model/transport.mjs)要求模型结合时序提炼跨步骤、跨应用的整体目的。场景只写当前活动、核心对象和已确认的应用上下文。模型区分页面展示、明确要求、推测偏好和已发生事实，仅保留影响需求或后续帮助的细节。模型要检查换一种操作路径后目标是否仍成立。明确查询和比较本身可以是目标，缺少背景时不推断更大的任务。若场景明确而意图不足，可单独报告活动。输出使用最少充分的引证，省略不改变目标或帮助方式的过程细节。
+- [共享提示词](demo/context/prompt.mjs)要求模型结合时序提炼跨步骤、跨应用的整体目的。场景只写当前活动、核心对象和已确认的应用上下文。模型区分页面展示、明确要求、推测偏好和已发生事实，仅保留影响需求或后续帮助的细节。模型要检查换一种操作路径后目标是否仍成立。明确查询和比较本身可以是目标，缺少背景时不推断更大的任务。若场景明确而意图不足，可单独报告活动。输出使用最少充分的引证，省略不改变目标或帮助方式的过程细节。
 - 带 UI 的请求中，`local_activity.evidence` 表示本地帧，场景仅能引用本地帧并覆盖当前观测。每条意图与非空反证都必须有本地依据。模型可以从 `local_activity.intent_sources` 补充引用，结合上屏动作、结果屏和对象用途判断同一目标延续、临时中断后恢复、无关切换或新需求。操作归属和前台结果分开记录。缺少包名时只能根据可见画面描述活动。
 - [历史引证](demo/observation/activity.mjs)限制内部状态可引用的历史。实际操作、受限的过渡帧、时效、可见范围、裁剪和缺口均影响绑定。任一非法引用都会使相应绑定失效，程序不删除或补写帧号。当前无可核实活动时也可以交付模型原文。
 - 这些历史线索不能建立接收方、操作凭证、恢复关系或可信记忆。涉及此类来源的提案不挂接操作或恢复分支。见[跨应用回归](tests/cross-context.test.mjs)。
@@ -121,7 +121,7 @@ if (received) {
 - [跨轮更新](demo/session/hypotheses.mjs)仍检查绑定、撤销和操作范围。当前事件关闭任务或最近有独立的明确否定、撤销时，意图留空，场景独立交付。较新的明确需求可以恢复文字交付，旧对象的操作限制仍有效。提案自身的 `conflicts` 只能作用于假设。
 - [字段扰动回归](tests/text-delivery.test.mjs)覆盖有无 UI、异常字段、分项缺答、序列化与撤销。[原生请求测试](tests/model-contract.test.mjs)拦截请求并返回模拟 JSON。这些回归只检查处理链路，不能验证真实模型理解。
 - 内置模型通过 `predict(frames, memory, undefined, options)` 使用。配置 `DEEPSEEK_API_KEY` 和可选的 `DEEPSEEK_API_MODEL` 后，可能向服务商发送选取的页面文字、输入原文、交互历史、记忆或应用候选。请先脱敏。输出描述也可能包含页面内容，应按不可信数据处理。
-- 若有可关联的用户请求，内置预测可与来源解析并行，共用超时预算。自定义适配器需要独立解析时提供 `options.interpret`，返回 `{ model, proposal: { directives } }`。可信上游还可用 `bindRequestEvidence(prepare(frames), directives)` 生成 `options.requestEvidence`。[请求校验](demo/prediction/requests.mjs)核对来源、引文、对象和接收方，分别处理肯定、否定、撤销与不确定。来源可核对不保证语义判断正确。
+- 若有可关联的用户请求，内置预测可与来源解析并行，共用超时预算。自定义适配器需要独立解析时提供 `options.interpret`，返回 `{ model, proposal: { directives } }`。可信上游还可用 `bindRequestEvidence(prepare(frames), directives)` 生成 `options.requestEvidence`。[请求校验](demo/observation/requests.mjs)核对来源、引文、对象和接收方，分别处理肯定、否定、撤销与不确定。来源可核对不保证语义判断正确。
 - 带 `ui` 的路径用本地前台访问预测下一应用。无 `ui` 的路径保留[语义融合与应用排序实验](demo/forecast/ranking/policy.mjs)，默认 `adaptive`。经核验的操作与切换可用 `learnVerifiedMemory` 和 `learnForegroundTransition` 生成记录，由调用方保存。无 `ui` 路径如需关联语义学习，请把同进程中原始 `predict` 返回对象传入 `options.prediction`。序列化副本或单独的 `output` 无法关联原始推理记录。
 
 ## Agent 2 与本地 HTTP

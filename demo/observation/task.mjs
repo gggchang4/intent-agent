@@ -2,7 +2,6 @@ import { appPrefix, isApp } from './visits.mjs';
 import { publicView, suppressText } from './public.mjs';
 import { foreground, activeAction as action } from '../shared/capabilities.mjs';
 import { allowsDeviceControl } from './surface.mjs';
-export { explicitRequest as linkedRequest, linkedObject as objectLink } from '../prediction/requests.mjs';
 
 // Only stable, typed references can link two visits. Window-local IDs are reused.
 const refs = ['object_ref', 'order_ref', 'media_ref', 'name_ref', 'conversation_ref'];

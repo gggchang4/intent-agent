@@ -1,4 +1,5 @@
-import { observedGoal, primaryIntent, semanticKey } from './intents.mjs';
+import { observedGoal } from '../observation/activity.mjs';
+import { primaryIntent, semanticKey } from '../shared/intent.mjs';
 import { vocabularyFor } from '../shared/vocabulary.mjs';
 
 const statuses = new Set(['supported', 'inferred', 'insufficient']);

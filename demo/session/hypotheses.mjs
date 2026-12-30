@@ -1,6 +1,7 @@
 import { recordKey } from '../shared/identity.mjs';
 import { continuousApps, contextualOnly, visibleEvidence } from '../observation/activity.mjs';
-import { components, directiveFor, guardRequests, sourceOf } from '../prediction/intents.mjs';
+import { components } from '../shared/intent.mjs';
+import { directiveFor, guardRequests, sourceOf } from '../prediction/intents.mjs';
 import { expanded, projectIntent } from '../shared/vocabulary.mjs';
 
 const terminal = status => ['withdrawn', 'completed'].includes(status);

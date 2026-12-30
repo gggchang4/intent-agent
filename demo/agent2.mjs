@@ -1,5 +1,5 @@
 import { hasForeground, outputVersion, withinWindow } from './delivery/snapshot.mjs';
-import { components } from './prediction/intents.mjs';
+import { components } from './shared/intent.mjs';
 import { validKey } from './shared/identity.mjs';
 import { engineVersion, coreText } from './delivery/output.mjs';
 import { appIdentifier } from './forecast/catalog.mjs';

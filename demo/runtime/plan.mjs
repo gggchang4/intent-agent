@@ -1,7 +1,7 @@
-import { modelAdapter } from '../model/transport.mjs';
+import { modelAdapter } from './adapter.mjs';
 import { rankingInput } from '../forecast/ranking/input.mjs';
 import { checkedSignals, semanticInput } from '../context/signals.mjs';
-import { localProposal } from '../prediction/requests.mjs';
+import { localProposal } from '../observation/requests.mjs';
 import { publicRankingModes, rankingMode } from './options.mjs';
 
 const modes = new Set([...publicRankingModes, 'intent', 'task', 'joint']);

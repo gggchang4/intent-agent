@@ -1,4 +1,4 @@
-import { branchesFor } from '../prediction/compatibility.mjs';
+import { branchesFor } from '../observation/compatibility.mjs';
 import { isApp } from '../observation/visits.mjs';
 import { publicContext, displayName } from '../observation/public.mjs';
 

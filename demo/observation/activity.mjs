@@ -1,3 +1,4 @@
+import { intentObject, intentVerb } from '../shared/vocabulary.mjs';
 import { isApp } from './visits.mjs';
 import { recordKey } from '../shared/identity.mjs';
 import { publicEntity } from './public.mjs';
@@ -58,6 +59,25 @@ export function contextualOnly(state, n) {
   if (!state.activity || state.activity.evidence.includes(n)) return false;
   return !(state.sources.has(n) && state.active &&
     (state.active.evidence.includes(n) || state.progress.suspended.includes(n)));
+}
+
+// The predictor cannot certify its own goal. Only an already executed, matching
+// operation can ground an implicit goal. A visible operation is not a receipt.
+export function observedGoal(ctx, row) {
+  const verb = row.action ?? intentVerb(row.intent_type);
+  const type = row.object_type ?? intentObject(row.intent_type);
+  if (!verb || verb === 'other' || !type || !ctx.state.active || !Array.isArray(row.evidence)) return false;
+  const key = Object.keys(ctx.objects).find(k => ctx.objects[k] === row.object_id);
+  const ref = ctx.state.current?.entities[key]?.ref;
+  return row.evidence.some(seq => {
+    if (contextualOnly(ctx.state, seq)) return false;
+    const fact = ctx.state.facts.get(seq);
+    const hit = fact?.hit;
+    return ctx.liveEvents.has(seq) && fact?.event.thread === ctx.state.progress.active &&
+      hit?.control.operation === verb && hit.entity?.type === type && fact.event.kind === 'tap' &&
+      (hit.control.recipient_type ?? null) === (row.target ?? null) &&
+      (!row.object_id || (!!ref && fact.event.acted === ref));
+  });
 }
 
 const gestures = new Set(['tap', 'long_press', 'swipe', 'enter']);

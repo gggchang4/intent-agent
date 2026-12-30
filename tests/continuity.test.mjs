@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { prepare, forecast } from '../demo/runtime/prepare.mjs';
 import { predict } from '../demo/runtime/predict.mjs';
 import { assemble } from '../demo/runtime/finalize.mjs';
-import { linkedRequest } from '../demo/observation/task.mjs';
+import { explicitRequest } from '../demo/observation/requests.mjs';
 import { pairedCases, primaryCases } from './fixtures/cases.mjs';
 import { phone, route, share, observed, readings } from './fixtures/request-evidence.mjs';
 import { withinWindow, canUseForeground, isCurrent } from '../demo/delivery/snapshot.mjs';
@@ -212,7 +212,7 @@ test('相同地点名称不足以覆盖歧义、改口、错误引用、重复�
     const frames = path();
     const options = observed(frames, share);
     alter(frames);
-    assert.equal(linkedRequest(prepare(frames, [], options)), null, String(alter));
+    assert.equal(explicitRequest(prepare(frames, [], options)), null, String(alter));
   }
   const frames = path(),
     last = structuredClone(frames.at(-1));
@@ -221,8 +221,8 @@ test('相同地点名称不足以覆盖歧义、改口、错误引用、重复�
   delete last.current_view.targets.s1;
   const full = [...frames, last];
   const options = observed(frames, share);
-  assert.ok(linkedRequest(prepare(full, [], { ...options, asOf: frames.at(-1).available_at })));
-  assert.equal(linkedRequest(prepare(full, [], options)), null);
+  assert.ok(explicitRequest(prepare(full, [], { ...options, asOf: frames.at(-1).available_at })));
+  assert.equal(explicitRequest(prepare(full, [], options)), null);
 });
 
 function returnFrames(kind, first, second) {

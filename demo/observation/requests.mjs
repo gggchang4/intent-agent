@@ -1,8 +1,8 @@
 import { branchesFor } from './compatibility.mjs';
 import { activeAction, foreground, requestedVerb } from '../shared/capabilities.mjs';
 import { recordKey } from '../shared/identity.mjs';
-import { components } from './intents.mjs';
-import { publicEntity, suppressText } from '../observation/public.mjs';
+import { components } from '../shared/intent.mjs';
+import { publicEntity, suppressText } from './public.mjs';
 
 const clean = value => (typeof value === 'string' ? value.replace(/\s+/g, '') : '');
 const name = entity => clean(entity.name) + clean(entity.branch);

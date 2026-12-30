@@ -1,10 +1,10 @@
-import { branchesFor } from './compatibility.mjs';
+import { branchesFor } from '../observation/compatibility.mjs';
 import { accountScope, packetScope } from '../shared/identity.mjs';
 import { isCurrent, snapshot } from '../delivery/snapshot.mjs';
 import { publicEntity } from '../observation/public.mjs';
 import { vocabularyFor } from '../shared/vocabulary.mjs';
 import { canResumeRequest, guardRequests, resolveIntents } from './intents.mjs';
-import { supplementRequest } from './requests.mjs';
+import { supplementRequest } from '../observation/requests.mjs';
 import { isApp } from '../observation/visits.mjs';
 import { contextualOnly, visibleEvidence } from '../observation/activity.mjs';
 

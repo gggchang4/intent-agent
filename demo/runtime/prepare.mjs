@@ -1,10 +1,11 @@
-import { branchesFor } from '../prediction/compatibility.mjs';
+import { branchesFor } from '../observation/compatibility.mjs';
 import { modelInput } from '../context/input.mjs';
 import { prepareInput } from '../observation/prepare.mjs';
 import { foregroundState } from '../forecast/foreground.mjs';
 import { appPrefix } from '../observation/visits.mjs';
 import { snapshotBase } from '../delivery/snapshot.mjs';
 import { captureEvidence } from '../delivery/output.mjs';
+import { versionOf } from '../session/version.mjs';
 import { beginTurn } from '../session/session.mjs';
 
 function observe(frames, history, options) {
@@ -20,7 +21,10 @@ function observe(frames, history, options) {
   const state = foregroundState(ctx.prefix, foregroundHistory, ctx.request, directory);
   const forecast = state?.forecast ?? null;
   if (prefixOnly && forecast) forecast.candidate_scope = 'prefix_only';
-  return { ...ctx, appProfiles, foregroundState: state, foreground: forecast };
+  return {
+    ...ctx, ...(ctx.structured && { version: versionOf(ctx) }),
+    appProfiles, foregroundState: state, foreground: forecast
+  };
 }
 
 export function prepare(frames, history = [], options = {}) {

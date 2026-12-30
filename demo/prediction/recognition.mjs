@@ -1,6 +1,6 @@
 import { isApp } from '../observation/visits.mjs';
 import { contextualOnly, visibleEvidence } from '../observation/activity.mjs';
-import { components } from './intents.mjs';
+import { components } from '../shared/intent.mjs';
 import { expanded, intentObject, intentVerb } from '../shared/vocabulary.mjs';
 
 const graded = s => s === 'inferred' || s === 'supported';

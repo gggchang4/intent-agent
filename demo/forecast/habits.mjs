@@ -1,4 +1,4 @@
-import { constrained } from '../prediction/requests.mjs';
+import { constrained } from '../observation/requests.mjs';
 import { familyHistory } from './behavior.mjs';
 import { category } from '../shared/capabilities.mjs';
 import { recordKey as hash } from '../shared/identity.mjs';

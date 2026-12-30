@@ -1,4 +1,3 @@
-import { isNewer } from '../delivery/snapshot.mjs';
 import { currentSession } from './visits.mjs';
 
 export function requireValue(condition, reason) {
@@ -9,6 +8,14 @@ const scalarFields = (row, fields) =>
   fields.every(field => row?.[field] == null || ['string', 'number', 'boolean'].includes(typeof row[field]));
 
 export const eventTime = value => (typeof value === 'string' && value.trim() ? Date.parse(value) : NaN);
+
+export function isNewer(input, previous) {
+  return (
+    !previous ||
+    (input.session === previous.session &&
+      (input.seq > previous.seq || (input.seq === previous.seq && input.revision > previous.revision)))
+  );
+}
 
 // 同一版本重传不应推迟观测时刻。
 function preferred(frame, prior) {

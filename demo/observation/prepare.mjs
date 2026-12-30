@@ -1,31 +1,12 @@
-import { candidates } from '../delivery/snapshot.mjs';
-import { observedEntity, requestInput, bindRequestEvidence, readDirectives } from '../prediction/requests.mjs';
-import { matchesContext } from '../prediction/compatibility.mjs';
-import { linkedRequest, objectLink, sessionState, taskContext } from './task.mjs';
+import { actionOptions } from './controls.mjs';
+import {
+  observedEntity, requestInput, bindRequestEvidence, readDirectives, explicitRequest, linkedObject
+} from './requests.mjs';
+import { matchesContext } from './compatibility.mjs';
+import { sessionState, taskContext } from './task.mjs';
 import { publicMemory } from './public.mjs';
 import { interactionContext, readSurfaces } from './interaction.mjs';
-import { versionOf } from '../session/version.mjs';
 import { normalize, record, requireValue } from './normalize.mjs';
-
-// Keep existing keys for unambiguous controls. A control named "back" must
-// never shadow a system action, even when "tap@back" is also a real target.
-function actionOptions(frame, view, objects) {
-  const system = new Set(frame.system_actions);
-  const reserved = new Set([...system, ...Object.keys(view?.targets ?? {})]);
-  return candidates(frame, objects).map(candidate => {
-    const { type, target_id } = candidate;
-    if (target_id === null) return { key: type, ...candidate, entity_ref: null };
-    const target = view.targets[target_id];
-    let key = target_id;
-    if (target.actions.length > 1 || system.has(key)) {
-      const base = type + '@' + target_id;
-      key = base;
-      for (let n = 2; reserved.has(key); n++) key = base + '#' + n;
-      reserved.add(key);
-    }
-    return { key, ...candidate, entity_ref: target.entity_ref };
-  });
-}
 
 const matchesForeground = f => f.current_view?.app_id === f.context.foreground_app_id;
 
@@ -89,10 +70,7 @@ export function prepareInput(frames, history = [], asOf, { prefixOnly = false, r
     ? readDirectives(input, requestEvidence.directives) : null;
   const observation = {
     ...input, directives, providedEvidence: directives !== null,
-    memory: contextMemory(input, objectLink(input))
+    memory: contextMemory(input, linkedObject(input))
   };
-  return {
-    ...observation, request: linkedRequest(observation),
-    ...(surfaces && { version: versionOf(observation) })
-  };
+  return { ...observation, request: explicitRequest(observation) };
 }

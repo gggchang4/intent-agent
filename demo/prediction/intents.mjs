@@ -1,32 +1,7 @@
-import { contextualOnly } from '../observation/activity.mjs';
+import { components, primaryIntent, supportLevel } from '../shared/intent.mjs';
+import { contextualOnly, observedGoal } from '../observation/activity.mjs';
 import { requestedVerb } from '../shared/capabilities.mjs';
-import { intentObject, intentVerb, objectTypes, projectIntent, targets, verbs } from '../shared/vocabulary.mjs';
-
-const level = row => (row.support === 'supported' ? 2 : row.support === 'inferred' ? 1 : 0);
-
-// Equal evidence cannot distinguish competing ends. Order remains useful for display.
-export function primaryIntent(packet) {
-  const rows = packet.user_intents ?? [];
-  if (rows.length < 2) return rows[0] ?? null;
-  const highest = Math.max(...rows.map(level));
-  const best = rows.filter(row => level(row) === highest);
-  return best.length === 1 ? best[0] : null;
-}
-
-// An old label may be unavailable even for a fully specified new combination.
-export function semanticKey(row) {
-  const parts = components(row);
-  if (!parts) return row?.intent_type;
-  if (parts.action === 'other' || parts.object_type === 'other') return 'other';
-  return [parts.action, parts.object_type, parts.target];
-}
-
-// Also used at the Agent 2 boundary. Never pass arbitrary model text as a code.
-export function components(row) {
-  if (!verbs.has(row?.action) || !objectTypes.has(row.object_type) || (row.target != null && !targets.has(row.target)))
-    return null;
-  return { action: row.action, object_type: row.object_type, target: row.target ?? null };
-}
+import { intentVerb, projectIntent } from '../shared/vocabulary.mjs';
 
 function intentRow(id, type, object_id, evidence, memory_refs, description = null) {
   return { id, intent_type: type, object_id, evidence, memory_refs, description };
@@ -89,25 +64,6 @@ export function canResumeRequest(ctx, step, rows, seq) {
   });
 }
 
-// The predictor cannot certify its own goal. Only an already executed, matching
-// operation can ground an implicit goal. A visible operation is not a receipt.
-export function observedGoal(ctx, row) {
-  const verb = row.action ?? intentVerb(row.intent_type);
-  const type = row.object_type ?? intentObject(row.intent_type);
-  if (!verb || verb === 'other' || !type || !ctx.state.active || !Array.isArray(row.evidence)) return false;
-  const key = Object.keys(ctx.objects).find(k => ctx.objects[k] === row.object_id);
-  const ref = ctx.state.current?.entities[key]?.ref;
-  return row.evidence.some(seq => {
-    if (contextualOnly(ctx.state, seq)) return false;
-    const fact = ctx.state.facts.get(seq);
-    const hit = fact?.hit;
-    return ctx.liveEvents.has(seq) && fact?.event.thread === ctx.state.progress.active &&
-      hit?.control.operation === verb && hit.entity?.type === type && fact.event.kind === 'tap' &&
-      (hit.control.recipient_type ?? null) === (row.target ?? null) &&
-      (!row.object_id || (!!ref && fact.event.acted === ref));
-  });
-}
-
 function grade(ctx, row, object, fact) {
   if (row.support !== 'supported') return row.support;
   if (fact && row.evidence.includes(fact.seq) && row.object_type === fact.object_type) return 'supported';
@@ -141,7 +97,7 @@ export function guardRequests(ctx, rows, actions, facts = [], staleSteps) {
     if (!ids.length && (step.intent_ids.length || staleSteps?.has(step) || !allowed(null) || ungrounded)) actions.splice(i, 1);
     else step.intent_ids = ids;
   }
-  return ctx.structured ? kept : kept.sort((a, b) => level(b) - level(a));
+  return ctx.structured ? kept : kept.sort((a, b) => supportLevel(b) - supportLevel(a));
 }
 
 // Actions refer to current candidate keys. An intent may have no immediate action,
@@ -169,7 +125,7 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
       for (const key of candidate.actions) staleSteps.add(byKey.get(key));
     if (
       !parts ||
-      !level(candidate) ||
+      !supportLevel(candidate) ||
       (candidate.conflicts != null && (!Array.isArray(candidate.conflicts) || candidate.conflicts.length)) ||
       !Array.isArray(candidate.evidence) ||
       !candidate.evidence.length ||
@@ -214,7 +170,7 @@ export function resolveIntents(ctx, proposal, selection, evidence, allowed, acti
   const ordered = [...unique.values()];
   // Only legacy callers use proof grade as the proposed ranking. In V11
   // keep order and authority distinct, including for the unique primary.
-  if (!ctx.structured) ordered.sort((a, b) => level(b) - level(a));
+  if (!ctx.structured) ordered.sort((a, b) => supportLevel(b) - supportLevel(a));
   const candidates = ordered.map((row, i) => {
     const id = 'i' + (i + 1);
     const type = projectIntent(row.action, row.object_type, allowed);

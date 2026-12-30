@@ -1,6 +1,6 @@
 import { systemPrompt } from './prompt.mjs';
 import { fitUserMessage } from './budget.mjs';
-import { ModelError } from '../model/errors.mjs';
+import { InferenceError } from '../shared/inference-error.mjs';
 
 export function jsonMessages(payload, features, objects, keys) {
   const { candidates, trajectory, current_view, ...input } = payload;
@@ -20,7 +20,7 @@ export function jsonMessages(payload, features, objects, keys) {
     return [alias, { ...control, entity_ref: objects.names.get(entity_ref) ?? null }];
   }));
   if (structured && !fitUserMessage(input))
-    throw new ModelError('input_budget', 'V11 核心观测超过模型输入预算，保留本地预判');
+    throw new InferenceError('input_budget', 'V11 核心观测超过模型输入预算，保留本地预判');
   return {
     system: systemPrompt(payload.destination_mode, features, structured),
     user: JSON.stringify(input),

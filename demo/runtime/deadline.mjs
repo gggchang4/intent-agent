@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { ModelError } from '../model/errors.mjs';
+import { InferenceError } from '../shared/inference-error.mjs';
 
 export function deadline(start, timeoutMs = 45000) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60000) {
@@ -29,7 +29,7 @@ export async function infer(features, payload, call, until, signal) {
     return { response };
   } catch (failure) {
     if (signal?.aborted) return { error: 'cancelled' };
-    if (failure instanceof ModelError) return { error: failure.reason, retryable: failure.retryable };
+    if (failure instanceof InferenceError) return { error: failure.reason, retryable: failure.retryable };
     if (timer.signal.aborted || failure?.name === 'TimeoutError' || failure?.name === 'AbortError') {
       return { error: 'timeout', retryable: true };
     }
