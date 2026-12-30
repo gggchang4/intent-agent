@@ -1,6 +1,6 @@
 // I = visible observations, V = vocabulary, R = evidence-first reasoning.
-import { observedGoal, primaryIntent, semanticKey } from './intents.mjs';
-import { semanticMode } from './options.mjs';
+import { observedGoal, primaryIntent, semanticKey } from './prediction/intents.mjs';
+import { semanticMode } from './runtime/options.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { validateSignals } from './ui-signals.mjs';
 import { suppressText } from './model-input.mjs';

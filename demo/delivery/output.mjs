@@ -1,8 +1,8 @@
-import { isApp } from './app-visits.mjs';
-import { displayName as name } from './model-input.mjs';
-import { components, primaryIntent } from './intents.mjs';
-import { packetScope } from './identity.mjs';
-import { expanded, intentVerb, intentObject } from './vocabulary.mjs';
+import { isApp } from '../app-visits.mjs';
+import { displayName as name } from '../model-input.mjs';
+import { components, primaryIntent } from '../prediction/intents.mjs';
+import { packetScope } from '../identity.mjs';
+import { expanded, intentVerb, intentObject } from '../vocabulary.mjs';
 import { hasForeground, outputVersion } from './snapshot.mjs';
 
 export const engineVersion = 11;

@@ -1,12 +1,16 @@
-import { present } from '../demo/output.mjs';
+import { present } from '../demo/delivery/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, bindRequestEvidence, createPredictionSession, forecast, predict, prepare } from '../demo/pipeline.mjs';
+import { assemble } from '../demo/runtime/finalize.mjs';
+import { bindRequestEvidence } from '../demo/prediction/requests.mjs';
+import { createPredictionSession } from '../demo/session.mjs';
+import { forecast, prepare } from '../demo/runtime/prepare.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { screen, goal, proposal, respond, fail } from './fixtures/state.mjs';
 
 // These tests inspect control bindings. A displayed sentence is never a binding.
-import { primaryIntent as primary } from '../demo/intents.mjs';
+import { primaryIntent as primary } from '../demo/prediction/intents.mjs';
 const gate = { enabled: true, nowMs: 1, deadlineMs: 2 };
 const run = async (sessionState, frames, p, options = {}) =>
   (await predict(frames, [], respond(p), { sessionState, ...options })).output;

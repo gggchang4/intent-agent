@@ -1,7 +1,7 @@
-import { isApp } from './app-visits.mjs';
-import { contextualOnly, visibleEvidence } from './activity.mjs';
+import { isApp } from '../app-visits.mjs';
+import { contextualOnly, visibleEvidence } from '../activity.mjs';
 import { components } from './intents.mjs';
-import { expanded, intentObject, intentVerb } from './vocabulary.mjs';
+import { expanded, intentObject, intentVerb } from '../vocabulary.mjs';
 
 const graded = s => s === 'inferred' || s === 'supported';
 

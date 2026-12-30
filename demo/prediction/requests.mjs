@@ -1,7 +1,7 @@
-import { activeAction, foreground, requestedVerb } from './capabilities.mjs';
-import { recordKey } from './identity.mjs';
+import { activeAction, foreground, requestedVerb } from '../capabilities.mjs';
+import { recordKey } from '../identity.mjs';
 import { components } from './intents.mjs';
-import { publicEntity, suppressText } from './model-input.mjs';
+import { publicEntity, suppressText } from '../model-input.mjs';
 
 const clean = value => (typeof value === 'string' ? value.replace(/\s+/g, '') : '');
 const name = entity => clean(entity.name) + clean(entity.branch);

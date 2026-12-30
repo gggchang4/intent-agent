@@ -1,9 +1,11 @@
-import { present } from '../demo/output.mjs';
+import { present } from '../demo/delivery/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createAgent1Server } from '../demo/server.mjs';
-import { assemble, forecast, predict, prepare } from '../demo/pipeline.mjs';
+import { assemble } from '../demo/runtime/finalize.mjs';
+import { forecast, prepare } from '../demo/runtime/prepare.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
 import { observedTap } from './fixtures/executed.mjs';

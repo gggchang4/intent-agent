@@ -2,8 +2,8 @@ import { modelAdapter } from '../model/transport.mjs';
 import { withChoices, appProfile } from '../destination.mjs';
 import { withPrior } from '../llm-prior.mjs';
 import { checkedSignals, semanticInput } from '../semantic-options.mjs';
-import { localProposal } from '../requests.mjs';
-import { publicRankingModes, rankingMode } from '../options.mjs';
+import { localProposal } from '../prediction/requests.mjs';
+import { publicRankingModes, rankingMode } from './options.mjs';
 
 const modes = new Set([...publicRankingModes, 'intent', 'task', 'joint']);
 

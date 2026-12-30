@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {appVisits,openingClock} from '../demo/app-visits.mjs';
-import {forecast,prepare,predict} from '../demo/pipeline.mjs';
-import {present} from '../demo/output.mjs';
+import { forecast, prepare } from '../demo/runtime/prepare.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
+import {present} from '../demo/delivery/output.mjs';
 import {readAgent2,toAgent2} from '../demo/agent2.mjs';
 
 const iso=t=>new Date(t).toISOString();

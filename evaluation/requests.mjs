@@ -6,7 +6,9 @@ import * as v10 from './cache/trajectory-v10/d5d197d/demo/engine.mjs';
 import * as prior from './cache/trajectory-v10/89fc257/demo/engine.mjs';
 // Only the offline injection test inspects current *internal* action choices.
 // Those choices are not part of V11's public prediction or Agent 2 message.
-import * as current from '../demo/pipeline.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
+import { prepare } from '../demo/runtime/prepare.mjs';
+const current = { predict, prepare };
 const read = name => JSON.parse(readFileSync(new URL('cache/request-evidence-20261222/' + name + '.json', import.meta.url)));
 const cases = read('audit-cases');
 for (const sample of [...read('additional'), ...read('last-cases')])

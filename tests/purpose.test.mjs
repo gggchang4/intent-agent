@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { assemble, bindRequestEvidence, createPredictionSession, predict, prepare } from '../demo/engine.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
-import { assemble as inspectPlan } from '../demo/pipeline.mjs';
+import { assemble as inspectPlan } from '../demo/runtime/finalize.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
 import { screen, goal, proposal, respond, fail } from './fixtures/state.mjs';
 

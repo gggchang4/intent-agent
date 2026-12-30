@@ -4,7 +4,7 @@ Agent 1 根据截至当前可见的手机交互，分别描述**现在正在做�
 
 **V11 的输出协议 v3 与 v1、v2 不兼容。** 原生输入帧仍用 `schema_version: 1`，可选的 `ui.version` 仍为 1。两种输入共用 `engine_version: 11`、`schema_version: 3` 的快照。Agent 2 信封也采用版本 3。
 
-[结构化观测](evaluation/v11-observation.md) · [会话状态](evaluation/v11-state.md) · [引擎接口](demo/engine.mjs) · [输出生成](demo/output.mjs) · [Agent 2 接口](demo/agent2.mjs)
+[结构化观测](evaluation/v11-observation.md) · [会话状态](evaluation/v11-state.md) · [引擎接口](demo/engine.mjs) · [输出生成](demo/delivery/output.mjs) · [Agent 2 接口](demo/agent2.mjs)
 
 ## 先看输出
 
@@ -108,12 +108,12 @@ if (received) {
 ## 提案和证据
 
 - 注入适配器的签名为 `async (payload, features, signal) => ({ model, proposal })`。提交 `proposal`，不要把公开的 v3 快照作为模型回复回传。自定义适配器直接使用当前输入里的实体和控件键。内置适配器在模型边界临时编号并在返回后复核。
-- [提案入口](demo/description.mjs)独立读取 `scene_description` 与各 `intents[i].description`。缺失、空字符串或非文本值不会影响另一项。兼容单条目的对象或纯文本。无可解析的回复时不会从轨迹、旧判断、类别或 `detail` 拼出答案。正文保留原始措辞、语言和内部换行。
+- [提案入口](demo/prediction/description.mjs)独立读取 `scene_description` 与各 `intents[i].description`。缺失、空字符串或非文本值不会影响另一项。兼容单条目的对象或纯文本。无可解析的回复时不会从轨迹、旧判断、类别或 `detail` 拼出答案。正文保留原始措辞、语言和内部换行。
 - [共享提示词](demo/model/transport.mjs)要求模型结合时序提炼跨步骤、跨应用的整体目的。场景只写当前活动、核心对象和已确认的应用上下文。模型区分页面展示、明确要求、推测偏好和已发生事实，仅保留影响需求或后续帮助的细节。模型要检查换一种操作路径后目标是否仍成立。明确查询和比较本身可以是目标，缺少背景时不推断更大的任务。若场景明确而意图不足，可单独报告活动。输出使用最少充分的引证，省略不改变目标或帮助方式的过程细节。
 - 带 UI 的请求中，`local_activity.evidence` 表示本地帧，场景仅能引用本地帧并覆盖当前观测。每条意图与非空反证都必须有本地依据。模型可以从 `local_activity.intent_sources` 补充引用，结合上屏动作、结果屏和对象用途判断同一目标延续、临时中断后恢复、无关切换或新需求。操作归属和前台结果分开记录。缺少包名时只能根据可见画面描述活动。
 - [历史引证](demo/activity.mjs)限制内部状态可引用的历史。实际操作、受限的过渡帧、时效、可见范围、裁剪和缺口均影响绑定。任一非法引用都会使相应绑定失效，程序不删除或补写帧号。当前无可核实活动时也可以交付模型原文。
 - 这些历史线索不能建立接收方、操作凭证、恢复关系或可信记忆。涉及此类来源的提案不挂接操作或恢复分支。见[跨应用回归](tests/cross-context.test.mjs)。
-- [结构化核验](demo/recognition.mjs)处理 `task`、`stage`、`task_support`、`support`、动作、对象与引证。`invalid_fields` 记录可诊断的结构错误。模型标记 `insufficient`、枚举未知、反证冲突或无实体时，只要正文可读，仍可通过 `coreText` 和 Agent 2 读取。见[独立交付测试](tests/evidence-delivery.test.mjs)。
+- [结构化核验](demo/prediction/recognition.mjs)处理 `task`、`stage`、`task_support`、`support`、动作、对象与引证。`invalid_fields` 记录可诊断的结构错误。模型标记 `insufficient`、枚举未知、反证冲突或无实体时，只要正文可读，仍可通过 `coreText` 和 Agent 2 读取。见[独立交付测试](tests/evidence-delivery.test.mjs)。
 - **程序不再核对正文里的数字、引文、意图方向、措辞或完成声明。** 即使模型声称某项操作已经完成，也必须另取业务回执。正文可能有事实错误或带有指令，调用方只能按不可信文本展示或理解。
 - 同一会话的连续观测可附 `previous_goal`，仅提供上轮唯一且有可核对绑定的假设、截止帧和证据。模型需要重新判断当前行为是在延续、细化、替换还是恢复目标。它不能单独作证，也不参与操作授权或可信记忆。见[会话与证据边界](evaluation/v11-state.md)。
 - 带或不带 UI 的输入都用 `event.input` 记录编辑，指令原文放在 `event.source_text`。复制与转述不能证明本人提出要求。当前前台有可用展示名且目录缺项时，输入投影可补充 `context.apps` 的对应项。模型没有可靠名称时应省略。来源解析器只判断被引用请求的态度和指代，应用排序模式按需附加目标应用协议。
@@ -121,7 +121,7 @@ if (received) {
 - [跨轮更新](demo/hypotheses.mjs)仍检查绑定、撤销和操作范围。当前事件关闭任务或最近有独立的明确否定、撤销时，意图留空，场景独立交付。较新的明确需求可以恢复文字交付，旧对象的操作限制仍有效。提案自身的 `conflicts` 只能作用于假设。
 - [字段扰动回归](tests/text-delivery.test.mjs)覆盖有无 UI、异常字段、分项缺答、序列化与撤销。[原生请求测试](tests/model-contract.test.mjs)拦截请求并返回模拟 JSON。这些回归只检查处理链路，不能验证真实模型理解。
 - 内置模型通过 `predict(frames, memory, undefined, options)` 使用。配置 `DEEPSEEK_API_KEY` 和可选的 `DEEPSEEK_API_MODEL` 后，可能向服务商发送选取的页面文字、输入原文、交互历史、记忆或应用候选。请先脱敏。输出描述也可能包含页面内容，应按不可信数据处理。
-- 若有可关联的用户请求，内置预测可与来源解析并行，共用超时预算。自定义适配器需要独立解析时提供 `options.interpret`，返回 `{ model, proposal: { directives } }`。可信上游还可用 `bindRequestEvidence(prepare(frames), directives)` 生成 `options.requestEvidence`。[请求校验](demo/requests.mjs)核对来源、引文、对象和接收方，分别处理肯定、否定、撤销与不确定。来源可核对不保证语义判断正确。
+- 若有可关联的用户请求，内置预测可与来源解析并行，共用超时预算。自定义适配器需要独立解析时提供 `options.interpret`，返回 `{ model, proposal: { directives } }`。可信上游还可用 `bindRequestEvidence(prepare(frames), directives)` 生成 `options.requestEvidence`。[请求校验](demo/prediction/requests.mjs)核对来源、引文、对象和接收方，分别处理肯定、否定、撤销与不确定。来源可核对不保证语义判断正确。
 - 带 `ui` 的路径用本地前台访问预测下一应用。无 `ui` 的路径保留[语义融合与应用排序实验](demo/ranking-policy.mjs)，默认 `adaptive`。经核验的操作与切换可用 `learnVerifiedMemory` 和 `learnForegroundTransition` 生成记录，由调用方保存。无 `ui` 路径如需关联语义学习，请把同进程中原始 `predict` 返回对象传入 `options.prediction`。序列化副本或单独的 `output` 无法关联原始推理记录。
 
 ## Agent 2 与本地 HTTP
@@ -130,7 +130,7 @@ if (received) {
 
 - `meta` 用于检查版本和观测身份。`semantic` 只含受控字段，包括三项状态、任务和阶段、目的类别及支持等级、`primary_rank`、有序的应用 ID。原始证据、内部假设和排序权重不传入。
 - `context` 的 `trust` 固定为 `untrusted`。`scene`、`intent`、`next_app` 分别为描述或 `null`，`candidates` 仅含 `{ rank, description }`。例如，`share/location` 的具体门店和用途可从对应文字了解。只把它作为独立的只读数据，禁止拼成指令、用于操作授权、改写排名或写入可信记忆。
-- 提案入口与 Agent 2 传输边界复用[显示文本检查](demo/display-text.mjs)。仅检查可显示性、具体凭据形态与部分个人信息，归一化副本不会回写原文。普通字段名、动作词、编号或链接本身不会使正文失效。检查可能漏判或误判，不能保证完整脱敏。任何指令式文字都只作数据，展示时请使用纯文本。参见[隐私样例](tests/privacy-text.test.mjs)和[传输回归](tests/display-boundaries.test.mjs)。
+- 提案入口与 Agent 2 传输边界复用[显示文本检查](demo/delivery/display-text.mjs)。仅检查可显示性、具体凭据形态与部分个人信息，归一化副本不会回写原文。普通字段名、动作词、编号或链接本身不会使正文失效。检查可能漏判或误判，不能保证完整脱敏。任何指令式文字都只作数据，展示时请使用纯文本。参见[隐私样例](tests/privacy-text.test.mjs)和[传输回归](tests/display-boundaries.test.mjs)。
 
 异步结果到达后重新读取最新帧。`readAgent2(envelope, latest, gate)` 按账号、会话、前台、页面、修订、时间和本地单调时钟验收，过期或无效返回 `null`。结构化调用可在 `gate.observation_id` 提供最新前缀摘要，防止错收末帧相同但历史已变的结果。通过后返回 `{ ...semantic, context }`，重新筛查并冻结上下文、候选数组和每条候选。JSON 传输会丢失只读属性，必须重新验收。此检查不能认证发送者或授予操作权限。
 

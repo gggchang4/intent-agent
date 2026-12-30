@@ -1,7 +1,9 @@
-import { present } from '../demo/output.mjs';
+import { present } from '../demo/delivery/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { prepare, predict, assemble, forecast } from '../demo/pipeline.mjs';
+import { prepare, forecast } from '../demo/runtime/prepare.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
+import { assemble } from '../demo/runtime/finalize.mjs';
 import { fitUserMessage } from '../demo/context/budget.mjs';
 import { isApp, appPrefix, appVisits } from '../demo/app-visits.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';

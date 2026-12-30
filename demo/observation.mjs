@@ -1,5 +1,5 @@
-import { candidates, isNewer } from './snapshot.mjs';
-import { observedEntity, requestInput, bindRequestEvidence, readDirectives } from './requests.mjs';
+import { candidates, isNewer } from './delivery/snapshot.mjs';
+import { observedEntity, requestInput, bindRequestEvidence, readDirectives } from './prediction/requests.mjs';
 import { legacyBranches, matchesContext } from './legacy.mjs';
 import { currentSession, isApp } from './app-visits.mjs';
 import { linkedRequest, objectLink, sessionState, taskContext } from './task-context.mjs';

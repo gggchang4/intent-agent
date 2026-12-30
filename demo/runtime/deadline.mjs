@@ -1,5 +1,5 @@
 import { performance } from 'node:perf_hooks';
-import { ModelError } from './model/errors.mjs';
+import { ModelError } from '../model/errors.mjs';
 
 export function deadline(start, timeoutMs = 45000) {
   if (!Number.isSafeInteger(timeoutMs) || timeoutMs < 1 || timeoutMs > 60000) {

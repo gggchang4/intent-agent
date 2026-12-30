@@ -1,8 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { primaryCases } from './fixtures/cases.mjs';
-import { forecast, predict, prepare } from '../demo/pipeline.mjs';
-import { present } from '../demo/output.mjs';
+import { forecast, prepare } from '../demo/runtime/prepare.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
+import { present } from '../demo/delivery/output.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 
 const sample = () => structuredClone(primaryCases.find(c => c.id === 'group-share'));

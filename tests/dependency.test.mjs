@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {prepare,forecast,predict} from '../demo/pipeline.mjs';
-import {present} from '../demo/output.mjs';
+import { prepare, forecast } from '../demo/runtime/prepare.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
+import {present} from '../demo/delivery/output.mjs';
 import {decision,withChoices} from '../demo/destination.mjs';
 import {gated,scored} from '../demo/dependency-rank.mjs';
 import {toAgent2} from '../demo/agent2.mjs';

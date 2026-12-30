@@ -1,7 +1,10 @@
-import { present } from '../demo/output.mjs';
+import { present } from '../demo/delivery/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, learnVerifiedMemory, predict, prepare } from '../demo/pipeline.mjs';
+import { assemble } from '../demo/runtime/finalize.mjs';
+import { learnVerifiedMemory } from '../demo/forecast/learning.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
+import { prepare } from '../demo/runtime/prepare.mjs';
 import { category } from '../demo/capabilities.mjs';
 import { eligibleHistory, recentChoices } from '../demo/habits.mjs';
 import { familyHistory } from '../demo/behavior.mjs';

@@ -1,8 +1,8 @@
-import { activeAction, category } from './capabilities.mjs';
-import { recentChoices } from './habits.mjs';
+import { activeAction, category } from '../capabilities.mjs';
+import { recentChoices } from '../habits.mjs';
 import { constrained } from './requests.mjs';
 import { draftAction } from './proposal.mjs';
-import { checkAction } from './snapshot.mjs';
+import { checkAction } from '../delivery/snapshot.mjs';
 
 function optionFor(ctx, a) {
   return ctx.options.find(

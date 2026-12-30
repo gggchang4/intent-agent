@@ -1,7 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, forecast, learnVerifiedMemory, predict, prepare } from '../demo/pipeline.mjs';
-import { localProposal } from '../demo/requests.mjs';
+import { assemble } from '../demo/runtime/finalize.mjs';
+import { forecast, prepare } from '../demo/runtime/prepare.mjs';
+import { learnVerifiedMemory } from '../demo/forecast/learning.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
+import { localProposal } from '../demo/prediction/requests.mjs';
 import { recentChoices } from '../demo/habits.mjs';
 import { category } from '../demo/capabilities.mjs';
 import { at, observation } from './fixtures/observation.mjs';

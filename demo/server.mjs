@@ -3,8 +3,8 @@ import { engineVersion, predict, forecast, createPredictionSession, coreText } f
 import { toAgent2 } from './agent2.mjs';
 import { recordKey } from './identity.mjs';
 import { availablePrefix } from './observation.mjs';
-import { isNewer, outputVersion } from './snapshot.mjs';
-import { requestOptions } from './options.mjs';
+import { isNewer, outputVersion } from './delivery/snapshot.mjs';
+import { requestOptions } from './runtime/options.mjs';
 
 const host = '127.0.0.1';
 const inputBytes = 64_000;

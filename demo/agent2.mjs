@@ -1,11 +1,11 @@
-import { hasForeground, outputVersion, withinWindow } from './snapshot.mjs';
-import { components } from './intents.mjs';
+import { hasForeground, outputVersion, withinWindow } from './delivery/snapshot.mjs';
+import { components } from './prediction/intents.mjs';
 import { validKey } from './identity.mjs';
-import { engineVersion, coreText } from './output.mjs';
+import { engineVersion, coreText } from './delivery/output.mjs';
 import { appIdentifier } from './app-catalog.mjs';
 import { isApp } from './app-visits.mjs';
 import { expanded } from './vocabulary.mjs';
-import { displayText } from './display-text.mjs';
+import { displayText } from './delivery/display-text.mjs';
 
 const text = v => typeof v === 'string' && !!v.trim();
 const ordinal = n => Number.isSafeInteger(n) && n >= 0;

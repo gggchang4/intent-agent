@@ -1,7 +1,7 @@
-import { accountScope, packetScope } from './identity.mjs';
-import { isApp } from './app-visits.mjs';
-import { isControlBehavior } from './capabilities.mjs';
-import { components } from './intents.mjs';
+import { accountScope, packetScope } from '../identity.mjs';
+import { isApp } from '../app-visits.mjs';
+import { isControlBehavior } from '../capabilities.mjs';
+import { components } from '../prediction/intents.mjs';
 
 export const outputVersion = 3;
 

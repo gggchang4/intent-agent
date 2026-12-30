@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { displayText } from '../demo/display-text.mjs';
+import { displayText } from '../demo/delivery/display-text.mjs';
 import { predict, coreText, forecast } from '../demo/engine.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
 import { screen, goal, proposal, respond } from './fixtures/state.mjs';

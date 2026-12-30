@@ -1,9 +1,10 @@
-import { present } from '../demo/output.mjs';
+import { present } from '../demo/delivery/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import {allFeatures,bindSignals,checkedSignals,featuresFor,semanticInput} from '../demo/semantic-options.mjs';
-import {predict,prepare} from '../demo/pipeline.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
+import { prepare } from '../demo/runtime/prepare.mjs';
 import {systemPrompt} from '../demo/context/prompt.mjs';
 import {toAgent2} from '../demo/agent2.mjs';
 import {primaryCases} from './fixtures/cases.mjs';

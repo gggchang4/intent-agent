@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { displayText } from '../demo/display-text.mjs';
+import { displayText } from '../demo/delivery/display-text.mjs';
 
 test('ordinary fields, numbers and action words survive without semantic editing', () => {
   for (const value of [

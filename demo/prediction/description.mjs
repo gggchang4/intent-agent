@@ -1,4 +1,4 @@
-import { displayText } from './display-text.mjs';
+import { displayText } from '../delivery/display-text.mjs';
 
 // Only an actual event or independently bound user reading can withdraw a
 // purpose. Model-supplied conflicts and support grades have no such authority.

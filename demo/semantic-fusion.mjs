@@ -1,6 +1,6 @@
 import {recordKey as hash, validKey as key} from './identity.mjs';
-import {isCurrent} from './snapshot.mjs';
-import {observedGoal, primaryIntent, semanticKey} from './intents.mjs';
+import {isCurrent} from './delivery/snapshot.mjs';
+import {observedGoal, primaryIntent, semanticKey} from './prediction/intents.mjs';
 import {expanded} from './vocabulary.mjs';
 import {isApp} from './app-visits.mjs';
 

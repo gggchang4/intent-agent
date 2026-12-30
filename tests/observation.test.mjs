@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { prepare, predict, assemble, assembleBase } from '../demo/pipeline.mjs';
+import { prepare } from '../demo/runtime/prepare.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
+import { assemble } from '../demo/runtime/finalize.mjs';
+import { assembleBase } from '../demo/prediction/decode.mjs';
 import { primaryCases } from './fixtures/cases.mjs';
 import { extraCases } from './fixtures/cases-extra.mjs';
 import { holdoutCases } from './fixtures/holdout.mjs';

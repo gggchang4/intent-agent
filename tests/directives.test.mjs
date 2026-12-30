@@ -1,7 +1,9 @@
-import { present } from '../demo/output.mjs';
+import { present } from '../demo/delivery/output.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { assemble, predict, prepare } from '../demo/pipeline.mjs';
+import { assemble } from '../demo/runtime/finalize.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
+import { prepare } from '../demo/runtime/prepare.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
 import { pairedCases } from './fixtures/cases.mjs';
 import { observed, readings, share, phone, route } from './fixtures/request-evidence.mjs';

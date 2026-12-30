@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { Socket } from 'node:net';
 import { createPredictionSession, predict, prepare } from '../demo/engine.mjs';
-import { requestOptions } from '../demo/options.mjs';
+import { requestOptions } from '../demo/runtime/options.mjs';
 
 const file = process.argv[2];
 if (!file) throw Error('请指定冻结的 V11 五栏审核页路径');

@@ -1,7 +1,8 @@
-import { present } from '../demo/output.mjs';
+import { present } from '../demo/delivery/output.mjs';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { predict, forecast } from '../demo/pipeline.mjs';
+import { predict } from '../demo/runtime/predict.mjs';
+import { forecast } from '../demo/runtime/prepare.mjs';
 import { toAgent2, readAgent2 } from '../demo/agent2.mjs';
 import routingExample from './fixtures/dependency.json' with {type:'json'};
 import { allFeatures } from '../demo/semantic-options.mjs';
