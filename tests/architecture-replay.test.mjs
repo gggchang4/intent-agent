@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { predict, createPredictionSession } from '../demo/engine.mjs';
+import { modelAdapter } from '../demo/model/transport.mjs';
 import { predictionRequest } from '../demo/context/build.mjs';
 import { prepare } from '../demo/engine.mjs';
 import { goal, proposal, screen } from './fixtures/state.mjs';
@@ -59,4 +60,20 @@ test('an independent request copy cannot detach AIX from its touch target', () =
   delete payload.branches;
   const { messages } = predictionRequest(payload, null, ctx);
   assert.match(messages.user, /点击候选「前屏按钮」 → 可见「后屏文字」/);
+});
+
+test('decorating the provider preserves compact messages and does not mutate its reply', async () => {
+  const ctx = prepare([anonymous(null, '图册精选')]);
+  const payload = structuredClone(ctx.payload);
+  delete payload.branches;
+  const source = { model: 'fixture', proposal: { ...proposal([1]), prior: 'external' } };
+  const adapter = modelAdapter(ctx, async (messages, signal, maxTokens) => {
+    assert.match(messages.user, /画面观测 → 可见「图册精选」/);
+    assert.equal(maxTokens, 850);
+    assert.equal(signal.aborted, false);
+    return source;
+  });
+  const result = await adapter.predict(payload, null, new AbortController().signal);
+  assert(!('prior' in result.proposal));
+  assert.equal(source.proposal.prior, 'external');
 });

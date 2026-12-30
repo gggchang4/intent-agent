@@ -30,3 +30,6 @@ export async function predict(frames, history, call, options = {}) {
   if (result.fusion?.binding) receipts.set(delivered, result);
   return delivered;
 }
+
+// This contract is available to the server factory, never taken from an HTTP request.
+Object.defineProperty(predict, 'supportsSupersession', { value: true });

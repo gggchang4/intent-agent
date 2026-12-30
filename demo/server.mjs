@@ -68,10 +68,9 @@ function pendingCall(job, prior, scope) {
   };
 }
 
-export function createAgent1Server(runPrediction = predict) {
+export function createAgent1Server(runPrediction = predict, { managed = runPrediction.supportsSupersession === true } = {}) {
   let busy = null;
-  const native = runPrediction === predict;
-  const sessionState = native && createPredictionSession();
+  const sessionState = managed && createPredictionSession();
   return createServer(async (req, res) => {
     const path = req.url.split('?', 1)[0];
     const authority = host + ':' + req.socket.localPort;
@@ -95,7 +94,7 @@ export function createAgent1Server(runPrediction = predict) {
       return send(403, { error: '请使用同源 Origin 和 application/json' });
 
     const rejectBusy = () => send(429, { error: '已有推理请求，请稍后再试' });
-    if (!local && busy && !native) return rejectBusy();
+    if (!local && busy && !managed) return rejectBusy();
     try {
       const body = await readBody(req);
       if (body === null) {
@@ -119,13 +118,13 @@ export function createAgent1Server(runPrediction = predict) {
         return query.has('include', 'agent2') ? { ...response, agent2: toAgent2(packet) } : response;
       };
       if (local) {
-        if (native) options.sessionState = sessionState;
+        if (managed) options.sessionState = sessionState;
         return send(200, deliver(forecast(body.frames, options)));
       }
       if (res.destroyed) return;
-      // Only the native predictor guarantees synchronous forecast validation and cancellation.
+      // Managed predictors guarantee synchronous forecast validation and cancellation.
       // Coalesce identical work; a newer revision may supersede the same account's session.
-      const key = native && recordKey(body.frames, body.memory, options);
+      const key = managed && recordKey(body.frames, body.memory, options);
       let job = busy;
       const stream = query.has('stream', '1');
       const early = output => {
@@ -133,16 +132,16 @@ export function createAgent1Server(runPrediction = predict) {
         res.writeHead(200, { ...headers, 'content-type': 'application/x-ndjson; charset=utf-8' });
         res.write(JSON.stringify(first) + '\n');
       };
-      if (!job || !native || job.key !== key || job.abort.signal.aborted) {
-        const last = native && availablePrefix(body.frames, options.asOf)?.at(-1);
+      if (!job || !managed || job.key !== key || job.abort.signal.aborted) {
+        const last = managed && availablePrefix(body.frames, options.asOf)?.at(-1);
         if (job && (!last || !isNewer(last, job.last) || last.context?.user_ref !== job.last.context.user_ref))
           return rejectBusy();
         const previous = job;
         job = { key, last, abort: new AbortController(), clients: 0 };
-        if (native) options.pending = pendingCall(job, previous, recordKey(body.memory, { ...options, asOf: undefined }));
-        if (native) options.sessionState = sessionState;
+        if (managed) options.pending = pendingCall(job, previous, recordKey(body.memory, { ...options, asOf: undefined }));
+        if (managed) options.sessionState = sessionState;
         options.signal = job.abort.signal;
-        if (native) options.onForecast = packet => {
+        if (managed) options.onForecast = packet => {
           // Invalid inputs cannot evict a valid in-flight job.
           job.first = packet;
           busy = job;
@@ -150,8 +149,8 @@ export function createAgent1Server(runPrediction = predict) {
         else if (stream) options.onForecast = early;
         job.result = runPrediction(body.frames, body.memory ?? [], undefined, options);
         // Register the new consumer before cancelling its predecessor.
-        if (native && busy === job) previous?.abort.abort();
-        if (!native) busy = job;
+        if (managed && busy === job) previous?.abort.abort();
+        if (!managed) busy = job;
       }
       job.clients++;
       let connected = true;

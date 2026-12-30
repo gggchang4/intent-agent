@@ -8,7 +8,7 @@ export { bindRequestEvidence } from './requests.mjs';
 import { appPrefix, isApp } from './app-visits.mjs';
 import { foregroundState } from './foreground.mjs';
 import { semanticRecord } from './semantic-fusion.mjs';
-import { invoke, interpret } from './model.mjs';
+import { predictionPlan } from './runtime/plan.mjs';
 import { prepareInput } from './observation.mjs';
 import { assembleBase as packProposal, InvalidProposal, snapshotReply } from './proposal.mjs';
 import { checkRecognition } from './recognition.mjs';
@@ -19,7 +19,7 @@ import { deadline, infer } from './inference.mjs';
 import { filterResumes } from './task-context.mjs';
 import { transitionRecord } from './transition-evidence.mjs';
 import { annotateSemantics, featuresFor } from './semantic-options.mjs';
-import { predictionPlan, rankApplications, fallbackDiagnostics } from './ranking-policy.mjs';
+import { rankApplications, fallbackDiagnostics } from './ranking-policy.mjs';
 
 export { createPredictionSession } from './session.mjs';
 
@@ -127,16 +127,14 @@ function decode(ctx, response, plan) {
 
 // onForecast is synchronous and receives a detached snapshot. The final promise
 // always belongs to the same frame, even if the caller advances its live log.
-export async function predict(frames, history = [], call = invoke, options = {}) {
+export async function predict(frames, history = [], call, options = {}) {
   const start = performance.now();
-  if (typeof call !== 'function') throw Error('推理适配器必须是函数');
+  if (call !== undefined && typeof call !== 'function') throw Error('推理适配器必须是函数');
   const until = deadline(start, options.timeoutMs);
   const ctx = prepare(structuredClone(frames), structuredClone(history), options);
   ctx.features = featuresFor(options);
-  const plan = predictionPlan(ctx, options, call === invoke);
+  const plan = predictionPlan(ctx, options, call);
   const local = localForecast(ctx);
-  const reader = options.interpret ?? (call === invoke ? interpret : null);
-  if (reader != null && typeof reader !== 'function') throw Error('语义解析适配器必须是函数');
   const { signal, onForecast } = options;
   const turn = !signal?.aborted && beginTurn(ctx, options.sessionState);
   if (turn?.previous && !plan.local) plan.payload.previous_goal = turn.previous;
@@ -167,23 +165,13 @@ export async function predict(frames, history = [], call = invoke, options = {})
   if (signal?.aborted) return fallback('cancelled');
   if (turn && !turn.current()) return fallback('stale');
   if (onForecast) onForecast(captureEvidence(ctx, structuredClone(local)));
-  // Separate inputs and the same deadline. Custom adapters never trigger hidden network calls.
-  const read = ctx.requestInput && !ctx.providedEvidence && !plan.local && reader;
-  // An unchanged frame still needs a new snapshot. The native server may share
-  // only pending inference. Decoding and all checks below always use this ctx.
-  const pending = call === invoke && !plan.local && !ctx.requestInput && !ctx.features && !ctx.structured &&
-    !ctx.last.context.explicit_action && options.pending?.(ctx, call, until);
+  const pending = plan.shareable && options.pending?.(ctx, plan.predict, until);
   const limit = Math.min(until, pending?.until ?? until);
-  // The structured window is private to the built-in serializer. Custom
-  // adapters still receive their original cloned payload and signal.
-  const provider = call === invoke && ctx.surfaces
-    ? (payload, features, signal) => invoke(payload, features, signal, ctx)
-    : call;
   const [result, reading] = await Promise.all([
     plan.local ? { response: { proposal: plan.local, model: 'local', tokens: { input: 0, output: 0 } } }
-      : infer(ctx.features, call === invoke ? plan.payload : structuredClone(plan.payload),
-        pending?.call ?? provider, limit, signal),
-    read ? infer(null, structuredClone(ctx.requestInput), reader, until, signal) : null
+      : infer(ctx.features, plan.builtIn ? plan.payload : structuredClone(plan.payload),
+        pending?.call ?? plan.predict, limit, signal),
+    plan.reader ? infer(null, structuredClone(ctx.requestInput), plan.reader, until, signal) : null
   ]);
   if (ctx.requestInput) {
     const directives = reading?.response?.proposal?.directives;
@@ -197,7 +185,7 @@ export async function predict(frames, history = [], call = invoke, options = {})
   if (result.error) return fallback(result.error, result.retryable);
 
   const { response } = result;
-  if (call === invoke && response?.omittedHistoryViews) ctx.omitted = new Set(response.omittedHistoryViews);
+  if (plan.builtIn && response?.omittedHistoryViews) ctx.omitted = new Set(response.omittedHistoryViews);
   const decoded = decode(ctx, response, plan);
   if (!decoded) return fallback('malformed');
   const { raw, invalidSemantic } = decoded;
