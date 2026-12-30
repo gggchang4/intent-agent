@@ -1,11 +1,10 @@
-import { performance } from 'node:perf_hooks';
-
+import { complete } from './model/deepseek.mjs';
+import { ModelError } from './model/errors.mjs';
 import { augmentPrompt } from './semantic-options.mjs';
 import { expanded, verbs, objectTypes, targets } from './vocabulary.mjs';
 import { fitUserMessage } from './interaction-context.mjs';
 import { aixMessages } from './aix/messages.mjs';
 
-export const model = process.env.DEEPSEEK_API_MODEL || 'deepseek-flash';
 const semantics = `action 选 ${[...verbs].join(',')}。object_type 选 ${[...objectTypes].join(',')}。
 target 为明确接收方 ${[...targets].join(',')} 或 null。仅回指未结束的来源会话用 source。`;
 
@@ -57,14 +56,6 @@ const reading = `仅分析输入中说话者对各项目标的态度和指代，
 每个对象的 capabilities 只提供操作的语义编码。明确涉及表内操作时采用该项 action 原值。${semantics}
 state 取 affirm、deny、withdraw 或 uncertain，分别对应明确要求、明确排除、已撤回或尚不确定。按上下文分别判断每个动作的最终态度。不得从提及、转述或未成立的条件推断要求。没有对应对象或意愿证据时留空。
 reference 是文本中接收方的指代方式，取 prior（回指已出现的对象或先前会话）、distinct（另有所指）、unknown（没有接收方或指代不明）。仅判断语言中的指代，不推测接收方的真实身份。`;
-
-export class ModelError extends Error {
-  constructor(reason, message, retryable = false) {
-    super(message);
-    this.reason = reason;
-    this.retryable = retryable;
-  }
-}
 
 // Keep live objects and event references in a single wire namespace. Ambiguous
 // references stay separate, and only a key actually sent to this call can return.
@@ -136,26 +127,4 @@ export async function interpret(payload, _features, signal = AbortSignal.timeout
   const result = await complete({ system: reading, user: JSON.stringify({ events, objects: entities }) }, signal);
   if (Array.isArray(result.proposal?.directives)) result.proposal.directives.forEach(restore);
   return result;
-}
-
-async function complete({ system, user }, signal, maxTokens = 850) {
-  const key = process.env.DEEPSEEK_API_KEY;
-  const base = new URL(process.env.DEEPSEEK_API_URL || 'https://api.deepseek.com');
-  if (!key || base.origin !== 'https://api.deepseek.com') throw new ModelError('unconfigured','请在本地配置 DeepSeek 接口');
-  const start = performance.now();
-  const res = await fetch(new URL('/chat/completions',base), {
-    method:'POST', signal, redirect:'error',
-    headers:{'Content-Type':'application/json', Authorization:'Bearer '+key},
-    body:JSON.stringify({model, temperature:0, thinking:{type:'disabled'}, max_tokens:maxTokens,
-      response_format:{type:'json_object'}, messages:[
-        {role:'system',content:system}, {role:'user',content:user}
-      ]})
-  });
-  if (!res.ok) throw new ModelError('unavailable','DeepSeek HTTP ' + res.status,[429,502,503,504].includes(res.status));
-  const response = await res.json();
-  let proposal;
-  try { proposal = JSON.parse(response.choices[0].message.content); }
-  catch { throw new ModelError('malformed','模型未返回完整 JSON'); }
-  return { proposal, model:response.model, latency_ms:Math.round(performance.now()-start),
-    tokens:{input:response.usage?.prompt_tokens,output:response.usage?.completion_tokens} };
 }
