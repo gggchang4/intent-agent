@@ -1,5 +1,5 @@
 import { isApp } from '../app-visits.mjs';
-import { displayName as name } from '../model-input.mjs';
+import { displayName as name } from '../observation/public.mjs';
 import { components, primaryIntent } from '../prediction/intents.mjs';
 import { packetScope } from '../identity.mjs';
 import { expanded, intentVerb, intentObject } from '../vocabulary.mjs';

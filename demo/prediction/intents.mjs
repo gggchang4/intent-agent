@@ -1,4 +1,4 @@
-import { contextualOnly } from '../activity.mjs';
+import { contextualOnly } from '../observation/activity.mjs';
 import { requestedVerb } from '../capabilities.mjs';
 import { intentObject, intentVerb, objectTypes, projectIntent, targets, verbs } from '../vocabulary.mjs';
 

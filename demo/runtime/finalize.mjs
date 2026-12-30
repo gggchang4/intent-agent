@@ -35,7 +35,7 @@ export function localResult(ctx, plan, turn, local, error, retryable = false) {
     error = 'stale';
     retryable = false;
   } else if (turn && error !== 'cancelled') {
-    turn.finish(local);
+    turn.finish(local, undefined, ctx);
     annotateSemantics(local, { proposal: { intents: [], task: local.current_task?.task_type,
       task_support: 'inferred', evidence: local.current_task?.evidence } }, ctx);
   }

@@ -2,7 +2,7 @@ import { snapshot, SnapshotError } from '../delivery/snapshot.mjs';
 import { assembleBase as packProposal, InvalidProposal, snapshotReply } from './proposal.mjs';
 import { checkRecognition } from './recognition.mjs';
 import { readDescriptions } from './description.mjs';
-import { filterResumes } from '../task-context.mjs';
+import { filterResumes } from '../observation/task.mjs';
 
 // Read the reply before resolving optional state or control references. A
 // rejected legacy plan can still carry independent text or an app ranking.

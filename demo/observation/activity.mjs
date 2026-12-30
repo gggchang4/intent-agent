@@ -1,6 +1,6 @@
-import { isApp } from './app-visits.mjs';
-import { recordKey } from './identity.mjs';
-import { publicEntity } from './model-input.mjs';
+import { isApp } from '../app-visits.mjs';
+import { recordKey } from '../identity.mjs';
+import { publicEntity } from './public.mjs';
 
 const historyMs = 5 * 60_000;
 function recent(step, last) {

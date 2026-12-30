@@ -1,7 +1,7 @@
 import { recordKey } from './identity.mjs';
-import { publicContext } from './model-input.mjs';
+import { publicContext } from './observation/public.mjs';
 import { applyVetoes, reconcile } from './hypotheses.mjs';
-import { inScope } from './activity.mjs';
+import { inScope } from './observation/activity.mjs';
 
 // State belongs to one live stream, never to a process-wide map keyed by
 // user-controlled session IDs. An independent predict() has no implicit history.
@@ -112,22 +112,24 @@ export function beginTurn(ctx, handle, forecastOnly = false) {
       scene: structuredClone(turn.scene), vetoes: structuredClone(turn.vetoes), report: structuredClone(report(turn)) });
     return true;
   }
-  if (ctx.providedEvidence) applyVetoes(turn, ctx);
-  const local = reconcile(turn, ctx);
+  const initial = ctx.providedEvidence ? { ...ctx, directives: applyVetoes(turn, ctx) } : ctx;
+  const local = reconcile(turn, initial);
   slot.ticket = ticket;
   publish();
   return {
     current,
     previous: previousGoal(turn, ctx),
-    checkDirectives() {
-      if (!ctx.providedEvidence && current()) applyVetoes(turn, ctx);
+    directives: initial.directives,
+    checkDirectives(directives) {
+      if (ctx.providedEvidence || !current()) return directives;
+      return applyVetoes(turn, { ...ctx, directives });
     },
-    finish(packet, review) {
+    finish(packet, review, checked = initial) {
       if (!current()) return false;
       // Apply independent request readings (including withdrawals) even on
       // provider failure. No model-proposed fact or action is cached.
       const fresh = review?.proposal && !review.invalidSemantic;
-      const rows = fresh || ctx.directives || ctx.omitted ? reconcile(turn, ctx, fresh ? packet : null, review) : local;
+      const rows = fresh || checked.directives || checked.omitted ? reconcile(turn, checked, fresh ? packet : null, review) : local;
       // Never select an arbitrary prior out of a tie or copy retained text
       // forward after a new but invalid reading.
       const goals = review?.text?.goals;

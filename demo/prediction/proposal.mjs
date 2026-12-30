@@ -1,11 +1,12 @@
+import { branchesFor } from '../legacy.mjs';
 import { accountScope, packetScope } from '../identity.mjs';
 import { isCurrent, snapshot } from '../delivery/snapshot.mjs';
-import { publicEntity } from '../model-input.mjs';
+import { publicEntity } from '../observation/public.mjs';
 import { vocabularyFor } from '../vocabulary.mjs';
 import { canResumeRequest, guardRequests, resolveIntents } from './intents.mjs';
 import { supplementRequest } from './requests.mjs';
 import { isApp } from '../app-visits.mjs';
-import { contextualOnly, visibleEvidence } from '../activity.mjs';
+import { contextualOnly, visibleEvidence } from '../observation/activity.mjs';
 
 const list = a => (Array.isArray(a) ? a : []);
 
@@ -136,7 +137,7 @@ function resolveEvidence({ liveEvents, memory }, p) {
 // model cannot invent a suspended task, an application id, a branch body or a control.
 function transition(ctx, p) {
   const next = p.next;
-  if (!next) return p.branch && ctx.branches.find(b => b.key === p.branch && b.via === p.actions[0]);
+  if (!next) return p.branch && branchesFor(ctx).find(b => b.key === p.branch && b.via === p.actions[0]);
   const { via, type, seq, transition, evidence } = next;
   if (!via || via !== p.actions[0] || !Array.isArray(evidence) || !evidence.length ||
       !evidence.every(n => ctx.liveEvents.has(n)) || !vocabularyFor(ctx.features, p).tasks.has(type) ||

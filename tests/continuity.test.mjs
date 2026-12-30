@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { prepare, forecast } from '../demo/runtime/prepare.mjs';
 import { predict } from '../demo/runtime/predict.mjs';
 import { assemble } from '../demo/runtime/finalize.mjs';
-import { linkedRequest } from '../demo/task-context.mjs';
+import { linkedRequest } from '../demo/observation/task.mjs';
 import { pairedCases, primaryCases } from './fixtures/cases.mjs';
 import { phone, route, share, observed, readings } from './fixtures/request-evidence.mjs';
 import { withinWindow, canUseForeground, isCurrent } from '../demo/delivery/snapshot.mjs';

@@ -2,7 +2,7 @@ import { constrained } from './prediction/requests.mjs';
 import { familyHistory } from './behavior.mjs';
 import { category } from './capabilities.mjs';
 import { recordKey as hash } from './identity.mjs';
-import { availablePrefix, eventTime as time } from './observation.mjs';
+import { availablePrefix, eventTime as time } from './observation/normalize.mjs';
 
 const maxAge = 30 * 24 * 60 * 60 * 1000;
 const text = value => typeof value === 'string' && value.trim().length > 0;

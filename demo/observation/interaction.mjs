@@ -1,5 +1,5 @@
-import { isApp } from './app-visits.mjs';
-import { continuous, executed, readSurface } from './ui-observation.mjs';
+import { isApp } from '../app-visits.mjs';
+import { continuous, executed, readSurface } from './surface.mjs';
 import { organizeActivity } from './activity.mjs';
 
 // A transport frame holds compact node tuples. The model receives named fields,
@@ -173,8 +173,7 @@ export function interactionContext(surfaces, state) {
   });
   // One event per seq, shared by the verifier, local state and model projection.
   // The compatibility thread and its strong device receipt remain separate.
-  state.current = current;
-  state.trajectory = trajectory;
-  organizeActivity(state, surfaces);
-  return { observation_version: 1, current_view: current, trajectory, local_activity: state.activity };
+  const observation = { ...state, current, trajectory };
+  organizeActivity(observation, surfaces);
+  return observation;
 }

@@ -1,4 +1,4 @@
-import { visibleActivity } from '../activity.mjs';
+import { visibleActivity } from '../observation/activity.mjs';
 
 // A separate provider budget, not the HTTP body limit and not a token estimate.
 // Drop only historical page detail. Never truncate an action, a current view or a quoted input.

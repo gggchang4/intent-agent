@@ -77,3 +77,21 @@ test('decorating the provider preserves compact messages and does not mutate its
   assert(!('prior' in result.proposal));
   assert.equal(source.proposal.prior, 'external');
 });
+
+test('cloned trajectory keeps the label, a different parent or predecessor cannot claim it', () => {
+  const first = anonymous(null, '前屏按钮');
+  const ctx = prepare([first, anonymous(first, '后屏文字')]);
+  const payload = structuredClone(ctx.payload);
+  delete payload.branches;
+  const state = structuredClone(ctx.state);
+  const render = () => predictionRequest(payload, null, { ...ctx, state }).messages.user;
+  assert.equal(render(), predictionRequest(payload, null, ctx).messages.user);
+  const step = state.trajectory.at(-1);
+  const target = step.event.association.target;
+  const parent = target.parent;
+  target.parent = 999;
+  assert.doesNotMatch(render(), /点击候选「前屏按钮」/);
+  target.parent = parent;
+  step.before = 999;
+  assert.doesNotMatch(render(), /点击候选「前屏按钮」/);
+});

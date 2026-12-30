@@ -1,4 +1,4 @@
-import { suppressText } from '../../model-input.mjs';
+import { suppressText } from '../../observation/public.mjs';
 import { screen, gesture } from './screen.mjs';
 import { change } from './change.mjs';
 import { ownerCue } from './owner.mjs';
@@ -80,9 +80,8 @@ function protectedScreen(surface, before, step, withheld) {
   return false;
 }
 
-// Consume the native trajectory and its matching surface objects directly.
-// The event association retains its original node/box identity. All state
-// below is local to this prediction, including the protected text filter.
+// Resolve each event against the matching observation and its predecessor.
+// Text memory and the protected screen filter belong to this prediction.
 export function trace(surfaces, trajectory) {
   const seen = new Map();
   const withheld = new Set();
@@ -92,7 +91,9 @@ export function trace(surfaces, trajectory) {
 
   return trajectory.map((step, index) => {
     const surface = surfaces[index];
-    const before = step.before == null ? null : surfaces[index - 1];
+    if (surface.frame.seq !== step.event.seq) throw new TypeError('观测帧与事件不匹配');
+    const before = step.before != null && surfaces[index - 1]?.frame.seq === step.before
+      ? surfaces[index - 1] : null;
     const { event } = step;
     const { seq, kind } = event;
     const gap = Boolean(step.discontinuity || step.delta?.content === 'gap');

@@ -7,9 +7,9 @@
 ## 一条观测如何进入请求
 
 1. 调用方提交同一会话的 1 至 32 帧。每帧包含当时可见的页面和刚刚发生的动作，没有动作时用 `null`。选取可见节点时不得用后续页面、任务答案或人工意见补充当前信息。
-2. [观测入口](../demo/observation.mjs)按 `asOf`、实际可用时间、修订、会话和账号选取前缀。有效前缀内所有帧均含 `ui` 时启用结构化路径，全部缺省时使用基础输入。混用会被拒绝。
-3. [界面解析](../demo/ui-observation.mjs)校验字段、上屏关联、输入焦点和几何候选。[任务线程](../demo/task-context.mjs)另行核对真实控件命中、对象和来源。相同文字不能建立稳定对象身份。
-4. [交互上下文](../demo/interaction-context.mjs)组织 `trajectory`、`current_view` 和 `local_activity`。[内置模型适配器](../demo/model/transport.mjs)再生成实体和控件别名，处理字节预算并序列化请求。`prepare` 可检查本地上下文。若要核对最终发送的提示和正文，需在原生发送前拦截。
+2. [观测入口](../demo/observation/prepare.mjs)按 `asOf`、实际可用时间、修订、会话和账号选取前缀。有效前缀内所有帧均含 `ui` 时启用结构化路径，全部缺省时使用基础输入。混用会被拒绝。
+3. [界面解析](../demo/observation/surface.mjs)校验字段、上屏关联、输入焦点和几何候选。[任务线程](../demo/observation/task.mjs)另行核对真实控件命中、对象和来源。相同文字不能建立稳定对象身份。
+4. [交互上下文](../demo/observation/interaction.mjs)组织 `trajectory`、`current_view` 和 `local_activity`。[内置模型适配器](../demo/model/transport.mjs)再生成实体和控件别名，处理字节预算并序列化请求。`prepare` 可检查本地上下文。若要核对最终发送的提示和正文，需在原生发送前拦截。
 5. 模型分别提出场景描述 `scene_description` 和意图候选 `intents[i].description`，各自引用可见证据。场景聚焦当前活动，意图优先概括跨步骤、跨应用的整体目的。每轮给出当前完整候选集，允许不同措辞。可选的内部步骤需要独立核验。可信来源请求可触发本地处理，正在组字时也可能直接回退。存在可解析的来源文本时，完整推理可另行调用请求解析器。
 
 ## 原生帧的可选扩展

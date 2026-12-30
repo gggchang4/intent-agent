@@ -1,4 +1,4 @@
-import { prepareInput } from '../observation.mjs';
+import { prepareInput } from '../observation/prepare.mjs';
 import { learnHabit } from '../habits.mjs';
 import { isApp } from '../app-visits.mjs';
 import { semanticRecord } from '../semantic-fusion.mjs';

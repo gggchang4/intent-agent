@@ -1,7 +1,8 @@
+import { branchesFor } from '../legacy.mjs';
 import { activeAction, foreground, requestedVerb } from '../capabilities.mjs';
 import { recordKey } from '../identity.mjs';
 import { components } from './intents.mjs';
-import { publicEntity, suppressText } from '../model-input.mjs';
+import { publicEntity, suppressText } from '../observation/public.mjs';
 
 const clean = value => (typeof value === 'string' ? value.replace(/\s+/g, '') : '');
 const name = entity => clean(entity.name) + clean(entity.branch);
@@ -121,7 +122,7 @@ function groundedRequest(ctx) {
   const choices = ctx.options.filter(c => c.entity_ref === entity && requestedVerb(c) === action);
   if (choices.length !== 1) return null;
   const actions = [choices[0].key];
-  const branch = ctx.branches.find(b => b.via === actions[0] &&
+  const branch = branchesFor(ctx).find(b => b.via === actions[0] &&
     (row.recipient_seq != null ? b.transition === 'resume' && b.seq === row.recipient_seq : b.transition === 'new'));
   if (row.recipient_seq != null && !branch) return null;
   return {

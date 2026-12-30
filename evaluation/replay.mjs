@@ -13,6 +13,20 @@ const { readAgent2, toAgent2 } = await import('../demo/agent2.mjs');
 const samples = JSON.parse(readFileSync(0, 'utf8'));
 assert.equal(samples.length, 112);
 
+// Independent copies used to break geometry associations at 100 cut points.
+// Compare the full projection with priors excluded on both sides.
+async function checkCopies() {
+  const { preparePrediction } = await import('../demo/runtime/prepare.mjs');
+  const { predictionRequest } = await import('../demo/context/build.mjs');
+  for (const { id, point, request } of samples) {
+    const ctx = preparePrediction(request.frames, [], request, false);
+    const expected = predictionRequest(ctx.payload, null, ctx);
+    const state = { ...ctx.state, trajectory: structuredClone(ctx.state.trajectory) };
+    const copy = predictionRequest(structuredClone(ctx.payload), null, { ...ctx, state });
+    assert(equal(copy.messages, expected.messages), id + '/' + point + ': detached trajectory');
+  }
+}
+
 async function replay() {
   const sessions = new Map(), completed = new Set();
   const digest = createHash('sha256');
@@ -60,6 +74,7 @@ async function replay() {
   return { pairs: completed.size, calls, priors, bytes, fingerprint };
 }
 
+if (process.argv.includes('--copies')) await checkCopies();
 const rounds = process.argv.includes('--bench') ? 6 : 1;
 const times = [];
 let result;

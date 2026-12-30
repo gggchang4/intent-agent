@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createPredictionSession, forecast, predict, prepare } from '../demo/engine.mjs';
 import { readAgent2, toAgent2 } from '../demo/agent2.mjs';
-import { visibleActivity, visibleEvidence } from '../demo/activity.mjs';
+import { visibleActivity, visibleEvidence } from '../demo/observation/activity.mjs';
 import { checkRecognition } from '../demo/prediction/recognition.mjs';
 import { screen, goal, proposal, respond, fail } from './fixtures/state.mjs';
 

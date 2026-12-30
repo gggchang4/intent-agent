@@ -37,6 +37,8 @@ test('on-point text and a separate explicit state stay observations of the prece
   const args=input(choice('TC'),[45,42]);
   const before=structuredClone(args);
   assert.equal(args[1].association.status,'unknown');
+  const [surface, event, motion] = args;
+  assert.deepEqual(ownerCue(surface, structuredClone(event), motion), ownerCue(...args));
   assert.deepEqual(ownerCue(...args),{kind:'同排选项',labels:['雨天'],state:'已勾选'});
   assert.deepEqual(args,before);
   assert.deepEqual(read(choice('TU'),[45,42],{after:'完全不同'}),{kind:'同排选项',labels:['雨天'],state:'未勾选'});

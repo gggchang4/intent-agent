@@ -34,8 +34,6 @@ export function predictionPlan(ctx, options, adapter) {
   // Structured recognition never asks the LLM for a destination or reorders
   // the local forecast from hypotheses. Keep legacy experiments independent.
   const mode = ctx.structured ? 'off' : requested;
-  // Custom V9 adapters can still inspect branches. The V10 model never consumes them.
-  if (builtIn) delete ctx.payload.branches;
   const finalOrder = mode === 'llm_final';
   const dependency = mode === 'dependency' || mode === 'shadow';
   const multiple = ctx.foreground?.candidate_count >= 2;
@@ -52,7 +50,6 @@ export function predictionPlan(ctx, options, adapter) {
   if (query) base = withChoices(ctx, options.appProfiles);
   const signals = ctx.features?.input ? checkedSignals(ctx.prefix, options.observation) : null;
   const providers = mode === 'adaptive' && !local ? externalCapabilities(ctx, options) : null;
-  ctx.externalCapabilities = providers;
   if (providers) base = { ...base, external_capabilities: [...providers.keys()].sort() };
   const payload = semanticInput(base, ctx, ctx.features, signals);
   const provider = builtIn ? modelAdapter(ctx) : { predict: adapter };

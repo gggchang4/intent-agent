@@ -1,5 +1,5 @@
 import { recordKey } from './identity.mjs';
-import { continuousApps, contextualOnly, visibleEvidence } from './activity.mjs';
+import { continuousApps, contextualOnly, visibleEvidence } from './observation/activity.mjs';
 import { components, directiveFor, guardRequests, sourceOf } from './prediction/intents.mjs';
 import { expanded, projectIntent } from './vocabulary.mjs';
 
@@ -53,7 +53,7 @@ export function applyVetoes(turn, ctx) {
         r.target === veto.target && r.state === veto.state)) continue;
     carry.push({ ...components(veto), seq: veto.seq, state: veto.state, object, entity });
   }
-  if (carry.length) ctx.directives = [...readings, ...carry].sort((a,b) => a.seq - b.seq);
+  return carry.length ? [...readings, ...carry].sort((a, b) => a.seq - b.seq) : ctx.directives;
 }
 
 function change(turn, h, status, reason) {

@@ -1,4 +1,4 @@
-import {previousControl} from './task-context.mjs';
+import {previousControl} from './observation/task.mjs';
 import {recordKey as digest, validKey} from './identity.mjs';
 import {category} from './capabilities.mjs';
 import {projectIntent, expanded} from './vocabulary.mjs';

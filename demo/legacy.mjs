@@ -15,7 +15,12 @@ export function matchesContext(row, ctx, link) {
 }
 
 // Legacy task vocabulary is a projection of possible transitions, never an observed goal.
-export function legacyBranches(options, trajectory, foreground) {
+export function branchesFor(ctx) {
+  return ctx.branches ?? legacyBranches(ctx.options, ctx.state.trajectory, ctx.last.context.foreground_app_id)
+    .filter(b => b.transition !== 'resume' || ctx.sources.has(b.seq));
+}
+
+function legacyBranches(options, trajectory, foreground) {
   const byOperation = {
     view_routes: ['route_planning', foreground],
     open_share_panel: ['chat', null],

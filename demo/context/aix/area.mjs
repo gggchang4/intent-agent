@@ -1,7 +1,7 @@
 // Optional, frame-local projection of an executed gesture onto its predecessor.
 // The association owns the status and the label. Area text never supplies either.
 import { semanticRegion } from './region.mjs';
-import { contains, containsPoint, hitChain, overlaps, spatial } from './geometry.mjs';
+import { resolveTarget, contains, containsPoint, hitChain, overlaps, spatial } from './geometry.mjs';
 
 const blocked = n => n.state.some(s => s === 'editable' || s === 'focused' || s === 'disabled');
 const fields = ['text', 'description'];
@@ -162,9 +162,9 @@ export function actionArea(surface, event) {
   const visible = n => !blocked(n) && contains(view, n.box) && !contains(n.box, view) &&
     !masks.some(box => overlaps(box, n.box));
   const ref = a.status === 'candidate' ? a.target : a.reason === 'unnamed_region' ? a.region : null;
-  const target = surface.map.get(ref?.node);
+  const target = resolveTarget(surface, ref, event.kind);
   if (ref) {
-    if (!target || ref.box !== target.box || !target.can.includes(event.kind) || !containsPoint(target.box, point))
+    if (!target || !containsPoint(target.box, point))
       return area;
     direct(area, surface, target, ref, visible);
   } else if (a.reason !== 'no_control') return area;

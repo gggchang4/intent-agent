@@ -1,6 +1,6 @@
 // V11 frame-local evidence. Neither node numbers nor text create trusted object or task IDs.
-import { suppressText } from './model-input.mjs';
-import { isApp } from './app-visits.mjs';
+import { suppressText } from './public.mjs';
+import { isApp } from '../app-visits.mjs';
 
 const number = Number.isFinite;
 const id = (n) => Number.isSafeInteger(n) && n >= 0;
@@ -288,7 +288,7 @@ function geometry(screen, point, kind) {
   const candidates = hits.map((v) => v.node);
   const base = { source: 'geometry', candidates };
   const smallest = hits.filter((n) => area(n.box) === area(hits[0].box));
-  const readable = smallest.filter((n) => ['node', 'descendant'].includes(describe(screen, n).source));
+  const readable = smallest.length === 1 ? smallest : smallest.filter((n) => ['node', 'descendant'].includes(describe(screen, n).source));
   if (
     smallest.length > 1 &&
     (readable.length !== 1 || smallest.some((n) => n.box.some((x, i) => x !== hits[0].box[i])))

@@ -1,6 +1,6 @@
 // Geometry can add a positional caption, never a new target or a successful action.
 // All coordinates, labels and states in this module come from the preceding surface.
-import { containsPoint, inside, overlapsX, overlapsY, overlaps, hitChain } from './geometry.mjs';
+import { resolveTarget, containsPoint, inside, overlapsX, overlapsY, overlaps, hitChain } from './geometry.mjs';
 
 const width = node => node.box[2] - node.box[0];
 const height = node => node.box[3] - node.box[1];
@@ -66,11 +66,9 @@ function locate(surface, { point, association }, motion) {
 
   const candidate = association.status === 'candidate';
   const ref = candidate ? association.target : association.region;
-  const target = map.get(ref?.node);
+  const target = resolveTarget(surface, ref, motion.kind);
   if (candidate || association.reason === 'unnamed_region') {
-    // Require the native surface's actual box reference, not just equal coordinates.
-    if (!target || target.node !== motion.node || ref.box !== target.box ||
-        !target.can.includes(motion.kind) || !path.includes(target)) return null;
+    if (!target || target.node !== motion.node || !path.includes(target)) return null;
   }
 
   const clear = node => !blocked(node) && !node.state.includes('focused') &&

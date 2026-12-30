@@ -3,7 +3,7 @@ import { observedGoal, primaryIntent, semanticKey } from './prediction/intents.m
 import { semanticMode } from './runtime/options.mjs';
 import { appPrefix } from './app-visits.mjs';
 import { validateSignals } from './ui-signals.mjs';
-import { suppressText } from './model-input.mjs';
+import { suppressText } from './observation/public.mjs';
 import { expanded, vocabularyFor, addedTasks, addedStages } from './vocabulary.mjs';
 
 export { expanded };
