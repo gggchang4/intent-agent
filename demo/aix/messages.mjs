@@ -26,8 +26,8 @@ const supported = new Set([
   'observation_version', 'context', 'current_view', 'trajectory', 'local_activity',
   'memory', 'progress', 'candidates', 'previous_goal'
 ]);
-function supportedInput({ prefix, surfaces, requestInput, features }, payload) {
-  if (!surfaces || features || requestInput || payload.observation_version !== 1 ||
+function supportedInput({ prefix, requestInput, features }, payload) {
+  if (features || requestInput || payload.observation_version !== 1 ||
       !Object.keys(payload).every(key => supported.has(key))) return false;
   if (Object.keys(payload.context).some(k => k !== 'foreground_app_id') ||
       payload.candidates.length || payload.memory.length ||
@@ -100,9 +100,9 @@ function render(rows, payload) {
   return body + extra + current + (bytes(hint) <= available - extraBytes ? hint : '');
 }
 
-// A null result selects the original serializer before any network call.
+// Keep the full JSON contract for bound inputs or a compact body over budget.
 export function aixMessages(ctx, payload) {
-  if (!supportedInput(ctx, payload)) return null;
+  if (!ctx?.surfaces || !supportedInput(ctx, payload)) return null;
   const rows = trace(ctx.surfaces, payload.trajectory);
   const user = render(rows, payload);
   return user === null ? null : { system: prompt, user };

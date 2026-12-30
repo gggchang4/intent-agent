@@ -18,7 +18,7 @@ function frame(seq,nodes,action,ui={}) {
 function input(nodes,point,{kind='tap',ui={},after='后屏',sensitive=false}={}) {
   const frames=[frame(1,[root,...nodes],null,ui),
     frame(2,[[0,null,[0,0,100,200],'Text','',after]],{type:kind,app_id:null,sensitive},{before:locator(1),point})];
-  const ctx = prepare(frames, [], { contextMode: 'aix' });
+  const ctx = prepare(frames);
   const [before, current] = ctx.surfaces;
   const { event } = ctx.state.trajectory[1];
   const motion = gesture(event, screen(before, false), current, sensitive, before);

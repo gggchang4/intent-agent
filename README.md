@@ -97,15 +97,11 @@ if (received) {
 
 完整推理先检查外层 `error`，再按三项状态判断可用内容。超时、未配置或模型回复错误时可能仍有本地应用预测及经复核的会话结果。丢弃标有 `superseded: true` 的过期快照。可用 `options.signal` 取消请求。`timeoutMs` 默认 45,000，范围为 1 到 60,000 的整数。
 
-### 可选的 AIX 上下文
+### AIX 上下文
 
-完整推理默认使用 `contextMode: 'native'`。要对当前请求启用紧凑文本，在 `predict` 的第四个参数或 `POST /api/predict` 的 JSON 顶层传入 `contextMode: 'aix'`。省略字段或改回 `'native'` 即恢复原格式。每次请求独立选择，两个模式共享原有的会话规则与 v3 输出协议。
+`predict` 和 `POST /api/predict` 会自动将匿名结构化 UI 观测整理为紧凑轨迹，无需传入额外参数。轨迹包括触点区域、跨帧同文、页面变化和当前屏。会话规则与 v3 输出协议保持不变。
 
-```js
-const result = await predict(frames, [], undefined, { asOf, sessionState, contextMode: 'aix' });
-```
-
-仅当内置适配器收到适用的匿名结构化 UI 观测时，AIX 才会整理触点区域、跨帧同文、历史差分及当前屏。应用身份、控件、实体、记忆、设备上下文、增强语义或其他原生字段需要保留时，仍发送原格式。自定义适配器的入参保持不变。选择在发送前完成，不会因模型报错再发一次请求。
+带应用身份、控件、实体、记忆或增强语义等信息的请求使用完整 JSON，保留原有绑定。自定义适配器仍接收结构化对象。
 
 实现入口见 [AIX 消息构建器](demo/aix/messages.mjs)。[集成说明与回归范围](evaluation/aix-context.md)记录了适用条件、预算和复测边界。
 

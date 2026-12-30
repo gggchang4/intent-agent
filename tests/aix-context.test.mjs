@@ -2,52 +2,37 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { predict, prepare, createPredictionSession } from '../demo/engine.mjs';
 import { toAgent2 } from '../demo/agent2.mjs';
-import { requestOptions } from '../demo/options.mjs';
 import { userBudgetBytes } from '../demo/interaction-context.mjs';
 import { excerpt, key, list } from '../demo/aix/text.mjs';
 import { screen, proposal, goal } from './fixtures/state.mjs';
 
-const aix = { contextMode: 'aix' };
 const blank = { task: null, stage: null, intents: [], actions: [] };
 const frame = (words, prev = null, action) => screen(prev, { app: null, words, action });
-const run = (frames, options = aix) => predict(frames, [], undefined, options);
+const run = (frames, options) => predict(frames, [], undefined, options);
 
 function intercept(t, reply = () => blank) {
   const calls = [];
   t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });
   t.mock.method(globalThis, 'fetch', async (url, init) => {
     assert.equal(url.pathname, '/chat/completions');
-    const body = JSON.parse(init.body);
-    const [system, user] = body.messages.map(message => message.content);
-    calls.push({ body, system, user });
+    const [system, user] = JSON.parse(init.body).messages.map(message => message.content);
+    calls.push({ system, user });
     const content = JSON.stringify(reply(calls.length));
     return Response.json({ model: 'mock', choices: [{ message: { content } }] });
   });
   return calls;
 }
 
-test('native remains the default, the HTTP option is explicit and invalid modes cannot send', async t => {
+test('anonymous UI observations go directly to the compact prompt', async t => {
   const calls = intercept(t);
-  const frames = [frame('物品列表')];
-  const body = { frames, contextMode: 'aix' };
-  assert.equal(requestOptions(body).contextMode, 'aix');
-  assert.equal(requestOptions(body, true).contextMode, undefined);
-  assert.throws(() => requestOptions({ contextMode: 'typo' }), /上下文/);
-  await assert.rejects(run(frames, { contextMode: 'typo' }), /上下文/);
-  assert.equal(calls.length, 0);
-  for (const options of [{}, { contextMode: 'native' }, requestOptions(body), {}]) {
-    assert.equal((await run(frames, options)).error, null);
-  }
-  assert.equal(calls.length, 4);
-  assert.deepEqual(calls[0], calls[1]);
-  assert.deepEqual(calls[0], calls[3]);
-  assert.equal(JSON.parse(calls[0].user).trajectory[0].event.seq, 1);
-  assert.match(calls[2].user, /\[01\] 画面观测 → 可见「物品列表」/);
-  assert.match(calls[2].system, /scene_description/);
-  assert.deepEqual({ ...calls[2].body, messages: [] }, { ...calls[0].body, messages: [] });
+  const result = await predict([frame('物品列表')]);
+  assert.equal(result.error, null);
+  assert.equal(calls.length, 1);
+  assert.match(calls[0].user, /\[01\] 画面观测 → 可见「物品列表」/);
+  assert.match(calls[0].system, /scene_description/);
 });
 
-test('bound objects, application identities, context, device features and non-UI events use identical native messages', async t => {
+test('JSON preserves bindings, device context and non-UI events', async t => {
   const calls = intercept(t);
   const plain = frame('旧事件');
   delete plain.ui;
@@ -59,15 +44,22 @@ test('bound objects, application identities, context, device features and non-UI
   contextual.context.time_slot = 'morning';
   const bound = screen(null, { app: 'map', entities: { store: { type: 'store', name: '商店' } },
     targets: { internal: { label: '商店', actions: ['tap'], entity_ref: 'store' } } });
-  for (const [input, options = {}] of [
-    [plain], [controls], [entity], [contextual], [bound], [frame('补充信号'), { semanticMode: 'enhanced' }]
-  ]) {
+  async function jsonInput(input, options) {
+    const count = calls.length;
     await run([input], options);
-    await run([input], { ...options, ...aix });
-    assert.deepEqual(calls.at(-1), calls.at(-2));
-    assert.ok(Array.isArray(JSON.parse(calls.at(-1).user).trajectory));
+    assert.equal(calls.length, count + 1);
+    const body = JSON.parse(calls.at(-1).user);
+    assert(Array.isArray(body.trajectory));
+    return body;
   }
-  assert.equal(calls.length, 12);
+  await jsonInput(plain);
+  await jsonInput(frame('补充信号'), { semanticMode: 'enhanced' });
+  assert.equal((await jsonInput(controls)).controls.K1.type, 'back');
+  assert.equal((await jsonInput(entity)).current_view.entities.e1.name, '公园');
+  assert.equal((await jsonInput(contextual)).context.time_slot, 'morning');
+  const map = await jsonInput(bound);
+  assert.equal(map.context.foreground_app_id, 'map');
+  assert.equal(map.controls.K1.entity_ref, 'e1');
 });
 
 test('custom adapters keep their native structured payload and never receive private surfaces', async t => {
@@ -77,9 +69,10 @@ test('custom adapters keep their native structured payload and never receive pri
     inputs.push(payload);
     return { model: 'custom', proposal: blank };
   };
-  for (const options of [{}, aix]) await predict([frame('文档')], [], adapter, options);
-  assert.deepEqual(inputs[0], inputs[1]);
-  assert.equal(inputs[1].surfaces, undefined);
+  await predict([frame('文档')], [], adapter);
+  assert.equal(inputs.length, 1);
+  assert.equal(inputs[0].trajectory[0].event.seq, 1);
+  assert.equal(inputs[0].surfaces, undefined);
   assert.equal(calls.length, 0);
 });
 
@@ -90,13 +83,13 @@ test('scene and intent pass through Agent2 and only the original session can reu
   const a = frame('图册精选');
   const b = frame('图册详情', a, { type: 'tap' });
   const sessionState = createPredictionSession();
-  const result = await run([a], { ...aix, sessionState });
+  const result = await run([a], { sessionState });
   assert.equal(result.error, null);
   const { context } = toAgent2(result.output);
   assert.equal(context.scene, '正在查看图册');
   assert.equal(context.intent, description);
-  await run([a, b], { ...aix, sessionState });
-  await run([a, b], { ...aix, sessionState: createPredictionSession() });
+  await run([a, b], { sessionState });
+  await run([a, b], { sessionState: createPredictionSession() });
   assert.equal(calls.length, 3);
   assert.match(calls[1].user, /点击候选「图册精选」/);
   assert.match(calls[1].user, /【上轮假设，未经核实，不可作证】.*「查找本周相册照片」/s);
@@ -114,7 +107,7 @@ test('only normalized prefix and native citation scope appear, even with forged 
   late.available_at = future.available_at;
   late.ui.nodes.at(-1)[5] = 'LATE';
   const frames = [future, a, late, b];
-  const options = { ...aix, asOf: b.available_at };
+  const options = { asOf: b.available_at };
   const original = structuredClone(frames);
   await run(frames, options);
   assert.deepEqual(frames, original);
@@ -194,7 +187,7 @@ test('duplicate field values survive, hints do not create an echo, clips keep qu
   assert.equal(selection.text, list([...values.slice(0, 4), label]) + '等6项');
 });
 
-test('an oversized escaped excerpt falls back to native before dispatch, without clipping', async t => {
+test('an oversized escaped excerpt fits the JSON budget before dispatch, without clipping', async t => {
   const calls = intercept(t);
   const label = '→'.repeat(8100);
   const input = frame(label);
@@ -219,6 +212,6 @@ test('oversized core and cancellation fail before a provider call', async t => {
   assert.equal(result.error, 'input_budget');
   assert.equal(calls.length, 0);
   const signal = AbortSignal.abort();
-  assert.equal((await run([frame('已取消')], { ...aix, signal })).error, 'cancelled');
+  assert.equal((await run([frame('已取消')], { signal })).error, 'cancelled');
   assert.equal(calls.length, 0);
 });

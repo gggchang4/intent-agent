@@ -85,7 +85,7 @@ function aliases(items) {
   return { names, refs, entities, restore };
 }
 
-function nativeMessages(payload, features, objects, keys) {
+function jsonMessages(payload, features, objects, keys) {
   const { candidates, trajectory, current_view, ...input } = payload;
   input.current_view = current_view && { ...current_view, entities: objects.entities };
   const structured = payload.observation_version === 1;
@@ -111,10 +111,10 @@ function nativeMessages(payload, features, objects, keys) {
   };
 }
 
-export async function invoke(payload, features, signal = AbortSignal.timeout(45000), aixContext) {
+export async function invoke(payload, features, signal = AbortSignal.timeout(45000), ctx) {
   const objects = aliases(payload.current_view?.entities);
   const keys = new Map();
-  const messages = (aixContext && aixMessages(aixContext, payload)) ?? nativeMessages(payload, features, objects, keys);
+  const messages = aixMessages(ctx, payload) ?? jsonMessages(payload, features, objects, keys);
   const result = await complete(messages, signal, payload.app_choices ? 1100 : 850);
   if (messages.omitted) result.omittedHistoryViews = messages.omitted;
   const p = result.proposal;

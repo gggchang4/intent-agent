@@ -1,9 +1,3 @@
-export function contextMode(options) {
-  const mode = options.contextMode === undefined ? 'native' : options.contextMode;
-  if (mode !== 'native' && mode !== 'aix') throw Error('未知上下文构建模式');
-  return mode;
-}
-
 export function semanticMode(options) {
   const mode = options.semanticMode ?? (options.semanticFusion === 'grounded' ? 'enhanced' : 'standard');
   if (!['standard', 'enhanced'].includes(mode)) throw Error('未知语义识别模式');
@@ -24,7 +18,6 @@ export function requestOptions(body, local = false) {
   };
   for (const key of ['foregroundHistory', 'installedApps', 'prefixOnly', 'appProfiles']) copy(key);
   if (local) return options;
-  if (body.contextMode !== undefined) options.contextMode = contextMode(body);
   if (!publicRankingModes.includes(rankingMode(body))) {
     throw Error('未知应用排序模式');
   }

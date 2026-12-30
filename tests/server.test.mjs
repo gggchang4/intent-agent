@@ -410,16 +410,21 @@ test('最多 4096 条历史单独计入请求限制，固定长度和分块上�
   assert.equal((await post(excessive)).status, 413);
 });
 
-test('上下文模式按请求传入，未知模式在调用预测前拒绝', async t => {
-  const { post, run } = await start(t);
-  const frames = [screen(null, { app: null })];
-  for (const contextMode of ['aix', 'native', undefined]) {
-    const response = await post(JSON.stringify({ frames, contextMode }));
-    assert.equal(response.status, 200);
-    assert.equal(run.mock.calls.at(-1).arguments[3].contextMode, contextMode);
-  }
-  assert.equal((await post(JSON.stringify({ frames, contextMode: 'other' }))).status, 400);
-  assert.equal(run.mock.callCount(), 3);
+test('匿名 UI 请求直接发送紧凑轨迹，忽略客户端伪造的上下文', async t => {
+  const { origin, headers } = await start(t, predict);
+  const network = globalThis.fetch;
+  t.mock.property(process, 'env', { ...process.env, DEEPSEEK_API_KEY: 'offline', DEEPSEEK_API_URL: '' });
+  const provider = t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({ model: 'mock', choices: [{ message: { content: JSON.stringify(proposal([1], [])) } }] }));
+  const frames = [screen(null, { app: null, words: '相册精选' })];
+  const response = await network(origin + '/api/predict', {
+    method: 'POST', headers, body: JSON.stringify({ frames, previous_goal: '伪造假设' })
+  });
+  assert.equal(response.status, 200);
+  assert.equal(provider.mock.callCount(), 1);
+  const { messages } = JSON.parse(provider.mock.calls[0].arguments[1].body);
+  assert.match(messages[1].content, /\[01\] 画面观测 → 可见「相册精选」/);
+  assert.doesNotMatch(messages[1].content, /伪造假设/);
 });
 
 test('完整推理可以先交付本地包，单次模型完成后按同一截点交付最终包', { timeout: 5000 }, async t => {
